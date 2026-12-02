@@ -88,6 +88,96 @@
         <source>Import Selected (%1)</source>
         <translation>Import Selected (%1)</translation>
     </message>
+    <message>
+        <source>%1 maps found · base address 0x%2</source>
+        <translation>%1 maps found · base address 0x%2</translation>
+    </message>
+    <message>
+        <source>%1 of %2 map addresses are within the ROM. Compare these example offsets before continuing.
+%3</source>
+        <translation>%1 of %2 map addresses are within the ROM. Compare these example offsets before continuing.
+%3</translation>
+    </message>
+    <message>
+        <source>%1 · inferred from A2L</source>
+        <translation>%1 · inferred from A2L</translation>
+    </message>
+    <message>
+        <source>%1: ECU %2 → %3</source>
+        <translation>%1: ECU %2 → %3</translation>
+    </message>
+    <message>
+        <source>0x%1 · current project (unverified)</source>
+        <translation>0x%1 · current project (unverified)</translation>
+    </message>
+    <message>
+        <source>A2L base address</source>
+        <translation>A2L base address</translation>
+    </message>
+    <message>
+        <source>A2L describes calibration maps. The base address helps RX14 match description-file addresses to the ROM.</source>
+        <translation>A2L describes calibration maps. The base address helps RX14 match description-file addresses to the ROM.</translation>
+    </message>
+    <message>
+        <source>Base in hexadecimal, e.g. 0x80040000</source>
+        <translation>Base in hexadecimal, e.g. 0x80040000</translation>
+    </message>
+    <message>
+        <source>Check the groups or individual calibration maps you want to import.</source>
+        <translation>Check the groups or individual calibration maps you want to import.</translation>
+    </message>
+    <message>
+        <source>Confirm A2L address mapping</source>
+        <translation>Confirm A2L address mapping</translation>
+    </message>
+    <message>
+        <source>Curve</source>
+        <translation>Curve</translation>
+    </message>
+    <message>
+        <source>Enter a base manually…</source>
+        <translation>Enter a base manually…</translation>
+    </message>
+    <message>
+        <source>Enter a valid 32-bit hexadecimal base address.</source>
+        <translation>Enter a valid 32-bit hexadecimal base address.</translation>
+    </message>
+    <message>
+        <source>I checked the file offsets against the matching definition or reader information.</source>
+        <translation>I checked the file offsets against the matching definition or reader information.</translation>
+    </message>
+    <message>
+        <source>Select every map that is unchecked and clear every map that is checked.</source>
+        <translation>Select every map that is unchecked and clear every map that is checked.</translation>
+    </message>
+    <message>
+        <source>Single value</source>
+        <translation>Single value</translation>
+    </message>
+    <message>
+        <source>Table</source>
+        <translation>Table</translation>
+    </message>
+    <message>
+        <source>The base comes from the original Intel HEX or S-record file and matches this project's baseline. Select the definitions to preview.</source>
+        <translation>The base comes from the original Intel HEX or S-record file and matches this project's baseline. Select the definitions to preview.</translation>
+    </message>
+    <message>
+        <source>The file's address base could not be verified from an unchanged Intel HEX or S-record source. Two bases can place maps inside the file but point to different data.</source>
+        <translation>The file's address base could not be verified from an unchanged Intel HEX or S-record source. Two bases can place maps inside the file but point to different data.</translation>
+    </message>
+    <message>
+        <source>Use this base</source>
+        <translation>Use this base</translation>
+    </message>
+    <message>
+        <source>Value block</source>
+        <translation>Value block</translation>
+    </message>
+    <message>
+        <source>outside the ROM</source>
+        <translation>outside the ROM</translation>
+    </message>
 </context>
 <context>
     <name>AIAssistant</name>
@@ -733,6 +823,134 @@ Version **%4** created — you can undo anytime from the version list.</translat
         <source>API keys are stored in application settings only.</source>
         <translation>API keys are stored in application settings only.</translation>
     </message>
+    <message>
+        <source>A dynamometer measures power and torque. The table lists the recorded runs.</source>
+        <translation>A dynamometer measures power and torque. The table lists the recorded runs.</translation>
+    </message>
+    <message>
+        <source>A recipe connects a keyword with an action and matching map names.</source>
+        <translation>A recipe connects a keyword with an action and matching map names.</translation>
+    </message>
+    <message>
+        <source>Add custom recipes at &lt;code&gt;~/.romHEX14/recipes.json&lt;/code&gt; — they take priority over built-ins.</source>
+        <translation>Add custom recipes at &lt;code&gt;~/.romHEX14/recipes.json&lt;/code&gt; — they take priority over built-ins.</translation>
+    </message>
+    <message>
+        <source>An API key is the credential issued by the selected provider. It is hidden while you type.</source>
+        <translation>An API key is the credential issued by the selected provider. It is hidden while you type.</translation>
+    </message>
+    <message>
+        <source>Anomaly</source>
+        <translation>Anomaly</translation>
+    </message>
+    <message>
+        <source>Ask about the active project. The permission badge shows what the assistant can do in the workspace.</source>
+        <translation>Ask about the active project. The permission badge shows what the assistant can do in the workspace.</translation>
+    </message>
+    <message>
+        <source>Dynamometer results</source>
+        <translation>Dynamometer results</translation>
+    </message>
+    <message>
+        <source>Dyno Log (%1)</source>
+        <translation>Dyno Log (%1)</translation>
+    </message>
+    <message>
+        <source>Engine revolutions per minute at peak power.</source>
+        <translation>Engine revolutions per minute at peak power.</translation>
+    </message>
+    <message>
+        <source>Enter the API key from your selected provider to use the AI assistant.</source>
+        <translation>Enter the API key from your selected provider to use the AI assistant.</translation>
+    </message>
+    <message>
+        <source>Hide tool details</source>
+        <translation>Hide tool details</translation>
+    </message>
+    <message>
+        <source>Latest: %1 %2   ·   Best: %3 %2   ·   %4 run(s)</source>
+        <translation>Latest: %1 %2   ·   Best: %3 %2   ·   %4 run(s)</translation>
+    </message>
+    <message>
+        <source>Message to the AI assistant</source>
+        <translation>Message to the AI assistant</translation>
+    </message>
+    <message>
+        <source>Modification</source>
+        <translation>Modification</translation>
+    </message>
+    <message>
+        <source>No API key configured. Open the AI menu and choose API key &amp; provider.</source>
+        <translation>No API key configured. Open the AI menu and choose API key &amp; provider.</translation>
+    </message>
+    <message>
+        <source>No tuning log entries yet. Ask the AI to record a note and it will appear here.</source>
+        <translation>No tuning log entries yet. Ask the AI to record a note and it will appear here.</translation>
+    </message>
+    <message>
+        <source>Notes record the time, category, related map, and remarks.</source>
+        <translation>Notes record the time, category, related map, and remarks.</translation>
+    </message>
+    <message>
+        <source>Observation</source>
+        <translation>Observation</translation>
+    </message>
+    <message>
+        <source>Peak power reached during the run.</source>
+        <translation>Peak power reached during the run.</translation>
+    </message>
+    <message>
+        <source>Peak turning force measured during the run.</source>
+        <translation>Peak turning force measured during the run.</translation>
+    </message>
+    <message>
+        <source>Project tuning history</source>
+        <translation>Project tuning history</translation>
+    </message>
+    <message>
+        <source>Provider compatibility symbols</source>
+        <translation>Provider compatibility symbols</translation>
+    </message>
+    <message>
+        <source>Recipe</source>
+        <translation>Recipe</translation>
+    </message>
+    <message>
+        <source>Recipe library</source>
+        <translation>Recipe library</translation>
+    </message>
+    <message>
+        <source>Recipes (%1 user + %2 built-in)</source>
+        <translation>Recipes (%1 user + %2 built-in)</translation>
+    </message>
+    <message>
+        <source>Review project notes, dynamometer runs, and reusable recipes.</source>
+        <translation>Review project notes, dynamometer runs, and reusable recipes.</translation>
+    </message>
+    <message>
+        <source>Select a provider, then verify the model, credential, and service address.</source>
+        <translation>Select a provider, then verify the model, credential, and service address.</translation>
+    </message>
+    <message>
+        <source>Send</source>
+        <translation>Send</translation>
+    </message>
+    <message>
+        <source>Show tool details</source>
+        <translation>Show tool details</translation>
+    </message>
+    <message>
+        <source>The base URL is the address of the provider’s API. Keep the supplied default unless your provider specifies a different address.</source>
+        <translation>The base URL is the address of the provider’s API. Keep the supplied default unless your provider specifies a different address.</translation>
+    </message>
+    <message>
+        <source>The model name identifies which model handles requests. Check the selected provider’s model list.</source>
+        <translation>The model name identifies which model handles requests. Check the selected provider’s model list.</translation>
+    </message>
+    <message>
+        <source>Tuning Log (%1)</source>
+        <translation>Tuning Log (%1)</translation>
+    </message>
 </context>
 <context>
     <name>AIFunctionConfirmDlg</name>
@@ -1003,6 +1221,10 @@ Version **%4** created — you can undo anytime from the version list.</translat
         <location filename="../src/aifunctionsdlg.cpp" line="427"/>
         <source>%1 map(s) modified for &lt;b&gt;%2&lt;/b&gt;.</source>
         <translation>%1 map(s) modified for &lt;b&gt;%2&lt;/b&gt;.</translation>
+    </message>
+    <message>
+        <source>Choose a function to inspect its description and review proposed changes before applying them.</source>
+        <translation>Choose a function to inspect its description and review proposed changes before applying them.</translation>
     </message>
 </context>
 <context>
@@ -1325,6 +1547,50 @@ Reason: %3
 
 Proceed?</translation>
     </message>
+    <message>
+        <source>AI proposes changing %1 rows × %2 columns in “%3”.</source>
+        <translation>AI proposes changing %1 rows × %2 columns in “%3”.</translation>
+    </message>
+    <message>
+        <source>Approve Changes</source>
+        <translation>Approve Changes</translation>
+    </message>
+    <message>
+        <source>Approve when you are ready to write these values to the ROM.</source>
+        <translation>Approve when you are ready to write these values to the ROM.</translation>
+    </message>
+    <message>
+        <source>Col %1 · Current</source>
+        <translation>Col %1 · Current</translation>
+    </message>
+    <message>
+        <source>Col %1 · Proposed</source>
+        <translation>Col %1 · Proposed</translation>
+    </message>
+    <message>
+        <source>Current value to be replaced</source>
+        <translation>Current value to be replaced</translation>
+    </message>
+    <message>
+        <source>Not specified</source>
+        <translation>Not specified</translation>
+    </message>
+    <message>
+        <source>Preview shows the first %1 rows × %2 columns of %3 rows × %4 columns.</source>
+        <translation>Preview shows the first %1 rows × %2 columns of %3 rows × %4 columns.</translation>
+    </message>
+    <message>
+        <source>Proposed new value</source>
+        <translation>Proposed new value</translation>
+    </message>
+    <message>
+        <source>Review AI Grid Changes</source>
+        <translation>Review AI Grid Changes</translation>
+    </message>
+    <message>
+        <source>Unit %1. Compare the current and proposed values. Changed values are highlighted.</source>
+        <translation>Unit %1. Compare the current and proposed values. Changed values are highlighted.</translation>
+    </message>
 </context>
 <context>
     <name>AboutDialog</name>
@@ -1428,6 +1694,34 @@ Proceed?</translation>
         <source>BANGKOK</source>
         <translation>BANGKOK</translation>
     </message>
+    <message>
+        <source>2D waveforms and interactive 3D calibration maps</source>
+        <translation>2D waveforms and interactive 3D calibration maps</translation>
+    </message>
+    <message>
+        <source>A2L calibration definition import and automatic grouping</source>
+        <translation>A2L calibration definition import and automatic grouping</translation>
+    </message>
+    <message>
+        <source>A2L describes the location and interpretation of ECU calibration data.</source>
+        <translation>A2L describes the location and interpretation of ECU calibration data.</translation>
+    </message>
+    <message>
+        <source>Feature overview</source>
+        <translation>Feature overview</translation>
+    </message>
+    <message>
+        <source>Hex editor with highlighted calibration regions</source>
+        <translation>Hex editor with highlighted calibration regions</translation>
+    </message>
+    <message>
+        <source>Inspect and compare ECU calibration projects. Supports A2L.</source>
+        <translation>Inspect and compare ECU calibration projects. Supports A2L.</translation>
+    </message>
+    <message>
+        <source>Open several projects and compare their ROM data</source>
+        <translation>Open several projects and compare their ROM data</translation>
+    </message>
 </context>
 <context>
     <name>BcmProfile</name>
@@ -1503,6 +1797,10 @@ Proceed?</translation>
         <location filename="../src/bytediffwidget.cpp" line="192"/>
         <source>Compare</source>
         <translation>Compare</translation>
+    </message>
+    <message>
+        <source>Byte differences</source>
+        <translation>Byte differences</translation>
     </message>
 </context>
 <context>
@@ -1640,6 +1938,38 @@ Expected path: %1</translation>
         <location filename="../src/checksumelectdlg.cpp" line="96"/>
         <source>⚠ Some algorithms are only available on Windows.</source>
         <translation>⚠ Some algorithms are only available on Windows.</translation>
+    </message>
+    <message>
+        <source>Check the ECU model against the algorithm before continuing.</source>
+        <translation>Check the ECU model against the algorithm before continuing.</translation>
+    </message>
+    <message>
+        <source>Checksum algorithm</source>
+        <translation>Checksum algorithm</translation>
+    </message>
+    <message>
+        <source>Choose an algorithm</source>
+        <translation>Choose an algorithm</translation>
+    </message>
+    <message>
+        <source>No algorithm was matched automatically.</source>
+        <translation>No algorithm was matched automatically.</translation>
+    </message>
+    <message>
+        <source>Suggested algorithm: &lt;b&gt;%1&lt;/b&gt;</source>
+        <translation>Suggested algorithm: &lt;b&gt;%1&lt;/b&gt;</translation>
+    </message>
+    <message>
+        <source>The checksum helps verify whether a ROM file is intact. The applicable algorithm depends on the ECU family.</source>
+        <translation>The checksum helps verify whether a ROM file is intact. The applicable algorithm depends on the ECU family.</translation>
+    </message>
+    <message>
+        <source>This installation has no checksum algorithms in its list.</source>
+        <translation>This installation has no checksum algorithms in its list.</translation>
+    </message>
+    <message>
+        <source>Use Selected Algorithm</source>
+        <translation>Use Selected Algorithm</translation>
     </message>
 </context>
 <context>
@@ -1956,6 +2286,42 @@ Expected path: %1</translation>
         <source>Network error (%1): %2</source>
         <translation>Network error (%1): %2</translation>
     </message>
+    <message>
+        <source>Application log</source>
+        <translation>Application log</translation>
+    </message>
+    <message>
+        <source>Available features</source>
+        <translation>Available features</translation>
+    </message>
+    <message>
+        <source>Filter codes</source>
+        <translation>Filter codes</translation>
+    </message>
+    <message>
+        <source>Manufacturer code</source>
+        <translation>Manufacturer code</translation>
+    </message>
+    <message>
+        <source>Pro features require a cloud service token. Open Configure to enter it.</source>
+        <translation>Pro features require a cloud service token. Open Configure to enter it.</translation>
+    </message>
+    <message>
+        <source>Set the server address and the optional account token.</source>
+        <translation>Set the server address and the optional account token.</translation>
+    </message>
+    <message>
+        <source>The account token identifies your cloud account. It is optional for the free tier.</source>
+        <translation>The account token identifies your cloud account. It is optional for the free tier.</translation>
+    </message>
+    <message>
+        <source>This window uses the cloud service configured for RX14. The tabs separate diagnostic codes from account-based features.</source>
+        <translation>This window uses the cloud service configured for RX14. The tabs separate diagnostic codes from account-based features.</translation>
+    </message>
+    <message>
+        <source>Use Analyse ROM to look up diagnostic trouble codes (DTCs) for this file.</source>
+        <translation>Use Analyse ROM to look up diagnostic trouble codes (DTCs) for this file.</translation>
+    </message>
 </context>
 <context>
     <name>CommandPalette</name>
@@ -1983,6 +2349,26 @@ Expected path: %1</translation>
         <location filename="../src/commandpalette.cpp" line="185"/>
         <source>[Setting]</source>
         <translation>[Setting]</translation>
+    </message>
+    <message>
+        <source>Command Palette</source>
+        <translation>Command Palette</translation>
+    </message>
+    <message>
+        <source>No matches. Try a parameter name, a Chinese or English term, or a file offset.</source>
+        <translation>No matches. Try a parameter name, a Chinese or English term, or a file offset.</translation>
+    </message>
+    <message>
+        <source>Search commands and projects</source>
+        <translation>Search commands and projects</translation>
+    </message>
+    <message>
+        <source>Search projects, calibration maps, settings, and actions…</source>
+        <translation>Search projects, calibration maps, settings, and actions…</translation>
+    </message>
+    <message>
+        <source>↑ ↓ Navigate  ·  Enter Open  ·  Esc Close</source>
+        <translation>↑ ↓ Navigate  ·  Enter Open  ·  Esc Close</translation>
     </message>
 </context>
 <context>
@@ -2756,6 +3142,102 @@ Expected path: %1</translation>
         <source>When enabled, the map list shows the full description after the short identifier (e.g. &quot;KFMIOP  Kennfeld Momentenindizierter Motor&quot;). The default follows the interface language: Chinese shows descriptions, other languages show short names.</source>
         <translation>When enabled, the map list shows the full description after the short identifier (e.g. &quot;KFMIOP  Kennfeld Momentenindizierter Motor&quot;). The default follows the interface language: Chinese shows descriptions, other languages show short names.</translation>
     </message>
+    <message>
+        <source>AI model:</source>
+        <translation>AI model:</translation>
+    </message>
+    <message>
+        <source>AI provider:</source>
+        <translation>AI provider:</translation>
+    </message>
+    <message>
+        <source>API Docs</source>
+        <translation>API Docs</translation>
+    </message>
+    <message>
+        <source>An API key gives the assistant access to your provider account.</source>
+        <translation>An API key gives the assistant access to your provider account.</translation>
+    </message>
+    <message>
+        <source>Appearance &amp; Colors</source>
+        <translation>Appearance &amp; Colors</translation>
+    </message>
+    <message>
+        <source>Base URL is the server address used to reach this provider.</source>
+        <translation>Base URL is the server address used to reach this provider.</translation>
+    </message>
+    <message>
+        <source>Calibration Map List</source>
+        <translation>Calibration Map List</translation>
+    </message>
+    <message>
+        <source>Changes have not been applied.</source>
+        <translation>Changes have not been applied.</translation>
+    </message>
+    <message>
+        <source>Choose a listed model or enter its exact name from the selected provider.</source>
+        <translation>Choose a listed model or enter its exact name from the selected provider.</translation>
+    </message>
+    <message>
+        <source>Connection details</source>
+        <translation>Connection details</translation>
+    </message>
+    <message>
+        <source>Data editors</source>
+        <translation>Data editors</translation>
+    </message>
+    <message>
+        <source>Model name</source>
+        <translation>Model name</translation>
+    </message>
+    <message>
+        <source>Provider API key</source>
+        <translation>Provider API key</translation>
+    </message>
+    <message>
+        <source>RX14 stores the key on this computer. Click Apply to save the settings.</source>
+        <translation>RX14 stores the key on this computer. Click Apply to save the settings.</translation>
+    </message>
+    <message>
+        <source>Service URL:</source>
+        <translation>Service URL:</translation>
+    </message>
+    <message>
+        <source>Set up your workspace, display, and AI connection.</source>
+        <translation>Set up your workspace, display, and AI connection.</translation>
+    </message>
+    <message>
+        <source>Settings applied.</source>
+        <translation>Settings applied.</translation>
+    </message>
+    <message>
+        <source>Settings sections</source>
+        <translation>Settings sections</translation>
+    </message>
+    <message>
+        <source>Show full calibration map descriptions</source>
+        <translation>Show full calibration map descriptions</translation>
+    </message>
+    <message>
+        <source>Show the full description after the short identifier, such as KFMIOP. This is enabled by default in Chinese.</source>
+        <translation>Show the full description after the short identifier, such as KFMIOP. This is enabled by default in Chinese.</translation>
+    </message>
+    <message>
+        <source>Theme changes preview immediately. Click Apply to keep them.</source>
+        <translation>Theme changes preview immediately. Click Apply to keep them.</translation>
+    </message>
+    <message>
+        <source>This provider uses a fixed service address. You can select and copy it.</source>
+        <translation>This provider uses a fixed service address. You can select and copy it.</translation>
+    </message>
+    <message>
+        <source>Visualizations</source>
+        <translation>Visualizations</translation>
+    </message>
+    <message>
+        <source>Workspace</source>
+        <translation>Workspace</translation>
+    </message>
 </context>
 <context>
     <name>CreateMapDlg</name>
@@ -2854,6 +3336,50 @@ Expected path: %1</translation>
         <location filename="../src/createmapdlg.cpp" line="173"/>
         <source>  |  Selection: %1 bytes (%2%)</source>
         <translation>  |  Selection: %1 bytes (%2%)</translation>
+    </message>
+    <message>
+        <source>16-bit (2 bytes)</source>
+        <translation>16-bit (2 bytes)</translation>
+    </message>
+    <message>
+        <source>32-bit (4 bytes)</source>
+        <translation>32-bit (4 bytes)</translation>
+    </message>
+    <message>
+        <source>8-bit (1 byte)</source>
+        <translation>8-bit (1 byte)</translation>
+    </message>
+    <message>
+        <source>A calibration map gives a block of ROM data a name and a table shape. Use a template to fill its dimensions.</source>
+        <translation>A calibration map gives a block of ROM data a name and a table shape. Use a template to fill its dimensions.</translation>
+    </message>
+    <message>
+        <source>Choose how many bytes make up a single value.</source>
+        <translation>Choose how many bytes make up a single value.</translation>
+    </message>
+    <message>
+        <source>Columns</source>
+        <translation>Columns</translation>
+    </message>
+    <message>
+        <source>Hexadecimal position of the first value in the ROM file.</source>
+        <translation>Hexadecimal position of the first value in the ROM file.</translation>
+    </message>
+    <message>
+        <source>Map layout</source>
+        <translation>Map layout</translation>
+    </message>
+    <message>
+        <source>Rows</source>
+        <translation>Rows</translation>
+    </message>
+    <message>
+        <source>Signed values can be negative. Unsigned values start at zero.</source>
+        <translation>Signed values can be negative. Unsigned values start at zero.</translation>
+    </message>
+    <message>
+        <source>Use a name you can find later. Leaving it empty uses the starting address in the name.</source>
+        <translation>Use a name you can find later. Leaving it empty uses the starting address in the name.</translation>
     </message>
 </context>
 <context>
@@ -3001,6 +3527,122 @@ Expected path: %1</translation>
         <source>Apply all diffs (%1 items)</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>%1 differences · %2 bytes per value</source>
+        <translation>%1 differences · %2 bytes per value</translation>
+    </message>
+    <message>
+        <source>%1 differences · first %2 listed · %3 bytes per value</source>
+        <translation>%1 differences · first %2 listed · %3 bytes per value</translation>
+    </message>
+    <message>
+        <source>A plus sign means B has the higher value at that location. A minus sign means B has the lower value.</source>
+        <translation>A plus sign means B has the higher value at that location. A minus sign means B has the lower value.</translation>
+    </message>
+    <message>
+        <source>Adjust offset by %1 bytes</source>
+        <translation>Adjust offset by %1 bytes</translation>
+    </message>
+    <message>
+        <source>Align byte positions</source>
+        <translation>Align byte positions</translation>
+    </message>
+    <message>
+        <source>An offset finds the matching bytes in B or the target when they start at a different position. Changing an offset only changes the comparison.</source>
+        <translation>An offset finds the matching bytes in B or the target when they start at a different position. Changing an offset only changes the comparison.</translation>
+    </message>
+    <message>
+        <source>Choose a different project for A and B.</source>
+        <translation>Choose a different project for A and B.</translation>
+    </message>
+    <message>
+        <source>Choose a different project for the source and the target.</source>
+        <translation>Choose a different project for the source and the target.</translation>
+    </message>
+    <message>
+        <source>Choose a target project to enable copying.</source>
+        <translation>Choose a target project to enable copying.</translation>
+    </message>
+    <message>
+        <source>Compare B</source>
+        <translation>Compare B</translation>
+    </message>
+    <message>
+        <source>Compare files</source>
+        <translation>Compare files</translation>
+    </message>
+    <message>
+        <source>Compare the current ROM data from two open projects. Click a row to jump to that location in the files.</source>
+        <translation>Compare the current ROM data from two open projects. Click a row to jump to that location in the files.</translation>
+    </message>
+    <message>
+        <source>Copy differences to a project</source>
+        <translation>Copy differences to a project</translation>
+    </message>
+    <message>
+        <source>Copying changes the working ROM of the target project. You can undo the copy in that project.</source>
+        <translation>Copying changes the working ROM of the target project. You can undo the copy in that project.</translation>
+    </message>
+    <message>
+        <source>Differences by address</source>
+        <translation>Differences by address</translation>
+    </message>
+    <message>
+        <source>Location in reference A. B and the target use their aligned locations.</source>
+        <translation>Location in reference A. B and the target use their aligned locations.</translation>
+    </message>
+    <message>
+        <source>No complete values overlap at this offset and bit width. Check the alignment or bit width.</source>
+        <translation>No complete values overlap at this offset and bit width. Check the alignment or bit width.</translation>
+    </message>
+    <message>
+        <source>Open two projects, then choose them above to compare their ROM data.</source>
+        <translation>Open two projects, then choose them above to compare their ROM data.</translation>
+    </message>
+    <message>
+        <source>Reference A</source>
+        <translation>Reference A</translation>
+    </message>
+    <message>
+        <source>Run a comparison with differences to enable copying.</source>
+        <translation>Run a comparison with differences to enable copying.</translation>
+    </message>
+    <message>
+        <source>Select rows in the table to write only those differences.</source>
+        <translation>Select rows in the table to write only those differences.</translation>
+    </message>
+    <message>
+        <source>Target C</source>
+        <translation>Target C</translation>
+    </message>
+    <message>
+        <source>The aligned position is the address in A plus this offset, in bytes.</source>
+        <translation>The aligned position is the address in A plus this offset, in bytes.</translation>
+    </message>
+    <message>
+        <source>The compared values match in the aligned range.</source>
+        <translation>The compared values match in the aligned range.</translation>
+    </message>
+    <message>
+        <source>The selected target has no ROM data.</source>
+        <translation>The selected target has no ROM data.</translation>
+    </message>
+    <message>
+        <source>The target receives bytes when you use the copy buttons.</source>
+        <translation>The target receives bytes when you use the copy buttons.</translation>
+    </message>
+    <message>
+        <source>Write listed rows</source>
+        <translation>Write listed rows</translation>
+    </message>
+    <message>
+        <source>Write selected rows</source>
+        <translation>Write selected rows</translation>
+    </message>
+    <message>
+        <source>Δ = B − A · &lt;span style='color:%1;'&gt;+ B is higher&lt;/span&gt; · &lt;span style='color:%2;'&gt;− B is lower&lt;/span&gt;</source>
+        <translation>Δ = B − A · &lt;span style='color:%1;'&gt;+ B is higher&lt;/span&gt; · &lt;span style='color:%2;'&gt;− B is lower&lt;/span&gt;</translation>
+    </message>
 </context>
 <context>
     <name>DtcDialog</name>
@@ -3133,6 +3775,54 @@ Remember to save the project and export the ROM.</translation>
         <source>No changes to apply.</source>
         <translation>No changes to apply.</translation>
     </message>
+    <message>
+        <source>Clear the search box to see the full list.</source>
+        <translation>Clear the search box to see the full list.</translation>
+    </message>
+    <message>
+        <source>DFC is the name used by the ECU for this fault.</source>
+        <translation>DFC is the name used by the ECU for this fault.</translation>
+    </message>
+    <message>
+        <source>DTC means Diagnostic Trouble Code. The list links fault codes to labels and descriptions for the open project.</source>
+        <translation>DTC means Diagnostic Trouble Code. The list links fault codes to labels and descriptions for the open project.</translation>
+    </message>
+    <message>
+        <source>Fault check disabled</source>
+        <translation>Fault check disabled</translation>
+    </message>
+    <message>
+        <source>Fault check enabled</source>
+        <translation>Fault check enabled</translation>
+    </message>
+    <message>
+        <source>Filter codes</source>
+        <translation>Filter codes</translation>
+    </message>
+    <message>
+        <source>For a supported ECU, check that its A2L file and value maps have been imported.</source>
+        <translation>For a supported ECU, check that its A2L file and value maps have been imported.</translation>
+    </message>
+    <message>
+        <source>No codes match the search</source>
+        <translation>No codes match the search</translation>
+    </message>
+    <message>
+        <source>No supported fault codes found</source>
+        <translation>No supported fault codes found</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>Off</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>On</translation>
+    </message>
+    <message>
+        <source>The control mask is the stored value used to determine whether the fault check is enabled.</source>
+        <translation>The control mask is the stored value used to determine whether the fault check is enabled.</translation>
+    </message>
 </context>
 <context>
     <name>FindSimilarMapsDlg</name>
@@ -3196,6 +3886,26 @@ Remember to save the project and export the ROM.</translation>
         <source>Threshold: %1%</source>
         <translation>Threshold: %1%</translation>
     </message>
+    <message>
+        <source>A higher threshold shows fewer, more similar maps.</source>
+        <translation>A higher threshold shows fewer, more similar maps.</translation>
+    </message>
+    <message>
+        <source>Find similar maps</source>
+        <translation>Find similar maps</translation>
+    </message>
+    <message>
+        <source>Matching maps</source>
+        <translation>Matching maps</translation>
+    </message>
+    <message>
+        <source>Reference: &lt;b&gt;%1&lt;/b&gt; — %2×%3 cells, %4 bytes.  Other maps to compare: %5.</source>
+        <translation>Reference: &lt;b&gt;%1&lt;/b&gt; — %2×%3 cells, %4 bytes.  Other maps to compare: %5.</translation>
+    </message>
+    <message>
+        <source>Set the minimum match score, then double-click a result to open that map.</source>
+        <translation>Set the minimum match score, then double-click a result to open that map.</translation>
+    </message>
 </context>
 <context>
     <name>FolderPropertiesDialog</name>
@@ -3243,6 +3953,26 @@ Remember to save the project and export the ROM.</translation>
         <location filename="../src/folderpropertiesdlg.cpp" line="54"/>
         <source>Enter documentation notes for this map folder...</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>Choose where this folder appears in the project tree. Root means the top level.</source>
+        <translation>Choose where this folder appears in the project tree. Root means the top level.</translation>
+    </message>
+    <message>
+        <source>Folder properties</source>
+        <translation>Folder properties</translation>
+    </message>
+    <message>
+        <source>Number of maps directly in this folder.</source>
+        <translation>Number of maps directly in this folder.</translation>
+    </message>
+    <message>
+        <source>Rename the folder, move it in the project tree, or add notes for the maps it contains.</source>
+        <translation>Rename the folder, move it in the project tree, or add notes for the maps it contains.</translation>
+    </message>
+    <message>
+        <source>This name appears in the project tree.</source>
+        <translation>This name appears in the project tree.</translation>
     </message>
 </context>
 <context>
@@ -3415,6 +4145,34 @@ Remember to save the project and export the ROM.</translation>
         <source>Could not write the file.</source>
         <translation>Could not write the file.</translation>
     </message>
+    <message>
+        <source>After extracting, select a decoded block to save it or open it as a project.</source>
+        <translation>After extracting, select a decoded block to save it or open it as a project.</translation>
+    </message>
+    <message>
+        <source>Extracted blocks</source>
+        <translation>Extracted blocks</translation>
+    </message>
+    <message>
+        <source>Hexadecimal location assigned to the block in the ECU.</source>
+        <translation>Hexadecimal location assigned to the block in the ECU.</translation>
+    </message>
+    <message>
+        <source>Key files</source>
+        <translation>Key files</translation>
+    </message>
+    <message>
+        <source>No file selected</source>
+        <translation>No file selected</translation>
+    </message>
+    <message>
+        <source>Select a decoded block to enable Save and Open.</source>
+        <translation>Select a decoded block to enable Save and Open.</translation>
+    </message>
+    <message>
+        <source>Source file</source>
+        <translation>Source file</translation>
+    </message>
 </context>
 <context>
     <name>HexCompareDlg</name>
@@ -3503,6 +4261,74 @@ Remember to save the project and export the ROM.</translation>
         <location filename="../src/hexcomparedlg.cpp" line="305"/>
         <source>Size mismatch — Left=%1 B, Right=%2 B (byte-by-byte diff disabled).</source>
         <translation type="unfinished"></translation>
+    </message>
+    <message>
+        <source>%1 / %2 · 0x%3–0x%4 · %5 of %6 bytes differ (%7%)</source>
+        <translation>%1 / %2 · 0x%3–0x%4 · %5 of %6 bytes differ (%7%)</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Byte match&lt;/b&gt; &lt;span style='color:%1; font-size:14pt; font-weight:700;'&gt;%2%&lt;/span&gt;  &lt;span style='color:%3;'&gt;· %4 differing bytes of %5&lt;/span&gt;</source>
+        <translation>&lt;b&gt;Byte match&lt;/b&gt; &lt;span style='color:%1; font-size:14pt; font-weight:700;'&gt;%2%&lt;/span&gt;  &lt;span style='color:%3;'&gt;· %4 differing bytes of %5&lt;/span&gt;</translation>
+    </message>
+    <message>
+        <source>Both ROMs are empty.</source>
+        <translation>Both ROMs are empty.</translation>
+    </message>
+    <message>
+        <source>Both selectors show the same project. Choose a different ROM to compare.</source>
+        <translation>Both selectors show the same project. Choose a different ROM to compare.</translation>
+    </message>
+    <message>
+        <source>Choose two ROMs to locate differences.</source>
+        <translation>Choose two ROMs to locate differences.</translation>
+    </message>
+    <message>
+        <source>Compare ROM bytes</source>
+        <translation>Compare ROM bytes</translation>
+    </message>
+    <message>
+        <source>Different sizes · A %1 B, B %2 B. Only shared addresses are compared.</source>
+        <translation>Different sizes · A %1 B, B %2 B. Only shared addresses are compared.</translation>
+    </message>
+    <message>
+        <source>First ROM:</source>
+        <translation>First ROM:</translation>
+    </message>
+    <message>
+        <source>For equal-size ROMs, the byte match rate is the share of bytes with the same value at the same address.</source>
+        <translation>For equal-size ROMs, the byte match rate is the share of bytes with the same value at the same address.</translation>
+    </message>
+    <message>
+        <source>No overlapping bytes to compare.</source>
+        <translation>No overlapping bytes to compare.</translation>
+    </message>
+    <message>
+        <source>No sections to jump to</source>
+        <translation>No sections to jump to</translation>
+    </message>
+    <message>
+        <source>Orange highlights bytes that differ at the same address. The arrows follow address order, including single-byte differences.</source>
+        <translation>Orange highlights bytes that differ at the same address. The arrows follow address order, including single-byte differences.</translation>
+    </message>
+    <message>
+        <source>ROM overview strip</source>
+        <translation>ROM overview strip</translation>
+    </message>
+    <message>
+        <source>Read-only comparison at matching addresses. Scroll either table and the other follows.</source>
+        <translation>Read-only comparison at matching addresses. Scroll either table and the other follows.</translation>
+    </message>
+    <message>
+        <source>Second ROM:</source>
+        <translation>Second ROM:</translation>
+    </message>
+    <message>
+        <source>The length and color of each line reflect byte values in that part of the ROM. In the table, orange highlights bytes that differ at the same address.</source>
+        <translation>The length and color of each line reflect byte values in that part of the ROM. In the table, orange highlights bytes that differ at the same address.</translation>
+    </message>
+    <message>
+        <source>The rightmost color strip previews the whole ROM. Colors show byte values. The blue frame shows the current view. Click or drag to jump.</source>
+        <translation>The rightmost color strip previews the whole ROM. Colors show byte values. The blue frame shows the current view. Click or drag to jump.</translation>
     </message>
 </context>
 <context>
@@ -3668,6 +4494,30 @@ Remember to save the project and export the ROM.</translation>
         <location filename="../src/hexwidget.cpp" line="1410"/>
         <source>Bar view</source>
         <translation>Bar view</translation>
+    </message>
+    <message>
+        <source>Address</source>
+        <translation>Address</translation>
+    </message>
+    <message>
+        <source>Bars</source>
+        <translation>Bars</translation>
+    </message>
+    <message>
+        <source>Choose a ROM to view its bytes.</source>
+        <translation>Choose a ROM to view its bytes.</translation>
+    </message>
+    <message>
+        <source>Copy selected bytes</source>
+        <translation>Copy selected bytes</translation>
+    </message>
+    <message>
+        <source>ROM overview</source>
+        <translation>ROM overview</translation>
+    </message>
+    <message>
+        <source>This strip shows the entire ROM. The outlined area is the part you can see in the table. Click or drag here to move there without changing bytes.</source>
+        <translation>This strip shows the entire ROM. The outlined area is the part you can see in the table. Click or drag here to move there without changing bytes.</translation>
     </message>
 </context>
 <context>
@@ -4012,6 +4862,78 @@ Remember to save the project and export the ROM.</translation>
         <location filename="../src/kpimportdlg.cpp" line="668"/>
         <source>(negative)</source>
         <translation>(negative)</translation>
+    </message>
+    <message>
+        <source>%1 of %2 checked</source>
+        <translation>%1 of %2 checked</translation>
+    </message>
+    <message>
+        <source>Address range: 0x%1–0x%2 · ROM in file: %3 bytes</source>
+        <translation>Address range: 0x%1–0x%2 · ROM in file: %3 bytes</translation>
+    </message>
+    <message>
+        <source>Curve</source>
+        <translation>Curve</translation>
+    </message>
+    <message>
+        <source>Curve: values arranged along one axis.</source>
+        <translation>Curve: values arranged along one axis.</translation>
+    </message>
+    <message>
+        <source>ECU</source>
+        <translation>ECU</translation>
+    </message>
+    <message>
+        <source>Enter hexadecimal offsets.</source>
+        <translation>Enter hexadecimal offsets.</translation>
+    </message>
+    <message>
+        <source>Import Selected</source>
+        <translation>Import Selected</translation>
+    </message>
+    <message>
+        <source>Include calibration values supplied by the map pack.</source>
+        <translation>Include calibration values supplied by the map pack.</translation>
+    </message>
+    <message>
+        <source>Include map definitions such as names, dimensions, addresses, and axes.</source>
+        <translation>Include map definitions such as names, dimensions, addresses, and axes.</translation>
+    </message>
+    <message>
+        <source>Include maps without a byte dump</source>
+        <translation>Include maps without a byte dump</translation>
+    </message>
+    <message>
+        <source>Map: a table with rows and columns.</source>
+        <translation>Map: a table with rows and columns.</translation>
+    </message>
+    <message>
+        <source>Maps to import</source>
+        <translation>Maps to import</translation>
+    </message>
+    <message>
+        <source>Review which maps to import and where they sit in the current ROM.</source>
+        <translation>Review which maps to import and where they sit in the current ROM.</translation>
+    </message>
+    <message>
+        <source>Select at least one map to continue.</source>
+        <translation>Select at least one map to continue.</translation>
+    </message>
+    <message>
+        <source>Skip definitions that match maps already in the project.</source>
+        <translation>Skip definitions that match maps already in the project.</translation>
+    </message>
+    <message>
+        <source>Table</source>
+        <translation>Table</translation>
+    </message>
+    <message>
+        <source>Value</source>
+        <translation>Value</translation>
+    </message>
+    <message>
+        <source>Value: a single calibration value.</source>
+        <translation>Value: a single calibration value.</translation>
     </message>
 </context>
 <context>
@@ -8107,6 +9029,842 @@ ECU: %1
 
 %1</translation>
     </message>
+    <message>
+        <source> · ROM data unchanged.</source>
+        <translation> · ROM data unchanged.</translation>
+    </message>
+    <message>
+        <source>%1 (recovered)</source>
+        <translation>%1 (recovered)</translation>
+    </message>
+    <message>
+        <source>%1 bytes · SHA-256</source>
+        <translation>%1 bytes · SHA-256</translation>
+    </message>
+    <message>
+        <source>%1 changed bytes · %2 outside known map cells</source>
+        <translation>%1 changed bytes · %2 outside known map cells</translation>
+    </message>
+    <message>
+        <source>%1 definitions share a name with an existing map at a different address. They will be kept separately.</source>
+        <translation>%1 definitions share a name with an existing map at a different address. They will be kept separately.</translation>
+    </message>
+    <message>
+        <source>&lt;tr&gt;&lt;td style='padding:2px 12px;'&gt;Selected definitions:&lt;/td&gt;&lt;td&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;</source>
+        <translation>&lt;tr&gt;&lt;td style='padding:2px 12px;'&gt;Selected definitions:&lt;/td&gt;&lt;td&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;</translation>
+    </message>
+    <message>
+        <source>A calibration map is a value, curve, or table used by the ECU.</source>
+        <translation>A calibration map is a value, curve, or table used by the ECU.</translation>
+    </message>
+    <message>
+        <source>A recovery copy could not be written. Keep this project open to retain the changes.</source>
+        <translation>A recovery copy could not be written. Keep this project open to retain the changes.</translation>
+    </message>
+    <message>
+        <source>A recovery copy is available from the Project menu.</source>
+        <translation>A recovery copy is available from the Project menu.</translation>
+    </message>
+    <message>
+        <source>A version snapshot records the current state of the ROM so you can return to it later.</source>
+        <translation>A version snapshot records the current state of the ROM so you can return to it later.</translation>
+    </message>
+    <message>
+        <source>A2L identity or layout needs review</source>
+        <translation>A2L identity or layout needs review</translation>
+    </message>
+    <message>
+        <source>A2L import applied %1 definitions.</source>
+        <translation>A2L import applied %1 definitions.</translation>
+    </message>
+    <message>
+        <source>A2L import preview</source>
+        <translation>A2L import preview</translation>
+    </message>
+    <message>
+        <source>Accelerator pedal demand. This shows the driving request the ECU reads from the pedal input.</source>
+        <translation>Accelerator pedal demand. This shows the driving request the ECU reads from the pedal input.</translation>
+    </message>
+    <message>
+        <source>Active calibration map</source>
+        <translation>Active calibration map</translation>
+    </message>
+    <message>
+        <source>Add %1 definitions and update %2 matches. Existing names, notes and folders stay intact.</source>
+        <translation>Add %1 definitions and update %2 matches. Existing names, notes and folders stay intact.</translation>
+    </message>
+    <message>
+        <source>Add %1 definitions. Leave %2 matches unchanged.</source>
+        <translation>Add %1 definitions. Leave %2 matches unchanged.</translation>
+    </message>
+    <message>
+        <source>Add the controller hardware and software IDs in Project Properties.</source>
+        <translation>Add the controller hardware and software IDs in Project Properties.</translation>
+    </message>
+    <message>
+        <source>Algorithm: %1</source>
+        <translation>Algorithm: %1</translation>
+    </message>
+    <message>
+        <source>All selected definitions are already in the project.</source>
+        <translation>All selected definitions are already in the project.</translation>
+    </message>
+    <message>
+        <source>Append only · keep existing definitions</source>
+        <translation>Append only · keep existing definitions</translation>
+    </message>
+    <message>
+        <source>Apply definitions</source>
+        <translation>Apply definitions</translation>
+    </message>
+    <message>
+        <source>Available recovery copies</source>
+        <translation>Available recovery copies</translation>
+    </message>
+    <message>
+        <source>Browse and manage your saved projects.</source>
+        <translation>Browse and manage your saved projects.</translation>
+    </message>
+    <message>
+        <source>Browse for a Copy…</source>
+        <translation>Browse for a Copy…</translation>
+    </message>
+    <message>
+        <source>Byte order</source>
+        <translation>Byte order</translation>
+    </message>
+    <message>
+        <source>Calibration curve · %1 points</source>
+        <translation>Calibration curve · %1 points</translation>
+    </message>
+    <message>
+        <source>Calibration table · %1 columns × %2 rows</source>
+        <translation>Calibration table · %1 columns × %2 rows</translation>
+    </message>
+    <message>
+        <source>Calibration value block</source>
+        <translation>Calibration value block</translation>
+    </message>
+    <message>
+        <source>Candidate maps</source>
+        <translation>Candidate maps</translation>
+    </message>
+    <message>
+        <source>Cannot load ROM file:
+%1
+
+%2
+
+Choose another ROM file to continue.</source>
+        <translation>Cannot load ROM file:
+%1
+
+%2
+
+Choose another ROM file to continue.</translation>
+    </message>
+    <message>
+        <source>Cell width</source>
+        <translation>Cell width</translation>
+    </message>
+    <message>
+        <source>Changes cannot be checked without a baseline of the same size.</source>
+        <translation>Changes cannot be checked without a baseline of the same size.</translation>
+    </message>
+    <message>
+        <source>Changes versus baseline</source>
+        <translation>Changes versus baseline</translation>
+    </message>
+    <message>
+        <source>Checksum correction changed the ROM size.</source>
+        <translation>Checksum correction changed the ROM size.</translation>
+    </message>
+    <message>
+        <source>Choose a copy to open as a new unsaved project. Use Save As to keep the recovered changes in a separate file.</source>
+        <translation>Choose a copy to open as a new unsaved project. Use Save As to keep the recovered changes in a separate file.</translation>
+    </message>
+    <message>
+        <source>Choose a different file name to preserve the original project and its recovery copy.</source>
+        <translation>Choose a different file name to preserve the original project and its recovery copy.</translation>
+    </message>
+    <message>
+        <source>Choose a linked ROM or a saved version as the comparison source.</source>
+        <translation>Choose a linked ROM or a saved version as the comparison source.</translation>
+    </message>
+    <message>
+        <source>Choose a new delivery folder name</source>
+        <translation>Choose a new delivery folder name</translation>
+    </message>
+    <message>
+        <source>Choose a new file to keep the source ROM and project intact.</source>
+        <translation>Choose a new file to keep the source ROM and project intact.</translation>
+    </message>
+    <message>
+        <source>Choose a saved arrangement of panels and document tabs.</source>
+        <translation>Choose a saved arrangement of panels and document tabs.</translation>
+    </message>
+    <message>
+        <source>Choose the current working ROM or a saved version before selecting the output file.</source>
+        <translation>Choose the current working ROM or a saved version before selecting the output file.</translation>
+    </message>
+    <message>
+        <source>Choose when RX14 writes changes to the project. Cancel keeps the current mode.</source>
+        <translation>Choose when RX14 writes changes to the project. Cancel keeps the current mode.</translation>
+    </message>
+    <message>
+        <source>Choose whether to look for candidate maps when opening a ROM.</source>
+        <translation>Choose whether to look for candidate maps when opening a ROM.</translation>
+    </message>
+    <message>
+        <source>Click a map to locate it. Double-click to open.</source>
+        <translation>Click a map to locate it. Double-click to open.</translation>
+    </message>
+    <message>
+        <source>Confirm the controller, rollback file and reviewed evidence to continue.</source>
+        <translation>Confirm the controller, rollback file and reviewed evidence to continue.</translation>
+    </message>
+    <message>
+        <source>Continue working on a saved RX14 project.</source>
+        <translation>Continue working on a saved RX14 project.</translation>
+    </message>
+    <message>
+        <source>Copy time</source>
+        <translation>Copy time</translation>
+    </message>
+    <message>
+        <source>Copy type</source>
+        <translation>Copy type</translation>
+    </message>
+    <message>
+        <source>Correct and verify the copy to unlock delivery.</source>
+        <translation>Correct and verify the copy to unlock delivery.</translation>
+    </message>
+    <message>
+        <source>Correct and verify the export copy</source>
+        <translation>Correct and verify the export copy</translation>
+    </message>
+    <message>
+        <source>Correction failed: %1</source>
+        <translation>Correction failed: %1</translation>
+    </message>
+    <message>
+        <source>Correction returned a different file size. The existing export copy is still selected.</source>
+        <translation>Correction returned a different file size. The existing export copy is still selected.</translation>
+    </message>
+    <message>
+        <source>Could not apply the corrected checksum to the project.</source>
+        <translation>Could not apply the corrected checksum to the project.</translation>
+    </message>
+    <message>
+        <source>Could not create the delivery folder. %1</source>
+        <translation>Could not create the delivery folder. %1</translation>
+    </message>
+    <message>
+        <source>Could not open %1.
+%2</source>
+        <translation>Could not open %1.
+%2</translation>
+    </message>
+    <message>
+        <source>Could not read the recovery copy.
+%1</source>
+        <translation>Could not read the recovery copy.
+%1</translation>
+    </message>
+    <message>
+        <source>Could not save %1.
+%2</source>
+        <translation>Could not save %1.
+%2</translation>
+    </message>
+    <message>
+        <source>Could not write %1.
+%2</source>
+        <translation>Could not write %1.
+%2</translation>
+    </message>
+    <message>
+        <source>Current mode: %1. Open to choose when edits are saved.</source>
+        <translation>Current mode: %1. Open to choose when edits are saved.</translation>
+    </message>
+    <message>
+        <source>Definition starts at ROM offset %1</source>
+        <translation>Definition starts at ROM offset %1</translation>
+    </message>
+    <message>
+        <source>Delivery files saved to %1</source>
+        <translation>Delivery files saved to %1</translation>
+    </message>
+    <message>
+        <source>Delivery folder (*.rx14-delivery)</source>
+        <translation>Delivery folder (*.rx14-delivery)</translation>
+    </message>
+    <message>
+        <source>Delivery requires a passing checksum. You can still save a ROM copy.</source>
+        <translation>Delivery requires a passing checksum. You can still save a ROM copy.</translation>
+    </message>
+    <message>
+        <source>Delivery requires a rollback baseline of the same size.</source>
+        <translation>Delivery requires a rollback baseline of the same size.</translation>
+    </message>
+    <message>
+        <source>Diagnostic threshold. The diagnostic logic compares a reading with this limit. The source definition identifies the reading.</source>
+        <translation>Diagnostic threshold. The diagnostic logic compares a reading with this limit. The source definition identifies the reading.</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>Display</translation>
+    </message>
+    <message>
+        <source>Drop a ROM or click to start importing</source>
+        <translation>Drop a ROM or click to start importing</translation>
+    </message>
+    <message>
+        <source>ECU Calibration</source>
+        <translation>ECU Calibration</translation>
+    </message>
+    <message>
+        <source>ECU Training</source>
+        <translation>ECU Training</translation>
+    </message>
+    <message>
+        <source>ECU is the vehicle’s electronic control unit. A ROM is the program and calibration data read from it.</source>
+        <translation>ECU is the vehicle’s electronic control unit. A ROM is the program and calibration data read from it.</translation>
+    </message>
+    <message>
+        <source>Enter a byte address. Use 0x before a hexadecimal value.</source>
+        <translation>Enter a byte address. Use 0x before a hexadecimal value.</translation>
+    </message>
+    <message>
+        <source>Enter the target calibration ID to continue.</source>
+        <translation>Enter the target calibration ID to continue.</translation>
+    </message>
+    <message>
+        <source>Enter the value for the chosen operation.</source>
+        <translation>Enter the value for the chosen operation.</translation>
+    </message>
+    <message>
+        <source>Exhaust gas recirculation reference. This describes how much exhaust is routed back to the engine intake.</source>
+        <translation>Exhaust gas recirculation reference. This describes how much exhaust is routed back to the engine intake.</translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation>Export</translation>
+    </message>
+    <message>
+        <source>Export the current ROM as a binary file outside the project.</source>
+        <translation>Export the current ROM as a binary file outside the project.</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation>File</translation>
+    </message>
+    <message>
+        <source>File fingerprints</source>
+        <translation>File fingerprints</translation>
+    </message>
+    <message>
+        <source>File offset %1</source>
+        <translation>File offset %1</translation>
+    </message>
+    <message>
+        <source>Find a Command</source>
+        <translation>Find a Command</translation>
+    </message>
+    <message>
+        <source>Find a Map by Goal</source>
+        <translation>Find a Map by Goal</translation>
+    </message>
+    <message>
+        <source>Finish the current cell edit before changing the preview.</source>
+        <translation>Finish the current cell edit before changing the preview.</translation>
+    </message>
+    <message>
+        <source>First data cell starts at ROM offset %1</source>
+        <translation>First data cell starts at ROM offset %1</translation>
+    </message>
+    <message>
+        <source>First outside range: 0x%1–0x%2</source>
+        <translation>First outside range: 0x%1–0x%2</translation>
+    </message>
+    <message>
+        <source>Fuel rail pressure target. This is the pressure the common-rail fuel system aims to reach.</source>
+        <translation>Fuel rail pressure target. This is the pressure the common-rail fuel system aims to reach.</translation>
+    </message>
+    <message>
+        <source>Give the current arrangement of panels and document tabs a name.</source>
+        <translation>Give the current arrangement of panels and document tabs a name.</translation>
+    </message>
+    <message>
+        <source>Guide for the Current File</source>
+        <translation>Guide for the Current File</translation>
+    </message>
+    <message>
+        <source>History</source>
+        <translation>History</translation>
+    </message>
+    <message>
+        <source>I reviewed the address mapping and want to remove the existing definitions.</source>
+        <translation>I reviewed the address mapping and want to remove the existing definitions.</translation>
+    </message>
+    <message>
+        <source>I reviewed the file differences and the available log evidence.</source>
+        <translation>I reviewed the file differences and the available log evidence.</translation>
+    </message>
+    <message>
+        <source>I verified that this A2L matches the current ROM.</source>
+        <translation>I verified that this A2L matches the current ROM.</translation>
+    </message>
+    <message>
+        <source>I verified the target hardware, software and calibration ID, and identified the rollback file.</source>
+        <translation>I verified the target hardware, software and calibration ID, and identified the rollback file.</translation>
+    </message>
+    <message>
+        <source>Idle speed target. This is the speed the ECU aims to maintain when the engine is idling.</source>
+        <translation>Idle speed target. This is the speed the ECU aims to maintain when the engine is idling.</translation>
+    </message>
+    <message>
+        <source>Ignition timing example. This shows when the spark plug fires in the engine cycle.</source>
+        <translation>Ignition timing example. This shows when the spark plug fires in the engine cycle.</translation>
+    </message>
+    <message>
+        <source>Import</source>
+        <translation>Import</translation>
+    </message>
+    <message>
+        <source>Import A2L</source>
+        <translation>Import A2L</translation>
+    </message>
+    <message>
+        <source>Import ROM…</source>
+        <translation>Import ROM…</translation>
+    </message>
+    <message>
+        <source>Injection duration example. This demo shows how long a fuel injection lasts.</source>
+        <translation>Injection duration example. This demo shows how long a fuel injection lasts.</translation>
+    </message>
+    <message>
+        <source>Inspect ROM files, review calibration maps, and compare versions.</source>
+        <translation>Inspect ROM files, review calibration maps, and compare versions.</translation>
+    </message>
+    <message>
+        <source>Keep Open Without Saving</source>
+        <translation>Keep Open Without Saving</translation>
+    </message>
+    <message>
+        <source>Last modified</source>
+        <translation>Last modified</translation>
+    </message>
+    <message>
+        <source>Learn ECU calibration and rehearse flashing with a sample.</source>
+        <translation>Learn ECU calibration and rehearse flashing with a sample.</translation>
+    </message>
+    <message>
+        <source>Log evidence for this version</source>
+        <translation>Log evidence for this version</translation>
+    </message>
+    <message>
+        <source>Map values differ from the original ROM.</source>
+        <translation>Map values differ from the original ROM.</translation>
+    </message>
+    <message>
+        <source>Merge · update matching name and address</source>
+        <translation>Merge · update matching name and address</translation>
+    </message>
+    <message>
+        <source>Mismatch</source>
+        <translation>Mismatch</translation>
+    </message>
+    <message>
+        <source>Mismatch — checksum did not pass.</source>
+        <translation>Mismatch — checksum did not pass.</translation>
+    </message>
+    <message>
+        <source>More toolbar actions</source>
+        <translation>More toolbar actions</translation>
+    </message>
+    <message>
+        <source>Nitrogen oxides model. This is a fictional example of values used by an emissions model.</source>
+        <translation>Nitrogen oxides model. This is a fictional example of values used by an emissions model.</translation>
+    </message>
+    <message>
+        <source>No comparable rollback baseline.</source>
+        <translation>No comparable rollback baseline.</translation>
+    </message>
+    <message>
+        <source>No confirmed Chinese explanation is available for this parameter. Refer to the source definition.</source>
+        <translation>No confirmed Chinese explanation is available for this parameter. Refer to the source definition.</translation>
+    </message>
+    <message>
+        <source>No description is available for this parameter.</source>
+        <translation>No description is available for this parameter.</translation>
+    </message>
+    <message>
+        <source>No log evidence is linked to these exact ROM bytes.</source>
+        <translation>No log evidence is linked to these exact ROM bytes.</translation>
+    </message>
+    <message>
+        <source>No recovery copies are listed. Browse for a copy saved elsewhere.</source>
+        <translation>No recovery copies are listed. Browse for a copy saved elsewhere.</translation>
+    </message>
+    <message>
+        <source>Not verified — no checksum algorithm identified.</source>
+        <translation>Not verified — no checksum algorithm identified.</translation>
+    </message>
+    <message>
+        <source>Not verified — this checksum is unsupported on this platform.</source>
+        <translation>Not verified — this checksum is unsupported on this platform.</translation>
+    </message>
+    <message>
+        <source>Number of columns × rows in the proposed table.</source>
+        <translation>Number of columns × rows in the proposed table.</translation>
+    </message>
+    <message>
+        <source>Number sign</source>
+        <translation>Number sign</translation>
+    </message>
+    <message>
+        <source>Only map names and descriptions in this group are translated.</source>
+        <translation>Only map names and descriptions in this group are translated.</translation>
+    </message>
+    <message>
+        <source>Open Recovery Copy…</source>
+        <translation>Open Recovery Copy…</translation>
+    </message>
+    <message>
+        <source>Open Sample Exercise</source>
+        <translation>Open Sample Exercise</translation>
+    </message>
+    <message>
+        <source>Open a project that has already been saved as an .rx14proj file.</source>
+        <translation>Open a project that has already been saved as an .rx14proj file.</translation>
+    </message>
+    <message>
+        <source>Open a project with ROM data first. The report compares the current ROM to a baseline.</source>
+        <translation>Open a project with ROM data first. The report compares the current ROM to a baseline.</translation>
+    </message>
+    <message>
+        <source>Open an existing RX14 project, import a ROM into a new project, or start an offline exercise with sample data.</source>
+        <translation>Open an existing RX14 project, import a ROM into a new project, or start an offline exercise with sample data.</translation>
+    </message>
+    <message>
+        <source>Open as Separate Project</source>
+        <translation>Open as Separate Project</translation>
+    </message>
+    <message>
+        <source>Open calibration map</source>
+        <translation>Open calibration map</translation>
+    </message>
+    <message>
+        <source>Original ROM snapshot embedded in this project</source>
+        <translation>Original ROM snapshot embedded in this project</translation>
+    </message>
+    <message>
+        <source>Original description</source>
+        <translation>Original description</translation>
+    </message>
+    <message>
+        <source>Original project: %1</source>
+        <translation>Original project: %1</translation>
+    </message>
+    <message>
+        <source>Output</source>
+        <translation>Output</translation>
+    </message>
+    <message>
+        <source>Parameter unit is not defined.</source>
+        <translation>Parameter unit is not defined.</translation>
+    </message>
+    <message>
+        <source>Parameter unit: %1</source>
+        <translation>Parameter unit: %1</translation>
+    </message>
+    <message>
+        <source>Passed</source>
+        <translation>Passed</translation>
+    </message>
+    <message>
+        <source>Percentages are shown in the Differences panel. The ROM table displays hexadecimal bytes.</source>
+        <translation>Percentages are shown in the Differences panel. The ROM table displays hexadecimal bytes.</translation>
+    </message>
+    <message>
+        <source>Preview A2L import</source>
+        <translation>Preview A2L import</translation>
+    </message>
+    <message>
+        <source>Previously saved version</source>
+        <translation>Previously saved version</translation>
+    </message>
+    <message>
+        <source>Project Manager</source>
+        <translation>Project Manager</translation>
+    </message>
+    <message>
+        <source>Project note</source>
+        <translation>Project note</translation>
+    </message>
+    <message>
+        <source>Quick Actions</source>
+        <translation>Quick Actions</translation>
+    </message>
+    <message>
+        <source>ROM export review</source>
+        <translation>ROM export review</translation>
+    </message>
+    <message>
+        <source>ROM is the program and calibration data read from the ECU.</source>
+        <translation>ROM is the program and calibration data read from the ECU.</translation>
+    </message>
+    <message>
+        <source>Ready to save the BIN and its matching report.</source>
+        <translation>Ready to save the BIN and its matching report.</translation>
+    </message>
+    <message>
+        <source>Recalculate and write checksum for:
+
+ECU: %1
+Algorithm: %2
+
+This changes the working ROM and can be undone. With autosave on, RX14 will also save the project.</source>
+        <translation>Recalculate and write checksum for:
+
+ECU: %1
+Algorithm: %2
+
+This changes the working ROM and can be undone. With autosave on, RX14 will also save the project.</translation>
+    </message>
+    <message>
+        <source>Recovery Copies</source>
+        <translation>Recovery Copies</translation>
+    </message>
+    <message>
+        <source>Recovery copy opened. Save it as a separate project to keep the recovered changes.</source>
+        <translation>Recovery copy opened. Save it as a separate project to keep the recovered changes.</translation>
+    </message>
+    <message>
+        <source>Recovery file: %1</source>
+        <translation>Recovery file: %1</translation>
+    </message>
+    <message>
+        <source>Recovery projects (*.rx14proj *.autosave *.tmp);;All Files (*)</source>
+        <translation>Recovery projects (*.rx14proj *.autosave *.tmp);;All Files (*)</translation>
+    </message>
+    <message>
+        <source>Replace %1 existing definitions with %2 selected definitions.</source>
+        <translation>Replace %1 existing definitions with %2 selected definitions.</translation>
+    </message>
+    <message>
+        <source>Replace · remove the project's current definitions</source>
+        <translation>Replace · remove the project's current definitions</translation>
+    </message>
+    <message>
+        <source>Retry</source>
+        <translation>Retry</translation>
+    </message>
+    <message>
+        <source>Review the definitions before applying them. Import changes project metadata and preserves the ROM bytes.</source>
+        <translation>Review the definitions before applying them. Import changes project metadata and preserves the ROM bytes.</translation>
+    </message>
+    <message>
+        <source>Review the identifiers found in the selected ROM.</source>
+        <translation>Review the identifiers found in the selected ROM.</translation>
+    </message>
+    <message>
+        <source>Right-click a column heading to show or hide ID, type, size, or address.</source>
+        <translation>Right-click a column heading to show or hide ID, type, size, or address.</translation>
+    </message>
+    <message>
+        <source>Rollback baseline</source>
+        <translation>Rollback baseline</translation>
+    </message>
+    <message>
+        <source>Sampled layout evidence</source>
+        <translation>Sampled layout evidence</translation>
+    </message>
+    <message>
+        <source>Save ROM copy…</source>
+        <translation>Save ROM copy…</translation>
+    </message>
+    <message>
+        <source>Save Recovered Project</source>
+        <translation>Save Recovered Project</translation>
+    </message>
+    <message>
+        <source>Save a ROM copy for later review or prepare a delivery folder with the exact BIN and its report.</source>
+        <translation>Save a ROM copy for later review or prepare a delivery folder with the exact BIN and its report.</translation>
+    </message>
+    <message>
+        <source>Save delivery folder…</source>
+        <translation>Save delivery folder…</translation>
+    </message>
+    <message>
+        <source>Save failed</source>
+        <translation>Save failed</translation>
+    </message>
+    <message>
+        <source>Search for a menu command or tool by name.</source>
+        <translation>Search for a menu command or tool by name.</translation>
+    </message>
+    <message>
+        <source>Select an operation for the chosen calibration maps.</source>
+        <translation>Select an operation for the chosen calibration maps.</translation>
+    </message>
+    <message>
+        <source>Show percentages in the Differences panel</source>
+        <translation>Show percentages in the Differences panel</translation>
+    </message>
+    <message>
+        <source>Single calibration value</source>
+        <translation>Single calibration value</translation>
+    </message>
+    <message>
+        <source>Smoke limit. This table limits fueling to reduce excessive black smoke.</source>
+        <translation>Smoke limit. This table limits fueling to reduce excessive black smoke.</translation>
+    </message>
+    <message>
+        <source>Start a project from a ROM file read from the ECU.</source>
+        <translation>Start a project from a ROM file read from the ECU.</translation>
+    </message>
+    <message>
+        <source>Start with a ROM file, then name the RX14 project.</source>
+        <translation>Start with a ROM file, then name the RX14 project.</translation>
+    </message>
+    <message>
+        <source>Target boost pressure. The ECU uses engine speed and load to look up the boost pressure it is aiming for. The table shows a target, which can differ from measured pressure.</source>
+        <translation>Target boost pressure. The ECU uses engine speed and load to look up the boost pressure it is aiming for. The table shows a target, which can differ from measured pressure.</translation>
+    </message>
+    <message>
+        <source>Target calibration ID</source>
+        <translation>Target calibration ID</translation>
+    </message>
+    <message>
+        <source>Target calibration ID from the supported flashing tool</source>
+        <translation>Target calibration ID from the supported flashing tool</translation>
+    </message>
+    <message>
+        <source>Target lambda. This is the desired air-to-fuel ratio relative to the theoretical ratio. A value of 1 is the theoretical ratio.</source>
+        <translation>Target lambda. This is the desired air-to-fuel ratio relative to the theoretical ratio. A value of 1 is the theoretical ratio.</translation>
+    </message>
+    <message>
+        <source>Target language:</source>
+        <translation>Target language:</translation>
+    </message>
+    <message>
+        <source>Temperature protection. These values are used by temperature protection logic.</source>
+        <translation>Temperature protection. These values are used by temperature protection logic.</translation>
+    </message>
+    <message>
+        <source>The A2L hardware/software identifier was not found in this ROM. Verify it with the original file before proceeding.</source>
+        <translation>The A2L hardware/software identifier was not found in this ROM. Verify it with the original file before proceeding.</translation>
+    </message>
+    <message>
+        <source>The corrected copy did not pass verification: %1</source>
+        <translation>The corrected copy did not pass verification: %1</translation>
+    </message>
+    <message>
+        <source>The delivery destination already exists. Choose a new name.</source>
+        <translation>The delivery destination already exists. Choose a new name.</translation>
+    </message>
+    <message>
+        <source>The imported project is in memory. Retry, choose another location, or keep it open and save it later.</source>
+        <translation>The imported project is in memory. Retry, choose another location, or keep it open and save it later.</translation>
+    </message>
+    <message>
+        <source>The label identifies this imported ROM in the version list.</source>
+        <translation>The label identifies this imported ROM in the version list.</translation>
+    </message>
+    <message>
+        <source>The project was saved, but its previous version could not be copied to recovery.</source>
+        <translation>The project was saved, but its previous version could not be copied to recovery.</translation>
+    </message>
+    <message>
+        <source>The project was saved, but its tuning branches could not be copied to the new folder.</source>
+        <translation>The project was saved, but its tuning branches could not be copied to the new folder.</translation>
+    </message>
+    <message>
+        <source>The sampled layout checks were weak. Verify the ECU version and a known map before proceeding.</source>
+        <translation>The sampled layout checks were weak. Verify the ECU version and a known map before proceeding.</translation>
+    </message>
+    <message>
+        <source>The score reflects how strongly the byte pattern resembles a calibration map.</source>
+        <translation>The score reflects how strongly the byte pattern resembles a calibration map.</translation>
+    </message>
+    <message>
+        <source>There was not enough identity or layout evidence to verify this definition.</source>
+        <translation>There was not enough identity or layout evidence to verify this definition.</translation>
+    </message>
+    <message>
+        <source>These locations were inferred from the ROM. Check the address and dimensions before adding them.</source>
+        <translation>These locations were inferred from the ROM. Check the address and dimensions before adding them.</translation>
+    </message>
+    <message>
+        <source>This calibration map has changed. Search again to open it.</source>
+        <translation>This calibration map has changed. Search again to open it.</translation>
+    </message>
+    <message>
+        <source>This file does not contain any usable A2L characteristics.</source>
+        <translation>This file does not contain any usable A2L characteristics.</translation>
+    </message>
+    <message>
+        <source>This version contains no ROM data.</source>
+        <translation>This version contains no ROM data.</translation>
+    </message>
+    <message>
+        <source>Torque limit. This shows the maximum requested torque allowed for the listed conditions.</source>
+        <translation>Torque limit. This shows the maximum requested torque allowed for the listed conditions.</translation>
+    </message>
+    <message>
+        <source>Turbo wastegate request. This is a request for the valve that lets exhaust bypass the turbine.</source>
+        <translation>Turbo wastegate request. This is a request for the valve that lets exhaust bypass the turbine.</translation>
+    </message>
+    <message>
+        <source>Unsaved changes</source>
+        <translation>Unsaved changes</translation>
+    </message>
+    <message>
+        <source>Unsaved recovery copies are available in Project → Open Recovery Copy.</source>
+        <translation>Unsaved recovery copies are available in Project → Open Recovery Copy.</translation>
+    </message>
+    <message>
+        <source>Unverified</source>
+        <translation>Unverified</translation>
+    </message>
+    <message>
+        <source>Use the identifier shown by the compatible reader/writer.</source>
+        <translation>Use the identifier shown by the compatible reader/writer.</translation>
+    </message>
+    <message>
+        <source>Vehicle / ECU</source>
+        <translation>Vehicle / ECU</translation>
+    </message>
+    <message>
+        <source>Verification error</source>
+        <translation>Verification error</translation>
+    </message>
+    <message>
+        <source>Verification failed — the checksum could not be read.</source>
+        <translation>Verification failed — the checksum could not be read.</translation>
+    </message>
+    <message>
+        <source>Verified — checksum passed.</source>
+        <translation>Verified — checksum passed.</translation>
+    </message>
+    <message>
+        <source>Version and controller</source>
+        <translation>Version and controller</translation>
+    </message>
+    <message>
+        <source>Version: %1
+Hardware: %2
+Software: %3</source>
+        <translation>Version: %1
+Hardware: %2
+Software: %3</translation>
+    </message>
+    <message>
+        <source>Views</source>
+        <translation>Views</translation>
+    </message>
 </context>
 <context>
     <name>Map3DSimWidget</name>
@@ -8124,6 +9882,90 @@ ECU: %1
         <location filename="../src/map3dsimwidget.cpp" line="440"/>
         <source>Open a 2D MAP to view 3D simulation</source>
         <translation>Open a 2D MAP to view 3D simulation</translation>
+    </message>
+    <message>
+        <source>3D simulation unavailable</source>
+        <translation>3D simulation unavailable</translation>
+    </message>
+    <message>
+        <source>Axis parameter: %1</source>
+        <translation>Axis parameter: %1</translation>
+    </message>
+    <message>
+        <source>Axis unit: %1</source>
+        <translation>Axis unit: %1</translation>
+    </message>
+    <message>
+        <source>Back to table</source>
+        <translation>Back to table</translation>
+    </message>
+    <message>
+        <source>LOAD</source>
+        <translation>LOAD</translation>
+    </message>
+    <message>
+        <source>LOAD means engine load. Its scale and unit come from the map definition.</source>
+        <translation>LOAD means engine load. Its scale and unit come from the map definition.</translation>
+    </message>
+    <message>
+        <source>Open a table with at least two rows and two columns to view the 3D simulation.</source>
+        <translation>Open a table with at least two rows and two columns to view the 3D simulation.</translation>
+    </message>
+    <message>
+        <source>RPM means engine revolutions per minute.</source>
+        <translation>RPM means engine revolutions per minute.</translation>
+    </message>
+    <message>
+        <source>RPM speed</source>
+        <translation>RPM speed</translation>
+    </message>
+    <message>
+        <source>Row %1, col %2 · ROM offset %3 · Raw %4  |  Converted Z %5%6 · X %7 / Y %8</source>
+        <translation>Row %1, col %2 · ROM offset %3 · Raw %4  |  Converted Z %5%6 · X %7 / Y %8</translation>
+    </message>
+    <message>
+        <source>Row %1, column %2 cannot be converted to a finite value. Check the cell type and conversion in the table.</source>
+        <translation>Row %1, column %2 cannot be converted to a finite value. Check the cell type and conversion in the table.</translation>
+    </message>
+    <message>
+        <source>Row %1, column %2 points beyond the ROM data. Check the map address and cell width in the table.</source>
+        <translation>Row %1, column %2 points beyond the ROM data. Check the map address and cell width in the table.</translation>
+    </message>
+    <message>
+        <source>Rows and columns are numbered from zero. The hex address is the position of this cell’s first byte in the ROM file. $ marks hexadecimal. Raw shows the stored bits as an unsigned number, including for floating-point cells. The converted value applies the map’s sign and conversion rules and shows the unit when defined. The readout shows the nearest stored cell. The surface between cells is drawn by interpolation.</source>
+        <translation>Rows and columns are numbered from zero. The hex address is the position of this cell’s first byte in the ROM file. $ marks hexadecimal. Raw shows the stored bits as an unsigned number, including for floating-point cells. The converted value applies the map’s sign and conversion rules and shows the unit when defined. The readout shows the nearest stored cell. The surface between cells is drawn by interpolation.</translation>
+    </message>
+    <message>
+        <source>Rows and columns start at 0. $ marks the cell’s first-byte offset in ROM. Raw is the unsigned stored value. Z applies map conversion and shows defined units.</source>
+        <translation>Rows and columns start at 0. $ marks the cell’s first-byte offset in ROM. Raw is the unsigned stored value. Z applies map conversion and shows defined units.</translation>
+    </message>
+    <message>
+        <source>The converted values span too large a range for the 3D surface. Inspect the values and conversion in the table.</source>
+        <translation>The converted values span too large a range for the 3D surface. Inspect the values and conversion in the table.</translation>
+    </message>
+    <message>
+        <source>The table has %1 columns and %2 rows. 3D simulation needs at least 2 columns and 2 rows.</source>
+        <translation>The table has %1 columns and %2 rows. 3D simulation needs at least 2 columns and 2 rows.</translation>
+    </message>
+    <message>
+        <source>The table has %1 columns and %2 rows. 3D simulation supports up to %3 rows and %3 columns.</source>
+        <translation>The table has %1 columns and %2 rows. 3D simulation supports up to %3 rows and %3 columns.</translation>
+    </message>
+    <message>
+        <source>X selects the column. The readout uses a column number if a breakpoint is unavailable.</source>
+        <translation>X selects the column. The readout uses a column number if a breakpoint is unavailable.</translation>
+    </message>
+    <message>
+        <source>X-axis preview position</source>
+        <translation>X-axis preview position</translation>
+    </message>
+    <message>
+        <source>Y selects the row. The readout uses a row number if a breakpoint is unavailable.</source>
+        <translation>Y selects the row. The readout uses a row number if a breakpoint is unavailable.</translation>
+    </message>
+    <message>
+        <source>Y-axis preview position</source>
+        <translation>Y-axis preview position</translation>
     </message>
 </context>
 <context>
@@ -8192,6 +10034,22 @@ ECU: %1
         <location filename="../src/map3dwidget.cpp" line="295"/>
         <source>Wireframe</source>
         <translation>Wireframe</translation>
+    </message>
+    <message>
+        <source>Drag to rotate the surface. Scroll to zoom.</source>
+        <translation>Drag to rotate the surface. Scroll to zoom.</translation>
+    </message>
+    <message>
+        <source>Select a calibration map to view it in 3D.</source>
+        <translation>Select a calibration map to view it in 3D.</translation>
+    </message>
+    <message>
+        <source>Select a map with at least two rows and two columns for the 3D view.</source>
+        <translation>Select a map with at least two rows and two columns for the 3D view.</translation>
+    </message>
+    <message>
+        <source>The map contains cells that cannot be shown in 3D.</source>
+        <translation>The map contains cells that cannot be shown in 3D.</translation>
     </message>
 </context>
 <context>
@@ -8655,6 +10513,274 @@ column is filled linearly between its ends. Select at least 3 cells.</translatio
         <source>%1 cells selected  ·  Enter or type to set all to the same value  ·  Use Δ bar for +% or add  ·  Ctrl+Z undo</source>
         <translation type="unfinished">%1 cells selected  ·  Enter or type to set all to the same value  ·  Use Δ bar for +% or add  ·  Ctrl+Z undo</translation>
     </message>
+    <message>
+        <source>%1 (engine load)</source>
+        <translation>%1 (engine load)</translation>
+    </message>
+    <message>
+        <source>%1 (engine speed, rev/min)</source>
+        <translation>%1 (engine speed, rev/min)</translation>
+    </message>
+    <message>
+        <source>%1 cells will change. Row and column numbers start at 0. Values in parentheses are stored bytes shown in hex.</source>
+        <translation>%1 cells will change. Row and column numbers start at 0. Values in parentheses are stored bytes shown in hex.</translation>
+    </message>
+    <message>
+        <source>%1 changed cells were adjusted to the closest allowed value.</source>
+        <translation>%1 changed cells were adjusted to the closest allowed value.</translation>
+    </message>
+    <message>
+        <source>%1 values could not be applied and will be skipped.</source>
+        <translation>%1 values could not be applied and will be skipped.</translation>
+    </message>
+    <message>
+        <source>%1 · Converted values. Drag to rotate and scroll to zoom.</source>
+        <translation>%1 · Converted values. Drag to rotate and scroll to zoom.</translation>
+    </message>
+    <message>
+        <source>%1 · Use X/Y to inspect a cell. Hover over the axis labels for help.</source>
+        <translation>%1 · Use X/Y to inspect a cell. Hover over the axis labels for help.</translation>
+    </message>
+    <message>
+        <source>%1 × %2 · ROM offset %3</source>
+        <translation>%1 × %2 · ROM offset %3</translation>
+    </message>
+    <message>
+        <source>3D Sim</source>
+        <translation>3D Sim</translation>
+    </message>
+    <message>
+        <source>3D surface</source>
+        <translation>3D surface</translation>
+    </message>
+    <message>
+        <source>64-bit</source>
+        <translation>64-bit</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Auto-save off&lt;/b&gt; · Press %1 to save manually</source>
+        <translation>&lt;b&gt;Auto-save off&lt;/b&gt; · Press %1 to save manually</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Auto-save on&lt;/b&gt; · Writes the project file about %1 s after edits</source>
+        <translation>&lt;b&gt;Auto-save on&lt;/b&gt; · Writes the project file about %1 s after edits</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Auto-save on&lt;/b&gt; · Writes the project file when switching to another app</source>
+        <translation>&lt;b&gt;Auto-save on&lt;/b&gt; · Writes the project file when switching to another app</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Auto-save on&lt;/b&gt; · Writes the project file when switching workspace tabs or panels</source>
+        <translation>&lt;b&gt;Auto-save on&lt;/b&gt; · Writes the project file when switching workspace tabs or panels</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Auto-save unavailable&lt;/b&gt; · No project attached</source>
+        <translation>&lt;b&gt;Auto-save unavailable&lt;/b&gt; · No project attached</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Auto-save unavailable&lt;/b&gt; · This editor is not attached to a project.</source>
+        <translation>&lt;b&gt;Auto-save unavailable&lt;/b&gt; · This editor is not attached to a project.</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Edits project values after confirmation&lt;/b&gt; · Use %, +, or = to preview a change. = treats blank as 0. Interpolation previews the cells between the selection’s endpoints or corners.</source>
+        <translation>&lt;b&gt;Edits project values after confirmation&lt;/b&gt; · Use %, +, or = to preview a change. = treats blank as 0. Interpolation previews the cells between the selection’s endpoints or corners.</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Preview before applying&lt;/b&gt; · %+ changes by a percentage, + adds a number, and = sets a value (blank = uses 0). Interpolation fills between endpoints or corners.</source>
+        <translation>&lt;b&gt;Preview before applying&lt;/b&gt; · %+ changes by a percentage, + adds a number, and = sets a value (blank = uses 0). Interpolation fills between endpoints or corners.</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Viewing only&lt;/b&gt; · Bit width sets bytes per cell (8 bits = 1 byte).</source>
+        <translation>&lt;b&gt;Viewing only&lt;/b&gt; · Bit width sets bytes per cell (8 bits = 1 byte).</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Viewing only&lt;/b&gt; · Bit width sets bytes per cell. Big endian is high byte first, little endian low byte first. Blue shows lower values and gold shows higher values on the heatmap.</source>
+        <translation>&lt;b&gt;Viewing only&lt;/b&gt; · Bit width sets bytes per cell. Big endian is high byte first, little endian low byte first. Blue shows lower values and gold shows higher values on the heatmap.</translation>
+    </message>
+    <message>
+        <source>Add a number</source>
+        <translation>Add a number</translation>
+    </message>
+    <message>
+        <source>Adjust by percentage</source>
+        <translation>Adjust by percentage</translation>
+    </message>
+    <message>
+        <source>After</source>
+        <translation>After</translation>
+    </message>
+    <message>
+        <source>Apply changes</source>
+        <translation>Apply changes</translation>
+    </message>
+    <message>
+        <source>Before</source>
+        <translation>Before</translation>
+    </message>
+    <message>
+        <source>Bit width chooses how many bytes make up each cell. 8 bits uses 1 byte, 16 uses 2, 32 uses 4, and 64 uses 8. Changing it does not write data. Check the width before editing because it also affects later writes.</source>
+        <translation>Bit width chooses how many bytes make up each cell. 8 bits uses 1 byte, 16 uses 2, 32 uses 4, and 64 uses 8. Changing it does not write data. Check the width before editing because it also affects later writes.</translation>
+    </message>
+    <message>
+        <source>Byte order chooses how bytes are combined. For example, bytes 01 02 read as 258 in big endian and 513 in little endian. Switching order does not write data. Check it before editing. Some imported maps specify their own byte order.</source>
+        <translation>Byte order chooses how bytes are combined. For example, bytes 01 02 read as 258 in big endian and 513 in little endian. Switching order does not write data. Check it before editing. Some imported maps specify their own byte order.</translation>
+    </message>
+    <message>
+        <source>Correct map address</source>
+        <translation>Correct map address</translation>
+    </message>
+    <message>
+        <source>Display:</source>
+        <translation>Display:</translation>
+    </message>
+    <message>
+        <source>Edits selected values</source>
+        <translation>Edits selected values</translation>
+    </message>
+    <message>
+        <source>Enter a number in Δ to preview this edit.</source>
+        <translation>Enter a number in Δ to preview this edit.</translation>
+    </message>
+    <message>
+        <source>Hexadecimal address:</source>
+        <translation>Hexadecimal address:</translation>
+    </message>
+    <message>
+        <source>If the project does not have a file yet, choose a location when RX14 asks where to save it.</source>
+        <translation>If the project does not have a file yet, choose a location when RX14 asks where to save it.</translation>
+    </message>
+    <message>
+        <source>Interpolation needs the map's original column count. Restore %1 display columns and select the area again.</source>
+        <translation>Interpolation needs the map's original column count. Restore %1 display columns and select the area again.</translation>
+    </message>
+    <message>
+        <source>Interpolation needs valid values at the endpoints or corners.</source>
+        <translation>Interpolation needs valid values at the endpoints or corners.</translation>
+    </message>
+    <message>
+        <source>Map name:</source>
+        <translation>Map name:</translation>
+    </message>
+    <message>
+        <source>No cell values would change.</source>
+        <translation>No cell values would change.</translation>
+    </message>
+    <message>
+        <source>No usable values in this selection.</source>
+        <translation>No usable values in this selection.</translation>
+    </message>
+    <message>
+        <source>Original</source>
+        <translation>Original</translation>
+    </message>
+    <message>
+        <source>Original ROM</source>
+        <translation>Original ROM</translation>
+    </message>
+    <message>
+        <source>Parameter help</source>
+        <translation>Parameter help</translation>
+    </message>
+    <message>
+        <source>Preview interpolation</source>
+        <translation>Preview interpolation</translation>
+    </message>
+    <message>
+        <source>Preview pasted values</source>
+        <translation>Preview pasted values</translation>
+    </message>
+    <message>
+        <source>Preview selected cell changes</source>
+        <translation>Preview selected cell changes</translation>
+    </message>
+    <message>
+        <source>Previews adding the number in Δ to the selected cells. Use a negative number to subtract.</source>
+        <translation>Previews adding the number in Δ to the selected cells. Use a negative number to subtract.</translation>
+    </message>
+    <message>
+        <source>Previews adjusting the selected cells by the percentage in Δ. Use a negative number to reduce them.</source>
+        <translation>Previews adjusting the selected cells by the percentage in Δ. Use a negative number to reduce them.</translation>
+    </message>
+    <message>
+        <source>Previews setting the selected cells to the number in Δ. An empty box is treated as 0.</source>
+        <translation>Previews setting the selected cells to the number in Δ. An empty box is treated as 0.</translation>
+    </message>
+    <message>
+        <source>ROM offset</source>
+        <translation>ROM offset</translation>
+    </message>
+    <message>
+        <source>RX14 could not verify the location of this map in the linked ROM. Use a hexadecimal address you have verified.</source>
+        <translation>RX14 could not verify the location of this map in the linked ROM. Use a hexadecimal address you have verified.</translation>
+    </message>
+    <message>
+        <source>Read-only view. To edit, turn off Original and choose Values, Raw Hex, or Raw Dec.</source>
+        <translation>Read-only view. To edit, turn off Original and choose Values, Raw Hex, or Raw Dec.</translation>
+    </message>
+    <message>
+        <source>RomHEX 14 cannot guarantee this data is correct (link confidence: %1%).  Verify before editing.</source>
+        <translation>RomHEX 14 cannot guarantee this data is correct (link confidence: %1%).  Verify before editing.</translation>
+    </message>
+    <message>
+        <source>Row, column</source>
+        <translation>Row, column</translation>
+    </message>
+    <message>
+        <source>Select an area at least three rows or three columns across. Interpolate keeps the endpoints of a line or the corners of a block. Preview shows all cells that would change, including gaps in the selection.</source>
+        <translation>Select an area at least three rows or three columns across. Interpolate keeps the endpoints of a line or the corners of a block. Preview shows all cells that would change, including gaps in the selection.</translation>
+    </message>
+    <message>
+        <source>Selected · Row %1, column %2 · Value %3 · Enter to edit · Ctrl+Z undo</source>
+        <translation>Selected · Row %1, column %2 · Value %3 · Enter to edit · Ctrl+Z undo</translation>
+    </message>
+    <message>
+        <source>Set to a number</source>
+        <translation>Set to a number</translation>
+    </message>
+    <message>
+        <source>Show the calibration cells in a table.</source>
+        <translation>Show the calibration cells in a table.</translation>
+    </message>
+    <message>
+        <source>Show the parameter meaning, its unit, the source definition and the first data address.</source>
+        <translation>Show the parameter meaning, its unit, the source definition and the first data address.</translation>
+    </message>
+    <message>
+        <source>Table</source>
+        <translation>Table</translation>
+    </message>
+    <message>
+        <source>The ROM changed during preview. Review and try again.</source>
+        <translation>The ROM changed during preview. Review and try again.</translation>
+    </message>
+    <message>
+        <source>The actions in this row can change the selected calibration values.</source>
+        <translation>The actions in this row can change the selected calibration values.</translation>
+    </message>
+    <message>
+        <source>The heatmap colors the table so you can spot larger and smaller values. Toggling it changes colors only.</source>
+        <translation>The heatmap colors the table so you can spot larger and smaller values. Toggling it changes colors only.</translation>
+    </message>
+    <message>
+        <source>This is the position of the first byte of the map in the ROM.</source>
+        <translation>This is the position of the first byte of the map in the ROM.</translation>
+    </message>
+    <message>
+        <source>Values shows converted physical values. Raw Hex and Raw Dec show the stored values. Δ and % compare against the original ROM. These modes only affect the table.</source>
+        <translation>Values shows converted physical values. Raw Hex and Raw Dec show the stored values. Δ and % compare against the original ROM. These modes only affect the table.</translation>
+    </message>
+    <message>
+        <source>View this calibration map as a 3D surface.</source>
+        <translation>View this calibration map as a 3D surface.</translation>
+    </message>
+    <message>
+        <source>Working ROM</source>
+        <translation>Working ROM</translation>
+    </message>
+    <message>
+        <source>Δ is the number used by the three buttons next to this box. Typing here does not edit the map. With Δ set to 5, preview an increase of 5%, a gain of 5, or a new value of 5. Changes are made when you confirm.</source>
+        <translation>Δ is the number used by the three buttons next to this box. Typing here does not edit the map. With Δ set to 5, preview an increase of 5%, a gain of 5, or a new value of 5. Changes are made when you confirm.</translation>
+    </message>
 </context>
 <context>
     <name>MapListWidget</name>
@@ -8944,6 +11070,34 @@ Warnings:
         <source>Applied %1 map(s) at %2</source>
         <translation>Applied %1 map(s) at %2</translation>
     </message>
+    <message>
+        <source>A map pack groups selected calibration maps into one file. Check the Include column to choose its contents.</source>
+        <translation>A map pack groups selected calibration maps into one file. Check the Include column to choose its contents.</translation>
+    </message>
+    <message>
+        <source>An optional name for the pack, shown when it is opened later.</source>
+        <translation>An optional name for the pack, shown when it is opened later.</translation>
+    </message>
+    <message>
+        <source>Calibration maps</source>
+        <translation>Calibration maps</translation>
+    </message>
+    <message>
+        <source>Choose the maps to include and name the exported pack.</source>
+        <translation>Choose the maps to include and name the exported pack.</translation>
+    </message>
+    <message>
+        <source>Definition-only entries describe where a map is and how it is read. Entries with data also contain its values.</source>
+        <translation>Definition-only entries describe where a map is and how it is read. Entries with data also contain its values.</translation>
+    </message>
+    <message>
+        <source>Export map pack</source>
+        <translation>Export map pack</translation>
+    </message>
+    <message>
+        <source>The project changed. Reopen the map pack to review it again.</source>
+        <translation>The project changed. Reopen the map pack to review it again.</translation>
+    </message>
 </context>
 <context>
     <name>MapPropertiesDialog</name>
@@ -9164,6 +11318,206 @@ Warnings:
         <source>Search axis in ROM…</source>
         <translation>Search axis in ROM…</translation>
     </message>
+    <message>
+        <source>16-bit, big endian</source>
+        <translation>16-bit, big endian</translation>
+    </message>
+    <message>
+        <source>16-bit, little endian</source>
+        <translation>16-bit, little endian</translation>
+    </message>
+    <message>
+        <source>2D Inverse</source>
+        <translation>2D Inverse</translation>
+    </message>
+    <message>
+        <source>32-bit, big endian</source>
+        <translation>32-bit, big endian</translation>
+    </message>
+    <message>
+        <source>32-bit, little endian</source>
+        <translation>32-bit, little endian</translation>
+    </message>
+    <message>
+        <source>3D</source>
+        <translation>3D</translation>
+    </message>
+    <message>
+        <source>3D Inverse</source>
+        <translation>3D Inverse</translation>
+    </message>
+    <message>
+        <source>8-bit (1 byte)</source>
+        <translation>8-bit (1 byte)</translation>
+    </message>
+    <message>
+        <source>A table has rows and columns, a curve uses one axis, and a single value stores one number.</source>
+        <translation>A table has rows and columns, a curve uses one axis, and a single value stores one number.</translation>
+    </message>
+    <message>
+        <source>An optional identifying byte recorded with this axis. Enter it in hexadecimal, for example 0xA5.</source>
+        <translation>An optional identifying byte recorded with this axis. Enter it in hexadecimal, for example 0xA5.</translation>
+    </message>
+    <message>
+        <source>Axis display</source>
+        <translation>Axis display</translation>
+    </message>
+    <message>
+        <source>Axis identity</source>
+        <translation>Axis identity</translation>
+    </message>
+    <message>
+        <source>Axis storage</source>
+        <translation>Axis storage</translation>
+    </message>
+    <message>
+        <source>Axis values are the numbers shown along the column and row headers.</source>
+        <translation>Axis values are the numbers shown along the column and row headers.</translation>
+    </message>
+    <message>
+        <source>Bytes to skip before the first stored value of this map.</source>
+        <translation>Bytes to skip before the first stored value of this map.</translation>
+    </message>
+    <message>
+        <source>CSV files open in a spreadsheet. Raw values are the numbers stored in the ROM.</source>
+        <translation>CSV files open in a spreadsheet. Raw values are the numbers stored in the ROM.</translation>
+    </message>
+    <message>
+        <source>Choose how RX14 reads and displays this map. Changes are previewed in the editor. Choose OK to apply the properties.</source>
+        <translation>Choose how RX14 reads and displays this map. Changes are previewed in the editor. Choose OK to apply the properties.</translation>
+    </message>
+    <message>
+        <source>Convert a stored value to its displayed value: raw value × factor + offset.</source>
+        <translation>Convert a stored value to its displayed value: raw value × factor + offset.</translation>
+    </message>
+    <message>
+        <source>Curve (CURVE)</source>
+        <translation>Curve (CURVE)</translation>
+    </message>
+    <message>
+        <source>Displayed value = raw value × factor + offset</source>
+        <translation>Displayed value = raw value × factor + offset</translation>
+    </message>
+    <message>
+        <source>Export map data</source>
+        <translation>Export map data</translation>
+    </message>
+    <message>
+        <source>Factor:</source>
+        <translation>Factor:</translation>
+    </message>
+    <message>
+        <source>Fixed / index</source>
+        <translation>Fixed / index</translation>
+    </message>
+    <message>
+        <source>From the header</source>
+        <translation>From the header</translation>
+    </message>
+    <message>
+        <source>Graphic</source>
+        <translation>Graphic</translation>
+    </message>
+    <message>
+        <source>Hexadecimal file offset for axis values stored in the ROM.</source>
+        <translation>Hexadecimal file offset for axis values stored in the ROM.</translation>
+    </message>
+    <message>
+        <source>Hexadecimal file offset where this map stores its first value.</source>
+        <translation>Hexadecimal file offset where this map stores its first value.</translation>
+    </message>
+    <message>
+        <source>Identifier:</source>
+        <translation>Identifier:</translation>
+    </message>
+    <message>
+        <source>Locate axis values</source>
+        <translation>Locate axis values</translation>
+    </message>
+    <message>
+        <source>Map identity</source>
+        <translation>Map identity</translation>
+    </message>
+    <message>
+        <source>Map properties</source>
+        <translation>Map properties</translation>
+    </message>
+    <message>
+        <source>No identifier is defined for this axis.</source>
+        <translation>No identifier is defined for this axis.</translation>
+    </message>
+    <message>
+        <source>Number of bytes to skip between rows of map values.</source>
+        <translation>Number of bytes to skip between rows of map values.</translation>
+    </message>
+    <message>
+        <source>Number of columns (X axis)</source>
+        <translation>Number of columns (X axis)</translation>
+    </message>
+    <message>
+        <source>Number of rows (Y axis)</source>
+        <translation>Number of rows (Y axis)</translation>
+    </message>
+    <message>
+        <source>Offset:</source>
+        <translation>Offset:</translation>
+    </message>
+    <message>
+        <source>ROM address</source>
+        <translation>ROM address</translation>
+    </message>
+    <message>
+        <source>Read integer values as signed, so stored values can represent negative numbers.</source>
+        <translation>Read integer values as signed, so stored values can represent negative numbers.</translation>
+    </message>
+    <message>
+        <source>Record what the map does or how its values were verified.</source>
+        <translation>Record what the map does or how its values were verified.</translation>
+    </message>
+    <message>
+        <source>Select where the axis gets its values. Fixed / Index uses the index positions.</source>
+        <translation>Select where the axis gets its values. Fixed / Index uses the index positions.</translation>
+    </message>
+    <message>
+        <source>Sets the value width and byte order. LoHi puts the low byte first. HiLo puts the high byte first.</source>
+        <translation>Sets the value width and byte order. LoHi puts the low byte first. HiLo puts the high byte first.</translation>
+    </message>
+    <message>
+        <source>Single value (VALUE)</source>
+        <translation>Single value (VALUE)</translation>
+    </message>
+    <message>
+        <source>Storage and dimensions</source>
+        <translation>Storage and dimensions</translation>
+    </message>
+    <message>
+        <source>Table (MAP)</source>
+        <translation>Table (MAP)</translation>
+    </message>
+    <message>
+        <source>The X axis labels the columns across the top, for example engine speed (RPM).</source>
+        <translation>The X axis labels the columns across the top, for example engine speed (RPM).</translation>
+    </message>
+    <message>
+        <source>The Y axis labels the rows down the left side, for example engine load (LOAD).</source>
+        <translation>The Y axis labels the rows down the left side, for example engine load (LOAD).</translation>
+    </message>
+    <message>
+        <source>The folder where this map appears in the project tree.</source>
+        <translation>The folder where this map appears in the project tree.</translation>
+    </message>
+    <message>
+        <source>Use Display in the map editor to switch between raw, converted, and difference values.</source>
+        <translation>Use Display in the map editor to switch between raw, converted, and difference values.</translation>
+    </message>
+    <message>
+        <source>Value block (VAL_BLK)</source>
+        <translation>Value block (VAL_BLK)</translation>
+    </message>
+    <message>
+        <source>Value display</source>
+        <translation>Value display</translation>
+    </message>
 </context>
 <context>
     <name>ModulePanel</name>
@@ -9207,6 +11561,22 @@ to reveal its data here.</translation>
         <location filename="../src/module/ModulePanel.cpp" line="330"/>
         <source>Write keys to ROM</source>
         <translation>Write keys to ROM</translation>
+    </message>
+    <message>
+        <source>Component protection</source>
+        <translation>Component protection</translation>
+    </message>
+    <message>
+        <source>Open a supported control-module file to view its identification and recorded settings here.</source>
+        <translation>Open a supported control-module file to view its identification and recorded settings here.</translation>
+    </message>
+    <message>
+        <source>Pro subscription · applied on the secure server</source>
+        <translation>Pro subscription · applied on the secure server</translation>
+    </message>
+    <message>
+        <source>VIN is the vehicle identification number. Select the value to copy it.</source>
+        <translation>VIN is the vehicle identification number. Select the value to copy it.</translation>
     </message>
 </context>
 <context>
@@ -9335,6 +11705,42 @@ to reveal its data here.</translation>
         <location filename="../src/newprojectdialog.cpp" line="207"/>
         <source>ROM Files (*.bin *.rom *.hex *.dat *.ori *.mod *.full *.mpc);;All Files (*)</source>
         <translation>ROM Files (*.bin *.rom *.hex *.dat *.ori *.mod *.full *.mpc);;All Files (*)</translation>
+    </message>
+    <message>
+        <source>Choose a ROM file to enable Create Project.</source>
+        <translation>Choose a ROM file to enable Create Project.</translation>
+    </message>
+    <message>
+        <source>ECU and engine</source>
+        <translation>ECU and engine</translation>
+    </message>
+    <message>
+        <source>ECU model or family, such as Bosch MED17.</source>
+        <translation>ECU model or family, such as Bosch MED17.</translation>
+    </message>
+    <message>
+        <source>RX14 can fill in ECU details it recognizes in the file.</source>
+        <translation>RX14 can fill in ECU details it recognizes in the file.</translation>
+    </message>
+    <message>
+        <source>SW Number identifies the software read from the ECU.</source>
+        <translation>SW Number identifies the software read from the ECU.</translation>
+    </message>
+    <message>
+        <source>Select the file read from the ECU (vehicle electronic control unit) to start a project.</source>
+        <translation>Select the file read from the ECU (vehicle electronic control unit) to start a project.</translation>
+    </message>
+    <message>
+        <source>Start with a ROM file, then add any vehicle details you know.</source>
+        <translation>Start with a ROM file, then add any vehicle details you know.</translation>
+    </message>
+    <message>
+        <source>Vehicle</source>
+        <translation>Vehicle</translation>
+    </message>
+    <message>
+        <source>e.g. Bosch MED17</source>
+        <translation>e.g. Bosch MED17</translation>
     </message>
 </context>
 <context>
@@ -9684,6 +12090,38 @@ Link a ROM first via the Compare menu.</translation>
         <source>Saved patched ROM to %1</source>
         <translation>Saved patched ROM to %1</translation>
     </message>
+    <message>
+        <source>An .rxpatch file records a set of changes. The table summarizes the contents of the open script.</source>
+        <translation>An .rxpatch file records a set of changes. The table summarizes the contents of the open script.</translation>
+    </message>
+    <message>
+        <source>Choose a ROM already linked to this project as the patch target.</source>
+        <translation>Choose a ROM already linked to this project as the patch target.</translation>
+    </message>
+    <message>
+        <source>Choose a ROM file to read, then choose where to save the patched result.</source>
+        <translation>Choose a ROM file to read, then choose where to save the patched result.</translation>
+    </message>
+    <message>
+        <source>Choose the linked ROM to use as the target.</source>
+        <translation>Choose the linked ROM to use as the target.</translation>
+    </message>
+    <message>
+        <source>JSON is the text format used to store the patch. Valid edits are used when you save or apply the patch.</source>
+        <translation>JSON is the text format used to store the patch. Valid edits are used when you save or apply the patch.</translation>
+    </message>
+    <message>
+        <source>Patch contents (JSON)</source>
+        <translation>Patch contents (JSON)</translation>
+    </message>
+    <message>
+        <source>Result details</source>
+        <translation>Result details</translation>
+    </message>
+    <message>
+        <source>Review the changes before applying them to the ROM open in this project.</source>
+        <translation>Review the changes before applying them to the ROM open in this project.</translation>
+    </message>
 </context>
 <context>
     <name>Project</name>
@@ -9691,6 +12129,22 @@ Link a ROM first via the Compare menu.</translation>
         <location filename="../src/project.cpp" line="190"/>
         <source>ORI</source>
         <translation>ORI</translation>
+    </message>
+    <message>
+        <source>The project file could not be found. It may have been moved.</source>
+        <translation>The project file could not be found. It may have been moved.</translation>
+    </message>
+    <message>
+        <source>The project file could not be read. %1</source>
+        <translation>The project file could not be read. %1</translation>
+    </message>
+    <message>
+        <source>The project file is empty.</source>
+        <translation>The project file is empty.</translation>
+    </message>
+    <message>
+        <source>This file is not a valid RX14 project or its data is damaged.</source>
+        <translation>This file is not a valid RX14 project or its data is damaged.</translation>
     </message>
 </context>
 <context>
@@ -10076,6 +12530,130 @@ Total scan-fallback roots: %3.</translation>
         <location filename="../src/projectmanagerdlg.cpp" line="299"/>
         <source>File not found on disk</source>
         <translation>File not found on disk</translation>
+    </message>
+    <message>
+        <source>A2L calibration definitions are attached to this project.</source>
+        <translation>A2L calibration definitions are attached to this project.</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>Cancel</translation>
+    </message>
+    <message>
+        <source>Change the display name in this list. The project file keeps its name and contents.</source>
+        <translation>Change the display name in this list. The project file keeps its name and contents.</translation>
+    </message>
+    <message>
+        <source>Choose a project in the table.</source>
+        <translation>Choose a project in the table.</translation>
+    </message>
+    <message>
+        <source>Choose an import method</source>
+        <translation>Choose an import method</translation>
+    </message>
+    <message>
+        <source>Choose folders manually</source>
+        <translation>Choose folders manually</translation>
+    </message>
+    <message>
+        <source>Choose the folder containing Cache_*.db. You can also locate the .ols files for the active catalog.</source>
+        <translation>Choose the folder containing Cache_*.db. You can also locate the .ols files for the active catalog.</translation>
+    </message>
+    <message>
+        <source>Choose where RX14 should look for your WinOLS projects.</source>
+        <translation>Choose where RX14 should look for your WinOLS projects.</translation>
+    </message>
+    <message>
+        <source>Configure manually</source>
+        <translation>Configure manually</translation>
+    </message>
+    <message>
+        <source>Could not update the project list. Try again after checking access.</source>
+        <translation>Could not update the project list. Try again after checking access.</translation>
+    </message>
+    <message>
+        <source>Display name in the project list</source>
+        <translation>Display name in the project list</translation>
+    </message>
+    <message>
+        <source>Double-click a project to open it.</source>
+        <translation>Double-click a project to open it.</translation>
+    </message>
+    <message>
+        <source>ECU Model</source>
+        <translation>ECU Model</translation>
+    </message>
+    <message>
+        <source>File not found. Locate the project file or check recovery copies.</source>
+        <translation>File not found. Locate the project file or check recovery copies.</translation>
+    </message>
+    <message>
+        <source>Find the project at its new location and update this list.</source>
+        <translation>Find the project at its new location and update this list.</translation>
+    </message>
+    <message>
+        <source>Import from ols.cfg</source>
+        <translation>Import from ols.cfg</translation>
+    </message>
+    <message>
+        <source>Locate Project File…</source>
+        <translation>Locate Project File…</translation>
+    </message>
+    <message>
+        <source>No Cache_*.db found</source>
+        <translation>No Cache_*.db found</translation>
+    </message>
+    <message>
+        <source>No WinOLS projects to display.</source>
+        <translation>No WinOLS projects to display.</translation>
+    </message>
+    <message>
+        <source>No local projects yet. Choose New Project to start.</source>
+        <translation>No local projects yet. Choose New Project to start.</translation>
+    </message>
+    <message>
+        <source>No matching records. Try a shorter search.</source>
+        <translation>No matching records. Try a shorter search.</translation>
+    </message>
+    <message>
+        <source>No projects match. Try a shorter name or clear the search.</source>
+        <translation>No projects match. Try a shorter name or clear the search.</translation>
+    </message>
+    <message>
+        <source>Open Settings to import WinOLS folders or choose a folder that contains Cache_*.db.</source>
+        <translation>Open Settings to import WinOLS folders or choose a folder that contains Cache_*.db.</translation>
+    </message>
+    <message>
+        <source>Open a saved RX14 project or browse a WinOLS catalog.</source>
+        <translation>Open a saved RX14 project or browse a WinOLS catalog.</translation>
+    </message>
+    <message>
+        <source>RX14 Projects (*.rx14proj);;All Files (*)</source>
+        <translation>RX14 Projects (*.rx14proj);;All Files (*)</translation>
+    </message>
+    <message>
+        <source>Read the folder list from WinOLS and keep the scan folders already configured.</source>
+        <translation>Read the folder list from WinOLS and keep the scan folders already configured.</translation>
+    </message>
+    <message>
+        <source>Recovery Copies…</source>
+        <translation>Recovery Copies…</translation>
+    </message>
+    <message>
+        <source>Rename in List…</source>
+        <translation>Rename in List…</translation>
+    </message>
+    <message>
+        <source>Selected project</source>
+        <translation>Selected project</translation>
+    </message>
+    <message>
+        <source>This project file is not readable. Check access or try recovery copies.</source>
+        <translation>This project file is not readable. Check access or try recovery copies.</translation>
+    </message>
+    <message>
+        <source>WOLS Catalog lists files from an existing WinOLS project collection.</source>
+        <translation>WOLS Catalog lists files from an existing WinOLS project collection.</translation>
     </message>
 </context>
 <context>
@@ -10586,6 +13164,118 @@ defined</translation>
         <source>Cancel</source>
         <translation>Cancel</translation>
     </message>
+    <message>
+        <source>%1 bytes (%2 KiB)</source>
+        <translation>%1 bytes (%2 KiB)</translation>
+    </message>
+    <message>
+        <source>Calibration map language:</source>
+        <translation>Calibration map language:</translation>
+    </message>
+    <message>
+        <source>Created by:</source>
+        <translation>Created by:</translation>
+    </message>
+    <message>
+        <source>ECU and engine</source>
+        <translation>ECU and engine</translation>
+    </message>
+    <message>
+        <source>ECU maker part no.:</source>
+        <translation>ECU maker part no.:</translation>
+    </message>
+    <message>
+        <source>ECU model:</source>
+        <translation>ECU model:</translation>
+    </message>
+    <message>
+        <source>ECU producer and model are required.</source>
+        <translation>ECU producer and model are required.</translation>
+    </message>
+    <message>
+        <source>License plate:</source>
+        <translation>License plate:</translation>
+    </message>
+    <message>
+        <source>Modified by:</source>
+        <translation>Modified by:</translation>
+    </message>
+    <message>
+        <source>Part number assigned by the ECU manufacturer.</source>
+        <translation>Part number assigned by the ECU manufacturer.</translation>
+    </message>
+    <message>
+        <source>Part number assigned by the vehicle manufacturer.</source>
+        <translation>Part number assigned by the vehicle manufacturer.</translation>
+    </message>
+    <message>
+        <source>Project Details</source>
+        <translation>Project Details</translation>
+    </message>
+    <message>
+        <source>Project Properties</source>
+        <translation>Project Properties</translation>
+    </message>
+    <message>
+        <source>Project and notes</source>
+        <translation>Project and notes</translation>
+    </message>
+    <message>
+        <source>Project folder</source>
+        <translation>Project folder</translation>
+    </message>
+    <message>
+        <source>ROM byte sum:</source>
+        <translation>ROM byte sum:</translation>
+    </message>
+    <message>
+        <source>RX14 reads these details from the current ROM when it can.</source>
+        <translation>RX14 reads these details from the current ROM when it can.</translation>
+    </message>
+    <message>
+        <source>Read-only sum of the ROM bytes.</source>
+        <translation>Read-only sum of the ROM bytes.</translation>
+    </message>
+    <message>
+        <source>Record noteworthy versions, changes, or test observations…</source>
+        <translation>Record noteworthy versions, changes, or test observations…</translation>
+    </message>
+    <message>
+        <source>Required — choose or enter a value.</source>
+        <translation>Required — choose or enter a value.</translation>
+    </message>
+    <message>
+        <source>Software identifier recorded for this ECU.</source>
+        <translation>Software identifier recorded for this ECU.</translation>
+    </message>
+    <message>
+        <source>Software number:</source>
+        <translation>Software number:</translation>
+    </message>
+    <message>
+        <source>Software version:</source>
+        <translation>Software version:</translation>
+    </message>
+    <message>
+        <source>These fields are saved as project details.</source>
+        <translation>These fields are saved as project details.</translation>
+    </message>
+    <message>
+        <source>User defined</source>
+        <translation>User defined</translation>
+    </message>
+    <message>
+        <source>VIN is the vehicle identification number, also called the chassis number.</source>
+        <translation>VIN is the vehicle identification number, also called the chassis number.</translation>
+    </message>
+    <message>
+        <source>Vehicle and client</source>
+        <translation>Vehicle and client</translation>
+    </message>
+    <message>
+        <source>Vehicle maker part no.:</source>
+        <translation>Vehicle maker part no.:</translation>
+    </message>
 </context>
 <context>
     <name>ProjectView</name>
@@ -10781,6 +13471,102 @@ defined</translation>
         <location filename="../src/projectview.cpp" line="706"/>
         <source>Dismiss — don&apos;t show this hint again for this project</source>
         <translation>Dismiss — don&apos;t show this hint again for this project</translation>
+    </message>
+    <message>
+        <source>2D Waveform</source>
+        <translation>2D Waveform</translation>
+    </message>
+    <message>
+        <source>3D Map</source>
+        <translation>3D Map</translation>
+    </message>
+    <message>
+        <source>A version snapshot preserves the current ROM for later comparison.</source>
+        <translation>A version snapshot preserves the current ROM for later comparison.</translation>
+    </message>
+    <message>
+        <source>A2L describes the names, addresses, axes, and units of calibration maps.</source>
+        <translation>A2L describes the names, addresses, axes, and units of calibration maps.</translation>
+    </message>
+    <message>
+        <source>Address %1</source>
+        <translation>Address %1</translation>
+    </message>
+    <message>
+        <source>Address %1 is outside this ROM. The last file offset is %2.</source>
+        <translation>Address %1 is outside this ROM. The last file offset is %2.</translation>
+    </message>
+    <message>
+        <source>Address %1 · file offset %2</source>
+        <translation>Address %1 · file offset %2</translation>
+    </message>
+    <message>
+        <source>Choose a reference to highlight differences without modifying the working ROM.</source>
+        <translation>Choose a reference to highlight differences without modifying the working ROM.</translation>
+    </message>
+    <message>
+        <source>Compare to:</source>
+        <translation>Compare to:</translation>
+    </message>
+    <message>
+        <source>Current (working)</source>
+        <translation>Current (working)</translation>
+    </message>
+    <message>
+        <source>Drag to rotate the calibration surface. Scroll to zoom.</source>
+        <translation>Drag to rotate the calibration surface. Scroll to zoom.</translation>
+    </message>
+    <message>
+        <source>Each address identifies bytes in the ROM. Drag the overview strip on the right to move through the file.</source>
+        <translation>Each address identifies bytes in the ROM. Drag the overview strip on the right to move through the file.</translation>
+    </message>
+    <message>
+        <source>Enter a hexadecimal address or file offset, for example 0x1A0, then press Enter. A file offset counts bytes from the start of the file.</source>
+        <translation>Enter a hexadecimal address or file offset, for example 0x1A0, then press Enter. A file offset counts bytes from the start of the file.</translation>
+    </message>
+    <message>
+        <source>Enter a hexadecimal address, for example 0x1A0.</source>
+        <translation>Enter a hexadecimal address, for example 0x1A0.</translation>
+    </message>
+    <message>
+        <source>Go to ROM address</source>
+        <translation>Go to ROM address</translation>
+    </message>
+    <message>
+        <source>Hex</source>
+        <translation>Hex</translation>
+    </message>
+    <message>
+        <source>Import an A2L file to give maps their names, axes, and units. Candidate maps appear as the background scan finds them.</source>
+        <translation>Import an A2L file to give maps their names, axes, and units. Candidate maps appear as the background scan finds them.</translation>
+    </message>
+    <message>
+        <source>Middle-drag to pan. Left-drag to select. Shift + left-drag changes the working ROM as you draw.</source>
+        <translation>Middle-drag to pan. Left-drag to select. Shift + left-drag changes the working ROM as you draw.</translation>
+    </message>
+    <message>
+        <source>Open a ROM with data before going to an address.</source>
+        <translation>Open a ROM with data before going to an address.</translation>
+    </message>
+    <message>
+        <source>Save snapshot…</source>
+        <translation>Save snapshot…</translation>
+    </message>
+    <message>
+        <source>Selecting a saved snapshot asks to restore it as the working ROM.</source>
+        <translation>Selecting a saved snapshot asks to restore it as the working ROM.</translation>
+    </message>
+    <message>
+        <source>Undo ROM Edit</source>
+        <translation>Undo ROM Edit</translation>
+    </message>
+    <message>
+        <source>Undo the latest change to this ROM, including a drawn stroke.</source>
+        <translation>Undo the latest change to this ROM, including a drawn stroke.</translation>
+    </message>
+    <message>
+        <source>Working ROM:</source>
+        <translation>Working ROM:</translation>
     </message>
 </context>
 <context>
@@ -11296,6 +14082,98 @@ WARNING: Only apply to the same ECU variant and base ROM.</translation>
         <source>Compare: %1   —   %2</source>
         <translation>Compare: %1   —   %2</translation>
     </message>
+    <message>
+        <source>%1 of %2 calibration maps changed</source>
+        <translation>%1 of %2 calibration maps changed</translation>
+    </message>
+    <message>
+        <source>%1 of %2 linked maps changed · Only adopted addresses are compared</source>
+        <translation>%1 of %2 linked maps changed · Only adopted addresses are compared</translation>
+    </message>
+    <message>
+        <source>A numeric change is unavailable for these bytes.</source>
+        <translation>A numeric change is unavailable for these bytes.</translation>
+    </message>
+    <message>
+        <source>Average change in magnitude across all cells, including unchanged cells.</source>
+        <translation>Average change in magnitude across all cells, including unchanged cells.</translation>
+    </message>
+    <message>
+        <source>Change from the reference value: %1</source>
+        <translation>Change from the reference value: %1</translation>
+    </message>
+    <message>
+        <source>Comparison ROM</source>
+        <translation>Comparison ROM</translation>
+    </message>
+    <message>
+        <source>Full patch (same ECU)</source>
+        <translation>Full patch (same ECU)</translation>
+    </message>
+    <message>
+        <source>Include byte differences outside the maps. Use the same ECU variant and base ROM.</source>
+        <translation>Include byte differences outside the maps. Use the same ECU variant and base ROM.</translation>
+    </message>
+    <message>
+        <source>Include the changed A2L cells. Checksums are handled separately.</source>
+        <translation>Include the changed A2L cells. Checksums are handled separately.</translation>
+    </message>
+    <message>
+        <source>Largest change in one cell, regardless of direction.</source>
+        <translation>Largest change in one cell, regardless of direction.</translation>
+    </message>
+    <message>
+        <source>Map cells only</source>
+        <translation>Map cells only</translation>
+    </message>
+    <message>
+        <source>No changed calibration maps to show. Open Byte Diff to review changes outside the map definitions.</source>
+        <translation>No changed calibration maps to show. Open Byte Diff to review changes outside the map definitions.</translation>
+    </message>
+    <message>
+        <source>No linked map has an adopted address. Open Byte Diff to view the raw bytes.</source>
+        <translation>No linked map has an adopted address. Open Byte Diff to view the raw bytes.</translation>
+    </message>
+    <message>
+        <source>No numeric delta could be read for %1 changed cells.</source>
+        <translation>No numeric delta could be read for %1 changed cells.</translation>
+    </message>
+    <message>
+        <source>Number of cells that changed, followed by the total number of cells.</source>
+        <translation>Number of cells that changed, followed by the total number of cells.</translation>
+    </message>
+    <message>
+        <source>Orange marks different values at the same address. The accent color marks bytes present in only one ROM. Scroll to move both views.</source>
+        <translation>Orange marks different values at the same address. The accent color marks bytes present in only one ROM. Scroll to move both views.</translation>
+    </message>
+    <message>
+        <source>ROM comparison</source>
+        <translation>ROM comparison</translation>
+    </message>
+    <message>
+        <source>Reference ROM</source>
+        <translation>Reference ROM</translation>
+    </message>
+    <message>
+        <source>Review the changed calibration maps or compare individual bytes at matching addresses.</source>
+        <translation>Review the changed calibration maps or compare individual bytes at matching addresses.</translation>
+    </message>
+    <message>
+        <source>Select a map to compare its values below. Δ is the difference from the reference value.</source>
+        <translation>Select a map to compare its values below. Δ is the difference from the reference value.</translation>
+    </message>
+    <message>
+        <source>Stored bytes: %1</source>
+        <translation>Stored bytes: %1</translation>
+    </message>
+    <message>
+        <source>The %1 ROM has byte differences outside A2L maps (likely ECU-specific checksums). A full patch captures these for exact reproduction but will produce incorrect checksums if applied to a different base ROM.</source>
+        <translation>The %1 ROM has byte differences outside A2L maps (likely ECU-specific checksums). A full patch captures these for exact reproduction but will produce incorrect checksums if applied to a different base ROM.</translation>
+    </message>
+    <message>
+        <source>Δ %1</source>
+        <translation>Δ %1</translation>
+    </message>
 </context>
 <context>
     <name>RomLinkDialog</name>
@@ -11443,6 +14321,92 @@ Please load the reference HEX file into the project first.</translation>
         <source>Accept</source>
         <translation>Accept</translation>
     </message>
+    <message>
+        <source>%1 · reference file offset 0x%2</source>
+        <translation>%1 · reference file offset 0x%2</translation>
+    </message>
+    <message>
+        <source>A name to recognize this ROM later when choosing a comparison source.</source>
+        <translation>A name to recognize this ROM later when choosing a comparison source.</translation>
+    </message>
+    <message>
+        <source>Adopted %1 · Needs review %2 · Not found %3</source>
+        <translation>Adopted %1 · Needs review %2 · Not found %3</translation>
+    </message>
+    <message>
+        <source>Adopted File Offset</source>
+        <translation>Adopted File Offset</translation>
+    </message>
+    <message>
+        <source>Adopted · estimated</source>
+        <translation>Adopted · estimated</translation>
+    </message>
+    <message>
+        <source>Adopted · exact</source>
+        <translation>Adopted · exact</translation>
+    </message>
+    <message>
+        <source>Candidate offset 0x%1 was not adopted. Check confidence, duplicate map names, and whether all map bytes fit in the target file.</source>
+        <translation>Candidate offset 0x%1 was not adopted. Check confidence, duplicate map names, and whether all map bytes fit in the target file.</translation>
+    </message>
+    <message>
+        <source>Cannot load the target ROM:
+%1
+
+%2</source>
+        <translation>Cannot load the target ROM:
+%1
+
+%2</translation>
+    </message>
+    <message>
+        <source>Confidence shows the strength of the match. An estimated address still needs review before editing.</source>
+        <translation>Confidence shows the strength of the match. An estimated address still needs review before editing.</translation>
+    </message>
+    <message>
+        <source>Link ROM Data Only</source>
+        <translation>Link ROM Data Only</translation>
+    </message>
+    <message>
+        <source>Link Reviewed ROM</source>
+        <translation>Link Reviewed ROM</translation>
+    </message>
+    <message>
+        <source>Link summary</source>
+        <translation>Link summary</translation>
+    </message>
+    <message>
+        <source>Needs review</source>
+        <translation>Needs review</translation>
+    </message>
+    <message>
+        <source>No address could be found for this map in the target file.</source>
+        <translation>No address could be found for this map in the target file.</translation>
+    </message>
+    <message>
+        <source>Only adopted addresses appear as maps in the linked ROM. Review estimated addresses against the target definition before editing.</source>
+        <translation>Only adopted addresses appear as maps in the linked ROM. Review estimated addresses against the target definition before editing.</translation>
+    </message>
+    <message>
+        <source>RX14 searches the target ROM for the calibration maps defined by the project’s A2L.</source>
+        <translation>RX14 searches the target ROM for the calibration maps defined by the project’s A2L.</translation>
+    </message>
+    <message>
+        <source>Review linked maps</source>
+        <translation>Review linked maps</translation>
+    </message>
+    <message>
+        <source>Select a ROM to link</source>
+        <translation>Select a ROM to link</translation>
+    </message>
+    <message>
+        <source>Target ROM</source>
+        <translation>Target ROM</translation>
+    </message>
+    <message>
+        <source>Use this label for a known original ROM you want to recognize when comparing.</source>
+        <translation>Use this label for a known original ROM you want to recognize when comparing.</translation>
+    </message>
 </context>
 <context>
     <name>RomOverviewBar</name>
@@ -11456,6 +14420,10 @@ Please load the reference HEX file into the project first.</translation>
         <source>IMPORTED MAP PACK (MOVABLE)</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <source>Target ROM (0x0 to 0x%1)</source>
+        <translation>Target ROM (0x0 to 0x%1)</translation>
+    </message>
 </context>
 <context>
     <name>SavepointManager</name>
@@ -11463,6 +14431,14 @@ Please load the reference HEX file into the project first.</translation>
         <location filename="../src/savepoints/SavepointManager.cpp" line="53"/>
         <source>untitled #%1</source>
         <translation>untitled #%1</translation>
+    </message>
+    <message>
+        <source>Before switching to %1</source>
+        <translation>Before switching to %1</translation>
+    </message>
+    <message>
+        <source>Switch tuning branch</source>
+        <translation>Switch tuning branch</translation>
     </message>
 </context>
 <context>
@@ -11562,6 +14538,92 @@ This cannot be undone.</translation>
         <source>  ·  %1 byte%2  ·  %3</source>
         <translation>  ·  %1 byte%2  ·  %3</translation>
     </message>
+    <message>
+        <source>%1
+Save the project first, then name and save its first branch.</source>
+        <translation>%1
+Save the project first, then name and save its first branch.</translation>
+    </message>
+    <message>
+        <source>%1 bytes differ from the original</source>
+        <translation>%1 bytes differ from the original</translation>
+    </message>
+    <message>
+        <source>%1 · %2 saved branches</source>
+        <translation>%1 · %2 saved branches</translation>
+    </message>
+    <message>
+        <source>Active branch · %1</source>
+        <translation>Active branch · %1</translation>
+    </message>
+    <message>
+        <source>Active branch. Later edits can change the working ROM while this copy stays saved.</source>
+        <translation>Active branch. Later edits can change the working ROM while this copy stays saved.</translation>
+    </message>
+    <message>
+        <source>Branch name</source>
+        <translation>Branch name</translation>
+    </message>
+    <message>
+        <source>Could not restore the branch. Check that it belongs to this original ROM and that the project folder is writable.</source>
+        <translation>Could not restore the branch. Check that it belongs to this original ROM and that the project folder is writable.</translation>
+    </message>
+    <message>
+        <source>Could not save the branch changes.</source>
+        <translation>Could not save the branch changes.</translation>
+    </message>
+    <message>
+        <source>Could not save the branch. Save the project first and check that its original ROM is available.</source>
+        <translation>Could not save the branch. Save the project first and check that its original ROM is available.</translation>
+    </message>
+    <message>
+        <source>Keep a copy of the working ROM in the branch file next to the project.</source>
+        <translation>Keep a copy of the working ROM in the branch file next to the project.</translation>
+    </message>
+    <message>
+        <source>Name the branch so you can recognize it later. Example: Baseline before test.</source>
+        <translation>Name the branch so you can recognize it later. Example: Baseline before test.</translation>
+    </message>
+    <message>
+        <source>Open a project to view or save its branches.</source>
+        <translation>Open a project to view or save its branches.</translation>
+    </message>
+    <message>
+        <source>Remove the saved branch. The current ROM data stays as it is.</source>
+        <translation>Remove the saved branch. The current ROM data stays as it is.</translation>
+    </message>
+    <message>
+        <source>Replace the working ROM with this branch. If the bytes differ, RX14 first saves a version snapshot.</source>
+        <translation>Replace the working ROM with this branch. If the bytes differ, RX14 first saves a version snapshot.</translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation>Restore</translation>
+    </message>
+    <message>
+        <source>Restore the ROM from “%1”? If its bytes differ, RX14 saves the current ROM as a version snapshot. Undo can return to it immediately.</source>
+        <translation>Restore the ROM from “%1”? If its bytes differ, RX14 saves the current ROM as a version snapshot. Undo can return to it immediately.</translation>
+    </message>
+    <message>
+        <source>Save a named copy of the working ROM so you can restore it later.</source>
+        <translation>Save a named copy of the working ROM so you can restore it later.</translation>
+    </message>
+    <message>
+        <source>Save branch</source>
+        <translation>Save branch</translation>
+    </message>
+    <message>
+        <source>Saved %1</source>
+        <translation>Saved %1</translation>
+    </message>
+    <message>
+        <source>Saved branches</source>
+        <translation>Saved branches</translation>
+    </message>
+    <message>
+        <source>Switch tuning branch</source>
+        <translation>Switch tuning branch</translation>
+    </message>
 </context>
 <context>
     <name>SliderEditDlg</name>
@@ -11574,6 +14636,30 @@ This cannot be undone.</translation>
         <location filename="../src/edit/SliderEditDlg.cpp" line="52"/>
         <source>Drag the slider — the selection updates live.</source>
         <translation>Drag the slider — the selection updates live.</translation>
+    </message>
+    <message>
+        <source>Drag the slider or enter an exact value. The selection updates as you work. Cancel restores the previous values.</source>
+        <translation>Drag the slider or enter an exact value. The selection updates as you work. Cancel restores the previous values.</translation>
+    </message>
+    <message>
+        <source>Enter the same value for every point in the selection.</source>
+        <translation>Enter the same value for every point in the selection.</translation>
+    </message>
+    <message>
+        <source>Exact value</source>
+        <translation>Exact value</translation>
+    </message>
+    <message>
+        <source>Maximum allowed value</source>
+        <translation>Maximum allowed value</translation>
+    </message>
+    <message>
+        <source>Minimum allowed value</source>
+        <translation>Minimum allowed value</translation>
+    </message>
+    <message>
+        <source>Preview value for selected points</source>
+        <translation>Preview value for selected points</translation>
     </message>
 </context>
 <context>
@@ -11642,6 +14728,10 @@ This cannot be undone.</translation>
         <location filename="../src/uiwidgets.cpp" line="618"/>
         <source>DESTRUCTIVE</source>
         <translation>DESTRUCTIVE</translation>
+    </message>
+    <message>
+        <source>Review changes</source>
+        <translation>Review changes</translation>
     </message>
 </context>
 <context>
@@ -11788,6 +14878,102 @@ This cannot be undone.</translation>
         <location filename="../src/valuesearchdlg.cpp" line="221"/>
         <source> — showing first %1</source>
         <translation> — showing first %1</translation>
+    </message>
+    <message>
+        <source>A tolerance of 2 includes values up to 2 units above or below your target.</source>
+        <translation>A tolerance of 2 includes values up to 2 units above or below your target.</translation>
+    </message>
+    <message>
+        <source>Add this number after applying the factor. It adjusts the compared value.</source>
+        <translation>Add this number after applying the factor. It adjusts the compared value.</translation>
+    </message>
+    <message>
+        <source>Big endian reads the high byte first. Little endian reads the low byte first.</source>
+        <translation>Big endian reads the high byte first. Little endian reads the low byte first.</translation>
+    </message>
+    <message>
+        <source>Choose how many bytes form a value, or select Float 32 for decimal numbers stored as floating point.</source>
+        <translation>Choose how many bytes form a value, or select Float 32 for decimal numbers stored as floating point.</translation>
+    </message>
+    <message>
+        <source>Compared value = decoded value × factor + offset. Keep factor 1 and offset 0 to compare the decoded value as read.</source>
+        <translation>Compared value = decoded value × factor + offset. Keep factor 1 and offset 0 to compare the decoded value as read.</translation>
+    </message>
+    <message>
+        <source>Enter a decimal number for the target, such as 6500 or 12.5.</source>
+        <translation>Enter a decimal number for the target, such as 6500 or 12.5.</translation>
+    </message>
+    <message>
+        <source>Enter a target and choose Search. Double-click a result to open its address.</source>
+        <translation>Enter a target and choose Search. Double-click a result to open its address.</translation>
+    </message>
+    <message>
+        <source>For a 2-byte value, search addresses 0, 2, 4 and so on. Clear the box to test every address.</source>
+        <translation>For a 2-byte value, search addresses 0, 2, 4 and so on. Clear the box to test every address.</translation>
+    </message>
+    <message>
+        <source>For integer data, allow stored values to represent negative numbers.</source>
+        <translation>For integer data, allow stored values to represent negative numbers.</translation>
+    </message>
+    <message>
+        <source>Hexadecimal position of the matching value in the ROM.</source>
+        <translation>Hexadecimal position of the matching value in the ROM.</translation>
+    </message>
+    <message>
+        <source>Matching addresses</source>
+        <translation>Matching addresses</translation>
+    </message>
+    <message>
+        <source>Move the workspace cursor to the selected ROM address.</source>
+        <translation>Move the workspace cursor to the selected ROM address.</translation>
+    </message>
+    <message>
+        <source>Multiply the value read from the ROM by this factor before comparing it.</source>
+        <translation>Multiply the value read from the ROM by this factor before comparing it.</translation>
+    </message>
+    <message>
+        <source>No matches. Check the bit width and byte order, or try a larger tolerance.</source>
+        <translation>No matches. Check the bit width and byte order, or try a larger tolerance.</translation>
+    </message>
+    <message>
+        <source>Open the new map dialog at the selected ROM address.</source>
+        <translation>Open the new map dialog at the selected ROM address.</translation>
+    </message>
+    <message>
+        <source>ROM encoding</source>
+        <translation>ROM encoding</translation>
+    </message>
+    <message>
+        <source>Scale to physical values</source>
+        <translation>Scale to physical values</translation>
+    </message>
+    <message>
+        <source>Search criteria</source>
+        <translation>Search criteria</translation>
+    </message>
+    <message>
+        <source>Search is read-only. Open a match to see where the value is stored in the ROM.</source>
+        <translation>Search is read-only. Open a match to see where the value is stored in the ROM.</translation>
+    </message>
+    <message>
+        <source>Target value:</source>
+        <translation>Target value:</translation>
+    </message>
+    <message>
+        <source>Value after applying the factor and offset. This is the value compared with your target.</source>
+        <translation>Value after applying the factor and offset. This is the value compared with your target.</translation>
+    </message>
+    <message>
+        <source>Value before applying factor and offset. Floating-point raw values show the stored hexadecimal bits.</source>
+        <translation>Value before applying factor and offset. Floating-point raw values show the stored hexadecimal bits.</translation>
+    </message>
+    <message>
+        <source>Value offset:</source>
+        <translation>Value offset:</translation>
+    </message>
+    <message>
+        <source>e.g. 6500 or 12.5</source>
+        <translation>e.g. 6500 or 12.5</translation>
     </message>
 </context>
 <context>
@@ -12001,6 +15187,18 @@ This cannot be undone.</translation>
         <source>Big Endian</source>
         <translation>Big Endian</translation>
     </message>
+    <message>
+        <source>Drawing changes ROM values</source>
+        <translation>Drawing changes ROM values</translation>
+    </message>
+    <message>
+        <source>Move over the trace to inspect values</source>
+        <translation>Move over the trace to inspect values</translation>
+    </message>
+    <message>
+        <source>ROM values changed · Undo available</source>
+        <translation>ROM values changed · Undo available</translation>
+    </message>
 </context>
 <context>
     <name>WelcomeWidget</name>
@@ -12098,6 +15296,10 @@ This cannot be undone.</translation>
         <location filename="../src/aiassistant.cpp" line="668"/>
         <source>Show all modified maps</source>
         <translation>Show all modified maps</translation>
+    </message>
+    <message>
+        <source>Choose a prompt below or type your own question.</source>
+        <translation>Choose a prompt below or type your own question.</translation>
     </message>
 </context>
 <context>
@@ -12315,6 +15517,22 @@ This cannot be undone.</translation>
         <source>Other (raw)</source>
         <translation>Other (raw)</translation>
     </message>
+    <message>
+        <source>A channel is a measured signal stored in the log, such as engine speed or pressure. Check it to show its curve.</source>
+        <translation>A channel is a measured signal stored in the log, such as engine speed or pressure. Check it to show its curve.</translation>
+    </message>
+    <message>
+        <source>Cylinder %1</source>
+        <translation>Cylinder %1</translation>
+    </message>
+    <message>
+        <source>Original CSV column: %1</source>
+        <translation>Original CSV column: %1</translation>
+    </message>
+    <message>
+        <source>Uncheck all</source>
+        <translation>Uncheck all</translation>
+    </message>
 </context>
 <context>
     <name>datalog::CompareLogsDialog</name>
@@ -12437,6 +15655,10 @@ A family: %1 · B family: %2</translation>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="162"/>
         <source>Peak RPM</source>
         <translation>Peak RPM</translation>
+    </message>
+    <message>
+        <source>Open datalog</source>
+        <translation>Open datalog</translation>
     </message>
 </context>
 <context>
@@ -12598,6 +15820,54 @@ A family: %1 · B family: %2</translation>
         <source>Time @ WOT</source>
         <translation>Time @ WOT</translation>
     </message>
+    <message>
+        <source>Change in engine speed from the start to the peak of this interval.</source>
+        <translation>Change in engine speed from the start to the peak of this interval.</translation>
+    </message>
+    <message>
+        <source>DTC means diagnostic trouble code. OBD is the onboard diagnostics code.</source>
+        <translation>DTC means diagnostic trouble code. OBD is the onboard diagnostics code.</translation>
+    </message>
+    <message>
+        <source>Log panels</source>
+        <translation>Log panels</translation>
+    </message>
+    <message>
+        <source>Move the pointer over the chart to read the time and channel values. Select channels on the left to change what is plotted.</source>
+        <translation>Move the pointer over the chart to read the time and channel values. Select channels on the left to change what is plotted.</translation>
+    </message>
+    <message>
+        <source>No acceleration intervals were detected. You can still select channels to view their curves.</source>
+        <translation>No acceleration intervals were detected. You can still select channels to view their curves.</translation>
+    </message>
+    <message>
+        <source>No controller identification was loaded. RX14 looks for an ID*.txt file in the same folder as the CSV.</source>
+        <translation>No controller identification was loaded. RX14 looks for an ID*.txt file in the same folder as the CSV.</translation>
+    </message>
+    <message>
+        <source>No diagnostic trouble codes were read from the companion file. The file should be next to the CSV, with the same name followed by _DTC.txt.</source>
+        <translation>No diagnostic trouble codes were read from the companion file. The file should be next to the CSV, with the same name followed by _DTC.txt.</translation>
+    </message>
+    <message>
+        <source>Select an acceleration interval (pull) to focus the chart and see its statistics.</source>
+        <translation>Select an acceleration interval (pull) to focus the chart and see its statistics.</translation>
+    </message>
+    <message>
+        <source>Select an acceleration interval above to see its statistics.</source>
+        <translation>Select an acceleration interval above to see its statistics.</translation>
+    </message>
+    <message>
+        <source>Show or hide the channel, acceleration, and companion-file panels.</source>
+        <translation>Show or hide the channel, acceleration, and companion-file panels.</translation>
+    </message>
+    <message>
+        <source>Show the full time span of this log.</source>
+        <translation>Show the full time span of this log.</translation>
+    </message>
+    <message>
+        <source>Statistics appear when the log contains a detected acceleration interval.</source>
+        <translation>Statistics appear when the log contains a detected acceleration interval.</translation>
+    </message>
 </context>
 <context>
     <name>datalog::TimeSeriesPlotWidget</name>
@@ -12610,6 +15880,10 @@ A family: %1 · B family: %2</translation>
         <location filename="../src/datalog/TimeSeriesPlotWidget.cpp" line="197"/>
         <source>No log loaded</source>
         <translation>No log loaded</translation>
+    </message>
+    <message>
+        <source>No recorded samples in this interval</source>
+        <translation>No recorded samples in this interval</translation>
     </message>
 </context>
 <context>
@@ -12804,6 +16078,34 @@ A family: %1 · B family: %2</translation>
         <location filename="../src/io/legion/LegionDlg.cpp" line="541"/>
         <source>Nothing selected to apply.</source>
         <translation>Nothing selected to apply.</translation>
+    </message>
+    <message>
+        <source>Files is the number of catalog entries in a group. Common addresses are positions that appear in multiple entries.</source>
+        <translation>Files is the number of catalog entries in a group. Common addresses are positions that appear in multiple entries.</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>Preview</translation>
+    </message>
+    <message>
+        <source>Raise the percentage to show only suggestions with more agreement between files.</source>
+        <translation>Raise the percentage to show only suggestions with more agreement between files.</translation>
+    </message>
+    <message>
+        <source>Review and select changes</source>
+        <translation>Review and select changes</translation>
+    </message>
+    <message>
+        <source>Scan and choose a group</source>
+        <translation>Scan and choose a group</translation>
+    </message>
+    <message>
+        <source>Scan the catalog for similar tunes (at least %1% match) and group them by purpose.</source>
+        <translation>Scan the catalog for similar tunes (at least %1% match) and group them by purpose.</translation>
+    </message>
+    <message>
+        <source>Select a row to preview it. Only checked suggestions are applied.</source>
+        <translation>Select a row to preview it. Only checked suggestions are applied.</translation>
     </message>
 </context>
 <context>
@@ -13193,6 +16495,10 @@ A family: %1 · B family: %2</translation>
         <source>Close</source>
         <translation>Close</translation>
     </message>
+    <message>
+        <source>A fingerprint is a compact comparison record. The index is used to find similar files in future searches.</source>
+        <translation>A fingerprint is a compact comparison record. The index is used to find similar files in future searches.</translation>
+    </message>
 </context>
 <context>
     <name>winols::SimilarFilesDlg</name>
@@ -13435,6 +16741,254 @@ Copy it now? This reads your WinOLS Cache_*.db once (read-only) into a local dat
         <location filename="../src/io/winols/SimilarFilesDlg.cpp" line="1239"/>
         <source>No scan roots configured.  Open Project Manager → WOLS Catalog → Settings to import paths from ols.cfg first.</source>
         <translation>No scan roots configured.  Open Project Manager → WOLS Catalog → Settings to import paths from ols.cfg first.</translation>
+    </message>
+    <message>
+        <source>Percentage of the compared bytes that contain the same value.</source>
+        <translation>Percentage of the compared bytes that contain the same value.</translation>
+    </message>
+    <message>
+        <source>Raise this percentage to show only closer matches.</source>
+        <translation>Raise this percentage to show only closer matches.</translation>
+    </message>
+    <message>
+        <source>Reading the WinOLS catalog and copying its entries to RX14’s local database. The original catalog stays unchanged.</source>
+        <translation>Reading the WinOLS catalog and copying its entries to RX14’s local database. The original catalog stays unchanged.</translation>
+    </message>
+    <message>
+        <source>Rebuild the index of ROM fingerprints used to find similar files.</source>
+        <translation>Rebuild the index of ROM fingerprints used to find similar files.</translation>
+    </message>
+    <message>
+        <source>Similarity of the files’ fingerprints. A fingerprint is a compact summary for comparisons.</source>
+        <translation>Similarity of the files’ fingerprints. A fingerprint is a compact summary for comparisons.</translation>
+    </message>
+    <message>
+        <source>The minimum similarity filters the results. % Match summarizes fingerprint similarity. Byte% is the share of bytes compared that match when available.</source>
+        <translation>The minimum similarity filters the results. % Match summarizes fingerprint similarity. Byte% is the share of bytes compared that match when available.</translation>
+    </message>
+</context>
+<context>
+    <name>BubbleWidget</name>
+    <message>
+        <source>AI Assistant</source>
+        <translation>AI Assistant</translation>
+    </message>
+    <message>
+        <source>You</source>
+        <translation>You</translation>
+    </message>
+</context>
+<context>
+    <name>Datalog</name>
+    <message>
+        <source>(unknown)</source>
+        <translation>(unknown)</translation>
+    </message>
+    <message>
+        <source>Accelerator pedal</source>
+        <translation>Accelerator pedal</translation>
+    </message>
+    <message>
+        <source>Ambient pressure</source>
+        <translation>Ambient pressure</translation>
+    </message>
+    <message>
+        <source>Aux</source>
+        <translation>Aux</translation>
+    </message>
+    <message>
+        <source>Boost &amp; Air</source>
+        <translation>Boost &amp; Air</translation>
+    </message>
+    <message>
+        <source>Boost (intake mfd)</source>
+        <translation>Boost (intake mfd)</translation>
+    </message>
+    <message>
+        <source>Boost setpoint</source>
+        <translation>Boost setpoint</translation>
+    </message>
+    <message>
+        <source>Coolant temp</source>
+        <translation>Coolant temp</translation>
+    </message>
+    <message>
+        <source>Engine</source>
+        <translation>Engine</translation>
+    </message>
+    <message>
+        <source>Engine RPM</source>
+        <translation>Engine RPM</translation>
+    </message>
+    <message>
+        <source>Engine protection active</source>
+        <translation>Engine protection active</translation>
+    </message>
+    <message>
+        <source>Engine torque</source>
+        <translation>Engine torque</translation>
+    </message>
+    <message>
+        <source>Engine torque setpoint</source>
+        <translation>Engine torque setpoint</translation>
+    </message>
+    <message>
+        <source>Exhaust temp</source>
+        <translation>Exhaust temp</translation>
+    </message>
+    <message>
+        <source>Fuel</source>
+        <translation>Fuel</translation>
+    </message>
+    <message>
+        <source>Fuel low pressure setpoint</source>
+        <translation>Fuel low pressure setpoint</translation>
+    </message>
+    <message>
+        <source>Gear</source>
+        <translation>Gear</translation>
+    </message>
+    <message>
+        <source>Ignition</source>
+        <translation>Ignition</translation>
+    </message>
+    <message>
+        <source>Ignition timing</source>
+        <translation>Ignition timing</translation>
+    </message>
+    <message>
+        <source>Injection duration</source>
+        <translation>Injection duration</translation>
+    </message>
+    <message>
+        <source>Intake air temp</source>
+        <translation>Intake air temp</translation>
+    </message>
+    <message>
+        <source>Knock detected</source>
+        <translation>Knock detected</translation>
+    </message>
+    <message>
+        <source>Knock retard</source>
+        <translation>Knock retard</translation>
+    </message>
+    <message>
+        <source>Lambda &amp; Exhaust</source>
+        <translation>Lambda &amp; Exhaust</translation>
+    </message>
+    <message>
+        <source>Lambda actual</source>
+        <translation>Lambda actual</translation>
+    </message>
+    <message>
+        <source>Lambda controller</source>
+        <translation>Lambda controller</translation>
+    </message>
+    <message>
+        <source>Lambda target</source>
+        <translation>Lambda target</translation>
+    </message>
+    <message>
+        <source>Long term fuel trim</source>
+        <translation>Long term fuel trim</translation>
+    </message>
+    <message>
+        <source>MAF</source>
+        <translation>MAF</translation>
+    </message>
+    <message>
+        <source>MAF setpoint</source>
+        <translation>MAF setpoint</translation>
+    </message>
+    <message>
+        <source>Misfire counter</source>
+        <translation>Misfire counter</translation>
+    </message>
+    <message>
+        <source>Oil pressure</source>
+        <translation>Oil pressure</translation>
+    </message>
+    <message>
+        <source>Oil temp</source>
+        <translation>Oil temp</translation>
+    </message>
+    <message>
+        <source>Rail pressure (actual)</source>
+        <translation>Rail pressure (actual)</translation>
+    </message>
+    <message>
+        <source>Rail pressure (setpoint)</source>
+        <translation>Rail pressure (setpoint)</translation>
+    </message>
+    <message>
+        <source>Relative load</source>
+        <translation>Relative load</translation>
+    </message>
+    <message>
+        <source>Short term fuel trim</source>
+        <translation>Short term fuel trim</translation>
+    </message>
+    <message>
+        <source>Speed</source>
+        <translation>Speed</translation>
+    </message>
+    <message>
+        <source>Throttle</source>
+        <translation>Throttle</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>Time</translation>
+    </message>
+    <message>
+        <source>Wastegate</source>
+        <translation>Wastegate</translation>
+    </message>
+</context>
+<context>
+    <name>MapPack</name>
+    <message>
+        <source>Map %1: cell width or layout mismatch — skipped</source>
+        <translation>Map %1: cell width or layout mismatch — skipped</translation>
+    </message>
+    <message>
+        <source>Map name matches more than one address: %1</source>
+        <translation>Map name matches more than one address: %1</translation>
+    </message>
+</context>
+<context>
+    <name>RomPatch</name>
+    <message>
+        <source>%1 cell(s) applied</source>
+        <translation>%1 cell(s) applied</translation>
+    </message>
+    <message>
+        <source>%1 cell(s) applied — </source>
+        <translation>%1 cell(s) applied — </translation>
+    </message>
+    <message>
+        <source>%1 cell(s) had unexpected values (applied anyway)</source>
+        <translation>%1 cell(s) had unexpected values (applied anyway)</translation>
+    </message>
+    <message>
+        <source>CRC mismatch — ROM region differs from source (applied anyway)</source>
+        <translation>CRC mismatch — ROM region differs from source (applied anyway)</translation>
+    </message>
+    <message>
+        <source>address mismatch (project: 0x%1, patch: 0x%2) — using project address</source>
+        <translation>address mismatch (project: 0x%1, patch: 0x%2) — using project address</translation>
+    </message>
+    <message>
+        <source>map not found by name, applying by stored address 0x%1</source>
+        <translation>map not found by name, applying by stored address 0x%1</translation>
+    </message>
+    <message>
+        <source>map not found in project and no source address stored</source>
+        <translation>map not found in project and no source address stored</translation>
+    </message>
+    <message>
+        <source>out of ROM bounds (base=0x%1 off=%2 len=%3 romLen=%4)</source>
+        <translation>out of ROM bounds (base=0x%1 off=%2 len=%3 romLen=%4)</translation>
     </message>
 </context>
 </TS>

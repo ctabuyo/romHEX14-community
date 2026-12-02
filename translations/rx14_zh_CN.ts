@@ -12844,6 +12844,10 @@ Total scan-fallback roots: %3.</translation>
         <source>Choose where RX14 should look for your WinOLS projects.</source>
         <translation>选择 RX14 从哪里读取 WinOLS 项目。</translation>
     </message>
+    <message>
+        <source>RX14 Projects (*.rx14proj);;All Files (*)</source>
+        <translation>RX14 项目 (*.rx14proj);;所有文件 (*)</translation>
+    </message>
 </context>
 <context>
     <name>ProjectPropertiesDialog</name>
@@ -15900,6 +15904,10 @@ A 系列：%1 · B 系列：%2</translation>
         <source>The result is the value in log B minus the value in log A.</source>
         <translation>这个数值是日志 B 的结果减去日志 A 的结果。</translation>
     </message>
+    <message>
+        <source>Open datalog</source>
+        <translation>打开数据日志</translation>
+    </message>
 </context>
 <context>
     <name>datalog::LogViewerWindow</name>
@@ -16124,6 +16132,10 @@ A 系列：%1 · B 系列：%2</translation>
         <location filename="../src/datalog/TimeSeriesPlotWidget.cpp" line="197"/>
         <source>No log loaded</source>
         <translation>未加载日志</translation>
+    </message>
+    <message>
+        <source>No recorded samples in this interval</source>
+        <translation>这段时间内没有记录到样本</translation>
     </message>
 </context>
 <context>
