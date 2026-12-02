@@ -58,6 +58,7 @@ public:
 
     explicit HexWidget(QWidget *parent = nullptr);
     void setProject(Project *project) { m_project = project; }
+    void setReadOnly(bool readOnly);
 
     void loadData(const QByteArray &data, uint32_t baseAddress = 0);
     /// Initial project attach: pass current bytes plus the unedited
@@ -165,6 +166,8 @@ protected:
     bool event(QEvent *event) override;          // tooltip for annotations
 
 private:
+    void updateFontMetrics();
+    void updateColumnLayout();
     void updateScrollBar();
     void renderRow(QPainter &p, int row, int y);
     int mapRegionForOffset(uint32_t offset) const;
@@ -172,10 +175,12 @@ private:
     int groupCount() const;
     int separatorGroup() const;
     int hexContentRight() const;
+    int sidebarColumnWidth() const;
     QRect columnResizeHandleRect() const;
     bool isColumnResizeHandle(const QPoint &pos) const;
     int normalizedBytesPerRow(int bytes) const;
     void clearSelection();
+    void copySelection() const;
     void pushUndo(int offset, const QByteArray &before, const QByteArray &after);
     void updateModifications(int offset, int length);
 
@@ -203,6 +208,7 @@ private:
     QElapsedTimer      m_selectionPulseElapsed;
 
     int m_bytesPerRow = 16;
+    int m_requestedBytesPerRow = 16;
     int m_rowHeight = 22;
     int m_headerHeight = 24;
     int m_offsetWidth = 90;
@@ -222,6 +228,7 @@ private:
 
     uint32_t m_baseAddress   = 0;
     int32_t m_selectedOffset = -1;
+    bool m_readOnly = false;
     bool m_editing = false;
     int m_editNibble = 0;
     uint8_t m_editByteBefore = 0;  // byte value before nibble editing started

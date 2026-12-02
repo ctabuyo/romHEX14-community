@@ -9,7 +9,6 @@
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QGridLayout>
-#include <QGroupBox>
 #include <QHeaderView>
 #include <QPushButton>
 #include <QFileDialog>
@@ -56,32 +55,40 @@ void PatchEditorDlg::build()
     resize(920, 680);
 
     auto *root = new QVBoxLayout(this);
-    root->setContentsMargins(8, 8, 8, 8);
-    root->setSpacing(6);
+    root->setContentsMargins(16, 16, 16, 16);
+    root->setSpacing(10);
+
+    root->addWidget(UI::makeDialogIntro(windowTitle(),
+        tr("An .rxpatch file records a set of changes. The table summarizes the contents of the open script.")));
 
     // ── Metadata row ─────────────────────────────────────────────────────────
-    auto *meta = new QGroupBox(tr("Patch metadata"));
-    meta->setStyleSheet("QGroupBox { color:#8b949e; font-size:8pt; }");
+    auto *meta = UI::makeCard();
     auto *gl = new QGridLayout(meta);
-    gl->setVerticalSpacing(4);
+    gl->setContentsMargins(12, 9, 12, 10);
+    gl->setVerticalSpacing(6);
     gl->setHorizontalSpacing(8);
+    gl->setColumnStretch(1, 2);
+    gl->setColumnStretch(3, 3);
+    gl->setColumnStretch(5, 3);
 
-    gl->addWidget(new QLabel(tr("Label:")), 0, 0);
-    m_labelEdit = new QLineEdit(); gl->addWidget(m_labelEdit, 0, 1);
+    gl->addWidget(UI::makeSectionHeader(tr("Patch metadata")), 0, 0, 1, 6);
+    auto *label = new QLabel(tr("Label:"));
+    gl->addWidget(label, 1, 0);
+    m_labelEdit = new QLineEdit(); gl->addWidget(m_labelEdit, 1, 1);
+    label->setBuddy(m_labelEdit);
 
-    gl->addWidget(new QLabel(tr("Source:")), 0, 2);
+    auto *source = new QLabel(tr("Source:"));
+    gl->addWidget(source, 1, 2);
     m_srcEdit = new QLineEdit(); m_srcEdit->setReadOnly(true);
-    m_srcEdit->setStyleSheet("color:#8b949e;");
-    gl->addWidget(m_srcEdit, 0, 3);
+    gl->addWidget(m_srcEdit, 1, 3);
+    source->setBuddy(m_srcEdit);
 
-    gl->addWidget(new QLabel(tr("Target:")), 0, 4);
+    auto *target = new QLabel(tr("Target:"));
+    gl->addWidget(target, 1, 4);
     m_tgtEdit = new QLineEdit(); m_tgtEdit->setReadOnly(true);
-    m_tgtEdit->setStyleSheet("color:#8b949e;");
-    gl->addWidget(m_tgtEdit, 0, 5);
+    gl->addWidget(m_tgtEdit, 1, 5);
+    target->setBuddy(m_tgtEdit);
 
-    gl->setColumnStretch(1, 3);
-    gl->setColumnStretch(3, 2);
-    gl->setColumnStretch(5, 2);
     root->addWidget(meta);
 
     // ── Split: map list (left) + JSON editor (right) ─────────────────────────
@@ -90,43 +97,53 @@ void PatchEditorDlg::build()
     // Map table
     m_mapTable = new QTableWidget();
     m_mapTable->setColumnCount(3);
-    m_mapTable->setHorizontalHeaderLabels({tr("Map"), tr("Changed cells"), tr("Data size")});
-    m_mapTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Stretch);
-    m_mapTable->horizontalHeader()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
-    m_mapTable->horizontalHeader()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
+    const QString changedCells = tr("Changed cells");
+    const QString dataSize = tr("Data size");
+    m_mapTable->setHorizontalHeaderLabels({tr("Map"), changedCells, dataSize});
+    auto *header = m_mapTable->horizontalHeader();
+    header->setMinimumSectionSize(qMax(header->fontMetrics().horizontalAdvance(changedCells),
+                                      header->fontMetrics().horizontalAdvance(dataSize)) + 20);
+    header->setSectionResizeMode(0, QHeaderView::Stretch);
+    header->setSectionResizeMode(1, QHeaderView::ResizeToContents);
+    header->setSectionResizeMode(2, QHeaderView::ResizeToContents);
     m_mapTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
     m_mapTable->setSelectionBehavior(QAbstractItemView::SelectRows);
-    m_mapTable->setStyleSheet(
-        "QTableWidget { background:#0d1117; color:#c9d1d9; gridline-color:#21262d; font-size:8pt; }"
-        "QTableWidget::item:selected { background:#1f6feb; }"
-        "QHeaderView::section { background:#161b22; color:#8b949e; border:none; padding:4px; }");
-    split->addWidget(m_mapTable);
+    m_mapTable->setAlternatingRowColors(true);
+    m_mapTable->setShowGrid(false);
+    m_mapTable->verticalHeader()->setDefaultSectionSize(25);
+    Theme::setLocalStyleSheet(m_mapTable,
+        "QTableWidget { alternate-background-color:${uiPanel}; }"
+        "QTableWidget::item { padding:0 6px; }");
+    auto *mapPane = new QWidget(split);
+    auto *mapLayout = new QVBoxLayout(mapPane);
+    mapLayout->setContentsMargins(0, 0, 0, 0);
+    mapLayout->setSpacing(6);
+    mapLayout->addWidget(UI::makeSectionHeader(tr("Map")));
+    mapLayout->addWidget(m_mapTable, 1);
+    split->addWidget(mapPane);
 
     // JSON editor
     auto *jsonWrap = new QWidget();
     auto *jvl = new QVBoxLayout(jsonWrap);
     jvl->setContentsMargins(0, 0, 0, 0);
-    jvl->setSpacing(3);
-    auto *jLabel = new QLabel(tr("Raw JSON  (editable — changes update the patch on Apply)"));
-    jLabel->setStyleSheet("color:#8b949e; font-size:8pt;");
+    jvl->setSpacing(6);
+    auto *jLabel = UI::makeSectionHeader(tr("Patch contents (JSON)"));
     jvl->addWidget(jLabel);
+    jvl->addWidget(UI::makeHelpLabel(tr("JSON is the text format used to store the patch. Valid edits are used when you save or apply the patch.")));
 
     m_jsonEdit = new QPlainTextEdit();
-    QFont mono("Cascadia Code", 9);
-    mono.setStyleHint(QFont::Monospace);
-    m_jsonEdit->setFont(mono);
-    m_jsonEdit->setStyleSheet(
-        "QPlainTextEdit { background:#0d1117; color:#c9d1d9; "
-        "border:1px solid #30363d; font-size:9pt; }");
+    m_jsonEdit->setFont(UI::fixedFont());
+    m_jsonEdit->setAccessibleName(tr("Patch contents (JSON)"));
     jvl->addWidget(m_jsonEdit, 1);
     split->addWidget(jsonWrap);
 
-    split->setSizes({280, 620});
+    split->setSizes({340, 560});
     root->addWidget(split, 1);
 
     // ── Status label ─────────────────────────────────────────────────────────
     m_statusLabel = new QLabel();
-    m_statusLabel->setStyleSheet("color:#8b949e; font-size:8pt;");
+    m_statusLabel->setProperty("dialogRole", "help");
+    m_statusLabel->setWordWrap(true);
     root->addWidget(m_statusLabel);
 
     // ── Button row ───────────────────────────────────────────────────────────
@@ -135,21 +152,19 @@ void PatchEditorDlg::build()
     auto *openBtn = new QPushButton(tr("Open .rxpatch…"));
     auto *saveBtn = new QPushButton(tr("Save .rxpatch…"));
 
-    m_applyCurrentBtn = new QPushButton(tr("Apply to current ROM"));
-    m_applyCurrentBtn->setStyleSheet(
-        "QPushButton { background:#238636; color:#fff; border-radius:4px; padding:4px 10px; }"
-        "QPushButton:hover { background:#2ea043; }"
-        "QPushButton:disabled { background:#21262d; color:#484f58; }");
+    m_applyCurrentBtn = UI::makePrimaryButton(tr("Apply to current ROM"));
 
     m_applyLinkedBtn = new QPushButton(tr("Apply to linked ROM…"));
     auto *applyFileBtn = new QPushButton(tr("Apply to ROM file…"));
+    UI::setFieldHelp(m_applyCurrentBtn, tr("Review the changes before applying them to the ROM open in this project."));
+    UI::setFieldHelp(m_applyLinkedBtn, tr("Choose a ROM already linked to this project as the patch target."));
+    UI::setFieldHelp(applyFileBtn, tr("Choose a ROM file to read, then choose where to save the patched result."));
 
     // Project-specific buttons only available when a project is open
     m_applyCurrentBtn->setEnabled(m_project != nullptr);
     m_applyLinkedBtn->setEnabled(m_project != nullptr);
 
     auto *closeBtn = new QPushButton(tr("Close"));
-    closeBtn->setFixedWidth(72);
 
     btnRow->addWidget(openBtn);
     btnRow->addWidget(saveBtn);
@@ -201,6 +216,10 @@ void PatchEditorDlg::loadPatch(const RomPatch &p)
     m_labelEdit->setText(p.label);
     m_srcEdit->setText(p.sourceLabel);
     m_tgtEdit->setText(p.targetLabel);
+    m_srcEdit->setCursorPosition(0);
+    m_tgtEdit->setCursorPosition(0);
+    m_srcEdit->setToolTip(p.sourceLabel);
+    m_tgtEdit->setToolTip(p.targetLabel);
 
     // Populate map table
     m_mapTable->setRowCount(p.maps.size());
@@ -335,8 +354,8 @@ void PatchEditorDlg::applyToRom(QByteArray &rom,
     dlg->setWindowTitle(tr("Patch Results — %1").arg(romLabel));
     dlg->resize(680, 420);
     auto *vl = new QVBoxLayout(dlg);
-    vl->setContentsMargins(10, 10, 10, 10);
-    vl->setSpacing(6);
+    vl->setContentsMargins(14, 14, 14, 14);
+    vl->setSpacing(9);
 
     // Summary header
     int nOk   = 0, nWarn = 0, nFail = 0;
@@ -349,24 +368,25 @@ void PatchEditorDlg::applyToRom(QByteArray &rom,
                   .arg(res.maps.size()).arg(nOk).arg(nWarn).arg(nFail);
     if (res.rawBytesApplied > 0)
         hdr += tr("  ·  %1 checksum byte(s) applied").arg(res.rawBytesApplied);
-    auto *hdrLbl = new QLabel(hdr);
-    hdrLbl->setStyleSheet("font-weight:bold; color:#c9d1d9;");
-    vl->addWidget(hdrLbl);
+    vl->addWidget(UI::makeDialogIntro(dlg->windowTitle(), hdr));
 
     // Per-map table
     auto *tbl = new QTableWidget(res.maps.size(), 3);
-    tbl->setHorizontalHeaderLabels({tr("Map"), tr("Status"), tr("Detail")});
+    tbl->setHorizontalHeaderLabels({tr("Map"), tr("Status"), tr("Result details")});
     tbl->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
     tbl->horizontalHeader()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
     tbl->horizontalHeader()->setSectionResizeMode(2, QHeaderView::Stretch);
     tbl->setEditTriggers(QAbstractItemView::NoEditTriggers);
     tbl->setSelectionBehavior(QAbstractItemView::SelectRows);
     tbl->verticalHeader()->setVisible(false);
-    tbl->setStyleSheet(
-        "QTableWidget { background:#0d1117; color:#c9d1d9; gridline-color:#21262d; font-size:8pt; }"
-        "QTableWidget::item:selected { background:#1f6feb; }"
-        "QHeaderView::section { background:#161b22; color:#8b949e; border:none; padding:4px; }");
+    tbl->verticalHeader()->setDefaultSectionSize(27);
+    tbl->setAlternatingRowColors(true);
+    tbl->setShowGrid(false);
+    Theme::setLocalStyleSheet(tbl,
+        "QTableWidget { alternate-background-color:${uiPanel}; }"
+        "QTableWidget::item { padding:0 6px; }");
 
+    const bool light = AppConfig::instance().colors.uiBg.lightness() > 128;
     for (int i = 0; i < res.maps.size(); ++i) {
         const MapApplyResult &mr = res.maps[i];
         QString statusStr;
@@ -374,20 +394,22 @@ void PatchEditorDlg::applyToRom(QByteArray &rom,
         switch (mr.status) {
         case MapApplyResult::Applied:
             statusStr  = tr("OK");
-            statusColor = QColor("#3fb950");
+            statusColor = QColor(light ? "#21683b" : "#83d5a1");
             break;
         case MapApplyResult::AppliedWithWarnings:
             statusStr  = tr("Warning");
-            statusColor = QColor("#d29922");
+            statusColor = QColor(light ? "#8f5105" : "#efba74");
             break;
         case MapApplyResult::Failed:
             statusStr  = tr("Failed");
-            statusColor = QColor("#f85149");
+            statusColor = QColor(light ? "#ad2d27" : "#ff9288");
             break;
         }
         auto *nameItem   = new QTableWidgetItem(mr.mapName);
         auto *statusItem = new QTableWidgetItem(statusStr);
         auto *detailItem = new QTableWidgetItem(mr.detail);
+        nameItem->setToolTip(mr.mapName);
+        detailItem->setToolTip(mr.detail);
         statusItem->setForeground(statusColor);
         tbl->setItem(i, 0, nameItem);
         tbl->setItem(i, 1, statusItem);
@@ -397,7 +419,7 @@ void PatchEditorDlg::applyToRom(QByteArray &rom,
 
     auto *bb = new QHBoxLayout();
     bb->addStretch();
-    auto *okBtn = new QPushButton(tr("OK"));
+    auto *okBtn = UI::makePrimaryButton(tr("Close"));
     okBtn->setDefault(true);
     bb->addWidget(okBtn);
     vl->addLayout(bb);
@@ -525,26 +547,40 @@ void PatchEditorDlg::onApplyLinked()
     for (const auto &lr : m_project->linkedRoms)
         names << lr.label;
 
-    bool ok = false;
-    // Use a simple QInputDialog-style combo picker
-    auto *dlg = new QDialog(this);
-    dlg->setWindowTitle(tr("Select linked ROM"));
-    dlg->resize(340, 100);
-    auto *vl = new QVBoxLayout(dlg);
-    vl->addWidget(new QLabel(tr("Apply patch to:")));
+    QDialog dialog(this);
+    dialog.setWindowTitle(tr("Select linked ROM"));
+    dialog.setMinimumWidth(400);
+    auto *vl = new QVBoxLayout(&dialog);
+    vl->setContentsMargins(16, 16, 16, 16);
+    vl->setSpacing(10);
+    vl->addWidget(UI::makeDialogIntro(dialog.windowTitle(),
+        tr("Choose the linked ROM to use as the target.")));
+    auto *target = UI::makeCard();
+    auto *targetRow = new QHBoxLayout(target);
+    targetRow->setContentsMargins(12, 9, 12, 9);
+    targetRow->setSpacing(8);
+    auto *targetLabel = UI::makeSectionHeader(tr("Apply patch to:"));
     auto *combo = new QComboBox();
+    targetLabel->setBuddy(combo);
     combo->addItems(names);
-    vl->addWidget(combo);
-    auto *bb = new QHBoxLayout();
-    auto *ok_btn = new QPushButton(tr("Apply")); ok_btn->setDefault(true);
-    auto *cl_btn = new QPushButton(tr("Cancel"));
-    bb->addStretch(); bb->addWidget(ok_btn); bb->addWidget(cl_btn);
-    vl->addLayout(bb);
-    connect(ok_btn, &QPushButton::clicked, dlg, [&]{ ok = true; dlg->accept(); });
-    connect(cl_btn, &QPushButton::clicked, dlg, &QDialog::reject);
-    dlg->exec();
-    dlg->deleteLater();
-    if (!ok) return;
+    combo->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    combo->setMinimumContentsLength(14);
+    targetRow->addWidget(targetLabel);
+    targetRow->addWidget(combo, 1);
+    vl->addWidget(target);
+
+    auto *actions = new QHBoxLayout();
+    auto *apply = UI::makePrimaryButton(tr("Apply"));
+    apply->setDefault(true);
+    auto *cancel = new QPushButton(tr("Cancel"));
+    actions->addStretch();
+    actions->addWidget(apply);
+    actions->addWidget(cancel);
+    vl->addLayout(actions);
+    dialog.resize(460, dialog.sizeHint().height());
+    connect(apply, &QPushButton::clicked, &dialog, &QDialog::accept);
+    connect(cancel, &QPushButton::clicked, &dialog, &QDialog::reject);
+    if (dialog.exec() != QDialog::Accepted) return;
 
     int idx = combo->currentIndex();
     if (idx < 0 || idx >= m_project->linkedRoms.size()) return;

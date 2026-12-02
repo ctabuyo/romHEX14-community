@@ -121,6 +121,7 @@ protected:
 private:
     void buildUi();
     void rebuildPickers();
+    void updatePickerLabels();
     void recompute();
     void doCopy(bool selectedOnly);
 
@@ -164,6 +165,7 @@ private:
     QPushButton  *m_btnCopySel  = nullptr;
     QPushButton  *m_btnCopyAll  = nullptr;
     QLabel       *m_summary     = nullptr;
+    QLabel       *m_copyGuide   = nullptr;
     QTableWidget *m_table       = nullptr;
 
     // Layer-1 alignment widgets (B and C have independent rows).  Each

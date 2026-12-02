@@ -5,8 +5,11 @@
  */
 
 #include "romcompare.h"
+#include "mapvaluecodec.h"
 #include <cmath>
 #include <cstring>
+#include <limits>
+#include <utility>
 
 QVector<ByteDiff> RomCompare::diffBytes(const QByteArray &ref, const QByteArray &cmp)
 {
@@ -105,67 +108,86 @@ QVector<DiffRun> RomCompare::diffRuns(const QByteArray &ref, const QByteArray &c
     return runs;
 }
 
+namespace {
+double physicalDelta(const CodecResult &reference, const CodecResult &comparison,
+                     const MapInfo &map, int cellWidth)
+{
+    if (!reference.isUsable() || !comparison.isUsable())
+        return std::numeric_limits<double>::quiet_NaN();
+
+    if (MapValueCodec::isFloatingPoint(map)
+        || (map.hasScaling && map.scaling.type == CompuMethod::Type::RationalFunction)) {
+        return comparison.physicalValue - reference.physicalValue;
+    }
+
+    // Subtract in storage precision before converting to double. This keeps
+    // adjacent 64-bit integers distinct and avoids cancelling a scaling offset.
+    const quint64 signBit = map.dataSigned ? (quint64{1} << (cellWidth * 8 - 1)) : 0;
+    const quint64 refOrdered = reference.rawBits ^ signBit;
+    const quint64 cmpOrdered = comparison.rawBits ^ signBit;
+    const double rawDelta = cmpOrdered >= refOrdered ? double(cmpOrdered - refOrdered)
+                                                      : -double(refOrdered - cmpOrdered);
+    return map.hasScaling && map.scaling.type == CompuMethod::Type::Linear
+        ? rawDelta * map.scaling.linA : rawDelta;
+}
+} // namespace
+
 QVector<MapDiff> RomCompare::diffMaps(const QByteArray &refRom,
                                       const QByteArray &cmpRom,
                                       const QVector<MapInfo> &maps,
                                       ByteOrder byteOrder,
-                                      const QMap<QString, uint32_t> &cmpOffsets)
+                                      const QMap<QString, uint32_t> &cmpOffsets,
+                                      bool requireCompareOffset)
 {
     QVector<MapDiff> diffs;
 
     for (const MapInfo &m : maps) {
-        // Determine offsets in each ROM
-        uint32_t refOff = m.address;
-        uint32_t cmpOff = cmpOffsets.contains(m.name)
-                          ? cmpOffsets[m.name]
-                          : m.address;
-
-        int cells    = m.dimensions.x * m.dimensions.y;
-        int dataOff  = (int)m.mapDataOffset; // bytes before actual map data (axes)
-        int cellSize = m.dataSize;
-        int dataLen  = cells * cellSize;
-
-        // Bounds check
-        if ((int)(refOff + dataOff + dataLen) > refRom.size()) continue;
-        if ((int)(cmpOff + dataOff + dataLen) > cmpRom.size()) continue;
-
-        const uint8_t *rp = (const uint8_t *)refRom.constData() + refOff + dataOff;
-        const uint8_t *cp = (const uint8_t *)cmpRom.constData() + cmpOff + dataOff;
+        const auto target = cmpOffsets.constFind(m.name);
+        if (target == cmpOffsets.cend() && requireCompareOffset) continue;
+        const uint32_t cmpOff = target == cmpOffsets.cend() ? m.address : target.value();
+        const qint64 cellCount = qint64(m.dimensions.x) * qMax(1, m.dimensions.y);
+        if (cellCount <= 0 || cellCount > std::numeric_limits<int>::max()) continue;
+        const int cellSize = MapValueCodec::cellWidth(m);
+        const quint64 dataLen = quint64(cellCount) * cellSize;
+        const quint64 refStart = quint64(m.address) + m.mapDataOffset;
+        const quint64 cmpStart = quint64(cmpOff) + m.mapDataOffset;
+        constexpr quint64 addressLimit = quint64{1} << 32;
+        if (refStart + dataLen > qMin(addressLimit, quint64(refRom.size()))
+            || cmpStart + dataLen > qMin(addressLimit, quint64(cmpRom.size()))) {
+            continue;
+        }
+        const char *refBytes = refRom.constData() + qsizetype(refStart);
+        const char *cmpBytes = cmpRom.constData() + qsizetype(cmpStart);
+        if (std::memcmp(refBytes, cmpBytes, size_t(dataLen)) == 0) continue;
 
         MapDiff md;
         md.map       = m;
-        md.refOffset = refOff;
+        md.map.dimensions.y = qMax(1, m.dimensions.y);
+        md.refOffset = m.address;
         md.cmpOffset = cmpOff;
-        md.cellDeltas.resize(cells);
+        md.cellDeltas.resize(cellCount);
 
-        double sumDelta = 0.0;
-        int    cols     = m.dimensions.x;
-        int    rows     = m.dimensions.y > 0 ? m.dimensions.y : 1;
-
-        // Iterate by display position (r, c) so cellDeltas[memIdx] is always
-        // consistent with how showMapCells reads it, regardless of storage order.
-        for (int r = 0; r < rows; ++r) {
-            for (int c = 0; c < cols; ++c) {
-                int memI = m.columnMajor ? c * rows + r : r * cols + c;
-                uint32_t rv = readRomValue(rp, dataLen, (uint32_t)(memI * cellSize), cellSize, byteOrder);
-                uint32_t cv = readRomValue(cp, dataLen, (uint32_t)(memI * cellSize), cellSize, byteOrder);
-
-                double refPhys = m.hasScaling ? m.scaling.toPhysical(signExtendRaw(rv, cellSize, m.dataSigned)) : signExtendRaw(rv, cellSize, m.dataSigned);
-                double cmpPhys = m.hasScaling ? m.scaling.toPhysical(signExtendRaw(cv, cellSize, m.dataSigned)) : signExtendRaw(cv, cellSize, m.dataSigned);
-                double delta   = cmpPhys - refPhys;
-
-                md.cellDeltas[memI] = delta;
-                if (rv != cv) md.changedCells++;
-                double absDelta = std::fabs(delta);
-                if (absDelta > md.maxAbsDelta) md.maxAbsDelta = absDelta;
-                sumDelta += absDelta;
+        int comparableCells = 0;
+        for (int cell = 0; cell < cellCount; ++cell) {
+            const quint64 relative = quint64(cell) * cellSize;
+            double delta = 0.0;
+            if (std::memcmp(refBytes + relative, cmpBytes + relative, cellSize) != 0) {
+                ++md.changedCells;
+                const auto reference = MapValueCodec::decode(refRom, uint32_t(refStart + relative), m, byteOrder);
+                const auto comparison = MapValueCodec::decode(cmpRom, uint32_t(cmpStart + relative), m, byteOrder);
+                delta = physicalDelta(reference, comparison, m, cellSize);
+            }
+            md.cellDeltas[cell] = delta;
+            if (std::isfinite(delta)) {
+                const double magnitude = std::fabs(delta);
+                md.maxAbsDelta = qMax(md.maxAbsDelta, magnitude);
+                md.avgAbsDelta += (magnitude - md.avgAbsDelta) / ++comparableCells;
+            } else {
+                ++md.unavailableChanges;
             }
         }
 
-        if (cells > 0) md.avgAbsDelta = sumDelta / cells;
-
-        if (md.changedCells > 0)
-            diffs.append(md);
+        diffs.append(std::move(md));
     }
 
     return diffs;

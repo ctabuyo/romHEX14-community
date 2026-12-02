@@ -2,6 +2,7 @@
 #include "UnitNormalizer.h"
 
 #include <algorithm>
+#include <cmath>
 #include <limits>
 
 namespace datalog {
@@ -9,11 +10,18 @@ namespace datalog {
 namespace {
 
 // Convert raw value at row r in column col to canonical-unit value (e.g. bar).
-double valueCanonical(const LogTable &t, int col, int row)
+double valueCanonical(const LogTable &t, int col, int row, CanonicalUnit expected)
 {
-    if (col < 0 || col >= t.colCount()) return 0.0;
+    if (col < 0 || col >= t.colCount()) return PullStats::unavailable;
     UnitInfo u = normalizeUnit(t.columns[col].unitRaw);
-    return t.data[col][row] * u.scale;
+    return u.canonical == expected ? t.data[col][row] * u.scale : PullStats::unavailable;
+}
+
+int gearAt(const LogTable &table, int column, int row)
+{
+    if (column < 0) return -1;
+    const double gear = table.data[column][row];
+    return std::isfinite(gear) && gear >= 1 && gear <= 30 ? qRound(gear) : -1;
 }
 
 double maxOf(const QVector<double> &v)
@@ -43,8 +51,8 @@ QVector<Pull> PullDetector::detect(const LogTable &t, EcuFamily family)
 
     // Threshold for "loaded": prefer load >= 85% of session max; fallback throttle >= 95.
     double loadThreshold = 0.0;
-    bool   useLoad       = (colLoad >= 0);
-    if (useLoad)       loadThreshold = 0.85 * maxOf(t.data[colLoad]);
+    if (colLoad >= 0) loadThreshold = 0.85 * maxOf(t.data[colLoad]);
+    const bool useLoad = colLoad >= 0 && std::isfinite(loadThreshold);
     double throttleThreshold = 95.0;
 
     auto loaded = [&](int i) {
@@ -56,9 +64,10 @@ QVector<Pull> PullDetector::detect(const LogTable &t, EcuFamily family)
     int segStart = -1;
     double segRpmMin = 0, segRpmMax = 0;
     for (int i = 1; i < t.rowCount(); ++i) {
-        bool rising = rpm[i] >= rpm[i-1];
-        bool ld     = loaded(i);
-        if (rising && ld) {
+        const int gear = gearAt(t, colGear, i);
+        const int previousGear = gearAt(t, colGear, i - 1);
+        const bool shifted = gear > 0 && previousGear > 0 && gear != previousGear;
+        if (rpm[i] >= rpm[i-1] && loaded(i) && !shifted) {
             if (segStart < 0) {
                 segStart  = i;
                 segRpmMin = rpm[i];
@@ -68,7 +77,7 @@ QVector<Pull> PullDetector::detect(const LogTable &t, EcuFamily family)
         } else {
             if (segStart >= 0) {
                 double dRpm = segRpmMax - segRpmMin;
-                double dt   = time[i] - time[segStart];
+                double dt   = time[i - 1] - time[segStart];
                 if (dRpm >= 1500.0 && dt >= 1500.0) {
                     Pull p;
                     p.rowStart   = segStart;
@@ -77,10 +86,7 @@ QVector<Pull> PullDetector::detect(const LogTable &t, EcuFamily family)
                     p.timeEndMs   = time[p.rowEnd];
                     p.rpmStart   = segRpmMin;
                     p.rpmPeak    = segRpmMax;
-                    if (colGear >= 0) {
-                        // round-to-int gear at start
-                        p.gearGuess = int(t.data[colGear][p.rowStart] + 0.5);
-                    }
+                    p.gearGuess = gearAt(t, colGear, p.rowStart);
                     out.push_back(p);
                 }
                 segStart = -1;
@@ -99,7 +105,7 @@ QVector<Pull> PullDetector::detect(const LogTable &t, EcuFamily family)
             p.timeEndMs   = time[p.rowEnd];
             p.rpmStart   = segRpmMin;
             p.rpmPeak    = segRpmMax;
-            if (colGear >= 0) p.gearGuess = int(t.data[colGear][p.rowStart] + 0.5);
+            p.gearGuess = gearAt(t, colGear, p.rowStart);
             out.push_back(p);
         }
     }
@@ -109,7 +115,7 @@ QVector<Pull> PullDetector::detect(const LogTable &t, EcuFamily family)
 PullStats PullDetector::statsFor(const Pull &p, const LogTable &t, EcuFamily family)
 {
     PullStats s; s.span = p;
-    if (p.rowEnd < p.rowStart || p.rowEnd >= t.rowCount()) return s;
+    if (p.rowStart < 0 || p.rowEnd < p.rowStart || p.rowEnd >= t.rowCount()) return s;
 
     int colBoost      = ChannelAlias::findColumn(t, family, Signal::IntakeManifoldPressure);
     int colTorque     = ChannelAlias::findColumn(t, family, Signal::EngineTorque);
@@ -126,52 +132,55 @@ PullStats PullDetector::statsFor(const Pull &p, const LogTable &t, EcuFamily fam
     }
 
     double bestBoost = -std::numeric_limits<double>::infinity();
-    double bestBoostRpm = 0;
-    double afrAtBest = 0;
     double peakTorque = -std::numeric_limits<double>::infinity();
     double peakIat    = -std::numeric_limits<double>::infinity();
-    double knockSum   = 0;
-    double fullThrottleMs = 0;
-    double prevT = (p.rowStart > 0) ? t.timeMs[p.rowStart - 1] : t.timeMs[p.rowStart];
-
+    double knockSum = 0, fullThrottleMs = 0;
+    bool hasKnock = false, hasThrottle = false;
     for (int i = p.rowStart; i <= p.rowEnd; ++i) {
-        double dtMs = t.timeMs[i] - prevT; if (dtMs < 0) dtMs = 0;
-        prevT = t.timeMs[i];
-
         if (colBoost >= 0) {
-            double v = valueCanonical(t, colBoost, i);
+            double v = valueCanonical(t, colBoost, i, CanonicalUnit::PressureBar);
             if (v > bestBoost) {
                 bestBoost = v;
-                if (colRpm >= 0) bestBoostRpm = t.data[colRpm][i];
-                if (colLambda >= 0) afrAtBest = t.data[colLambda][i] * 14.7; // convert λ to AFR(petrol)
+                if (colRpm >= 0) s.rpmAtPeakBoost = t.data[colRpm][i];
+                s.lambdaAtPeakBoost = valueCanonical(t, colLambda, i, CanonicalUnit::Dimensionless);
             }
         }
         if (colTorque >= 0) {
-            double v = t.data[colTorque][i];
+            double v = valueCanonical(t, colTorque, i, CanonicalUnit::Newton);
             if (v > peakTorque) peakTorque = v;
         }
         if (colIat >= 0) {
-            double v = valueCanonical(t, colIat, i);
+            double v = valueCanonical(t, colIat, i, CanonicalUnit::TempC);
             if (v > peakIat) peakIat = v;
         }
+        if (i == p.rowStart) continue;
+        const double dtMs = t.timeMs[i] - t.timeMs[i - 1];
+        if (dtMs <= 0) continue;
+        // Accumulate time only between two recorded samples. An empty
+        // logger cell or an excluded window breaks the integration.
         if (colThrottle >= 0) {
-            // anything >= 95% counts
-            if (t.data[colThrottle][i] >= 95.0) fullThrottleMs += dtMs;
+            const double from = valueCanonical(t, colThrottle, i - 1, CanonicalUnit::Percent);
+            const double to = valueCanonical(t, colThrottle, i, CanonicalUnit::Percent);
+            if (std::isfinite(from) && std::isfinite(to)) {
+                hasThrottle = true;
+                if (from >= 95.0) fullThrottleMs += dtMs;
+            }
         }
         for (int kc : knockCols) {
-            // sum |retard| × dt; raw values are already in degrees
-            double v = std::abs(t.data[kc][i]);
-            knockSum += v * (dtMs / 1000.0); // °·s
+            const double from = valueCanonical(t, kc, i - 1, CanonicalUnit::AngleCrankDeg);
+            const double to = valueCanonical(t, kc, i, CanonicalUnit::AngleCrankDeg);
+            if (std::isfinite(from) && std::isfinite(to)) {
+                hasKnock = true;
+                knockSum += (std::abs(from) + std::abs(to)) * 0.5 * (dtMs / 1000.0);
+            }
         }
     }
 
     if (std::isfinite(bestBoost))  s.peakBoostBar       = bestBoost;
     if (std::isfinite(peakTorque)) s.peakTorqueNm       = peakTorque;
     if (std::isfinite(peakIat))    s.peakIntakeAirTempC = peakIat;
-    s.afrAtPeakBoost     = afrAtBest;
-    s.knockRetardSumDeg  = knockSum;
-    s.timeAtFullThrottleMs = fullThrottleMs;
-    s.rpmAtPeakBoost     = bestBoostRpm;
+    if (hasKnock) s.knockRetardSumDeg = knockSum;
+    if (hasThrottle) s.timeAtFullThrottleMs = fullThrottleMs;
     return s;
 }
 

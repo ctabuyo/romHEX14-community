@@ -3,5 +3,6 @@
         <file>style.qss</file>
         <file>icon.png</file>
         <file>author-1.jpg</file>
+        <file>workbench-ecu.jpg</file>
     </qresource>
 </RCC>

@@ -119,6 +119,7 @@ set(SOURCES
     src/mainwindow.cpp
     src/commandpalette.cpp
     src/uiwidgets.cpp
+    src/uiicons.cpp
     src/brandlogo.cpp
     src/hexwidget.cpp
     src/a2lparser.cpp
@@ -159,6 +160,12 @@ set(SOURCES
     src/projectregistry.cpp
     src/projectmanagerdlg.cpp
     src/introwizard.cpp
+    src/trainingdialog.cpp
+    src/trainingcue.cpp
+    src/trainingcases.cpp
+    src/trainingguide.cpp
+    src/traininglab.cpp
+    src/traininglocator.cpp
     src/createmapdlg.cpp
     src/dtcdialog.cpp
     src/diffpanel.cpp
@@ -329,6 +336,15 @@ set(HEADERS
     src/projectregistry.h
     src/projectmanagerdlg.h
     src/introwizard.h
+    src/trainingdialog.h
+    src/trainingcue.h
+    src/trainingtargets.h
+    src/trainingguide.h
+    src/traininglab.h
+    src/traininglocator.h
+    src/traininglessons.h
+    src/trainingadvanced.inc
+    src/trainingcases.h
     src/createmapdlg.h
     src/dtcdialog.h
     src/diffpanel.h
@@ -465,6 +481,28 @@ else()
     qt_add_translations(rx14
         TS_FILES ${TS_FILES}
         RESOURCE_PREFIX "/i18n"
+    )
+endif()
+
+# Keep the Qt widget labels available in packaged builds as well as in the SDK.
+set(qt_catalog_dir "${QT6_INSTALL_PREFIX}/${QT6_INSTALL_TRANSLATIONS}")
+if(QT_INTERNAL_ABSOLUTE_TRANSLATIONS_DIR)
+    set(qt_catalog_dir "${QT_INTERNAL_ABSOLUTE_TRANSLATIONS_DIR}")
+endif()
+set(qt_widget_catalogs)
+foreach(ts_file IN LISTS TS_FILES)
+    get_filename_component(locale "${ts_file}" NAME_WE)
+    string(REGEX REPLACE "^rx14_" "" locale "${locale}")
+    set(qm_file "${qt_catalog_dir}/qtbase_${locale}.qm")
+    if(EXISTS "${qm_file}")
+        list(APPEND qt_widget_catalogs "${qm_file}")
+    endif()
+endforeach()
+if(qt_widget_catalogs)
+    qt_add_resources(rx14 qt_widget_translations
+        PREFIX "/qt-i18n"
+        BASE "${qt_catalog_dir}"
+        FILES ${qt_widget_catalogs}
     )
 endif()
 
@@ -638,10 +676,22 @@ add_executable(test_ols_mapjson tests/test_ols_mapjson.cpp
 target_include_directories(test_ols_mapjson PRIVATE src)
 target_link_libraries(test_ols_mapjson PRIVATE Qt6::Core Qt6::Gui)
 
+add_executable(test_datalog tests/test_datalog.cpp
+    src/datalog/LogReader.cpp
+    src/datalog/LogTable.cpp
+    src/datalog/ChannelAlias.cpp
+    src/datalog/EcuFamily.cpp
+    src/datalog/PullDetector.cpp
+    src/datalog/UnitNormalizer.cpp
+)
+target_include_directories(test_datalog PRIVATE src)
+target_link_libraries(test_datalog PRIVATE Qt6::Core)
+
 add_test(NAME mapdetect_corpus COMMAND test_mapdetect_corpus)
 add_test(NAME checksum_plugins COMMAND test_checksum_plugins)
 add_test(NAME obdunlock COMMAND test_obdunlock)
 add_test(NAME ols_mapjson COMMAND test_ols_mapjson WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+add_test(NAME datalog COMMAND test_datalog)
 
 # ── Deploy checksumhelper.exe and ChecksumDLL next to the executable ──────────
 # The 32-bit checksumhelper.exe bridges 64-bit rx14 to 32-bit WinOLS checksum DLLs.

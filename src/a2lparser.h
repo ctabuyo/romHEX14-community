@@ -65,6 +65,8 @@ public:
     void parse(const QString &text, int romSize = 0, uint32_t knownBase = 0);
     uint32_t detectBaseAddress(int romSize);
     QVector<MapInfo> getMapList() const;
+    QVector<MapInfo> getMapList(uint32_t baseAddress) const;
+    QVector<uint32_t> baseCandidates(int romSize) const;
 
     ByteOrder byteOrder()    const { return m_byteOrder; }
     uint32_t  baseAddress()  const { return m_baseAddress; }
@@ -90,10 +92,13 @@ private:
     QMap<QString, bool>         m_recordLayoutColMajor; // layout name → true if COLUMN_DIR
     QMap<QString, int>          m_recordLayoutDataSize; // layout name → FNC_VALUES byte size
     QMap<QString, bool>         m_recordLayoutSigned;   // layout name → FNC_VALUES is signed
+    QMap<QString, uint32_t>     m_recordLayoutStorage;  // explicit cell storage datatype
     QMap<QString, int>          m_recordLayoutAxisSkip;  // layout name → NO_AXIS_PTS_X byte size
     QMap<QString, int>          m_recordLayoutAxisSkipY; // layout name → NO_AXIS_PTS_Y byte size
     QMap<QString, int>          m_recordLayoutAxisSize;  // layout name → AXIS_PTS_X datatype byte size
     QMap<QString, int>          m_recordLayoutAxisSizeY; // layout name → AXIS_PTS_Y datatype byte size
+    QMap<QString, uint32_t>     m_recordLayoutAxisStorage;
+    QMap<QString, uint32_t>     m_recordLayoutAxisStorageY;
     ByteOrder m_byteOrder  = ByteOrder::BigEndian;
     uint32_t  m_baseAddress = 0;
 };

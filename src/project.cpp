@@ -7,6 +7,7 @@
 #include "project.h"
 #include <QFile>
 #include <QFileInfo>
+#include <QSaveFile>
 #include <QJsonDocument>
 #include <QJsonObject>
 #include <QJsonArray>
@@ -16,11 +17,14 @@
 #include <QCborStreamWriter>
 #include <QCborStreamReader>
 #include <QCborMap>
+#include <QCryptographicHash>
 #include <QCborArray>
 #include <QCborValue>
 #include "io/rx14container.h"
 #include "util/Blake3.h"
 #include "annotations/AnnotationStore.h"
+#include <blake3.h>
+#include <limits>
 
 Project::Project(QObject *parent) : QObject(parent) {}
 
@@ -217,30 +221,38 @@ bool Project::restoreVersion(int index)
     return true;
 }
 
+bool Project::attachLogEvidence(ProjectLogEvidence entry)
+{
+    const auto clipBytes = [](const ProjectLogEvidence &item) {
+        return item.clipA.size() + item.clipB.size();
+    };
+    if (entry.romSha256.size() != 32 || entry.clipA.isEmpty() || entry.clipB.isEmpty()
+        || clipBytes(entry) > 4 * 1024 * 1024)
+        return false;
+    qsizetype bytes = clipBytes(entry);
+    for (const auto &item : logEvidence) bytes += clipBytes(item);
+    if (bytes > 32 * 1024 * 1024) return false;
+    logEvidence.append(std::move(entry));
+    modified = true;
+    emit dataChanged();
+    return true;
+}
+
+QStringList Project::logEvidenceSummary(const QByteArray &romData) const
+{
+    if (logEvidence.isEmpty() || romData.isEmpty()) return {};
+    const QByteArray hash = QCryptographicHash::hash(romData, QCryptographicHash::Sha256);
+    QStringList summaries;
+    for (const auto &entry : logEvidence) {
+        if (entry.romSha256 == hash)
+            summaries.append(QStringLiteral("%1 / %2 · %3").arg(entry.sourceA, entry.sourceB, entry.detail));
+    }
+    return summaries;
+}
+
 // ═══════════════════════════════════════════════════════════════════════════════
 // CBOR Block Codecs — encode helpers
 // ═══════════════════════════════════════════════════════════════════════════════
-
-// Write one block: computes checksum, writes header + payload, returns TocEntry.
-static rx14fmt::TocEntry writeBlock(QIODevice *out, uint32_t magic,
-                                     const QByteArray &payload)
-{
-    const qint64 offset = out->pos();
-
-    rx14fmt::BlockHeader bh;
-    bh.blockMagic    = magic;
-    bh.blockSchema   = 1;
-    bh.payloadSize   = static_cast<uint64_t>(payload.size());
-    bh.blockChecksum = Blake3::hash16(payload);
-    rx14fmt::writeBlockHeader(out, bh);
-    out->write(payload);
-
-    rx14fmt::TocEntry te;
-    te.blockMagic  = magic;
-    te.blockOffset = static_cast<uint64_t>(offset);
-    te.blockSize   = static_cast<uint64_t>(rx14fmt::BLOCK_HEADER_SIZE + payload.size());
-    return te;
-}
 
 // ── CBOR encoding helpers ────────────────────────────────────────────────────
 
@@ -319,9 +331,7 @@ static QByteArray encodeMeta(const Project &p)
     dev.open(QIODevice::WriteOnly);
     QCborStreamWriter w(&dev);
 
-    w.startMap(15);   // schema + name + romPath + a2lPath + vehicle + client
-                      // + ecu + engine + projectType + mapLanguage + dates
-                      // + user + byteOrder + baseAddress + uiHints = 15
+    w.startMap(p.logEvidence.isEmpty() ? 15 : 17);
 
     w.append(QLatin1String("schema")); w.append(1);
     w.append(QLatin1String("name"));   w.append(p.name);
@@ -413,7 +423,26 @@ static QByteArray encodeMeta(const Project &p)
     w.append(QLatin1String("noMapsHintDismissed"));  w.append(p.noMapsHintDismissed);
     w.endMap();
 
-    w.endMap(); // top-level map (15 entries)
+    if (!p.logEvidence.isEmpty()) {
+        w.append(QLatin1String("logEvidence"));
+        w.startArray(static_cast<quint64>(p.logEvidence.size()));
+        for (const auto &entry : p.logEvidence) {
+            w.startArray(6);
+            w.append(entry.romSha256);
+            w.append(entry.detail);
+            w.append(entry.sourceA);
+            w.append(entry.sourceB);
+            w.append(entry.clipA);
+            w.append(entry.clipB);
+            w.endArray();
+        }
+        w.endArray();
+        w.append(QLatin1String("logPressureBases"));
+        w.startArray(static_cast<quint64>(p.logEvidence.size()));
+        for (const auto &entry : p.logEvidence) w.append(entry.pressureBasis);
+        w.endArray();
+    }
+    w.endMap();
 
     dev.close();
     return buf;
@@ -617,9 +646,7 @@ static QByteArray encodeLink(const Project &p)
     w.append(QLatin1String("linkedRoms"));
     w.startArray(static_cast<quint64>(p.linkedRoms.size()));
     for (const auto &lr : p.linkedRoms) {
-        // Count: label, filePath, data, importedAt, isReference, sourceProjectPath,
-        //        mapOffsets, mapConfidence = 8
-        w.startMap(8);
+        w.startMap(lr.targetBaseAddress ? 10 : 9);
         w.append(QLatin1String("label"));     w.append(lr.label);
         w.append(QLatin1String("filePath"));  w.append(lr.filePath);
         w.append(QLatin1String("data"));
@@ -641,6 +668,18 @@ static QByteArray encodeLink(const Project &p)
         for (auto it = lr.mapConfidence.constBegin(); it != lr.mapConfidence.constEnd(); ++it) {
             w.append(it.key());
             w.append(it.value());
+        }
+        w.endMap();
+
+        if (lr.targetBaseAddress) {
+            w.append(QLatin1String("targetBaseAddress"));
+            w.append(static_cast<qint64>(*lr.targetBaseAddress));
+        }
+        w.append(QLatin1String("axisOffsets"));
+        w.startMap(static_cast<quint64>(lr.axisOffsets.size()));
+        for (auto it = lr.axisOffsets.cbegin(); it != lr.axisOffsets.cend(); ++it) {
+            w.append(static_cast<qint64>(it.key()));
+            w.append(static_cast<qint64>(it.value()));
         }
         w.endMap();
 
@@ -678,107 +717,85 @@ static QByteArray encodeStar(const Project &p)
 
 bool Project::saveToStream(QIODevice *out, QString *err) const
 {
-    if (!out->isWritable()) {
-        if (err) *err = QStringLiteral("Device is not writable");
+    const auto fail = [err](const QString &message) {
+        if (err) *err = message;
         return false;
-    }
+    };
+    if (!out->isWritable() || out->isSequential() || !out->seek(0))
+        return fail(QStringLiteral("Project output is not seekable and writable"));
 
-    // 1. Write 64 zero bytes as header placeholder
-    QByteArray zeros(rx14fmt::FILE_HEADER_SIZE, '\0');
-    out->write(zeros);
+    const QByteArray zeros(rx14fmt::FILE_HEADER_SIZE, '\0');
+    if (out->write(zeros) != zeros.size())
+        return fail(out->errorString());
 
+    blake3_hasher bodyHasher;
+    blake3_hasher_init(&bodyHasher);
+    const auto writeBody = [out, &bodyHasher](QByteArrayView bytes) {
+        if (out->write(bytes.data(), bytes.size()) != bytes.size())
+            return false;
+        blake3_hasher_update(&bodyHasher, bytes.data(), static_cast<size_t>(bytes.size()));
+        return true;
+    };
     QVector<rx14fmt::TocEntry> toc;
+    const auto appendBlock = [out, &toc, &writeBody](uint32_t magic, const QByteArray &payload) {
+        const auto offset = static_cast<uint64_t>(out->pos());
+        rx14fmt::BlockHeader header;
+        header.blockMagic = magic;
+        header.blockSchema = 1;
+        header.payloadSize = static_cast<uint64_t>(payload.size());
+        header.blockChecksum = Blake3::hash16(payload);
+        if (!writeBody(rx14fmt::encodeBlockHeader(header)) || !writeBody(payload))
+            return false;
+        toc.append({magic, offset, rx14fmt::BLOCK_HEADER_SIZE + header.payloadSize});
+        return true;
+    };
 
-    // 2. Write each block
-    // META
-    toc.append(writeBlock(out, rx14fmt::BLK_META, encodeMeta(*this)));
+    if (!appendBlock(rx14fmt::BLK_META, encodeMeta(*this))
+        || ((!notes.isEmpty() || !tuningLog.isEmpty() || !dynoLog.isEmpty())
+            && !appendBlock(rx14fmt::BLK_NOTS, encodeNots(*this)))
+        || (!currentData.isEmpty() && !appendBlock(rx14fmt::BLK_ROM0, encodeRom(currentData)))
+        || (!originalData.isEmpty() && originalData != currentData
+            && !appendBlock(rx14fmt::BLK_ROMO, encodeRom(originalData)))
+        || (!maps.isEmpty() && !appendBlock(rx14fmt::BLK_MAPS, encodeMaps(*this)))
+        || (maps.isEmpty() && !autoDetectedMaps.isEmpty()
+            && !appendBlock(rx14fmt::BLK_AMAP, encodeAutoMaps(*this)))
+        || (!a2lContent.isEmpty() && !appendBlock(rx14fmt::BLK_A2L0, encodeA2l(a2lContent)))
+        || (!groups.isEmpty() && !appendBlock(rx14fmt::BLK_GRPS, encodeGrps(*this)))
+        || (!versions.isEmpty() && !appendBlock(rx14fmt::BLK_VERS, encodeVers(*this)))
+        || ((!linkedRoms.isEmpty() || isLinkedRom)
+            && !appendBlock(rx14fmt::BLK_LINK, encodeLink(*this)))
+        || (!starredMaps.isEmpty() && !appendBlock(rx14fmt::BLK_STAR, encodeStar(*this)))) {
+        return fail(out->errorString());
+    }
 
-    // NOTS
-    if (!notes.isEmpty() || !tuningLog.isEmpty() || !dynoLog.isEmpty())
-        toc.append(writeBlock(out, rx14fmt::BLK_NOTS, encodeNots(*this)));
-
-    // ROM0
-    if (!currentData.isEmpty())
-        toc.append(writeBlock(out, rx14fmt::BLK_ROM0, encodeRom(currentData)));
-
-    // ROMO — skip if identical to currentData
-    if (!originalData.isEmpty() && originalData != currentData)
-        toc.append(writeBlock(out, rx14fmt::BLK_ROMO, encodeRom(originalData)));
-
-    // MAPS
-    if (!maps.isEmpty())
-        toc.append(writeBlock(out, rx14fmt::BLK_MAPS, encodeMaps(*this)));
-
-    // AMAP — auto-detected map overlay (only when no real A2L maps exist;
-    // once the user imports an A2L the overlay is replaced and we skip
-    // persisting it to keep the file lean).
-    if (maps.isEmpty() && !autoDetectedMaps.isEmpty())
-        toc.append(writeBlock(out, rx14fmt::BLK_AMAP, encodeAutoMaps(*this)));
-
-    // A2L0
-    if (!a2lContent.isEmpty())
-        toc.append(writeBlock(out, rx14fmt::BLK_A2L0, encodeA2l(a2lContent)));
-
-    // GRPS
-    if (!groups.isEmpty())
-        toc.append(writeBlock(out, rx14fmt::BLK_GRPS, encodeGrps(*this)));
-
-    // VERS
-    if (!versions.isEmpty())
-        toc.append(writeBlock(out, rx14fmt::BLK_VERS, encodeVers(*this)));
-
-    // LINK
-    if (!linkedRoms.isEmpty() || isLinkedRom)
-        toc.append(writeBlock(out, rx14fmt::BLK_LINK, encodeLink(*this)));
-
-    // STAR
-    if (!starredMaps.isEmpty())
-        toc.append(writeBlock(out, rx14fmt::BLK_STAR, encodeStar(*this)));
-
-    // 3. Write unknown blocks verbatim
     for (auto it = m_unknownBlocks.constBegin(); it != m_unknownBlocks.constEnd(); ++it) {
-        const qint64 offset = out->pos();
-        out->write(it.value());  // raw block header + payload bytes
-
-        rx14fmt::TocEntry te;
-        te.blockMagic  = it.key();
-        te.blockOffset = static_cast<uint64_t>(offset);
-        te.blockSize   = static_cast<uint64_t>(it.value().size());
-        toc.append(te);
+        const auto offset = static_cast<uint64_t>(out->pos());
+        if (!writeBody(it.value()))
+            return fail(out->errorString());
+        toc.append({it.key(), offset, static_cast<uint64_t>(it.value().size())});
     }
 
-    // 4. Write the TOC
     const qint64 tocOffset = out->pos();
-    rx14fmt::writeTocMagic(out);
-    for (const auto &te : toc)
-        rx14fmt::writeTocEntry(out, te);
-
-    const qint64 totalSize = out->pos();
-
-    // 5. Compute body checksum (bytes from 0x40 to tocOffset)
-    const qint64 bodyStart = rx14fmt::FILE_HEADER_SIZE;
-    const qint64 bodyLen   = tocOffset - bodyStart;
-    QByteArray bodyChecksum;
-    if (bodyLen > 0) {
-        out->seek(bodyStart);
-        QByteArray body = out->read(bodyLen);
-        bodyChecksum = Blake3::hash16(body);
-    } else {
-        bodyChecksum = Blake3::hash16(QByteArray());
+    if (tocOffset > std::numeric_limits<uint32_t>::max())
+        return fail(QStringLiteral("Project exceeds the RX14 container size limit"));
+    if (!rx14fmt::writeTocMagic(out))
+        return fail(out->errorString());
+    for (const auto &entry : toc) {
+        if (!rx14fmt::writeTocEntry(out, entry))
+            return fail(out->errorString());
     }
 
-    // 6. Seek to 0, rewrite the header
-    rx14fmt::FileHeader hdr;
-    hdr.magic         = 0x52583134;
-    hdr.formatVersion = 1;
-    hdr.totalFileSize = static_cast<uint64_t>(totalSize);
-    hdr.tocOffset     = static_cast<uint32_t>(tocOffset);
-    hdr.tocBlockCount = static_cast<uint32_t>(toc.size());
-    hdr.bodyChecksum  = bodyChecksum;
+    rx14fmt::FileHeader header;
+    header.magic = 0x52583134;
+    header.formatVersion = 1;
+    header.totalFileSize = static_cast<uint64_t>(out->pos());
+    header.tocOffset = static_cast<uint32_t>(tocOffset);
+    header.tocBlockCount = static_cast<uint32_t>(toc.size());
+    header.bodyChecksum.resize(16);
+    blake3_hasher_finalize(&bodyHasher, reinterpret_cast<uint8_t *>(header.bodyChecksum.data()), 16);
 
-    out->seek(0);
-    rx14fmt::writeHeader(out, hdr);
-
+    if (!out->seek(0) || !rx14fmt::writeHeader(out, header))
+        return fail(out->errorString());
     return true;
 }
 
@@ -931,6 +948,21 @@ static void decodeMeta(Project *p, const QByteArray &payload)
     const QCborMap hints = root[QLatin1String("uiHints")].toMap();
     p->hideAutoDetectedMaps = hints[QLatin1String("hideAutoDetectedMaps")].toBool();
     p->noMapsHintDismissed  = hints[QLatin1String("noMapsHintDismissed")].toBool();
+
+    const QCborArray evidence = root[QLatin1String("logEvidence")].toArray();
+    // Keep the six-field log records readable by builds that do not yet
+    // offer verification of the pressure reference in the comparison view.
+    const QCborArray bases = root[QLatin1String("logPressureBases")].toArray();
+    for (qsizetype i = 0; i < evidence.size(); ++i) {
+        const QCborArray entry = evidence.at(i).toArray();
+        if (entry.size() == 6 && entry.at(0).toByteArray().size() == 32) {
+            const qint64 basis = i < bases.size() ? bases.at(i).toInteger() : 0;
+            p->logEvidence.append({entry.at(0).toByteArray(), entry.at(1).toString(),
+                                   entry.at(2).toString(), entry.at(3).toString(),
+                                   entry.at(4).toByteArray(), entry.at(5).toByteArray(),
+                                   basis >= 0 && basis <= 3 ? int(basis) : 0});
+        }
+    }
 }
 
 static void decodeNots(Project *p, const QByteArray &payload)
@@ -1069,6 +1101,13 @@ static void decodeLink(Project *p, const QByteArray &payload)
         const QCborMap conf = l[QLatin1String("mapConfidence")].toMap();
         for (auto it = conf.constBegin(); it != conf.constEnd(); ++it)
             lr.mapConfidence[it.key().toString()] = static_cast<int>(it.value().toInteger());
+
+        const auto base = l[QLatin1String("targetBaseAddress")];
+        if (base.isInteger() && base.toInteger() >= 0 && base.toInteger() <= UINT32_MAX)
+            lr.targetBaseAddress = static_cast<uint32_t>(base.toInteger());
+        const auto axis = l[QLatin1String("axisOffsets")].toMap();
+        for (auto it = axis.cbegin(); it != axis.cend(); ++it)
+            lr.axisOffsets[static_cast<uint32_t>(it.key().toInteger())] = static_cast<uint32_t>(it.value().toInteger());
 
         p->linkedRoms.append(lr);
     }
@@ -1343,17 +1382,27 @@ static void applyMigrations(QJsonObject &root)
 
 // ── openLegacyJson ───────────────────────────────────────────────────────────
 
-Project *Project::openLegacyJson(const QString &path, QObject *parent)
+Project *Project::openLegacyJson(const QString &path, QObject *parent, QString *error,
+                                bool migrate)
 {
     QFile f(path);
-    if (!f.open(QIODevice::ReadOnly)) return nullptr;
+    if (!f.open(QIODevice::ReadOnly)) {
+        if (error) *error = tr("The project file could not be read. %1").arg(f.errorString());
+        return nullptr;
+    }
 
     QJsonParseError parseErr;
     auto doc = QJsonDocument::fromJson(f.readAll(), &parseErr);
+    if (f.error() != QFileDevice::NoError) {
+        if (error) *error = tr("The project file could not be read. %1").arg(f.errorString());
+        return nullptr;
+    }
     f.close();
-    if (parseErr.error != QJsonParseError::NoError) return nullptr;
-
     auto root = doc.object();
+    if (parseErr.error != QJsonParseError::NoError || !root.value("currentData").isString()) {
+        if (error) *error = tr("This file is not a valid RX14 project or its data is damaged.");
+        return nullptr;
+    }
     applyMigrations(root);
 
     auto *proj = new Project(parent);
@@ -1482,19 +1531,16 @@ Project *Project::openLegacyJson(const QString &path, QObject *parent)
     }
 
     // ── Auto-migrate to new binary format ────────────────────────────────────
-    // Rename old JSON file to .legacy.bak and save in new format
-    const QString bakPath = path + QStringLiteral(".legacy.bak");
-    QFile::remove(bakPath);              // remove stale backup if any
-    QFile::rename(path, bakPath);        // preserve original
-    proj->filePath = path;
-    if (!proj->save()) {
-        qWarning() << "openLegacyJson: auto-migration save failed for" << path;
-        // Restore the original file so the user doesn't lose data
-        QFile::remove(path);
-        QFile::rename(bakPath, path);
-    } else {
-        qDebug() << "Migrated legacy JSON project to RX14 binary format:" << path
-                 << "(backup at" << bakPath << ")";
+    // Preserve the original before replacing it with the new format.
+    if (migrate) {
+        const QString bakPath = path + QStringLiteral(".legacy.bak");
+        QString migrationError;
+        if (!copyFileAtomically(path, bakPath, &migrationError) || !proj->saveAs(path, &migrationError)) {
+            qWarning() << "openLegacyJson: auto-migration save failed for" << path << migrationError;
+        } else {
+            qDebug() << "Migrated legacy JSON project to RX14 binary format:" << path
+                     << "(backup at" << bakPath << ")";
+        }
     }
     proj->modified = false;
 
@@ -1505,51 +1551,88 @@ Project *Project::openLegacyJson(const QString &path, QObject *parent)
 // Public persistence API
 // ═══════════════════════════════════════════════════════════════════════════════
 
-bool Project::saveAs(const QString &path)
+bool Project::saveAs(const QString &path, QString *error)
 {
+    if (!writeCopy(path, error))
+        return false;
     filePath = path;
-    return save();
+    modified = false;
+    return true;
 }
 
-bool Project::save()
+bool Project::save(QString *error)
 {
-    if (filePath.isEmpty()) return false;
+    return saveAs(filePath, error);
+}
 
-    const QString tmp = filePath + QStringLiteral(".tmp");
-    QFile f(tmp);
-    if (!f.open(QIODevice::ReadWrite)) {
-        qWarning() << "Project::save: cannot open for write:" << tmp
-                   << f.errorString();
+bool Project::writeCopy(const QString &path, QString *error) const
+{
+    QSaveFile output(path);
+    if (!output.open(QIODevice::WriteOnly)) {
+        if (error) *error = output.errorString();
         return false;
     }
-
-    QString err;
-    if (!saveToStream(&f, &err)) {
-        qWarning() << "Project::save:" << err;
-        f.close();
-        f.remove();
+    if (!saveToStream(&output, error))
+        return false;
+    if (!output.commit()) {
+        if (error) *error = output.errorString();
         return false;
     }
+    return true;
+}
 
-    f.flush();
-    f.close();
-
-    // Atomic rename
-    QFile::remove(filePath);
-    if (!QFile::rename(tmp, filePath)) {
-        qWarning() << "Project::save: atomic rename failed from" << tmp
-                   << "to" << filePath;
+bool Project::copyFileAtomically(const QString &source, const QString &destination,
+                                 QString *error)
+{
+    QFile input(source);
+    QSaveFile output(destination);
+    if (!input.open(QIODevice::ReadOnly)) {
+        if (error) *error = input.errorString();
         return false;
     }
-
-    modified = false;
+    if (!output.open(QIODevice::WriteOnly)) {
+        if (error) *error = output.errorString();
+        return false;
+    }
+    QByteArray bytes(64 * 1024, Qt::Uninitialized);
+    for (;;) {
+        const qint64 read = input.read(bytes.data(), bytes.size());
+        if (read < 0) {
+            if (error) *error = input.errorString();
+            return false;
+        }
+        if (read == 0)
+            break;
+        if (output.write(bytes.constData(), read) != read) {
+            if (error) *error = output.errorString();
+            return false;
+        }
+    }
+    if (!output.commit()) {
+        if (error) *error = output.errorString();
+        return false;
+    }
     return true;
 }
 
 Project *Project::open(const QString &path, QObject *parent)
 {
+    return open(path, parent, nullptr);
+}
+
+Project *Project::open(const QString &path, QObject *parent, QString *error,
+                       bool migrateLegacy)
+{
+    if (error) error->clear();
     QFile f(path);
-    if (!f.open(QIODevice::ReadOnly)) return nullptr;
+    if (!f.open(QIODevice::ReadOnly)) {
+        if (error) {
+            *error = (QFileInfo::exists(path) || f.error() == QFileDevice::PermissionsError)
+                ? tr("The project file could not be read. %1").arg(f.errorString())
+                : tr("The project file could not be found. It may have been moved.");
+        }
+        return nullptr;
+    }
 
     // Peek the first 4 bytes so we can distinguish formats on the full
     // magic rather than a single byte. The RX14 container header stores
@@ -1558,13 +1641,20 @@ Project *Project::open(const QString &path, QObject *parent)
     // assumed. That mismatch meant every saved .rx14proj fell through to
     // openLegacyJson() and failed to open.
     const QByteArray peek = f.peek(4);
-    if (peek.isEmpty()) return nullptr;
+    if (peek.isEmpty()) {
+        if (error) {
+            *error = f.error() == QFileDevice::NoError
+                ? tr("The project file is empty.")
+                : tr("The project file could not be read. %1").arg(f.errorString());
+        }
+        return nullptr;
+    }
     const char first = peek.at(0);
 
     // Legacy JSON starts with '{'
     if (first == '{') {
         f.close();
-        return openLegacyJson(path, parent);
+        return openLegacyJson(path, parent, error, migrateLegacy);
     }
 
     // RX14 binary format: 32-bit little-endian magic 0x52583134 ('RX14').
@@ -1576,6 +1666,11 @@ Project *Project::open(const QString &path, QObject *parent)
         && static_cast<uint8_t>(peek.at(3)) == 0x52) {
         QString err;
         auto *p = loadFromStream(&f, parent, &err);
+        if (!p && error) {
+            *error = f.error() != QFileDevice::NoError
+                ? tr("The project file could not be read. %1").arg(f.errorString())
+                : tr("This file is not a valid RX14 project or its data is damaged.");
+        }
         f.close();
         if (p) {
             p->filePath = path;
@@ -1588,7 +1683,7 @@ Project *Project::open(const QString &path, QObject *parent)
 
     // Fallback: try legacy JSON
     f.close();
-    return openLegacyJson(path, parent);
+    return openLegacyJson(path, parent, error, migrateLegacy);
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -1600,7 +1695,6 @@ Project *Project::open(const QString &path, QObject *parent)
 // per Sprint L spec §5.2a.
 
 #include "lua/LuaPropertyIds.h"
-#include <QCryptographicHash>
 
 QString Project::propertyById(int id, int iOrgVer) const
 {

@@ -15,10 +15,11 @@ class Map3DWidget : public QWidget {
 public:
     explicit Map3DWidget(QWidget *parent = nullptr);
 
-    void showMap(const QByteArray &romData, const MapInfo &map);
+    void showMap(const QByteArray &romData, const MapInfo &map, ByteOrder byteOrder);
     void clear();
     void setWireframe(bool on) { m_wireframe = on; update(); }
     void resetView();
+    void setReadOnly(bool on) { m_readOnly = on; }
 
     /// Sprint B: when set, faces of cells whose value differs from the
     /// project's originalData get a red alpha-blended tint.  Toggled
@@ -65,6 +66,7 @@ private:
     QByteArray m_originalData;          // Sprint B — for diff overlay
     MapInfo m_map;
     bool m_hasMap = false;
+    bool m_readOnly = false;
     int m_cellSize = 2;
     ByteOrder m_byteOrder = ByteOrder::BigEndian;
     bool m_showOriginalDiff = false;    // Sprint B

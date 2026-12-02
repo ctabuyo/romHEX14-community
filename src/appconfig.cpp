@@ -28,62 +28,62 @@ AppConfig &AppConfig::instance()
 
 void AppConfig::applyDefaults(AppColors &c)
 {
-    c.mapBand[0] = QColor(255, 58,  58);
-    c.mapBand[1] = QColor(58,  150, 255);
-    c.mapBand[2] = QColor(58,  255, 130);
-    c.mapBand[3] = QColor(255, 200, 58);
-    c.mapBand[4] = QColor(180, 58,  255);
+    c.mapBand[0] = QColor("#e97983");
+    c.mapBand[1] = QColor("#7db8f4");
+    c.mapBand[2] = QColor("#78d4a1");
+    c.mapBand[3] = QColor("#edba72");
+    c.mapBand[4] = QColor("#bb9bea");
 
-    c.waveRow[0] = QColor(58,  180, 255);
-    c.waveRow[1] = QColor(255, 160, 50);
-    c.waveRow[2] = QColor(90,  210, 90);
-    c.waveRow[3] = QColor(220, 80,  80);
+    c.waveRow[0] = QColor("#7db8f4");
+    c.waveRow[1] = QColor("#edba72");
+    c.waveRow[2] = QColor("#78d4a1");
+    c.waveRow[3] = QColor("#e97983");
     c.waveRow[4] = QColor(170, 100, 255);
     c.waveRow[5] = QColor(60,  210, 190);
     c.waveRow[6] = QColor(255, 220, 60);
     c.waveRow[7] = QColor(200, 130, 80);
 
-    c.hexBg         = QColor(7,   11,  20);
-    c.hexText       = QColor(231, 238, 252);
-    c.hexModified   = QColor(245, 158, 11);
-    c.hexSelected   = QColor(58,  145, 208);
-    c.hexOffset     = QColor(107, 127, 163);
-    c.hexHeaderBg   = QColor(15,  22,  41);
-    c.hexHeaderText = QColor(58,  145, 208);
-    c.hexBarDefault = QColor(115, 125, 140);
+    c.hexBg         = QColor("#101923");
+    c.hexText       = QColor("#e8f0fa");
+    c.hexModified   = QColor("#f6c270");
+    c.hexSelected   = QColor("#365977");
+    c.hexOffset     = QColor("#8fa6be");
+    c.hexHeaderBg   = QColor("#1e2b3b");
+    c.hexHeaderText = QColor("#9abee3");
+    c.hexBarDefault = QColor("#778fa8");
 
-    // Map overlay (no-heat / classic terminal style)
-    c.mapCellBg       = QColor(0,   0,   160);  // solid blue (classic)
-    c.mapCellText     = QColor(255, 255, 255);  // white text
-    c.mapCellModified = QColor(255, 255, 0);    // yellow for modified
-    c.mapGridLine     = QColor(0,   0,   120);  // darker blue grid
-    c.mapAxisXBg      = QColor(12,  32,  48);   // deep ocean teal
-    c.mapAxisXText    = QColor(100, 210, 240);  // bright cyan
-    c.mapAxisYBg      = QColor(38,  24,  12);   // warm bronze/brown
-    c.mapAxisYText    = QColor(240, 180, 100);  // warm amber/gold
+    // Calibration table with the heat map disabled.
+    c.mapCellBg       = QColor("#162230");
+    c.mapCellText     = QColor("#e8f0fa");
+    c.mapCellModified = QColor("#ffd276");
+    c.mapGridLine     = QColor("#30435a");
+    c.mapAxisXBg      = QColor("#23384b");
+    c.mapAxisXText    = QColor("#82c8ed");
+    c.mapAxisYBg      = QColor("#332a46");
+    c.mapAxisYText    = QColor("#c5aef5");
 
-    c.waveBg         = QColor(8,  14,  26);
-    c.waveGridMajor  = QColor(38, 62,  100);
-    c.waveGridMinor  = QColor(22, 38,  62);
-    c.waveLine       = QColor(80, 160, 255);
-    c.waveOverviewBg = QColor(5,  10,  22);
+    c.waveBg         = QColor("#101923");
+    c.waveGridMajor  = QColor("#3e526a");
+    c.waveGridMinor  = QColor("#28394d");
+    c.waveLine       = QColor("#7db8f4");
+    c.waveOverviewBg = QColor("#14202d");
 
-    c.uiBg       = QColor(8,   11,  16);
-    c.uiPanel    = QColor(22,  27,  34);
-    c.uiBorder   = QColor(48,  54,  61);
-    c.uiText     = QColor(201, 209, 217);
-    c.uiTextDim  = QColor(139, 148, 158);
-    c.uiAccent   = QColor(58,  145, 208);
+    c.uiBg       = QColor("#121a24");
+    c.uiPanel    = QColor("#1a2532");
+    c.uiBorder   = QColor("#3a4c60");
+    c.uiText     = QColor("#edf3f9");
+    c.uiTextDim  = QColor("#abbdce");
+    c.uiAccent   = QColor("#288477");
 
-    c.topBarBg     = QColor(13,  17,  23);
-    c.toolbarBg    = QColor(22,  27,  34);
-    c.statusBarBg  = QColor(13,  17,  23);
-    c.treeBg       = QColor(13,  17,  23);
-    c.treeSelected = QColor(31,  111, 235, 40);
-    c.buttonBg     = QColor(33,  38,  45);
-    c.buttonText   = QColor(139, 148, 158);
-    c.inputBg      = QColor(22,  27,  34);
-    c.inputBorder  = QColor(48,  54,  61);
+    c.topBarBg     = QColor("#15202c");
+    c.toolbarBg    = c.uiPanel;
+    c.statusBarBg  = c.topBarBg;
+    c.treeBg       = c.topBarBg;
+    c.treeSelected = QColor(87, 184, 164, 58);
+    c.buttonBg     = QColor("#263649");
+    c.buttonText   = c.uiTextDim;
+    c.inputBg      = c.uiPanel;
+    c.inputBorder  = c.uiBorder;
 }
 
 // ── Theme Presets ────────────────────────────────────────────────────────────
@@ -92,12 +92,6 @@ static AppColors midnight()
 {
     AppColors c;
     AppConfig::applyDefaults(c);
-
-    c.topBarBg = QColor(13, 17, 23); c.toolbarBg = QColor(22, 27, 34);
-    c.statusBarBg = QColor(13, 17, 23); c.treeBg = QColor(13, 17, 23);
-    c.treeSelected = QColor(31, 111, 235, 40); c.buttonBg = QColor(33, 38, 45);
-    c.buttonText = QColor(139, 148, 158); c.inputBg = QColor(22, 27, 34);
-    c.inputBorder = QColor(48, 54, 61);
     return c;
 }
 
@@ -217,15 +211,15 @@ static AppColors arctic()
     c.waveBg = QColor(248, 250, 253); c.waveLine = QColor(20, 70, 160);
     c.waveGridMajor = QColor(218, 226, 238); c.waveGridMinor = QColor(232, 238, 246);
     c.waveOverviewBg = QColor(240, 244, 250);
-    c.uiBg = QColor(244, 247, 251); c.uiPanel = QColor(232, 238, 246);
-    c.uiBorder = QColor(200, 212, 230); c.uiText = QColor(20, 35, 55);
-    c.uiTextDim = QColor(80, 105, 140); c.uiAccent = QColor(20, 85, 185);
+    c.uiBg = QColor(243, 246, 246); c.uiPanel = QColor(231, 238, 238);
+    c.uiBorder = QColor(185, 202, 202); c.uiText = QColor(22, 38, 41);
+    c.uiTextDim = QColor(77, 98, 99); c.uiAccent = QColor(5, 108, 99);
 
-    c.topBarBg = QColor(52, 72, 100); c.toolbarBg = QColor(62, 82, 112);
-    c.statusBarBg = QColor(48, 68, 96); c.treeBg = QColor(240, 244, 250);
-    c.treeSelected = QColor(20, 85, 185, 35); c.buttonBg = QColor(222, 230, 242);
-    c.buttonText = QColor(30, 50, 80); c.inputBg = QColor(250, 252, 254);
-    c.inputBorder = QColor(200, 212, 230);
+    c.topBarBg = QColor(219, 231, 230); c.toolbarBg = c.uiPanel;
+    c.statusBarBg = c.uiPanel; c.treeBg = c.uiBg;
+    c.treeSelected = QColor(5, 108, 99, 38); c.buttonBg = QColor(251, 253, 253);
+    c.buttonText = c.uiText; c.inputBg = c.buttonBg;
+    c.inputBorder = c.uiBorder;
     return c;
 }
 

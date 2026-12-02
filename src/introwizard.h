@@ -15,6 +15,10 @@
 #include <QGraphicsOpacityEffect>
 #include <QList>
 
+namespace UI {
+enum class Glyph;
+}
+
 class IntroWizard : public QDialog {
     Q_OBJECT
 
@@ -30,7 +34,7 @@ protected:
 
 private:
     void buildSlides();
-    QWidget *makeSlide(const QString &iconText, const QString &iconStyle,
+    QWidget *makeSlide(UI::Glyph glyph, const QColor &color,
                        const QString &title, const QString &desc,
                        const QString &featureHighlight,
                        QWidget *extraContent = nullptr);

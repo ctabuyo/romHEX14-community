@@ -5,6 +5,7 @@
  */
 
 #include "edit/FindSimilarMapsDlg.h"
+#include "uiwidgets.h"
 #include "edit/MapFingerprint.h"
 #include "project.h"
 
@@ -15,6 +16,7 @@
 #include <QSlider>
 #include <QTableWidget>
 #include <QVBoxLayout>
+#include <QFrame>
 #include <algorithm>
 
 FindSimilarMapsDlg::FindSimilarMapsDlg(const Project *project,
@@ -32,30 +34,49 @@ FindSimilarMapsDlg::FindSimilarMapsDlg(const Project *project,
 void FindSimilarMapsDlg::buildUi()
 {
     auto *root = new QVBoxLayout(this);
+    root->setContentsMargins(Theme::spaceL, Theme::spaceL, Theme::spaceL, Theme::spaceL);
+    root->setSpacing(Theme::spaceM);
 
-    m_summary = new QLabel(this);
+    root->addWidget(UI::makeDialogIntro(tr("Find similar maps"),
+        tr("Set the minimum match score, then double-click a result to open that map.")));
+    auto *referencePanel = UI::makeCard();
+    auto *referenceLayout = new QVBoxLayout(referencePanel);
+    referenceLayout->setContentsMargins(Theme::spaceS, Theme::spaceS, Theme::spaceS, Theme::spaceS);
+    referenceLayout->setSpacing(Theme::spaceS);
+    m_summary = new QLabel(referencePanel);
     m_summary->setWordWrap(true);
-    root->addWidget(m_summary);
+    m_summary->setProperty("dialogRole", "help");
+    referenceLayout->addWidget(m_summary);
 
     auto *hdr = new QHBoxLayout();
     m_thresholdLb = new QLabel(tr("Threshold: 80%"), this);
+    m_thresholdLb->setFont(UI::fixedFont());
     m_threshold = new QSlider(Qt::Horizontal, this);
     m_threshold->setRange(50, 99);
     m_threshold->setValue(80);
+    m_thresholdLb->setBuddy(m_threshold);
+    UI::setFieldHelp(m_threshold, tr("A higher threshold shows fewer, more similar maps."));
     connect(m_threshold, &QSlider::valueChanged,
             this, &FindSimilarMapsDlg::onThresholdChanged);
+    hdr->addWidget(UI::makeSectionHeader(tr("Matching maps")), 1);
     hdr->addWidget(m_thresholdLb);
+    m_threshold->setMinimumWidth(124);
+    m_threshold->setMaximumWidth(208);
     hdr->addWidget(m_threshold, 1);
-    root->addLayout(hdr);
+    referenceLayout->addLayout(hdr);
+    root->addWidget(referencePanel);
 
     m_table = new QTableWidget(this);
     m_table->setColumnCount(4);
     m_table->setHorizontalHeaderLabels(
         {tr("Map"), tr("Address"), tr("Dims"), tr("Match")});
+    m_table->setAlternatingRowColors(true);
+    Theme::setLocalStyleSheet(m_table, "QTableWidget { alternate-background-color:${uiPanel}; }");
     m_table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     m_table->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_table->setSelectionMode(QAbstractItemView::SingleSelection);
     m_table->verticalHeader()->setVisible(false);
+    m_table->verticalHeader()->setDefaultSectionSize(26);
     m_table->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Stretch);
     m_table->horizontalHeader()->setSectionResizeMode(3, QHeaderView::Fixed);
     m_table->setColumnWidth(3, 80);
@@ -64,7 +85,7 @@ void FindSimilarMapsDlg::buildUi()
     root->addWidget(m_table, 1);
 
     auto *btns = new QHBoxLayout();
-    auto *goBtn    = new QPushButton(tr("Go to map"), this);
+    auto *goBtn    = UI::makePrimaryButton(tr("Go to map"), this);
     auto *closeBtn = new QPushButton(tr("Close"), this);
     connect(goBtn, &QPushButton::clicked, this, [this]() {
         const int row = m_table->currentRow();
@@ -72,8 +93,8 @@ void FindSimilarMapsDlg::buildUi()
     });
     connect(closeBtn, &QPushButton::clicked, this, &QDialog::accept);
     btns->addStretch(1);
-    btns->addWidget(goBtn);
     btns->addWidget(closeBtn);
+    btns->addWidget(goBtn);
     root->addLayout(btns);
 }
 
@@ -85,8 +106,8 @@ void FindSimilarMapsDlg::computeAll()
     const auto &rom = m_project->currentData;
     const auto refFp = MapFingerprintEngine::computeFor(rom, m_reference, bo);
     if (!refFp.isValid()) {
-        m_summary->setText(tr("Reference map could not be fingerprinted "
-                              "(invalid bounds or zero data)."));
+        m_referenceSummary = tr("Reference map could not be fingerprinted "
+                                "(invalid bounds or zero data).");
         return;
     }
     m_matches.reserve(m_project->maps.size());
@@ -100,14 +121,12 @@ void FindSimilarMapsDlg::computeAll()
     }
     std::sort(m_matches.begin(), m_matches.end(),
               [](const Match &a, const Match &b) { return a.score > b.score; });
-    m_summary->setText(
-        tr("Reference: <b>%1</b> — %2×%3 cells, %4 bytes.  "
-           "Comparing against %5 other map%6 in the project.")
-            .arg(m_reference.name)
-            .arg(m_reference.dimensions.x).arg(m_reference.dimensions.y)
-            .arg(m_reference.length)
-            .arg(m_matches.size())
-            .arg(m_matches.size() == 1 ? "" : "s"));
+    m_referenceSummary = tr("Reference: <b>%1</b> — %2×%3 cells, %4 bytes.  "
+                            "Other maps to compare: %5.")
+        .arg(m_reference.name.toHtmlEscaped())
+        .arg(m_reference.dimensions.x).arg(m_reference.dimensions.y)
+        .arg(m_reference.length)
+        .arg(m_matches.size());
 }
 
 void FindSimilarMapsDlg::rebuildTable()
@@ -119,20 +138,28 @@ void FindSimilarMapsDlg::rebuildTable()
         if (m.score < cutoff) continue;
         const int row = shown++;
         m_table->insertRow(row);
-        m_table->setItem(row, 0, new QTableWidgetItem(m.map.name));
-        m_table->setItem(row, 1, new QTableWidgetItem(
-            QString("0x%1").arg(m.map.address, 8, 16, QChar('0')).toUpper()));
-        m_table->setItem(row, 2, new QTableWidgetItem(
-            QString("%1×%2").arg(m.map.dimensions.x).arg(m.map.dimensions.y)));
+        auto *name = new QTableWidgetItem(m.map.name);
+        name->setToolTip(m.map.name);
+        m_table->setItem(row, 0, name);
+        auto *address = new QTableWidgetItem(
+            QString("0x%1").arg(m.map.address, 8, 16, QChar('0')).toUpper());
+        address->setFont(UI::fixedFont());
+        address->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
+        m_table->setItem(row, 1, address);
+        auto *dimensions = new QTableWidgetItem(
+            QString("%1×%2").arg(m.map.dimensions.x).arg(m.map.dimensions.y));
+        dimensions->setFont(UI::fixedFont());
+        dimensions->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
+        m_table->setItem(row, 2, dimensions);
         auto *score = new QTableWidgetItem(
             QString::number(int(m.score * 100)) + "%");
+        score->setFont(UI::fixedFont(10));
         score->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
         m_table->setItem(row, 3, score);
     }
-    if (shown == 0) {
-        m_summary->setText(m_summary->text()
-                           + tr(" — no matches at this threshold."));
-    }
+    m_summary->setText(shown == 0
+        ? m_referenceSummary + tr(" — no matches at this threshold.")
+        : m_referenceSummary);
 }
 
 void FindSimilarMapsDlg::onThresholdChanged(int v)

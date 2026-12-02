@@ -21,7 +21,6 @@
 #include <QRegularExpression>
 #include <QProgressDialog>
 #include <QCoreApplication>
-#include <QApplication>
 
 static QString safeFileName(const QString &label)
 {
@@ -51,9 +50,8 @@ void MapPackDlg::exportFromDiffs(const QVector<MapDiff> &diffs,
                                   Project *project,
                                   QWidget *parent)
 {
-    auto *dlg = new MapPackDlg(parent);
+    auto *dlg = new MapPackDlg(true, parent);
     dlg->m_project    = project;
-    dlg->m_exportMode = true;
     dlg->m_pack       = MapPack::fromDiffs(diffs, cmpRom, bo, cmpLabel);
     dlg->m_labelEdit->setText(cmpLabel + " — Map Pack");
     dlg->m_titleLabel->setText(
@@ -98,9 +96,8 @@ void MapPackDlg::importPack(Project *project, QWidget *parent, bool preferCsv,
         return;
     }
 
-    auto *dlg = new MapPackDlg(parent);
+    auto *dlg = new MapPackDlg(false, parent);
     dlg->m_project    = project;
-    dlg->m_exportMode = false;
     dlg->m_pack       = pack;
     dlg->m_labelEdit->setText(pack.label);
     dlg->m_labelEdit->setReadOnly(true);
@@ -116,11 +113,12 @@ void MapPackDlg::importPack(Project *project, QWidget *parent, bool preferCsv,
 
 // ── Constructor ───────────────────────────────────────────────────────────────
 
-MapPackDlg::MapPackDlg(QWidget *parent)
+MapPackDlg::MapPackDlg(bool exportMode, QWidget *parent)
     : QDialog(parent, Qt::Window | Qt::WindowTitleHint | Qt::WindowCloseButtonHint
               | Qt::WindowMaximizeButtonHint)
+    , m_exportMode(exportMode)
 {
-    setWindowTitle(tr("Map Pack"));
+    setWindowTitle(m_exportMode ? tr("Export map pack") : tr("Map Pack"));
     resize(680, 480);
     buildUi();
 }
@@ -128,56 +126,63 @@ MapPackDlg::MapPackDlg(QWidget *parent)
 void MapPackDlg::buildUi()
 {
     auto *root = new QVBoxLayout(this);
-    root->setContentsMargins(8, 8, 8, 8);
-    root->setSpacing(6);
+    root->setContentsMargins(16, 16, 16, 16);
+    root->setSpacing(10);
 
-    // Title
+    root->addWidget(UI::makeDialogIntro(windowTitle(), m_exportMode
+        ? tr("Choose the maps to include and name the exported pack.")
+        : tr("A map pack groups selected calibration maps into one file. Check the Include column to choose its contents.")));
+
+    auto *details = UI::makeCard(this);
+    auto *detailsLayout = new QVBoxLayout(details);
+    detailsLayout->setContentsMargins(12, 9, 12, 9);
+    detailsLayout->setSpacing(8);
     m_titleLabel = new QLabel();
-    m_titleLabel->setStyleSheet("color:#c9d1d9; font-size:9pt;");
-    root->addWidget(m_titleLabel);
+    m_titleLabel->setProperty("dialogRole", "help");
+    m_titleLabel->setWordWrap(true);
+    detailsLayout->addWidget(m_titleLabel);
 
     // Label
     auto *labelRow = new QHBoxLayout();
-    labelRow->addWidget(new QLabel(tr("Pack label:")));
+    auto *packLabel = new QLabel(tr("Pack label:"));
+    labelRow->addWidget(packLabel);
     m_labelEdit = new QLineEdit();
+    packLabel->setBuddy(m_labelEdit);
+    UI::setFieldHelp(m_labelEdit, tr("An optional name for the pack, shown when it is opened later."));
     labelRow->addWidget(m_labelEdit, 1);
-    root->addLayout(labelRow);
+    detailsLayout->addLayout(labelRow);
+    root->addWidget(details);
+    root->addWidget(UI::makeSectionHeader(tr("Calibration maps")));
 
     // Map table
     m_table = new QTableWidget();
     m_table->setColumnCount(4);
     m_table->setHorizontalHeaderLabels({tr("Include"), tr("Map"), tr("Size"), tr("Data")});
+    m_table->horizontalHeaderItem(3)->setToolTip(tr("Definition-only entries describe where a map is and how it is read. Entries with data also contain its values."));
     m_table->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
     m_table->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Stretch);
     m_table->horizontalHeader()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
     m_table->horizontalHeader()->setSectionResizeMode(3, QHeaderView::ResizeToContents);
+    m_table->verticalHeader()->hide();
     m_table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     m_table->setSelectionBehavior(QAbstractItemView::SelectRows);
-    m_table->setStyleSheet(
-        "QTableWidget { background:#0d1117; color:#c9d1d9; gridline-color:#21262d; font-size:8pt; }"
-        "QTableWidget::item:selected { background:#1f6feb; }"
-        "QHeaderView::section { background:#161b22; color:#8b949e; border:none; padding:4px; }");
+    m_table->setAlternatingRowColors(true);
     root->addWidget(m_table, 1);
 
     // Status
     m_statusLabel = new QLabel();
-    m_statusLabel->setStyleSheet("color:#8b949e; font-size:8pt;");
+    m_statusLabel->setProperty("dialogRole", "help");
+    m_statusLabel->setWordWrap(true);
     root->addWidget(m_statusLabel);
 
     // Buttons
     auto *btnRow = new QHBoxLayout();
     auto *allBtn  = new QPushButton(tr("Select all"));
     auto *noneBtn = new QPushButton(tr("Select none"));
-    allBtn->setFixedWidth(88);
-    noneBtn->setFixedWidth(88);
 
-    auto *actionBtn = new QPushButton();    // "Save" or "Apply"
-    actionBtn->setStyleSheet(
-        "QPushButton { background:#238636; color:#fff; border-radius:4px; padding:4px 12px; }"
-        "QPushButton:hover { background:#2ea043; }");
+    auto *actionBtn = UI::makePrimaryButton(QString());    // "Save" or "Apply"
 
     auto *closeBtn = new QPushButton(tr("Close"));
-    closeBtn->setFixedWidth(72);
 
     connect(allBtn,   &QPushButton::clicked, this, &MapPackDlg::onSelectAll);
     connect(noneBtn,  &QPushButton::clicked, this, &MapPackDlg::onSelectNone);
@@ -313,9 +318,9 @@ void MapPackDlg::onApply()
     // Build rows for confirm dialog
     QVector<UI::RiskyChangeConfirmDialog::ChangeRow> changeRows;
     changeRows.reserve(sub.maps.size());
-    int totalCells = 0;
+    qint64 totalCells = 0;
     for (const MapPackEntry &e : sub.maps) {
-        totalCells += e.cols * e.rows;
+        totalCells += qint64(e.cols) * e.rows;
         UI::RiskyChangeConfirmDialog::ChangeRow cr;
         cr.label    = e.name;
         cr.oldValue = QStringLiteral("%1×%2").arg(e.cols).arg(e.rows);
@@ -354,8 +359,8 @@ void MapPackDlg::onApply()
     if (confirm.exec() != QDialog::Accepted)
         return;
 
-    if (!defOnly && confirm.snapshotChecked())
-        m_project->snapshotVersion(tr("Before map pack: %1").arg(sub.label));
+    if (!m_project)
+        return;
 
     // ── Chunked apply with cancellable progress ───────────────────────────
     QProgressDialog progress(tr("Applying changes..."), tr("Cancel"),
@@ -366,30 +371,47 @@ void MapPackDlg::onApply()
     progress.setAutoReset(false);
     progress.setValue(0);
 
-    QByteArray rollback = m_project->currentData;
+    const auto initialData = m_project->currentData;
+    QByteArray stagedData = initialData;
+    const auto initialMaps = m_project->maps;
+    const auto byteOrder = m_project->byteOrder;
+    bool projectChanged = false;
+    connect(m_project.data(), &Project::dataChanged, &progress, [&projectChanged] { projectChanged = true; });
     QStringList warnings;
-    bool canceled = false;
+    QSet<int> rejectedRows;
+    int applied = 0;
     for (int i = 0; i < sub.maps.size(); ++i) {
-        if (progress.wasCanceled()) { canceled = true; break; }
+        if (progress.wasCanceled() || !m_project || projectChanged)
+            break;
 
         MapPack slice;
         slice.label = sub.label;
         slice.maps.append(sub.maps[i]);
-        warnings << slice.apply(m_project->currentData,
-                                m_project->maps,
-                                m_project->byteOrder);
+        const auto rejected = slice.apply(stagedData, initialMaps, byteOrder);
+        if (!rejected.isEmpty()) {
+            rejectedRows.insert(i);
+            warnings << rejected;
+        } else if (!sub.maps.at(i).data.isEmpty()) {
+            ++applied;
+        }
 
         progress.setValue(i + 1);
         QCoreApplication::processEvents();
     }
+    const bool cancelled = progress.wasCanceled();
     progress.close();
-    QApplication::restoreOverrideCursor();
-
-    if (canceled) {
-        m_project->currentData = rollback;
+    if (cancelled) {
         m_statusLabel->setText(tr("Apply canceled — changes rolled back"));
         return;
     }
+    if (!m_project || projectChanged) {
+        m_statusLabel->setText(tr("The project changed. Reopen the map pack to review it again."));
+        return;
+    }
+
+    const bool changesRom = stagedData != initialData;
+    if (changesRom && confirm.snapshotChecked())
+        m_project->snapshotVersion(tr("Before map pack: %1").arg(sub.label));
 
     // Register any maps from the pack that are not yet in the project's map list.
     // This makes them appear in the left panel and 2D overlay even without an A2L.
@@ -398,10 +420,13 @@ void MapPackDlg::onApply()
         existingNames.insert(mi.name);
 
     int added = 0;
-    for (const MapPackEntry &e : sub.maps) {
+    for (int i = 0; i < sub.maps.size(); ++i) {
+        if (rejectedRows.contains(i))
+            continue;
+        const MapPackEntry &e = sub.maps.at(i);
         if (existingNames.contains(e.name))
             continue;
-        if (e.address == 0 && e.mapDataOffset == 0)
+        if (!e.data.isEmpty() && e.address == 0 && e.mapDataOffset == 0)
             continue;  // no address info — can't place it in the ROM view
 
         const qint64 end = (qint64)e.address + e.mapDataOffset
@@ -450,11 +475,16 @@ void MapPackDlg::onApply()
         ++added;
     }
 
-    emit m_project->dataChanged();
+    if (changesRom) {
+        m_project->applyRomPatches({{0, stagedData}}, tr("Apply map pack: %1").arg(sub.label));
+    } else if (added > 0) {
+        m_project->modified = true;
+        emit m_project->dataChanged();
+    }
 
     QString msg = defOnly
         ? tr("Added %1 map definition(s) to the project.").arg(added)
-        : tr("Applied %1 map(s).").arg(rows.size() - warnings.size());
+        : tr("Applied %1 map(s).").arg(applied);
     if (!warnings.isEmpty())
         msg += tr("\n\nWarnings:\n") + warnings.join('\n');
     QMessageBox::information(this,
@@ -462,6 +492,6 @@ void MapPackDlg::onApply()
     m_statusLabel->setText(defOnly
         ? tr("Added %1 map(s) at %2").arg(added)
               .arg(QDateTime::currentDateTime().toString("hh:mm:ss"))
-        : tr("Applied %1 map(s) at %2").arg(rows.size())
+        : tr("Applied %1 map(s) at %2").arg(applied)
               .arg(QDateTime::currentDateTime().toString("hh:mm:ss")));
 }

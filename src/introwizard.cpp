@@ -6,6 +6,7 @@
 
 #include "introwizard.h"
 #include "appconstants.h"
+#include "uiicons.h"
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QPainter>
@@ -139,6 +140,7 @@ IntroWizard::IntroWizard(QWidget *parent)
     blay->addStretch();
 
     m_backBtn = new QPushButton(tr("Back"));
+    m_backBtn->setIcon(UI::icon(UI::Glyph::ArrowLeft, QColor("#c3d3ee"), 16));
     m_backBtn->setStyleSheet(kGhostBtnSS);
     m_backBtn->setCursor(Qt::PointingHandCursor);
     connect(m_backBtn, &QPushButton::clicked, this, [this]() {
@@ -146,7 +148,7 @@ IntroWizard::IntroWizard(QWidget *parent)
     });
     blay->addWidget(m_backBtn);
 
-    m_nextBtn = new QPushButton(tr("Next  \u2192"));
+    m_nextBtn = new QPushButton();
     m_nextBtn->setStyleSheet(kPrimaryBtnSS);
     m_nextBtn->setCursor(Qt::PointingHandCursor);
     connect(m_nextBtn, &QPushButton::clicked, this, [this]() {
@@ -241,8 +243,8 @@ void IntroWizard::timerEvent(QTimerEvent *e)
 }
 
 // ── Slide factory ────────────────────────────────────────────────────────────
-QWidget *IntroWizard::makeSlide(const QString &iconText,
-                                const QString &iconStyle,
+QWidget *IntroWizard::makeSlide(UI::Glyph glyph,
+                                const QColor &color,
                                 const QString &title,
                                 const QString &desc,
                                 const QString &featureHighlight,
@@ -262,9 +264,12 @@ QWidget *IntroWizard::makeSlide(const QString &iconText,
     iconWrap->setStyleSheet("background: transparent;");
     auto *iconLay = new QVBoxLayout(iconWrap);
     iconLay->setContentsMargins(0, 0, 0, 0);
-    auto *iconLabel = new QLabel(iconText);
+    auto *iconLabel = new QLabel();
+    iconLabel->setPixmap(UI::icon(glyph, color, 56).pixmap(QSize(56, 56), devicePixelRatioF()));
     iconLabel->setAlignment(Qt::AlignCenter);
-    iconLabel->setStyleSheet(iconStyle);
+    const QString rgb = QStringLiteral("%1,%2,%3").arg(color.red()).arg(color.green()).arg(color.blue());
+    iconLabel->setStyleSheet(QStringLiteral(
+        "background:rgba(%1,0.08);border:1px solid rgba(%1,0.20);border-radius:28px;").arg(rgb));
     iconLay->addWidget(iconLabel);
     lay->addWidget(iconWrap, 0, Qt::AlignCenter);
     lay->addSpacing(20);
@@ -291,13 +296,25 @@ QWidget *IntroWizard::makeSlide(const QString &iconText,
 
     // Feature chips
     if (!featureHighlight.isEmpty()) {
-        auto *chip = new QLabel(featureHighlight);
-        chip->setAlignment(Qt::AlignCenter);
+        auto *chip = new QWidget;
+        chip->setObjectName("introFeature");
         chip->setStyleSheet(
+            "QWidget#introFeature {"
             "color: #58a6ff; background: rgba(58,145,208,0.08);"
             " border: 1px solid rgba(58,145,208,0.2);"
-            " border-radius: 16px; padding: 8px 20px;"
-            " font-size: 9pt; font-weight: 500;");
+            " border-radius: 16px; }"
+            "QWidget#introFeature QLabel {"
+            " color:#abcdff; background:transparent; font-size:9pt; font-weight:500; }");
+        auto *row = new QHBoxLayout(chip);
+        row->setContentsMargins(13, 7, 13, 7);
+        row->setSpacing(7);
+        auto *mark = new QLabel(chip);
+        mark->setPixmap(UI::icon(UI::Glyph::Check, QColor("#abcdff"), 13)
+                            .pixmap(QSize(13, 13), devicePixelRatioF()));
+        row->addWidget(mark);
+        auto *detail = new QLabel(QString(featureHighlight).remove(QChar(0x2728)).remove(QChar(0x2713)).trimmed(), chip);
+        detail->setWordWrap(true);
+        row->addWidget(detail, 1);
         lay->addWidget(chip, 0, Qt::AlignCenter);
     }
 
@@ -312,21 +329,9 @@ QWidget *IntroWizard::makeSlide(const QString &iconText,
 
 void IntroWizard::buildSlides()
 {
-    // Shared icon style with glow effect
-    auto iconSS = [](const QString &color) {
-        return QString(
-            "font-size: 56pt; background: rgba(%1,0.08);"
-            " border: 1px solid rgba(%1,0.15); border-radius: 40px;"
-            " padding: 10px; min-width: 80px; min-height: 80px;")
-            .arg(color);
-    };
-
     // ── Slide 1: Welcome ─────────────────────────────────────────────────────
     m_stack->addWidget(makeSlide(
-        "14",
-        "color: #3a91d0; font-size: 64pt; font-weight: 900;"
-        " background: rgba(58,145,208,0.06); border: 1px solid rgba(58,145,208,0.12);"
-        " border-radius: 40px; padding: 10px 20px; letter-spacing: -3px;",
+        UI::Glyph::Chip, QColor("#88c4ed"),
         tr("Welcome to romHEX 14"),
         tr("Professional ECU calibration software with AI-powered assistance. "
            "Let\u2019s take a quick tour of what you can do."),
@@ -335,8 +340,7 @@ void IntroWizard::buildSlides()
 
     // ── Slide 2: A2L Parser ──────────────────────────────────────────────────
     m_stack->addWidget(makeSlide(
-        "\xF0\x9F\x93\x84",
-        iconSS("58,145,208"),
+        UI::Glyph::Document, QColor("#88c4ed"),
         tr("Full A2L / DAMOS Support"),
         tr("Import A2L and DAMOS definition files to automatically detect maps, axes, "
            "scaling, and data types. Supports Bosch MED17, EDC17, ME7, Siemens, "
@@ -346,8 +350,7 @@ void IntroWizard::buildSlides()
 
     // ── Slide 3: Map Editor & ROM Linking ────────────────────────────────────
     m_stack->addWidget(makeSlide(
-        "\xF0\x9F\x97\x82",
-        iconSS("34,197,94"),
+        UI::Glyph::Table, QColor("#85d5b0"),
         tr("Visual Map Editor"),
         tr("Edit maps with a professional overlay \u2014 toggleable heat map, "
            "3D surface view, inline editing. Link modified ROMs to originals "
@@ -357,8 +360,7 @@ void IntroWizard::buildSlides()
 
     // ── Slide 4: AI Assistant & Version Control ──────────────────────────────
     m_stack->addWidget(makeSlide(
-        "\xF0\x9F\xA4\x96",
-        iconSS("124,58,237"),
+        UI::Glyph::Assistant, QColor("#baacf2"),
         tr("AI-Powered Tuning"),
         tr("Chat with Claude AI to search maps, modify values, and perform common "
            "operations like decat, DPF delete, EGR off, pops & bangs. "
@@ -376,7 +378,9 @@ void IntroWizard::buildSlides()
     auto *btnRow = new QHBoxLayout;
     btnRow->setSpacing(14);
 
-    auto *registerBtn = new QPushButton(tr("\xF0\x9F\x93\x9D  Register Free"));
+    auto *registerBtn = new QPushButton(tr("\xF0\x9F\x93\x9D  Register Free")
+        .remove(QString::fromUtf8("\xF0\x9F\x93\x9D")).trimmed());
+    registerBtn->setIcon(UI::icon(UI::Glyph::User, QColor(Qt::white), 16));
     registerBtn->setStyleSheet(kPrimaryBtnSS);
     registerBtn->setCursor(Qt::PointingHandCursor);
     connect(registerBtn, &QPushButton::clicked, this, []() {
@@ -385,7 +389,9 @@ void IntroWizard::buildSlides()
     });
     btnRow->addWidget(registerBtn);
 
-    auto *loginBtn = new QPushButton(tr("\xF0\x9F\x94\x91  Log In"));
+    auto *loginBtn = new QPushButton(tr("\xF0\x9F\x94\x91  Log In")
+        .remove(QString::fromUtf8("\xF0\x9F\x94\x91")).trimmed());
+    loginBtn->setIcon(UI::icon(UI::Glyph::Key, QColor("#c3d3ee"), 16));
     loginBtn->setStyleSheet(kGhostBtnSS);
     loginBtn->setCursor(Qt::PointingHandCursor);
     // Log In triggers the in-app login dialog, not a URL
@@ -405,8 +411,7 @@ void IntroWizard::buildSlides()
     abLay->addWidget(skipLink, 0, Qt::AlignCenter);
 
     m_stack->addWidget(makeSlide(
-        "\xF0\x9F\x91\xA4",
-        iconSS("245,158,11"),
+        UI::Glyph::User, QColor("#ecc583"),
         tr("Create Your Account"),
         tr("Register for free to unlock AI map translation, cloud sync, and "
            "priority support. Already have an account? Log in to get started."),
@@ -476,10 +481,12 @@ void IntroWizard::updateButtons()
     m_backBtn->setVisible(m_currentSlide > 0);
 
     if (m_currentSlide == m_slideCount - 1) {
-        m_nextBtn->setText(tr("Get Started  \u2713"));
+        m_nextBtn->setText(tr("Get Started  \u2713").remove(QChar(0x2713)).trimmed());
+        m_nextBtn->setIcon(UI::icon(UI::Glyph::Check, QColor(Qt::white), 16));
         m_skipBtn->hide();
     } else {
-        m_nextBtn->setText(tr("Next  \u2192"));
+        m_nextBtn->setText(tr("Next  \u2192").remove(QChar(0x2192)).trimmed());
+        m_nextBtn->setIcon(UI::icon(UI::Glyph::ArrowRight, QColor(Qt::white), 16));
         m_skipBtn->show();
     }
 }

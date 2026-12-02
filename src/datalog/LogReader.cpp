@@ -7,6 +7,8 @@
 #include <QStringList>
 #include <QRegularExpression>
 #include <algorithm>
+#include <cmath>
+#include <limits>
 #include <utility>
 
 namespace datalog {
@@ -86,7 +88,48 @@ double parseNum(QString s, bool *ok)
         s.replace(QLatin1Char(','), QLatin1Char('.'));
         v = s.toDouble(ok);
     }
-    return v;
+    *ok = *ok && std::isfinite(v);
+    return *ok ? v : std::numeric_limits<double>::quiet_NaN();
+}
+
+bool readTimedRows(LogTable &table, const QStringList &lines, int first, QString *err)
+{
+    QString unit = table.columns[0].unitRaw.trimmed().toLower();
+    unit.replace(QChar(0x00b5), QLatin1Char('u'));
+    unit.replace(QChar(0x03bc), QLatin1Char('u'));
+    double toMs = 1.0;
+    if (unit == "s" || unit == "sec" || unit == "seconds")
+        toMs = 1000.0;
+    else if (unit == "us" || unit == "microseconds")
+        toMs = 0.001;
+    else if (!unit.isEmpty() && unit != "ms" && unit != "milliseconds") {
+        if (err) *err = QStringLiteral("Unsupported time unit: %1").arg(unit);
+        return false;
+    }
+
+    table.columns[0].name = QStringLiteral("Time");
+    table.columns[0].unitRaw = QStringLiteral("ms");
+    table.data.resize(table.colCount());
+    for (int r = first; r < lines.size(); ++r) {
+        if (lines[r].trimmed().isEmpty()) continue;
+        const QStringList values = splitRow(lines[r], table.delimiter);
+        bool validTime = false;
+        const double timeMs = parseNum(values.value(0), &validTime) * toMs;
+        if (!validTime || !std::isfinite(timeMs)
+            || (!table.timeMs.isEmpty() && timeMs < table.timeMs.back())) {
+            if (err) *err = QStringLiteral("Missing or out-of-order timestamp on line %1").arg(r + 1);
+            return false;
+        }
+        table.timeMs.append(timeMs);
+        table.data[0].append(timeMs);
+        for (int col = 1; col < table.colCount(); ++col) {
+            bool valid = false;
+            table.data[col].append(parseNum(values.value(col), &valid));
+        }
+    }
+    if (table.timeMs.isEmpty() && err)
+        *err = QStringLiteral("No data rows");
+    return !table.timeMs.isEmpty();
 }
 
 // ── VCDS (Ross-Tech) group logs ──────────────────────────────────────────
@@ -102,7 +145,7 @@ double parseNum(QString s, bool *ok)
 //
 // Every group carries its own TIME column with stamps in seconds; the
 // groups sample independently, so channels are merged onto the union of
-// all stamps by linear interpolation (clamped at both ends).
+// all stamps by linear interpolation within each channel's recorded range.
 
 // Returns the index of the units row (the one holding "STAMP" cells, with
 // "TIME" cells directly above), or -1 when the file is not a VCDS log.
@@ -226,10 +269,9 @@ LogTable parseVcds(const QStringList &lines, QChar delim, const QString &enc,
         }
         for (Chan &ch : chans) {
             const double tv = groupTime[ch.group];
-            if (tv < 0.0 || ch.col >= vals.size()) continue;
+            if (tv < 0.0) continue;
             bool ok = false;
-            const double v = parseNum(vals[ch.col], &ok);
-            if (!ok) continue;                        // gap — leave for interp
+            const double v = parseNum(vals.value(ch.col), &ok);
             ch.ts.push_back(tv);
             ch.vs.push_back(v);
         }
@@ -258,8 +300,8 @@ LogTable parseVcds(const QStringList &lines, QChar delim, const QString &enc,
         t.timeMs.push_back(sec * 1000.0);
     }
 
-    // Merge each channel onto the union axis: linear interpolation between
-    // its own samples, clamped to first/last outside its range.
+    // Merge each channel onto the union axis. Keep recorded gaps and mark
+    // times outside its sampled interval as unavailable.
     for (int i = 0; i < chans.size(); ++i) {
         const Chan &ch = chans[i];
         LogColumn c;
@@ -273,18 +315,12 @@ LogTable parseVcds(const QStringList &lines, QChar delim, const QString &enc,
         out.reserve(axis.size());
         int k = 0;                          // ch.ts is naturally sorted
         for (double sec : std::as_const(axis)) {
-            double v = 0.0;
-            if (ch.ts.isEmpty()) {
-                v = 0.0;
-            } else if (sec <= ch.ts.first()) {
-                v = ch.vs.first();
-            } else if (sec >= ch.ts.last()) {
-                v = ch.vs.last();
-            } else {
-                while (k + 1 < ch.ts.size() && ch.ts[k + 1] < sec) ++k;
-                const double t0 = ch.ts[k],  t1 = ch.ts[k + 1];
-                const double v0 = ch.vs[k],  v1 = ch.vs[k + 1];
-                v = (t1 > t0) ? v0 + (v1 - v0) * (sec - t0) / (t1 - t0) : v0;
+            double v = std::numeric_limits<double>::quiet_NaN();
+            if (!ch.ts.isEmpty() && sec >= ch.ts.first() && sec <= ch.ts.last()) {
+                while (k + 1 < ch.ts.size() && ch.ts[k + 1] <= sec) ++k;
+                v = ch.vs[k];
+                if (ch.ts[k] != sec && k + 1 < ch.ts.size())
+                    v += (ch.vs[k + 1] - v) * (sec - ch.ts[k]) / (ch.ts[k + 1] - ch.ts[k]);
             }
             out.push_back(v);
         }
@@ -367,27 +403,7 @@ LogTable parseVehical(const QStringList &lines, QChar delim, const QString &enc,
         t.columns.push_back(c);
     }
 
-    t.data.resize(nCols);
-    int rows = lines.size() - 3;
-    for (auto &col : t.data) col.reserve(rows);
-    t.timeMs.reserve(rows);
-
-    for (int r = 3; r < lines.size(); ++r) {
-        const QString &line = lines[r];
-        if (line.trimmed().isEmpty()) continue;
-        QStringList vals = splitRow(line, delim);
-        for (int c = 0; c < nCols; ++c) {
-            double v = 0.0;
-            if (c < vals.size()) {
-                bool ok = false;
-                v = vals[c].toDouble(&ok);
-                if (!ok) v = 0.0;
-            }
-            t.data[c].push_back(v);
-        }
-        t.timeMs.push_back(t.data[0].back());
-    }
-    return t;
+    return readTimedRows(t, lines, 3, err) ? t : LogTable{};
 }
 
 LogTable parseAutotuner(const QStringList &lines, QChar delim, const QString &enc,
@@ -435,27 +451,7 @@ LogTable parseAutotuner(const QStringList &lines, QChar delim, const QString &en
         t.columns.push_back(c);
     }
 
-    t.data.resize(nCols);
-    int rows = lines.size() - 1;
-    for (auto &col : t.data) col.reserve(rows);
-    t.timeMs.reserve(rows);
-
-    for (int r = 1; r < lines.size(); ++r) {
-        const QString &line = lines[r];
-        if (line.trimmed().isEmpty()) continue;
-        QStringList vals = splitRow(line, delim);
-        for (int c = 0; c < nCols; ++c) {
-            double v = 0.0;
-            if (c < vals.size()) {
-                bool ok = false;
-                v = vals[c].toDouble(&ok);
-                if (!ok) v = 0.0;
-            }
-            t.data[c].push_back(v);
-        }
-        t.timeMs.push_back(t.data[0].back());
-    }
-    return t;
+    return readTimedRows(t, lines, 1, err) ? t : LogTable{};
 }
 
 } // namespace

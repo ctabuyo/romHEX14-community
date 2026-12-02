@@ -7,6 +7,7 @@
 #include "aifunctionsdlg.h"
 #include "project.h"
 #include "romdata.h"
+#include "uiicons.h"
 #include "uiwidgets.h"
 
 #include <QVBoxLayout>
@@ -28,50 +29,39 @@
 #include <QApplication>
 
 // ─────────────────────────────────────────────────────────────────────────────
-// Style constants (dark theme matching the rest of the app)
+// Shared theme colors for function cards and review.
 // ─────────────────────────────────────────────────────────────────────────────
 static const char *kDialogStyle =
-    "QDialog { background: #0d1117; color: #c9d1d9; }"
-    "QLabel  { color: #c9d1d9; }"
-    "QTreeWidget { background: #161b22; color: #c9d1d9; border: 1px solid #30363d;"
-    "  border-radius: 6px; font-family: Consolas, monospace; font-size: 10pt; }"
+    "QDialog { background: ${uiBg}; color: ${uiText}; }"
+    "QLabel  { color: ${uiText}; }"
+    "QTreeWidget { background: ${uiPanel}; color: ${uiText}; border: 1px solid ${uiBorder};"
+    "  border-radius: 6px; }"
     "QTreeWidget::item { padding: 4px 0; }"
-    "QTreeWidget::item:selected { background: #1f6feb; }"
-    "QHeaderView::section { background: #161b22; color: #8b949e; border: none;"
-    "  border-bottom: 1px solid #30363d; padding: 6px 8px; font-weight: 600; }"
-    "QLineEdit { background: #0d1117; color: #c9d1d9; border: 1px solid #30363d;"
+    "QTreeWidget::item:selected { background: ${uiAccent}; color: ${uiOnAccent}; }"
+    "QHeaderView::section { background: ${uiPanel}; color: ${uiTextDim}; border: none;"
+    "  border-bottom: 1px solid ${uiBorder}; padding: 6px 8px; font-weight: 600; }"
+    "QLineEdit { background: ${uiBg}; color: ${uiText}; border: 1px solid ${uiBorder};"
     "  border-radius: 4px; padding: 4px 8px; }"
     "QScrollArea { background: transparent; border: none; }"
-    "QComboBox { background: #161b22; color: #c9d1d9; border: 1px solid #30363d;"
+    "QComboBox { background: ${uiPanel}; color: ${uiText}; border: 1px solid ${uiBorder};"
     "  border-radius: 4px; padding: 4px 8px; font-size: 10pt; min-width: 200px; }"
     "QComboBox::drop-down { border: none; }"
-    "QComboBox QAbstractItemView { background: #161b22; color: #c9d1d9;"
-    "  border: 1px solid #30363d; selection-background-color: #1f6feb; }";
+    "QComboBox QAbstractItemView { background: ${uiPanel}; color: ${uiText};"
+    "  border: 1px solid ${uiBorder}; selection-background-color: ${uiAccent};"
+    "  selection-color: ${uiOnAccent}; }";
 
 static const char *kCardStyle =
     "QPushButton {"
-    "  background: #161b22; color: #c9d1d9; border: 1px solid #30363d;"
-    "  border-radius: 10px; padding: 16px 12px; text-align: left;"
+    "  background: ${uiPanel}; color: ${uiText}; border: 1px solid ${uiBorder};"
+    "  border-radius: 8px; padding: 12px; text-align: left;"
     "  font-size: 10pt;"
     "}"
     "QPushButton:hover {"
-    "  background: #1c2333; border-color: #58a6ff;"
+    "  background: ${uiBg}; border-color: ${uiAccentInk};"
     "}"
     "QPushButton:pressed {"
-    "  background: #0d1117;"
+    "  background: ${uiBg};"
     "}";
-
-static const char *kApplyBtnStyle =
-    "QPushButton { background: qlineargradient(x1:0,y1:0,x2:1,y2:1,"
-    "  stop:0 #238636, stop:1 #2ea043); color: white; border: none;"
-    "  border-radius: 8px; padding: 10px 32px; font-weight: 700; font-size: 10pt; }"
-    "QPushButton:hover { background: qlineargradient(x1:0,y1:0,x2:1,y2:1,"
-    "  stop:0 #2ea043, stop:1 #3fb950); }";
-
-static const char *kCancelBtnStyle =
-    "QPushButton { background: rgba(15,22,41,0.6); border: 1px solid rgba(231,238,252,0.1);"
-    "  color: #a9b6d3; border-radius: 8px; padding: 10px 24px; font-size: 10pt; }"
-    "QPushButton:hover { border-color: #58a6ff; color: #e7eefc; }";
 
 
 // ═════════════════════════════════════════════════════════════════════════════
@@ -85,43 +75,40 @@ AIFunctionsDlg::AIFunctionsDlg(const QVector<Project*> &projects, Project *activ
     setWindowTitle(tr("AI Tuning Functions"));
     setMinimumSize(720, 560);
     resize(780, 620);
-    setStyleSheet(kDialogStyle);
+    Theme::setLocalStyleSheet(this, kDialogStyle);
 
     buildFunctions();
 
     auto *root = new QVBoxLayout(this);
     root->setContentsMargins(20, 20, 20, 20);
+    root->addWidget(UI::makeDialogIntro(windowTitle(),
+        tr("Choose a function to inspect its description and review proposed changes before applying them.")));
     root->setSpacing(16);
 
-    // Header
-    auto *header = new QLabel(
-        QStringLiteral("<span style='font-size:16pt; font-weight:700; color:#58a6ff;'>")
-        + tr("AI Tuning Functions")
-        + QStringLiteral("</span><br><span style='font-size:9pt; color:#8b949e;'>")
-        + tr("Select a function to search and modify ECU maps automatically")
-        + QStringLiteral("</span>"));
-    header->setTextFormat(Qt::RichText);
-    root->addWidget(header);
-
     // Target ROM selector
+    auto *targetCard = UI::makeCard(this);
+    auto *targetLayout = new QVBoxLayout(targetCard);
+    targetLayout->setContentsMargins(12, 10, 12, 10);
+    targetLayout->setSpacing(8);
     auto *targetRow = new QHBoxLayout();
     targetRow->setSpacing(10);
 
     auto *projLabel = new QLabel(
-        QStringLiteral("<span style='font-size:9pt; color:#8b949e;'>")
-        + tr("Project:") + QStringLiteral(" </span><span style='font-size:9pt; color:#c9d1d9; font-weight:600;'>")
-        + (m_project ? m_project->listLabel() : tr("(none)"))
-        + QStringLiteral("</span>"));
+        tr("Project:") + QStringLiteral(" <b>")
+        + (m_project ? m_project->listLabel().toHtmlEscaped() : tr("(none)"))
+        + QStringLiteral("</b>"));
     projLabel->setTextFormat(Qt::RichText);
-    targetRow->addWidget(projLabel);
-
-    targetRow->addSpacing(16);
+    projLabel->setWordWrap(true);
+    projLabel->setProperty("dialogRole", "help");
+    targetLayout->addWidget(projLabel);
 
     auto *targetLabel = new QLabel(tr("Apply to:"));
-    targetLabel->setStyleSheet("color: #8b949e; font-size: 9pt;");
+    Theme::setLocalStyleSheet(targetLabel, "color: ${uiTextDim}; font-size: 9pt;");
     targetRow->addWidget(targetLabel);
 
     m_targetCombo = new QComboBox();
+    m_targetCombo->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    m_targetCombo->setMinimumContentsLength(14);
     // List all open projects — active one first
     int activeIdx = 0;
     for (int pi = 0; pi < m_projects.size(); ++pi) {
@@ -142,10 +129,11 @@ AIFunctionsDlg::AIFunctionsDlg(const QVector<Project*> &projects, Project *activ
         if (pi >= 0 && pi < m_projects.size())
             m_project = m_projects[pi];
     });
-    targetRow->addWidget(m_targetCombo);
-    targetRow->addStretch();
+    targetRow->addWidget(m_targetCombo, 1);
+    targetLayout->addLayout(targetRow);
 
-    root->addLayout(targetRow);
+    targetLabel->setBuddy(m_targetCombo);
+    root->addWidget(targetCard);
 
     // Scrollable grid
     auto *scrollArea = new QScrollArea();
@@ -161,21 +149,31 @@ AIFunctionsDlg::AIFunctionsDlg(const QVector<Project*> &projects, Project *activ
         const auto &fn = m_functions[i];
 
         auto *btn = new QPushButton();
-        btn->setStyleSheet(kCardStyle);
+        Theme::setLocalStyleSheet(btn, kCardStyle);
         btn->setMinimumHeight(90);
         btn->setCursor(Qt::PointingHandCursor);
+        btn->setAccessibleName(fn.name);
+        btn->setAccessibleDescription(fn.description);
 
         // Rich-text label inside button via layout
         auto *btnLay = new QVBoxLayout(btn);
         btnLay->setContentsMargins(4, 4, 4, 4);
         btnLay->setSpacing(2);
 
-        auto *titleLabel = new QLabel(
-            QStringLiteral("<span style='font-size:14pt;'>") + fn.emoji
-            + QStringLiteral("</span> <b>") + fn.name + QStringLiteral("</b>"));
+        auto *titleRow = new QHBoxLayout();
+        titleRow->setSpacing(7);
+        auto *glyph = new QLabel(btn);
+        glyph->setPixmap(UI::icon(fn.glyph, QColor(Theme::accent()), 17)
+                             .pixmap(QSize(17, 17), devicePixelRatioF()));
+        glyph->setAttribute(Qt::WA_TransparentForMouseEvents);
+        Theme::setLocalStyleSheet(glyph, "background:transparent;");
+        auto *titleLabel = new QLabel(QStringLiteral("<b>%1</b>").arg(fn.name.toHtmlEscaped()));
         titleLabel->setTextFormat(Qt::RichText);
-        titleLabel->setStyleSheet("color: #c9d1d9; background: transparent;");
+        titleLabel->setWordWrap(true);
+        Theme::setLocalStyleSheet(titleLabel, "color: ${uiText}; background: transparent;");
         titleLabel->setAttribute(Qt::WA_TransparentForMouseEvents);
+        titleRow->addWidget(glyph, 0, Qt::AlignTop);
+        titleRow->addWidget(titleLabel, 1);
 
         auto *descLabel = new QLabel(
             QStringLiteral("<span style='font-size:8pt; color:#8b949e;'>")
@@ -185,7 +183,7 @@ AIFunctionsDlg::AIFunctionsDlg(const QVector<Project*> &projects, Project *activ
         descLabel->setStyleSheet("background: transparent;");
         descLabel->setAttribute(Qt::WA_TransparentForMouseEvents);
 
-        btnLay->addWidget(titleLabel);
+        btnLay->addLayout(titleRow);
         btnLay->addWidget(descLabel);
 
         int row = i / columns;
@@ -201,8 +199,7 @@ AIFunctionsDlg::AIFunctionsDlg(const QVector<Project*> &projects, Project *activ
     // Close button
     auto *bottomRow = new QHBoxLayout();
     bottomRow->addStretch();
-    auto *closeBtn = new QPushButton(tr("Close"));
-    closeBtn->setStyleSheet(kCancelBtnStyle);
+    auto *closeBtn = UI::makeSecondaryButton(tr("Close"), this);
     connect(closeBtn, &QPushButton::clicked, this, &QDialog::reject);
     bottomRow->addWidget(closeBtn);
     root->addLayout(bottomRow);
@@ -211,43 +208,43 @@ AIFunctionsDlg::AIFunctionsDlg(const QVector<Project*> &projects, Project *activ
 void AIFunctionsDlg::buildFunctions()
 {
     m_functions = {
-        { "decat",      QString::fromUtf8("\xF0\x9F\x90\xB1"),
+        { "decat",      UI::Glyph::Engine,
           tr("Decat / Catalyst Off"),
           tr("Disable catalyst monitoring and related DTCs"),
           {"KAT*", "DKAT*", "*DKAT*", "*KATDIAG*", "OSCKAT*", "DFC*KAT*"},
           "zero" },
 
-        { "dpf",        QString::fromUtf8("\xF0\x9F\x92\xA8"),
+        { "dpf",        UI::Glyph::Filter,
           tr("DPF Delete"),
           tr("Remove DPF regeneration and soot monitoring"),
           {"DPF*", "*DPF*", "RUSS*", "PARMON*", "DFC*DPF*"},
           "zero" },
 
-        { "egr",        QString::fromUtf8("\xE2\x99\xBB\xEF\xB8\x8F"),
+        { "egr",        UI::Glyph::Refresh,
           tr("EGR Off"),
           tr("Disable exhaust gas recirculation valve"),
           {"AGR*", "*AGR*", "DAGR*", "EGR*", "DFC*EGR*"},
           "zero" },
 
-        { "adblue",     QString::fromUtf8("\xF0\x9F\x92\xA7"),
+        { "adblue",     UI::Glyph::Droplet,
           tr("AdBlue / SCR Off"),
           tr("Disable AdBlue dosing, SCR catalyst and NOx reduction"),
           {"HARNST*", "DOSMOD*", "*DOSMOD*", "SCRDOS*", "*SCRDOS*", "ADBLUE*", "*ADBLUE*", "DNOX*", "*DNOX*", "NOXRED*", "*NOXRED*", "REDUCT*", "DFC*SCR*", "DFC*NOX*", "DFC*HARNST*"},
           "zero" },
 
-        { "swirl",      QString::fromUtf8("\xF0\x9F\x8C\x80"),
+        { "swirl",      UI::Glyph::Wind,
           tr("Swirl Flap Delete"),
           tr("Disable swirl flap / charge motion flap (LBK) control"),
           {"DKBA*", "SWIRL*", "DKSBA*", "LBK*", "*LBK*", "KLBK*", "DFC*LBK*", "DFC*DKBA*", "DFC*SWIRL*"},
           "zero" },
 
-        { "speedlim",   QString::fromUtf8("\xF0\x9F\x8F\x8E"),
+        { "speedlim",   UI::Glyph::Gauge,
           tr("Speed Limiter Off"),
           tr("Remove or raise the top speed limiter"),
           {"VMAX*", "VFIL*", "VBEG*", "*VMAX*"},
           "limiter" },
 
-        { "startstop",  QString::fromUtf8("\xE2\x8F\xB9"),
+        { "startstop",  UI::Glyph::Flash,
           tr("Start-Stop Disable"),
           tr("Disable automatic engine start-stop system"),
           {"SSA*", "STST*", "STARTSTOP*"},
@@ -445,31 +442,21 @@ AIFunctionConfirmDlg::AIFunctionConfirmDlg(const AIFunction &func,
     setWindowTitle(tr("Confirm: %1").arg(func.name));
     setMinimumSize(640, 480);
     resize(720, 540);
-    setStyleSheet(kDialogStyle);
+    Theme::setLocalStyleSheet(this, kDialogStyle);
 
     auto *root = new QVBoxLayout(this);
     root->setContentsMargins(16, 16, 16, 16);
     root->setSpacing(12);
 
-    // Header
-    auto *header = new QLabel(
-        QStringLiteral("<span style='font-size:13pt; font-weight:700; color:#58a6ff;'>")
-        + func.emoji + QStringLiteral(" ") + func.name
-        + QStringLiteral("</span><br><span style='font-size:9pt; color:#8b949e;'>")
-        + tr("Review matched maps and uncheck any you want to skip")
-        + QStringLiteral("</span>"));
-    header->setTextFormat(Qt::RichText);
-    root->addWidget(header);
+    root->addWidget(UI::makeDialogIntro(func.name,
+        tr("Review matched maps and uncheck any you want to skip")));
 
     // Target indicator
-    auto *targetInfo = new QLabel(
-        QStringLiteral("<span style='font-size:9pt; color:#8b949e;'>")
-        + tr("Applying to:") + QStringLiteral(" </span>")
-        + QStringLiteral("<span style='font-size:9pt; color:#3fb950; font-weight:600;'>")
-        + m_targetName
-        + QStringLiteral("</span>"));
+    auto *targetInfo = new QLabel(tr("Applying to:") + QStringLiteral(" <b>")
+                                  + m_targetName.toHtmlEscaped() + QStringLiteral("</b>"));
     targetInfo->setTextFormat(Qt::RichText);
-    targetInfo->setStyleSheet("background: #161b22; border: 1px solid #30363d;"
+    targetInfo->setWordWrap(true);
+    Theme::setLocalStyleSheet(targetInfo, "background: ${uiPanel}; border: 1px solid ${uiBorder};"
                               " border-radius: 4px; padding: 6px 10px;");
     root->addWidget(targetInfo);
 
@@ -488,7 +475,7 @@ AIFunctionConfirmDlg::AIFunctionConfirmDlg(const AIFunction &func,
     m_tree->header()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
     m_tree->header()->setSectionResizeMode(3, QHeaderView::ResizeToContents);
     m_tree->setRootIsDecorated(false);
-    m_tree->setAlternatingRowColors(false);
+    m_tree->setAlternatingRowColors(true);
     m_tree->setSelectionMode(QAbstractItemView::NoSelection);
 
     populateTree(matched);
@@ -496,7 +483,7 @@ AIFunctionConfirmDlg::AIFunctionConfirmDlg(const AIFunction &func,
 
     // Summary
     m_summary = new QLabel();
-    m_summary->setStyleSheet("color: #8b949e; font-size: 9pt; padding: 4px;");
+    Theme::setLocalStyleSheet(m_summary, "color: ${uiTextDim}; font-size: 9pt; padding: 4px;");
     auto updateSummary = [this]() {
         int checked = 0;
         for (int i = 0; i < m_tree->topLevelItemCount(); ++i) {
@@ -514,13 +501,11 @@ AIFunctionConfirmDlg::AIFunctionConfirmDlg(const AIFunction &func,
     auto *btnRow = new QHBoxLayout();
     btnRow->addStretch();
 
-    auto *cancelBtn = new QPushButton(tr("Cancel"));
-    cancelBtn->setStyleSheet(kCancelBtnStyle);
+    auto *cancelBtn = UI::makeSecondaryButton(tr("Cancel"), this);
     connect(cancelBtn, &QPushButton::clicked, this, &QDialog::reject);
     btnRow->addWidget(cancelBtn);
 
-    auto *applyBtn = new QPushButton(tr("Apply Changes"));
-    applyBtn->setStyleSheet(kApplyBtnStyle);
+    auto *applyBtn = UI::makePrimaryButton(tr("Apply Changes"), this);
     applyBtn->setDefault(true);
     connect(applyBtn, &QPushButton::clicked, this, &QDialog::accept);
     btnRow->addWidget(applyBtn);
@@ -568,8 +553,8 @@ void AIFunctionConfirmDlg::populateTree(const QVector<MapInfo> &matched)
         auto *item = m_tree->topLevelItem(i);
         auto *edit = new QLineEdit();
         edit->setPlaceholderText(tr("New value"));
-        edit->setStyleSheet(
-            "QLineEdit { background: #0d1117; color: #c9d1d9; border: 1px solid #30363d;"
+        Theme::setLocalStyleSheet(edit,
+            "QLineEdit { background: ${uiBg}; color: ${uiText}; border: 1px solid ${uiBorder};"
             "  border-radius: 4px; padding: 2px 6px; max-width: 120px; }");
         // Pre-fill: 0 for zero-type, current value for limiter-type
         if (m_func.actionType == "limiter")

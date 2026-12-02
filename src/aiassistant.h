@@ -97,7 +97,9 @@ private:
     //     missing API key) without fighting the icons for space
     QPushButton    *m_permissionBtn = nullptr;   // mode pill: Ask / Auto / Plan
     QPushButton    *m_menuBtn       = nullptr;   // ⋯ overflow menu
-    QWidget        *m_setupBanner   = nullptr;   // "Set API key" banner
+    QWidget        *m_setupBanner   = nullptr;
+    QLabel         *m_setupNotice   = nullptr;
+    QPushButton    *m_setupAction   = nullptr;
     QAction        *m_actLogbook    = nullptr;
     QAction        *m_actVerbose    = nullptr;   // checkable
     QAction        *m_actSettings   = nullptr;
@@ -109,6 +111,7 @@ private:
     // Last assistant bubble for streaming (markdown)
     BubbleWidget   *m_streamingBubble = nullptr;
 
+    QWidget *createWelcomePage();
     void updateHeaderProviderInfo();
     void showTyping(bool on);
     void checkWelcome();

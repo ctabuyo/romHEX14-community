@@ -15,9 +15,7 @@
 #include <QDialog>
 
 class QSlider;
-class QSpinBox;
 class QDoubleSpinBox;
-class QLabel;
 class WaveformEditor;
 
 class SliderEditDlg : public QDialog {
@@ -53,5 +51,4 @@ private:
 
     QSlider        *m_slider   = nullptr;
     QDoubleSpinBox *m_spin     = nullptr;
-    QLabel         *m_summary  = nullptr;
 };

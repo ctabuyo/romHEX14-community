@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+#include "uiwidgets.h"
+#include "uiicons.h"
 #include "ModulePanel.h"
 #include "ToggleSwitch.h"
 #include "../appconfig.h"
@@ -14,6 +16,7 @@
 #include <QLineEdit>
 #include <QPushButton>
 #include <QScrollArea>
+#include <QStringList>
 #include <QFrame>
 
 namespace {
@@ -72,19 +75,29 @@ void ModulePanel::rebuild()
 {
     using namespace module;
     m_editors.clear();
-    if (m_content) { m_content->deleteLater(); m_content = nullptr; }
+    if (m_content) {
+        m_root->removeWidget(m_content);
+        m_content->hide();
+        m_content->deleteLater();
+        m_content = nullptr;
+    }
 
     const AppColors &c = AppConfig::instance().colors;
     const int fs = qMax(9, font().pointSize() > 0 ? font().pointSize() : 12);
     const QString accent = c.uiAccent.name();
+    const bool light = c.uiBg.lightness() > 128;
+    auto iconLabel = [this](UI::Glyph glyph, const QColor &color, int size) {
+        auto *label = new QLabel();
+        label->setPixmap(UI::icon(glyph, color, size).pixmap(QSize(size, size), devicePixelRatioF()));
+        label->setStyleSheet("border:none;background:transparent;");
+        return label;
+    };
 
     // ── Empty state ────────────────────────────────────────────────────
     if (!m_info.detected) {
-        auto *ph = new QLabel(tr("◍\n\nOpen a supported control-module dump\n"
-                                 "to reveal its data here."));
+        auto *ph = UI::makeHelpLabel(tr("Open a supported control-module file to view its identification and recorded settings here."));
         ph->setAlignment(Qt::AlignCenter);
-        ph->setStyleSheet(QString("color:%1; padding:28px; font-size:%2pt;")
-                              .arg(c.uiTextDim.name()).arg(fs));
+        ph->setContentsMargins(20, 16, 20, 16);
         m_content = ph;
         m_root->addWidget(ph, 1);
         return;
@@ -99,10 +112,7 @@ void ModulePanel::rebuild()
                           "QScrollBar::handle:vertical{background:" + c.uiBorder.name() + ";border-radius:4px;min-height:24px;}"
                           "QScrollBar::add-line,QScrollBar::sub-line{height:0;}");
     auto *body = new QWidget;
-    // Panel-wide vertical gradient for depth.
-    body->setStyleSheet(QString(
-        "background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 %1,stop:0.35 %2,stop:1 %2);")
-        .arg(c.uiPanel.name(), c.uiBg.name()));
+    body->setObjectName("modulePanelBody");
     scroll->setWidget(body);
     m_content = scroll;
     m_root->addWidget(scroll, 1);
@@ -114,27 +124,26 @@ void ModulePanel::rebuild()
 
     // ── Header: title + FRONT/REAR chip + part number ──────────────────
     {
+        auto *identity = UI::makeCard();
+        auto *summary = new QVBoxLayout(identity);
+        summary->setContentsMargins(13, 11, 13, 11);
+        summary->setSpacing(5);
         auto *hrow = new QHBoxLayout(); hrow->setSpacing(9);
         auto *title = new QLabel(m_info.moduleType);
-        title->setStyleSheet(QString("color:%1;font-size:%2pt;font-weight:800;"
-                                     "background:transparent;letter-spacing:0.3px;")
-                                 .arg(c.uiText.name()).arg(fs + 4));
-        hrow->addWidget(title);
-        hrow->addStretch();
-        auto *chip = new QLabel(m_info.role.toUpper());
-        chip->setStyleSheet(QString(
-            "color:%1;background:%2;border:1px solid %3;border-radius:9px;"
-            "padding:2px 10px;font-size:%4pt;font-weight:800;letter-spacing:1px;")
-            .arg(accent, rgba(c.uiAccent, 0.14), rgba(c.uiAccent, 0.5)).arg(fs - 3));
-        hrow->addWidget(chip, 0, Qt::AlignVCenter);
-        root->addLayout(hrow);
-        space(3);
-        auto *sub = new QLabel(QString("%1  ·  %2").arg(m_info.manufacturer, m_info.variant));
-        sub->setStyleSheet(QString("color:%1;font-size:%2pt;font-family:Consolas,monospace;"
-                                   "letter-spacing:0.5px;background:transparent;")
-                               .arg(c.uiTextDim.name()).arg(fs - 2));
-        root->addWidget(sub);
-        space(16);
+        title->setTextFormat(Qt::PlainText);
+        title->setProperty("dialogRole", "heading");
+        title->setWordWrap(true);
+        hrow->addWidget(title, 1);
+        if (!m_info.role.isEmpty())
+            hrow->addWidget(UI::makePill(m_info.role, QStringLiteral("neutral")),
+                            0, Qt::AlignVCenter);
+        summary->addLayout(hrow);
+        QStringList identityFields{m_info.manufacturer, m_info.variant};
+        identityFields.removeAll(QString());
+        if (!identityFields.isEmpty())
+            summary->addWidget(UI::makeHelpLabel(identityFields.join(QStringLiteral("  ·  "))));
+        root->addWidget(identity);
+        space(12);
     }
 
     // ── VTS hero ───────────────────────────────────────────────────────
@@ -143,14 +152,13 @@ void ModulePanel::rebuild()
         if (f.kind == FieldKind::Status) { statusF = &f; break; }
 
     if (statusF) {
-        const QColor sc = statusF->statusOn ? QColor(0x3f, 0xb9, 0x50)   // active → green
-                                            : QColor(0xf0, 0xa0, 0x20);  // disabled → amber
+        const QColor sc(statusF->statusOn ? (light ? "#22683b" : "#83d5a0")
+                                         : (light ? "#865407" : "#f0c378"));
         auto *hero = new QFrame;
         hero->setStyleSheet(QString(
-            "QFrame#hero{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,"
-            "stop:0 %1, stop:1 %2);border:1px solid %3;border-left:4px solid %4;"
-            "border-radius:12px;}")
-            .arg(rgba(sc, 0.16), rgba(sc, 0.03), rgba(sc, 0.35), sc.name()));
+            "QFrame#hero{background:%1;border:1px solid %2;border-left:3px solid %3;"
+            "border-radius:8px;}")
+            .arg(c.uiPanel.name(), c.uiBorder.name(), sc.name()));
         hero->setObjectName("hero");
         auto *hl = new QVBoxLayout(hero);
         hl->setContentsMargins(16, 13, 16, 15);
@@ -164,13 +172,12 @@ void ModulePanel::rebuild()
         hl->addSpacing(10);
 
         auto *midRow = new QHBoxLayout(); midRow->setSpacing(10);
-        auto *st = new QLabel(QString("<span style='color:%1;font-size:%2pt;'>●</span>"
-                                      "&nbsp;&nbsp;<span style='color:%1;font-size:%3pt;font-weight:800;"
-                                      "letter-spacing:1px;'>%4</span>")
-                                  .arg(sc.name()).arg(fs).arg(fs + 6)
-                                  .arg(statusF->value.toUpper()));
-        st->setTextFormat(Qt::RichText);
-        st->setStyleSheet("border:none;background:transparent;");
+        midRow->addWidget(iconLabel(statusF->statusOn ? UI::Glyph::CheckCircle : UI::Glyph::AlertCircle,
+                                    sc, 17), 0, Qt::AlignVCenter);
+        auto *st = new QLabel(statusF->value.toUpper());
+        st->setTextFormat(Qt::PlainText);
+        st->setStyleSheet(QStringLiteral("color:%1;font-size:%2pt;font-weight:800;letter-spacing:1px;"
+                                         "border:none;background:transparent;").arg(sc.name()).arg(fs + 6));
         midRow->addWidget(st, 0, Qt::AlignVCenter);
         midRow->addStretch();
 
@@ -189,29 +196,30 @@ void ModulePanel::rebuild()
         hl->addLayout(midRow);
 
         hl->addSpacing(11);
-        auto *lock = new QLabel(tr("🔒  Pro subscription · applied on the secure server"));
+        auto *lockRow = new QHBoxLayout();
+        lockRow->setSpacing(6);
+        lockRow->addWidget(iconLabel(UI::Glyph::Lock, c.uiTextDim, 13), 0, Qt::AlignTop);
+        auto *lock = new QLabel(tr("Pro subscription · applied on the secure server"));
         lock->setWordWrap(true);
         lock->setStyleSheet(QString("color:%1;font-size:%2pt;border:none;background:transparent;")
                                 .arg(c.uiTextDim.name()).arg(fs - 3));
-        hl->addWidget(lock);
+        lockRow->addWidget(lock, 1);
+        hl->addLayout(lockRow);
 
         root->addWidget(hero);
         space(20);
     }
 
-    // ── Section header: accent bar + label ─────────────────────────────
-    auto sectionHeader = [&](const QString &text) {
+    // ── Section header ──────────────────────────────────────────────
+    auto sectionHeader = [&](const QString &text, UI::Glyph glyph) {
         auto *rowW = new QWidget;
         auto *hb = new QHBoxLayout(rowW);
         hb->setContentsMargins(0, 0, 0, 0); hb->setSpacing(9);
-        auto *bar = new QFrame;
-        bar->setFixedSize(3, fs + 1);
-        bar->setStyleSheet(QString("background:%1;border-radius:1px;").arg(accent));
-        hb->addWidget(bar);
-        auto *lbl = new QLabel(text.toUpper());
-        lbl->setStyleSheet(QString("color:%1;font-size:%2pt;font-weight:800;letter-spacing:2px;"
+        hb->addWidget(iconLabel(glyph, QColor(Theme::accent()), 16));
+        auto *lbl = new QLabel(text);
+        lbl->setStyleSheet(QString("color:%1;font-size:%2pt;font-weight:700;"
                                    "background:transparent;")
-                               .arg(c.uiText.name()).arg(fs - 2));
+                               .arg(c.uiText.name()).arg(fs));
         hb->addWidget(lbl);
         hb->addStretch();
         root->addWidget(rowW);
@@ -228,43 +236,56 @@ void ModulePanel::rebuild()
     }
 
     if (!idFields.isEmpty()) {
-        sectionHeader(tr("Vehicle"));
+        sectionHeader(tr("Vehicle"), UI::Glyph::Car);
+        auto *identity = UI::makeCard();
+        auto *identityLayout = new QVBoxLayout(identity);
+        identityLayout->setContentsMargins(12, 10, 12, 10);
+        identityLayout->setSpacing(8);
         for (int i : idFields) {
             const ModuleField &f = m_info.fields[i];
             auto *lbl = new QLabel(f.label);
+            lbl->setTextFormat(Qt::PlainText);
+            lbl->setWordWrap(true);
             lbl->setStyleSheet(QString("color:%1;font-size:%2pt;background:transparent;")
                                    .arg(c.uiTextDim.name()).arg(fs - 1));
             if (f.kind == FieldKind::Vin) {
                 // VIN styled like a stamped plate.
-                root->addWidget(lbl); space(4);
+                auto *vin = new QVBoxLayout();
+                vin->setSpacing(4);
+                vin->addWidget(lbl);
                 auto *plate = new QLabel(f.value);
+                plate->setTextFormat(Qt::PlainText);
                 plate->setTextInteractionFlags(Qt::TextSelectableByMouse);
+                UI::setFieldHelp(plate, tr("VIN is the vehicle identification number. Select the value to copy it."));
                 plate->setStyleSheet(QString(
                     "color:%1;background:%2;border:1px solid %3;border-radius:6px;"
-                    "padding:7px 10px;font-family:Consolas,monospace;font-size:%4pt;"
-                    "font-weight:700;letter-spacing:2px;")
-                    .arg(c.uiText.name(), rgba(c.uiText, 0.04), c.uiBorder.name()).arg(fs));
-                root->addWidget(plate);
-                space(13);
+                    "padding:7px 10px;font-weight:700;letter-spacing:1px;")
+                    .arg(c.uiText.name(), rgba(c.uiText, 0.04), c.uiBorder.name()));
+                plate->setFont(UI::fixedFont(fs));
+                vin->addWidget(plate);
+                identityLayout->addLayout(vin);
             } else {
                 auto *rowW = new QHBoxLayout(); rowW->setSpacing(10);
-                rowW->addWidget(lbl); rowW->addStretch();
+                rowW->addWidget(lbl, 1);
                 auto *v = new QLabel(f.value);
+                v->setTextFormat(Qt::PlainText);
+                v->setWordWrap(true);
+                v->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
                 v->setTextInteractionFlags(Qt::TextSelectableByMouse);
-                v->setStyleSheet(QString("color:%1;font-size:%2pt;font-weight:700;"
-                                         "font-family:Consolas,monospace;background:transparent;")
+                v->setStyleSheet(QString("color:%1;font-size:%2pt;font-weight:600;"
+                                         "background:transparent;")
                                      .arg(c.uiText.name()).arg(fs));
-                rowW->addWidget(v);
-                root->addLayout(rowW);
-                space(12);
+                rowW->addWidget(v, 2);
+                identityLayout->addLayout(rowW);
             }
         }
+        root->addWidget(identity);
         space(8);
     }
 
     // ── COMPONENT PROTECTION (keys) ────────────────────────────────────
     if (!keyFields.isEmpty()) {
-        sectionHeader(tr("🔑 Component protection"));
+        sectionHeader(tr("Component protection"), UI::Glyph::Key);
         QPushButton *applyBtn = nullptr;
 
         for (int i : keyFields) {
@@ -284,9 +305,11 @@ void ModulePanel::rebuild()
                                     .arg(c.uiText.name()).arg(fs - 1));
             lr->addWidget(klbl);
             if (!f.ok) {
-                auto *warn = new QLabel("⚠ " + tr("mirror mismatch"));
-                warn->setStyleSheet(QString("color:#e0705a;font-size:%1pt;border:none;background:transparent;")
-                                        .arg(fs - 3));
+                const QColor warning(light ? "#993b2a" : "#ef967f");
+                lr->addWidget(iconLabel(UI::Glyph::Warning, warning, 13));
+                auto *warn = new QLabel(tr("mirror mismatch"));
+                warn->setStyleSheet(QString("color:%1;font-size:%2pt;border:none;background:transparent;")
+                                        .arg(warning.name()).arg(fs - 3));
                 lr->addWidget(warn);
             }
             lr->addStretch();
@@ -327,17 +350,9 @@ void ModulePanel::rebuild()
 
         if (!m_editors.isEmpty()) {
             space(2);
-            applyBtn = new QPushButton("  " + tr("Write keys to ROM") + "  ");
+            applyBtn = UI::makePrimaryButton(tr("Write keys to ROM"));
             applyBtn->setEnabled(false);
             applyBtn->setCursor(Qt::PointingHandCursor);
-            applyBtn->setStyleSheet(QString(
-                "QPushButton{background:qlineargradient(x1:0,y1:0,x2:0,y2:1,stop:0 %1,stop:1 %2);"
-                "color:#fff;border:none;border-radius:7px;padding:8px 16px;font-size:%3pt;font-weight:800;"
-                "letter-spacing:0.5px;}"
-                "QPushButton:hover{background:%4;}"
-                "QPushButton:disabled{background:%5;color:%6;}")
-                .arg(c.uiAccent.lighter(115).name(), c.uiAccent.name()).arg(fs - 1)
-                .arg(c.uiAccent.lighter(125).name(), rgba(c.uiText, 0.05), c.uiTextDim.name()));
             connect(applyBtn, &QPushButton::clicked, this, [this]() { applyEdits(); });
             auto reeval = [this, applyBtn]() {
                 bool dirty = false;
