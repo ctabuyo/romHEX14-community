@@ -70,7 +70,7 @@ private:
     QLineEdit        *m_descEdit       = nullptr;
     QLineEdit        *m_unitEdit       = nullptr;
     QComboBox        *m_folderCombo    = nullptr;
-    QLabel           *m_idLabel        = nullptr;
+    QLineEdit        *m_idField        = nullptr;
     QLineEdit        *m_addrEdit       = nullptr;
     QComboBox        *m_typeCombo      = nullptr;
     QSpinBox         *m_colsSpin       = nullptr;
@@ -78,12 +78,8 @@ private:
     QComboBox        *m_dataOrgCombo   = nullptr;
     QSpinBox         *m_skipBytesSpin  = nullptr;
     QSpinBox         *m_lineSkipSpin   = nullptr;
-    QComboBox        *m_numFmtCombo    = nullptr;
     QCheckBox        *m_signCheck      = nullptr;
     QCheckBox        *m_recipCheck     = nullptr;
-    QCheckBox        *m_diffCheck      = nullptr;
-    QCheckBox        *m_oriCheck       = nullptr;
-    QCheckBox        *m_pctCheck       = nullptr;
     QDoubleSpinBox   *m_factorSpin     = nullptr;
     QDoubleSpinBox   *m_offsetSpin     = nullptr;
     QSpinBox         *m_precSpin       = nullptr;
@@ -91,7 +87,7 @@ private:
     // X-Axis tab
     QLineEdit        *m_xDescEdit      = nullptr;
     QLineEdit        *m_xUnitEdit      = nullptr;
-    QLabel           *m_xIdLabel       = nullptr;
+    QLineEdit        *m_xIdField       = nullptr;
     QComboBox        *m_xDataSrcCombo  = nullptr;
     QLineEdit        *m_xAddrEdit      = nullptr;
     QComboBox        *m_xDataOrgCombo  = nullptr;
@@ -107,7 +103,7 @@ private:
     // Y-Axis tab
     QLineEdit        *m_yDescEdit      = nullptr;
     QLineEdit        *m_yUnitEdit      = nullptr;
-    QLabel           *m_yIdLabel       = nullptr;
+    QLineEdit        *m_yIdField       = nullptr;
     QComboBox        *m_yDataSrcCombo  = nullptr;
     QLineEdit        *m_yAddrEdit      = nullptr;
     QComboBox        *m_yDataOrgCombo  = nullptr;

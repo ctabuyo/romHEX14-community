@@ -8,165 +8,199 @@
 #include "appconstants.h"
 #include "projectregistry.h"
 #include "project.h"
+#include "uiwidgets.h"
 #include <QVBoxLayout>
+#include <QFrame>
+#include <QFormLayout>
 #include <QHBoxLayout>
+#include <QBoxLayout>
 #include <QHeaderView>
 #include <QMessageBox>
 #include <QPushButton>
 #include <QFileInfo>
+#include <QFileDialog>
 #include <QDesktopServices>
 #include <QUrl>
 #include <QFile>
 #include <QDialogButtonBox>
 #include <QMenu>
 #include <QAction>
-#include <QPainter>
+#include "uiicons.h"
 #include <QInputDialog>
-#include <QJsonDocument>
-#include <QJsonObject>
 #include <QSettings>
 #include <QCloseEvent>
-
-static const QString kStyle =
-    "QDialog { background:#1c2128; color:#e6edf3; }"
-    "QTableWidget {"
-    "  background:#0d1117; color:#e6edf3;"
-    "  gridline-color:#21262d;"
-    "  border:1px solid #30363d;"
-    "  selection-background-color:#1f6feb;"
-    "  selection-color:#ffffff;"
-    "}"
-    "QTableWidget::item { padding:4px 8px; border:none; }"
-    "QHeaderView::section {"
-    "  background:#161b22; color:#8b949e;"
-    "  border:none; border-right:1px solid #30363d;"
-    "  border-bottom:1px solid #30363d;"
-    "  padding:4px 8px;"
-    "  font-weight:bold;"
-    "}"
-    "QLineEdit {"
-    "  background:#0d1117; color:#e6edf3;"
-    "  border:1px solid #30363d; border-radius:4px; padding:4px 8px;"
-    "}"
-    "QPushButton {"
-    "  background:#21262d; color:#e6edf3;"
-    "  border:1px solid #30363d; border-radius:4px;"
-    "  padding:5px 14px;"
-    "}"
-    "QPushButton:hover  { background:#2d333b; }"
-    "QPushButton:pressed{ background:#161b22; }"
-    "QPushButton:disabled{ color:#484f58; }"
-    "QPushButton#openBtn { border-color:#238636; color:#3fb950; }"
-    "QPushButton#openBtn:hover { background:#1b4721; }"
-    "QPushButton#deleteBtn { border-color:#da3633; color:#f85149; }"
-    "QPushButton#deleteBtn:hover { background:#4a1a1a; }"
-    "QLabel { color:#8b949e; }"
-    "QScrollBar:vertical { background:#0d1117; width:10px; border:none; }"
-    "QScrollBar::handle:vertical { background:#30363d; border-radius:5px; min-height:30px; }"
-    "QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height:0; }";
+#include <QStackedWidget>
+#include <memory>
 
 // Column indices
 enum Col { ColName=0, ColVehicle, ColECU, ColClient, ColModified, ColPath, ColCount };
-
-static QIcon makeA2LBadge()
-{
-    QPixmap px(36, 16);
-    px.fill(Qt::transparent);
-    QPainter p(&px);
-    p.setRenderHint(QPainter::Antialiasing);
-    p.setBrush(QColor("#1b4721"));
-    p.setPen(QPen(QColor("#238636"), 1));
-    p.drawRoundedRect(px.rect().adjusted(0,0,-1,-1), 3, 3);
-    p.setPen(QColor("#3fb950"));
-    QFont f = p.font(); f.setPixelSize(9); f.setBold(true); p.setFont(f);
-    p.drawText(px.rect(), Qt::AlignCenter, "A2L");
-    return QIcon(px);
-}
 
 ProjectManagerDialog::ProjectManagerDialog(QWidget *parent)
     : QDialog(parent, Qt::Window | Qt::WindowTitleHint | Qt::WindowCloseButtonHint
                      | Qt::WindowMaximizeButtonHint)
 {
     setWindowTitle(tr("Project Manager"));
-    setMinimumSize(900, 520);
-    setStyleSheet(kStyle);
+    setMinimumSize(780, 520);
+    resize(1120, 650);
+    const bool lightTheme = AppConfig::instance().colors.uiBg.lightness() >= 128;
+    setStyleSheet(QStringLiteral(
+        "QWidget#projectSelectionDetails { background:transparent; }"
+        "QPushButton#openBtn:enabled { background:%1; color:white; border-color:%1; font-weight:600; }"
+        "QPushButton#openBtn:hover:enabled { border-color:%2; }"
+        "QPushButton#openBtn:pressed:enabled { background:%3; }"
+        "QPushButton#deleteBtn:enabled { color:%4; border-color:%4; }")
+        .arg(Theme::primary(), Theme::accent(), Theme::primaryPressed(),
+             lightTheme ? QStringLiteral("#a12929") : QStringLiteral("#ff9c97")));
 
     auto *outer = new QVBoxLayout(this);
     outer->setContentsMargins(0, 0, 0, 0);
     outer->setSpacing(0);
+    outer->addWidget(UI::makeDialogIntro(tr("Project Manager"),
+        tr("Open a saved RX14 project or browse a WinOLS catalog."), this));
+
     m_tabs = new QTabWidget(this);
-    m_tabs->setStyleSheet(
-        "QTabWidget::pane { border:1px solid #30363d; background:#1c2128; }"
-        "QTabBar::tab { background:#161b22; color:#8b949e; padding:6px 18px; "
-        "  border:1px solid #30363d; border-bottom:none; }"
-        "QTabBar::tab:selected { background:#1c2128; color:#e6edf3; }");
     outer->addWidget(m_tabs);
 
     auto *localTab = new QWidget(m_tabs);
     auto *root = new QVBoxLayout(localTab);
-    root->setContentsMargins(12, 12, 12, 12);
-    root->setSpacing(8);
+    root->setContentsMargins(16, 14, 16, 14);
+    root->setSpacing(10);
 
     // ── Top bar: filter + count ────────────────────────────────────────────────
-    auto *topRow = new QHBoxLayout();
-    auto *filterLbl = new QLabel(tr("Filter:"));
+    auto *searchStrip = UI::makeCard(localTab);
+    auto *topRow = new QHBoxLayout(searchStrip);
+    topRow->setContentsMargins(9, 7, 9, 7);
+    topRow->setSpacing(8);
     m_filterEdit = new QLineEdit();
+    m_filterEdit->setObjectName(QStringLiteral("localProjectsFilter"));
+    m_filterEdit->setClearButtonEnabled(true);
     m_filterEdit->setPlaceholderText(tr("Search by name, brand, ECU…"));
-    m_filterEdit->setFixedWidth(320);
-    m_countLbl = new QLabel();
+    m_filterEdit->setAccessibleName(tr("Filter:"));
+    m_filterEdit->addAction(UI::icon(UI::Glyph::Search, 15), QLineEdit::LeadingPosition);
+    m_countLbl = UI::makeHelpLabel(QString(), localTab);
+    m_countLbl->setWordWrap(false);
 
     auto *refreshBtn = new QPushButton(tr("Refresh"));
+    refreshBtn->setIcon(UI::icon(UI::Glyph::Refresh, 16));
     refreshBtn->setToolTip(tr("Reload project list from disk"));
+    auto *newBtn = UI::makePrimaryButton(tr("New Project…"), searchStrip);
+    newBtn->setToolTip(tr("Create a new project"));
 
-    topRow->addWidget(filterLbl);
-    topRow->addWidget(m_filterEdit);
-    topRow->addSpacing(16);
+    topRow->addWidget(m_filterEdit, 1);
     topRow->addWidget(m_countLbl);
-    topRow->addStretch();
     topRow->addWidget(refreshBtn);
-    root->addLayout(topRow);
+    topRow->addWidget(newBtn);
 
     // ── Table ─────────────────────────────────────────────────────────────────
     m_table = new QTableWidget(0, ColCount);
+    m_table->setObjectName(QStringLiteral("localProjectsTable"));
+    m_table->setAccessibleName(tr("Local Projects"));
     m_table->setHorizontalHeaderLabels(
-        {tr("Project"), tr("Vehicle"), tr("ECU Type"), tr("Client"),
+        {tr("Project"), tr("Vehicle"), tr("ECU Model"), tr("Client"),
          tr("Last modified"), tr("File path")});
-    m_table->horizontalHeader()->setStretchLastSection(true);
-    m_table->horizontalHeader()->setSectionResizeMode(ColName,     QHeaderView::Interactive);
+    m_table->horizontalHeader()->setDefaultAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+    m_table->horizontalHeader()->setStretchLastSection(false);
+    m_table->horizontalHeader()->setSectionResizeMode(ColName,     QHeaderView::Stretch);
     m_table->horizontalHeader()->setSectionResizeMode(ColVehicle,  QHeaderView::Interactive);
     m_table->horizontalHeader()->setSectionResizeMode(ColECU,      QHeaderView::Interactive);
     m_table->horizontalHeader()->setSectionResizeMode(ColClient,   QHeaderView::Interactive);
     m_table->horizontalHeader()->setSectionResizeMode(ColModified, QHeaderView::Interactive);
     m_table->horizontalHeader()->setSectionResizeMode(ColPath,     QHeaderView::Stretch);
-    m_table->setColumnWidth(ColName,     200);
-    m_table->setColumnWidth(ColVehicle,  180);
-    m_table->setColumnWidth(ColECU,      120);
-    m_table->setColumnWidth(ColClient,   120);
-    m_table->setColumnWidth(ColModified, 130);
+    m_table->setColumnWidth(ColVehicle,  128);
+    m_table->setColumnWidth(ColECU,      116);
+    m_table->setColumnWidth(ColClient,   94);
+    m_table->setColumnWidth(ColModified,
+        QFontMetrics(UI::fixedFont(9)).horizontalAdvance(QStringLiteral("2000-00-00 00:00")) + 24);
     m_table->verticalHeader()->setVisible(false);
     m_table->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_table->setSelectionMode(QAbstractItemView::SingleSelection);
     m_table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     m_table->setAlternatingRowColors(true);
-    m_table->setStyleSheet(
-        m_table->styleSheet() +
-        "QTableWidget { alternate-background-color:#111820; }");
+    m_table->setTextElideMode(Qt::ElideMiddle);
+    m_table->setShowGrid(false);
+    Theme::setLocalStyleSheet(m_table, QStringLiteral(
+        "QTableWidget { alternate-background-color:${uiPanel}; selection-background-color:${uiAccent};"
+        " selection-color:${uiOnAccent}; font-family:'%1'; font-size:9pt; }"
+        "QTableWidget::item { padding:3px 8px; }").arg(font().family()));
     m_table->setContextMenuPolicy(Qt::CustomContextMenu);
-    root->addWidget(m_table, 1);
+    auto *workspace = new QHBoxLayout;
+    workspace->setSpacing(12);
+    auto *tableColumn = new QVBoxLayout;
+    tableColumn->setSpacing(8);
+    tableColumn->addWidget(searchStrip);
+    m_localResults = new QStackedWidget(localTab);
+    m_localResults->addWidget(m_table);
+    auto *empty = UI::makeCard(m_localResults);
+    auto *emptyLayout = new QVBoxLayout(empty);
+    emptyLayout->addStretch();
+    m_localEmpty = UI::makeHelpLabel({}, empty);
+    m_localEmpty->setObjectName(QStringLiteral("localProjectsEmpty"));
+    m_localEmpty->setAlignment(Qt::AlignCenter);
+    emptyLayout->addWidget(m_localEmpty);
+    emptyLayout->addStretch();
+    m_localResults->addWidget(empty);
+    tableColumn->addWidget(m_localResults, 1);
+    workspace->addLayout(tableColumn, 1);
 
-    // ── Bottom buttons ────────────────────────────────────────────────────────
+    auto *selection = UI::makeCard(localTab);
+    m_selectionPane = selection;
+    selection->setMinimumWidth(206);
+    selection->setMaximumWidth(258);
+    auto *detail = new QVBoxLayout(selection);
+    detail->setContentsMargins(13, 12, 13, 12);
+    detail->setSpacing(8);
+    detail->addWidget(UI::makeSectionHeader(tr("Selected project"), selection));
+    m_selectionName = UI::makeHelpLabel(QString(), selection);
+    m_selectionName->setStyleSheet(QStringLiteral("color:%1; font-size:10pt; font-weight:600;")
+        .arg(Theme::textPrimary()));
+    detail->addWidget(m_selectionName);
+    m_selectionDetails = new QWidget(selection);
+    m_selectionDetails->setObjectName("projectSelectionDetails");
+    auto *selectionForm = new QFormLayout(m_selectionDetails);
+    selectionForm->setContentsMargins(0, 2, 0, 2);
+    selectionForm->setRowWrapPolicy(QFormLayout::WrapLongRows);
+    selectionForm->setVerticalSpacing(6);
+    const QString captions[] = {tr("Vehicle"), tr("ECU Model"), tr("Client"), tr("Last modified")};
+    for (int i = 0; i < 4; ++i) {
+        m_selectionFields[i] = UI::makeHelpLabel(QString(), selection);
+        selectionForm->addRow(captions[i], m_selectionFields[i]);
+    }
+    m_selectionPath = new QLineEdit(selection);
+    m_selectionPath->setObjectName(QStringLiteral("selectedProjectPath"));
+    m_selectionPath->setReadOnly(true);
+    m_selectionPath->setFont(UI::fixedFont(9));
+    m_selectionPath->setAccessibleName(tr("File path"));
+    selectionForm->addRow(UI::makeSectionHeader(tr("File path"), selection));
+    selectionForm->addRow(m_selectionPath);
+    m_selectionStatus = UI::makeHelpLabel({}, selection);
+    m_selectionStatus->setObjectName(QStringLiteral("selectedProjectStatus"));
+    m_selectionStatus->setTextFormat(Qt::PlainText);
+    selectionForm->addRow(m_selectionStatus);
+    detail->addWidget(m_selectionDetails);
+
+    auto *sectionLine = new QFrame(selection);
+    sectionLine->setFixedHeight(1);
+    sectionLine->setStyleSheet(QStringLiteral("background:%1;").arg(Theme::border()));
+    detail->addWidget(sectionLine);
+
     auto *btnRow = new QHBoxLayout();
-
-    auto *newBtn = new QPushButton(tr("New Project…"));
-    newBtn->setToolTip(tr("Create a new project"));
 
     m_openBtn = new QPushButton(tr("Open"));
     m_openBtn->setObjectName("openBtn");
     m_openBtn->setToolTip(tr("Open selected project"));
     m_openBtn->setEnabled(false);
 
-    m_renameBtn = new QPushButton(tr("Rename…"));
-    m_renameBtn->setToolTip(tr("Rename the project"));
+    m_locateBtn = new QPushButton(tr("Locate Project File…"));
+    m_locateBtn->setObjectName(QStringLiteral("locateProjectFile"));
+    m_locateBtn->setToolTip(tr("Find the project at its new location and update this list."));
+    m_locateBtn->hide();
+    m_recoveryBtn = new QPushButton(tr("Recovery Copies…"));
+    m_recoveryBtn->setObjectName(QStringLiteral("projectManagerRecovery"));
+    m_recoveryBtn->hide();
+
+    m_renameBtn = new QPushButton(tr("Rename in List…"));
+    m_renameBtn->setObjectName(QStringLiteral("renameProjectInList"));
+    m_renameBtn->setToolTip(tr("Change the display name in this list. The project file keeps its name and contents."));
     m_renameBtn->setEnabled(false);
 
     m_removeBtn = new QPushButton(tr("Remove from list"));
@@ -180,14 +214,28 @@ ProjectManagerDialog::ProjectManagerDialog(QWidget *parent)
 
     auto *closeBtn = new QPushButton(tr("Close"));
 
-    btnRow->addWidget(newBtn);
-    btnRow->addSpacing(8);
-    btnRow->addWidget(m_openBtn);
-    btnRow->addWidget(m_renameBtn);
-    btnRow->addWidget(m_removeBtn);
-    btnRow->addWidget(m_deleteBtn);
+    const int actionWidth = m_renameBtn->sizeHint().width() + m_removeBtn->sizeHint().width()
+        + m_deleteBtn->sizeHint().width() + 12;
+    const auto actionDirection = actionWidth <= selection->maximumWidth() - 26
+        ? QBoxLayout::LeftToRight : QBoxLayout::TopToBottom;
+    auto *detailActions = new QBoxLayout(actionDirection);
+    detailActions->setSpacing(6);
+    detail->addWidget(m_locateBtn);
+    detail->addWidget(m_recoveryBtn);
+    for (auto *button : {m_renameBtn, m_removeBtn, m_deleteBtn})
+        detailActions->addWidget(button, 1);
+    detail->addLayout(detailActions);
+    detail->addStretch();
+    workspace->addWidget(selection);
+    root->addLayout(workspace, 1);
+
+    auto *openHint = UI::makeHelpLabel(tr("Double-click a project to open it."), localTab);
+    btnRow->addWidget(openHint);
     btnRow->addStretch();
+    connect(m_localResults, &QStackedWidget::currentChanged, openHint,
+            [openHint](int index) { openHint->setVisible(index == 0); });
     btnRow->addWidget(closeBtn);
+    btnRow->addWidget(m_openBtn);
     root->addLayout(btnRow);
 
     // ── Connections ───────────────────────────────────────────────────────────
@@ -198,6 +246,10 @@ ProjectManagerDialog::ProjectManagerDialog(QWidget *parent)
         accept();
     });
     connect(m_openBtn,    &QPushButton::clicked,   this, &ProjectManagerDialog::onOpen);
+    connect(m_locateBtn,  &QPushButton::clicked,   this, &ProjectManagerDialog::onLocateProject);
+    connect(m_recoveryBtn, &QPushButton::clicked,  this, [this] {
+        emit recoveryRequested(pathAt(m_table->currentRow()));
+    });
     connect(m_renameBtn,  &QPushButton::clicked,   this, &ProjectManagerDialog::onRename);
     connect(m_removeBtn,  &QPushButton::clicked,   this, &ProjectManagerDialog::onRemove);
     connect(m_deleteBtn,  &QPushButton::clicked,   this, &ProjectManagerDialog::onDeleteFile);
@@ -209,11 +261,13 @@ ProjectManagerDialog::ProjectManagerDialog(QWidget *parent)
         if (row < 0) return;
         m_table->selectRow(row);
         QMenu ctx(this);
-        ctx.setStyleSheet(
-            "QMenu { background:#21262d; color:#e6edf3; border:1px solid #30363d; }"
-            "QMenu::item:selected { background:#1f6feb; }");
         ctx.addAction(tr("Open"),             this, &ProjectManagerDialog::onOpen);
-        ctx.addAction(tr("Rename…"),          this, &ProjectManagerDialog::onRename);
+        ctx.addAction(tr("Rename in List…"), this, &ProjectManagerDialog::onRename);
+        if (m_locateBtn->isVisible())
+            ctx.addAction(tr("Locate Project File…"), this, &ProjectManagerDialog::onLocateProject);
+        ctx.addAction(tr("Recovery Copies…"), this, [this] {
+            emit recoveryRequested(pathAt(m_table->currentRow()));
+        });
         ctx.addSeparator();
         ctx.addAction(tr("Show in Explorer"), this, &ProjectManagerDialog::onShowInExplorer);
         ctx.addSeparator();
@@ -229,6 +283,7 @@ ProjectManagerDialog::ProjectManagerDialog(QWidget *parent)
 
     restoreGeometry(rx14::appSettings()
                     .value("dialogGeometry/ProjectManagerDialog").toByteArray());
+    updateLocalColumns();
 }
 
 ProjectManagerDialog::~ProjectManagerDialog() = default;
@@ -249,11 +304,32 @@ QString ProjectManagerDialog::pathAt(int row) const
     return item ? item->text() : QString();
 }
 
+bool ProjectManagerDialog::selectProject(const QString &path)
+{
+    if (path.isEmpty()) return false;
+    for (int row = 0; row < m_table->rowCount(); ++row) {
+        if (pathAt(row) == path) {
+            m_table->setCurrentCell(row, ColName);
+            m_table->scrollToItem(m_table->item(row, ColName));
+            return true;
+        }
+    }
+    return false;
+}
+
+void ProjectManagerDialog::showProjectError(const QString &path, const QString &error)
+{
+    m_openErrors.insert(path, error);
+    onSelectionChanged();
+}
+
 void ProjectManagerDialog::buildTable(const QString &filter)
 {
+    const QString previousPath = pathAt(m_table->currentRow());
     m_table->setRowCount(0);
 
     const auto entries = ProjectRegistry::instance().entries();
+    const QColor dimColor(Theme::textMuted());
     int shown = 0;
     for (const auto &e : entries) {
         if (!filter.isEmpty()) {
@@ -271,29 +347,42 @@ void ProjectManagerDialog::buildTable(const QString &filter)
         m_table->setRowHeight(row, 28);
 
         bool exists = QFileInfo::exists(e.path);
-        QColor dimColor("#484f58");
 
         auto *nameItem = new QTableWidgetItem(e.name.isEmpty() ? QFileInfo(e.path).baseName() : e.name);
         if (!exists) nameItem->setForeground(dimColor);
-        else         nameItem->setForeground(QColor("#e6edf3"));
-        if (e.hasA2L)
-            nameItem->setIcon(makeA2LBadge());
+        if (e.hasA2L) {
+            nameItem->setIcon(UI::icon(UI::Glyph::Document, QColor(Theme::accent()), 16));
+            nameItem->setToolTip(QStringLiteral("<qt>%1<br>%2</qt>").arg(nameItem->text().toHtmlEscaped(),
+                tr("A2L calibration definitions are attached to this project.").toHtmlEscaped()));
+        } else {
+            nameItem->setToolTip(nameItem->text().toHtmlEscaped());
+        }
         m_table->setItem(row, ColName, nameItem);
 
         QString vehicle = e.brand;
         if (!e.model.isEmpty()) vehicle += (vehicle.isEmpty() ? "" : " ") + e.model;
-        m_table->setItem(row, ColVehicle,  new QTableWidgetItem(vehicle));
-        m_table->setItem(row, ColECU,      new QTableWidgetItem(e.ecuType));
-        m_table->setItem(row, ColClient,   new QTableWidgetItem(e.clientName));
+        auto *vehicleItem = new QTableWidgetItem(vehicle);
+        vehicleItem->setToolTip(vehicle.toHtmlEscaped());
+        m_table->setItem(row, ColVehicle, vehicleItem);
+        auto *ecuItem = new QTableWidgetItem(e.ecuType);
+        ecuItem->setToolTip(e.ecuType.toHtmlEscaped());
+        m_table->setItem(row, ColECU, ecuItem);
+        auto *clientItem = new QTableWidgetItem(e.clientName);
+        clientItem->setToolTip(e.clientName.toHtmlEscaped());
+        m_table->setItem(row, ColClient, clientItem);
 
         QString modStr = e.changedAt.isValid()
             ? e.changedAt.toString("yyyy-MM-dd HH:mm")
             : (e.createdAt.isValid() ? e.createdAt.toString("yyyy-MM-dd HH:mm") : tr("Unknown"));
         auto *modItem = new QTableWidgetItem(modStr);
-        modItem->setTextAlignment(Qt::AlignCenter);
+        modItem->setFont(UI::fixedFont(9));
+        modItem->setToolTip(modStr.toHtmlEscaped());
+        modItem->setTextAlignment(Qt::AlignLeft | Qt::AlignVCenter);
         m_table->setItem(row, ColModified, modItem);
 
         auto *pathItem = new QTableWidgetItem(e.path);
+        pathItem->setFont(UI::fixedFont(9));
+        pathItem->setToolTip(e.path.toHtmlEscaped());
         if (!exists) {
             pathItem->setForeground(dimColor);
             pathItem->setToolTip(tr("File not found on disk"));
@@ -304,7 +393,30 @@ void ProjectManagerDialog::buildTable(const QString &filter)
     }
 
     m_countLbl->setText(tr("%1 project(s)").arg(shown));
+    m_localResults->setCurrentIndex(shown > 0 ? 0 : 1);
+    m_selectionPane->setVisible(shown > 0);
+    if (shown == 0) {
+        m_localEmpty->setText(filter.trimmed().isEmpty()
+            ? tr("No local projects yet. Choose New Project to start.")
+            : tr("No projects match. Try a shorter name or clear the search."));
+    }
+    selectProject(previousPath);
     onSelectionChanged();
+}
+
+void ProjectManagerDialog::resizeEvent(QResizeEvent *event)
+{
+    QDialog::resizeEvent(event);
+    updateLocalColumns();
+}
+
+void ProjectManagerDialog::updateLocalColumns()
+{
+    if (!m_table)
+        return;
+    const bool compact = width() < 1024;
+    m_table->setColumnHidden(ColClient, compact);
+    m_table->setColumnHidden(ColPath, compact);
 }
 
 // ── Slots ─────────────────────────────────────────────────────────────────────
@@ -322,12 +434,45 @@ void ProjectManagerDialog::onFilterChanged(const QString &text)
 void ProjectManagerDialog::onSelectionChanged()
 {
     int row = m_table->currentRow();
-    bool has = (row >= 0);
-    bool exists = has && QFileInfo::exists(pathAt(row));
-    m_openBtn->setEnabled(exists);
-    m_renameBtn->setEnabled(has && exists);
+    const QString path = pathAt(row);
+    const bool has = !path.isEmpty();
+    const QFileInfo file(path);
+    const bool exists = has && file.exists();
+    const bool readable = exists && file.isFile() && file.isReadable();
+    m_openBtn->setEnabled(readable);
+    m_renameBtn->setEnabled(has);
     m_removeBtn->setEnabled(has);
     m_deleteBtn->setEnabled(has && exists);
+
+    auto textAt = [this, row](Col column) {
+        const auto *item = m_table->item(row, column);
+        return item ? item->text() : QString();
+    };
+    QString heading;
+    if (has)
+        heading = textAt(ColName);
+    else if (m_table->rowCount() > 0)
+        heading = tr("Choose a project in the table.");
+    m_selectionName->setText(heading);
+    m_selectionName->setVisible(!heading.isEmpty());
+    const Col columns[] = {ColVehicle, ColECU, ColClient, ColModified};
+    for (int i = 0; i < 4; ++i) {
+        const QString value = has ? textAt(columns[i]) : QString();
+        m_selectionFields[i]->setText(value.isEmpty() ? QStringLiteral("\u2014") : value);
+    }
+    m_selectionPath->setText(path);
+    m_selectionPath->setCursorPosition(0);
+    m_selectionPath->setToolTip(path.isEmpty() ? QString() : QStringLiteral("<qt>%1</qt>").arg(path.toHtmlEscaped()));
+    QString error = m_openErrors.value(path);
+    if (has && !exists)
+        error = tr("File not found. Locate the project file or check recovery copies.");
+    else if (has && !readable)
+        error = tr("This project file is not readable. Check access or try recovery copies.");
+    m_selectionStatus->setText(error);
+    m_selectionStatus->setVisible(!error.isEmpty());
+    m_locateBtn->setVisible(has && (!readable || !error.isEmpty()));
+    m_recoveryBtn->setVisible(has);
+    m_selectionDetails->setVisible(has);
 }
 
 void ProjectManagerDialog::onOpen()
@@ -337,37 +482,55 @@ void ProjectManagerDialog::onOpen()
     if (path.isEmpty() || !QFileInfo::exists(path)) return;
     m_selectedPath = path;
     emit openProjectRequested(path);
-    accept();
+}
+
+void ProjectManagerDialog::onLocateProject()
+{
+    const QString oldPath = pathAt(m_table->currentRow());
+    if (oldPath.isEmpty()) return;
+    const QString folder = QFileInfo(oldPath).absolutePath();
+    const QString newPath = QFileDialog::getOpenFileName(this, tr("Locate Project File…"),
+        QFileInfo(folder).isDir() ? folder : ProjectRegistry::defaultProjectDir(),
+        tr("RX14 Projects (*.rx14proj);;All Files (*)"));
+    if (newPath.isEmpty()) return;
+
+    QString error;
+    const std::unique_ptr<Project> project(Project::open(newPath, nullptr, &error, false));
+    if (!project || !ProjectRegistry::instance().relocateProject(oldPath, newPath, project.get())) {
+        if (error.isEmpty()) error = tr("Could not update the project list. Try again after checking access.");
+        QMessageBox message(QMessageBox::Warning, tr("Locate Project File…"), error, QMessageBox::Ok, this);
+        message.setTextFormat(Qt::PlainText);
+        message.exec();
+        return;
+    }
+    m_openErrors.remove(oldPath);
+    m_openErrors.remove(newPath);
+    buildTable(m_filterEdit->text());
+    if (!selectProject(newPath)) {
+        m_filterEdit->clear();
+        selectProject(newPath);
+    }
 }
 
 void ProjectManagerDialog::onRename()
 {
     int row = m_table->currentRow();
     QString path = pathAt(row);
-    if (path.isEmpty() || !QFileInfo::exists(path)) return;
+    if (path.isEmpty()) return;
 
     QString current = m_table->item(row, ColName)->text();
     bool ok;
-    QString newName = QInputDialog::getText(this, tr("Rename Project"),
-        tr("New name:"), QLineEdit::Normal, current, &ok);
+    QString newName = QInputDialog::getText(this, tr("Rename in List…"),
+        tr("Display name in the project list"), QLineEdit::Normal, current, &ok);
     if (!ok || newName.trimmed().isEmpty() || newName == current) return;
     newName = newName.trimmed();
 
-    // Patch the project JSON file
-    QFile f(path);
-    if (!f.open(QIODevice::ReadOnly)) return;
-    auto root = QJsonDocument::fromJson(f.readAll()).object();
-    f.close();
-    root["name"] = newName;
-    if (!f.open(QIODevice::WriteOnly)) return;
-    f.write(QJsonDocument(root).toJson());
-    f.close();
-
-    // Update registry
-    ProjectRegistry::instance().renameProject(path, newName);
-
-    // Update table cell
-    m_table->item(row, ColName)->setText(newName);
+    if (!ProjectRegistry::instance().renameProject(path, newName)) {
+        QMessageBox::warning(this, tr("Rename in List…"),
+            tr("Could not update the project list. Try again after checking access."));
+        return;
+    }
+    buildTable(m_filterEdit->text());
 }
 
 void ProjectManagerDialog::onDoubleClick(int row, int /*col*/)
@@ -418,11 +581,12 @@ void ProjectManagerDialog::onDeleteFile()
     mb.exec();
     if (mb.clickedButton() != btnDelete) return;
 
-    if (QFile::remove(path))
-        ProjectRegistry::instance().unregisterProject(path);
-    else
+    if (!QFile::remove(path)) {
         QMessageBox::critical(this, tr("Error"),
             tr("Could not delete file:\n%1").arg(path));
+        return;
+    }
+    ProjectRegistry::instance().unregisterProject(path);
 
     m_table->removeRow(row);
     m_countLbl->setText(tr("%1 project(s)").arg(m_table->rowCount()));
@@ -447,7 +611,6 @@ void ProjectManagerDialog::onShowInExplorer()
 #include "io/winols/OlsCfgParser.h"
 #include <QTreeWidget>
 #include <QTreeWidgetItem>
-#include <QFileDialog>
 
 QWidget *ProjectManagerDialog::buildCatalogTab()
 {
@@ -464,13 +627,17 @@ QWidget *ProjectManagerDialog::buildCatalogTab()
 
     auto *w = new QWidget(m_tabs);
     auto *lay = new QVBoxLayout(w);
-    lay->setContentsMargins(12, 12, 12, 12);
-    lay->setSpacing(8);
+    lay->setContentsMargins(16, 14, 16, 14);
+    lay->setSpacing(10);
 
-    auto *topRow = new QHBoxLayout();
-    auto *srcLbl = new QLabel(tr("Source:"));
+    auto *sourceStrip = UI::makeCard(w);
+    auto *topRow = new QHBoxLayout(sourceStrip);
+    topRow->setContentsMargins(10, 8, 10, 8);
+    auto *srcLbl = UI::makeSectionHeader(tr("Source:"), sourceStrip);
     m_catCombo = new QComboBox();
-    m_catCombo->setMinimumWidth(360);
+    m_catCombo->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    m_catCombo->setMinimumContentsLength(15);
+    srcLbl->setBuddy(m_catCombo);
     m_catCfgBtn  = new QPushButton(tr("Settings\xe2\x80\xa6"));
     m_catCfgBtn->setToolTip(tr("Configure WOLS catalog roots and "
                                "per-cache folder mapping"));
@@ -487,17 +654,19 @@ QWidget *ProjectManagerDialog::buildCatalogTab()
     topRow->addWidget(catBuildIdx);
     topRow->addWidget(m_catRefresh);
     topRow->addWidget(m_catCfgBtn);
-    lay->addLayout(topRow);
+    lay->addWidget(sourceStrip);
 
     auto *searchRow = new QHBoxLayout();
     auto *searchLbl = new QLabel(tr("Search:"));
     m_catFilter = new QLineEdit();
+    m_catFilter->setClearButtonEnabled(true);
     m_catFilter->setPlaceholderText(tr("e.g. BMW 320d EDC17"));
-    m_catStatus = new QLabel();
+    searchLbl->setBuddy(m_catFilter);
+    m_catStatus = UI::makeHelpLabel(QString(), w);
     searchRow->addWidget(searchLbl);
     searchRow->addWidget(m_catFilter, 1);
-    searchRow->addWidget(m_catStatus);
     lay->addLayout(searchRow);
+    lay->addWidget(m_catStatus);
 
     m_catTree = new QTreeWidget();
     m_catTree->setColumnCount(8);
@@ -509,15 +678,24 @@ QWidget *ProjectManagerDialog::buildCatalogTab()
     m_catTree->setAlternatingRowColors(true);
     m_catTree->setSortingEnabled(true);
     m_catTree->setUniformRowHeights(true);
+    m_catTree->setTextElideMode(Qt::ElideMiddle);
     m_catTree->setSelectionMode(QAbstractItemView::SingleSelection);
-    m_catTree->setStyleSheet(
-        "QTreeWidget { background:#0d1117; color:#e6edf3; "
-        "  alternate-background-color:#111820; border:1px solid #30363d; "
-        "  selection-background-color:#1f6feb; selection-color:#ffffff; }"
-        "QHeaderView::section { background:#161b22; color:#8b949e; "
-        "  border:none; border-right:1px solid #30363d; "
-        "  border-bottom:1px solid #30363d; padding:4px 8px; "
-        "  font-weight:bold; }");
+    m_catTree->header()->setStretchLastSection(false);
+    m_catTree->header()->setSectionResizeMode(6, QHeaderView::Stretch);
+    m_catTree->setColumnWidth(0, 110);
+    m_catTree->setColumnWidth(1, 125);
+    m_catTree->setColumnWidth(2, 90);
+    m_catTree->setColumnWidth(3, 75);
+    m_catTree->setColumnWidth(4, 100);
+    m_catTree->setColumnWidth(5, 112);
+    m_catTree->setColumnWidth(7, 70);
+    auto *emptyLayout = new QVBoxLayout(m_catTree->viewport());
+    emptyLayout->setContentsMargins(12, 8, 12, 8);
+    m_catEmpty = UI::makeSectionHeader(tr("No WinOLS projects to display."), m_catTree->viewport());
+    m_catEmpty->setAlignment(Qt::AlignCenter);
+    m_catEmpty->setWordWrap(true);
+    m_catEmpty->setAttribute(Qt::WA_TransparentForMouseEvents);
+    emptyLayout->addWidget(m_catEmpty, 1, Qt::AlignVCenter);
     lay->addWidget(m_catTree, 1);
 
     auto *btnRow = new QHBoxLayout();
@@ -525,9 +703,10 @@ QWidget *ProjectManagerDialog::buildCatalogTab()
     m_catOpenBtn->setObjectName("openBtn");
     m_catOpenBtn->setEnabled(false);
     auto *catClose = new QPushButton(tr("Close"));
-    btnRow->addStretch();
-    btnRow->addWidget(m_catOpenBtn);
+    btnRow->addWidget(UI::makeHelpLabel(
+        tr("WOLS Catalog lists files from an existing WinOLS project collection."), w), 1);
     btnRow->addWidget(catClose);
+    btnRow->addWidget(m_catOpenBtn);
     lay->addLayout(btnRow);
 
     connect(m_catCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
@@ -562,9 +741,11 @@ void ProjectManagerDialog::loadCatalogList()
     m_catCombo->clear();
     const auto dbs = m_winCfg->discoverCacheDbs();
     if (dbs.isEmpty()) {
-        m_catCombo->addItem(tr("(no Cache_*.db found \xe2\x80\x94 configure roots)"));
+        m_catCombo->addItem(tr("No Cache_*.db found"));
         m_catCombo->setEnabled(false);
-        m_catStatus->setText(tr("Set WOLS catalog roots in Settings"));
+        m_catEmpty->setVisible(m_catTree->topLevelItemCount() == 0);
+        m_catStatus->setText(tr(
+            "Open Settings to import WinOLS folders or choose a folder that contains Cache_*.db."));
     } else {
         m_catCombo->setEnabled(true);
         for (const QString &p : dbs) {
@@ -580,6 +761,7 @@ void ProjectManagerDialog::loadCatalogList()
 void ProjectManagerDialog::loadCatalog(const QString &dbPath)
 {
     m_catTree->clear();
+    m_catEmpty->show();
     if (dbPath.isEmpty()) return;
     QString err;
     auto records = winols::WinOlsCatalogReader::dumpAll(dbPath, &err);
@@ -613,18 +795,25 @@ void ProjectManagerDialog::loadCatalog(const QString &dbPath)
         m_catTree->addTopLevelItem(it);
     }
     m_catTree->setSortingEnabled(true);
+    m_catEmpty->setVisible(records.isEmpty());
     m_catStatus->setText(tr("%1 records").arg(records.size()));
 }
 
 void ProjectManagerDialog::applyCatalogFilter(const QString &needle)
 {
+    const int total = m_catTree->topLevelItemCount();
     if (needle.isEmpty()) {
-        for (int i = 0; i < m_catTree->topLevelItemCount(); ++i)
+        for (int i = 0; i < total; ++i)
             m_catTree->topLevelItem(i)->setHidden(false);
+        if (total > 0)
+            m_catStatus->setText(tr("%1 records").arg(total));
+        m_catEmpty->setVisible(total == 0);
         return;
     }
+    if (total == 0)
+        return;
     int shown = 0;
-    for (int i = 0; i < m_catTree->topLevelItemCount(); ++i) {
+    for (int i = 0; i < total; ++i) {
         auto *it = m_catTree->topLevelItem(i);
         bool match = false;
         for (int c = 0; c < it->columnCount(); ++c) {
@@ -635,8 +824,9 @@ void ProjectManagerDialog::applyCatalogFilter(const QString &needle)
         it->setHidden(!match);
         if (match) ++shown;
     }
-    m_catStatus->setText(tr("%1 / %2 records")
-                            .arg(shown).arg(m_catTree->topLevelItemCount()));
+    m_catStatus->setText(shown > 0 ? tr("%1 / %2 records").arg(shown).arg(total)
+                                 : tr("No matching records. Try a shorter search."));
+    m_catEmpty->setVisible(shown == 0);
 }
 
 void ProjectManagerDialog::onCatalogChanged(int idx)
@@ -675,18 +865,51 @@ void ProjectManagerDialog::onCatalogConfigure()
 {
     if (!m_winCfg) m_winCfg = new winols::Config();
 
-    // Offer the most universal fix first: re-import paths from
-    // WinOLS' ols.cfg.  Works on any install regardless of where
-    // the user's .ols files actually live.
-    auto reply = QMessageBox::question(this, tr("WOLS Catalog settings"),
-        tr("Import path list from WinOLS' ols.cfg?\n\nThis pulls every "
-           "folder you configured in WinOLS' \"Choose different path\" "
-           "dialog and adds them as scan-fallback roots.  Existing "
-           "scan-fallback entries are preserved.\n\nClick No to "
-           "configure paths manually instead."),
-        QMessageBox::Yes | QMessageBox::No | QMessageBox::Cancel,
-        QMessageBox::Yes);
-    if (reply == QMessageBox::Cancel) return;
+    QDialog settings(this);
+    settings.setWindowTitle(tr("WOLS Catalog settings"));
+    settings.setMinimumWidth(480);
+    auto *layout = new QVBoxLayout(&settings);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->setSpacing(0);
+    layout->addWidget(UI::makeDialogIntro(tr("Choose an import method"),
+        tr("Choose where RX14 should look for your WinOLS projects."), &settings));
+
+    auto *body = new QVBoxLayout;
+    body->setContentsMargins(16, 14, 16, 16);
+    body->setSpacing(12);
+    auto addMethod = [&settings, body](const QString &title, const QString &description) {
+        auto *method = UI::makeCard(&settings);
+        auto *copy = new QVBoxLayout(method);
+        copy->setContentsMargins(14, 10, 14, 10);
+        copy->setSpacing(4);
+        copy->addWidget(UI::makeSectionHeader(title, method));
+        copy->addWidget(UI::makeHelpLabel(description, method));
+        body->addWidget(method);
+    };
+    addMethod(tr("Import from ols.cfg"),
+        tr("Read the folder list from WinOLS and keep the scan folders already configured."));
+    addMethod(tr("Choose folders manually"),
+        tr("Choose the folder containing Cache_*.db. You can also locate the .ols files for the active catalog."));
+    layout->addLayout(body);
+
+    auto *footer = new QHBoxLayout;
+    footer->setContentsMargins(16, 4, 16, 14);
+    footer->setSpacing(8);
+    auto *cancel = UI::makeSecondaryButton(tr("Cancel"), &settings);
+    auto *manual = UI::makeSecondaryButton(tr("Configure manually"), &settings);
+    auto *load = UI::makePrimaryButton(tr("Import from ols.cfg"), &settings);
+    load->setDefault(true);
+    footer->addWidget(cancel, 1);
+    footer->addWidget(manual, 1);
+    footer->addWidget(load, 1);
+    layout->addLayout(footer);
+    connect(cancel, &QPushButton::clicked, &settings, &QDialog::reject);
+    connect(manual, &QPushButton::clicked, &settings, [&settings]() { settings.done(QMessageBox::No); });
+    connect(load, &QPushButton::clicked, &settings, [&settings]() { settings.done(QMessageBox::Yes); });
+
+    settings.resize(570, settings.sizeHint().height());
+    const int reply = settings.exec();
+    if (reply != QMessageBox::Yes && reply != QMessageBox::No) return;
 
     if (reply == QMessageBox::Yes) {
         const QStringList found = winols::OlsCfgParser::extractScanRoots();

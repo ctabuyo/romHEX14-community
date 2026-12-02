@@ -4,6 +4,8 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+#include "uiwidgets.h"
+#include "appconfig.h"
 #include "bytediffwidget.h"
 #include "romcompare.h"
 
@@ -37,18 +39,6 @@ void initLookupsOnce()
     ready = true;
 }
 
-// Cached colors — Qt copies QColor on setPen anyway, but constructing once
-// saves the QColor::QColor(int,int,int) work per cell.
-const QColor BG_COL          (0x0d, 0x11, 0x17);
-const QColor DIVIDER_COL     (0x21, 0x26, 0x2d);
-const QColor HEADER_COL      (0x58, 0xa6, 0xff);
-const QColor ADDR_COL        (0x48, 0x4f, 0x58);
-const QColor TEXT_COL        (0xc9, 0xd1, 0xd9);
-const QColor DIFF_TEXT_COL   (0xff, 0xb0, 0xa8);  // bright salmon — pops on red bg
-const QColor DIFF_BG         (0xf8, 0x51, 0x49, 110);  // vivid red overlay
-const QColor ONLY_BG         (0xff, 0x88, 0x33, 110);  // vivid amber for orphan bytes
-const QColor ROW_MARKER_COL  (0xf8, 0x51, 0x49);       // solid stripe in addr column
-
 } // namespace
 
 // ── ByteDiffWidget ──────────────────────────────────────────────────────────
@@ -58,11 +48,13 @@ ByteDiffWidget::ByteDiffWidget(QWidget *parent)
 {
     initLookupsOnce();
 
-    m_font = QFont("Consolas", 9);
+    m_font = UI::fixedFont(9);
     m_font.setFixedPitch(true);
     setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
     setVerticalScrollBarPolicy(Qt::ScrollBarAlwaysOn);
-    viewport()->setStyleSheet("background: #0d1117;");
+    setAccessibleName(tr("Byte differences"));
+    setFocusPolicy(Qt::StrongFocus);
+    connect(&AppConfig::instance(), &AppConfig::colorsChanged, this, [this] { viewport()->update(); });
     recomputeMetrics();
 }
 
@@ -100,41 +92,42 @@ void ByteDiffWidget::recomputeMetrics()
     m_rowH     = fm.height() + 2;
     m_baseline = fm.ascent() + 1;
 
-    // Dual pane = half the viewport, minus 1px center divider.
-    const int paneW = qMax(0, (viewport()->width() - 1) / 2);
-    if (paneW <= 0) {
-        // Widget not shown yet — fall back to a sensible default; will be
-        // recomputed on first resize/show once the viewport has real width.
-        m_cols     = 16;
-        m_addrW    = m_charW * 9;
-        m_hexCW    = m_charW * 3;
-        m_asciiOff = m_addrW + m_cols * m_hexCW + 4;
-        return;
+    m_addrW = fm.horizontalAdvance(QStringLiteral("0x00000000")) + 16;
+    m_hexCW = m_charW * 3;
+    const int width = viewport()->width();
+    const int desired = m_addrW + 16 * (m_hexCW + m_charW) + 14;
+    m_stacked = width > 0 && (width - 1) / 2 < desired;
+    const int paneWidth = m_stacked ? width : (width - 1) / 2;
+    const int colsFit = (paneWidth - m_addrW - 14) / qMax(1, m_hexCW + m_charW);
+    if (colsFit >= 32) m_cols = 32;
+    else if (colsFit >= 16 || width <= 0) m_cols = 16;
+    else m_cols = colsFit >= 8 ? 8 : 4;
+    m_asciiOff = m_addrW + m_cols * m_hexCW + 7;
+}
+
+QRect ByteDiffWidget::paneRect(bool reference) const
+{
+    const QRect bounds = viewport()->rect();
+    if (m_stacked) {
+        const int firstHeight = bounds.height() / 2;
+        return reference ? QRect(0, 0, bounds.width(), firstHeight)
+                         : QRect(0, firstHeight + 1, bounds.width(), bounds.height() - firstHeight - 1);
     }
+    const int firstWidth = bounds.width() / 2;
+    return reference ? QRect(0, 0, firstWidth, bounds.height())
+                     : QRect(firstWidth + 1, 0, bounds.width() - firstWidth - 1, bounds.height());
+}
 
-    // Each byte costs hexCW (3 chars) + 1 ASCII char = 4 chars.
-    // Fixed overhead: addrW (9 chars) + 4px gap + 4px tail = 9 chars + 8px.
-    const int fixedOverhead = m_charW * 9 + 8;
-    const int perByteW      = m_charW * 4;
-    const int colsFit = qMax(1, (paneW - fixedOverhead) / qMax(1, perByteW));
-
-    // Snap down to nearest power-of-2 in {4, 8, 16, 32}, prefer larger.
-    int snapped = 4;
-    for (int c : {32, 16, 8, 4}) {
-        if (colsFit >= c) { snapped = c; break; }
-    }
-    m_cols = snapped;
-
-    m_addrW    = m_charW * 9;        // "0xNNNNNN "
-    m_hexCW    = m_charW * 3;        // "FF "
-    m_asciiOff = m_addrW + m_cols * m_hexCW + 4;
+int ByteDiffWidget::visibleRows() const
+{
+    return qMax(1, (qMin(paneRect(true).height(), paneRect(false).height()) - m_rowH) / m_rowH);
 }
 
 void ByteDiffWidget::updateScrollbar()
 {
     const qint64 maxLen = qMax(m_ref.size(), m_cmp.size());
     const int totalRows = (int)((maxLen + m_cols - 1) / m_cols);
-    const int visRows = qMax(1, viewport()->height() / qMax(1, m_rowH));
+    const int visRows = visibleRows();
     verticalScrollBar()->setRange(0, qMax(0, totalRows - visRows));
     verticalScrollBar()->setPageStep(visRows);
     verticalScrollBar()->setSingleStep(3);
@@ -142,9 +135,11 @@ void ByteDiffWidget::updateScrollbar()
 
 void ByteDiffWidget::resizeEvent(QResizeEvent *event)
 {
+    const qint64 offset = qint64(verticalScrollBar()->value()) * m_cols;
     QAbstractScrollArea::resizeEvent(event);
     recomputeMetrics();
     updateScrollbar();
+    verticalScrollBar()->setValue(int(offset / m_cols));
     viewport()->update();  // cols may have changed → force repaint with new layout
 }
 
@@ -167,38 +162,36 @@ void ByteDiffWidget::paintEvent(QPaintEvent *)
     QPainter p(viewport());
     p.setFont(m_font);
 
-    const int w = viewport()->width();
-    const int h = viewport()->height();
     m_firstRow  = verticalScrollBar()->value();
     const qint64 byteOff = (qint64)m_firstRow * m_cols;
     if (byteOff != m_lastEmittedOffset) {
         m_lastEmittedOffset = byteOff;
         emit viewportOffsetChanged(byteOff);
     }
-    const int visRows = (h / m_rowH) + 1;
-
-    const int divX = w / 2;
-
-    p.fillRect(0, 0, w, h, BG_COL);
-
-    p.setPen(DIVIDER_COL);
-    p.drawLine(divX, 0, divX, h);
-
-    // Header (single row at top of each pane)
-    p.setPen(HEADER_COL);
-    p.drawText(QRect(2, 0, divX - 4, m_rowH),
-               Qt::AlignVCenter, tr("Reference"));
-    p.drawText(QRect(divX + 2, 0, divX - 4, m_rowH),
-               Qt::AlignVCenter, tr("Compare"));
-
-    drawPane(p, 0,        m_ref, m_cmp, m_firstRow, visRows);
-    drawPane(p, divX + 1, m_cmp, m_ref, m_firstRow, visRows);
+    p.fillRect(viewport()->rect(), AppConfig::instance().colors.uiBorder);
+    drawPane(p, paneRect(true), tr("Reference"), m_ref, m_cmp, m_firstRow);
+    drawPane(p, paneRect(false), tr("Compare"), m_cmp, m_ref, m_firstRow);
 }
 
-void ByteDiffWidget::drawPane(QPainter &p, int paneX,
+void ByteDiffWidget::drawPane(QPainter &p, const QRect &pane, const QString &label,
                               const QByteArray &data, const QByteArray &other,
-                              int firstRow, int visRows)
+                              int firstRow)
 {
+    const auto &colors = AppConfig::instance().colors;
+    QColor changed(Theme::resolveStyleSheet(QStringLiteral("${uiWarning}")));
+    QColor onlyHere(Theme::resolveStyleSheet(QStringLiteral("${uiAccentInk}")));
+    const QColor marker = changed;
+    changed.setAlpha(72);
+    onlyHere.setAlpha(48);
+    p.save();
+    p.setClipRect(pane);
+    p.fillRect(pane, colors.uiBg);
+    p.fillRect(pane.x(), pane.y(), pane.width(), m_rowH, colors.uiPanel);
+    p.setPen(colors.uiText);
+    p.drawText(QRect(pane.x() + 7, pane.y(), pane.width() - 14, m_rowH),
+               Qt::AlignVCenter, label);
+
+    const int paneX = pane.x();
     const char *dataPtr  = data.constData();
     const char *otherPtr = other.constData();
     const qint64 dataSize  = data.size();
@@ -208,21 +201,19 @@ void ByteDiffWidget::drawPane(QPainter &p, int paneX,
     const int headerH = m_rowH;
     const int asciiX0 = paneX + m_asciiOff;
 
-    char addrBuf[12];   // "0xFFFFFFFF\0"
+    char addrBuf[19];   // "0xFFFFFFFFFFFFFFFF\0"
 
     // Iterate visible rows once. For each cell we do a single byte compare
     // and reuse pre-built QString lookups for the hex/ascii glyphs.
-    for (int row = 0; row < visRows; ++row) {
+    for (int row = 0; row < visibleRows(); ++row) {
         const qint64 absRow = (qint64)firstRow + row;
         const qint64 offset = absRow * m_cols;
         if (offset >= maxSize) break;
 
-        const int y  = headerH + row * m_rowH;
+        const int y  = pane.y() + headerH + row * m_rowH;
         const int ty = y + m_baseline;
 
-        // Pass 1 — highlight backgrounds for differing / orphan cells, and
-        // remember whether THIS row contains any change so we can paint a
-        // solid red stripe at the left edge (lets users scan-scroll for diffs).
+        // Highlight different and unmatched bytes. Remember changed rows for the gutter marker.
         bool rowHasChange = false;
         for (int col = 0; col < m_cols; ++col) {
             const qint64 byteOff = offset + col;
@@ -231,44 +222,33 @@ void ByteDiffWidget::drawPane(QPainter &p, int paneX,
             const uint8_t self  = (uint8_t)dataPtr[byteOff];
             const uint8_t oth   = hasOther ? (uint8_t)otherPtr[byteOff] : 0;
             const bool differs  = hasOther && (self != oth);
-            const bool onlyHere = !hasOther;
-            if (!differs && !onlyHere) continue;
+            if (!differs && hasOther) continue;
 
             rowHasChange = true;
             const int hx = paneX + m_addrW + col * m_hexCW;
             const int ax = asciiX0 + col * m_charW;
-            const QColor &bg = onlyHere ? ONLY_BG : DIFF_BG;
+            const QColor &bg = hasOther ? changed : onlyHere;
             p.fillRect(hx, y, m_hexCW - 1, m_rowH, bg);
             p.fillRect(ax, y, m_charW,     m_rowH, bg);
         }
 
-        // Row marker — 3px solid red strip in the leftmost gutter when this
-        // row has any diff. Drawn AFTER cell highlights so it's never clipped.
+        // Mark changed rows in the gutter so differences are visible while scrolling.
         if (rowHasChange) {
-            p.fillRect(paneX, y, 3, m_rowH, ROW_MARKER_COL);
+            p.fillRect(paneX, y, 3, m_rowH, marker);
         }
 
         // Address — sprintf into a stack buffer is much cheaper than QString::arg.
         std::snprintf(addrBuf, sizeof(addrBuf),
-                      "0x%06llX", (unsigned long long)offset);
-        p.setPen(ADDR_COL);
+                      "0x%08llX", (unsigned long long)offset);
+        p.setPen(colors.uiTextDim);
         p.drawText(paneX + 6, ty, QLatin1String(addrBuf));
 
-        // Pass 2 — draw text. Group pen-color changes (most cells share TEXT_COL).
-        bool penIsDiff = false;
-        p.setPen(TEXT_COL);
+        // Draw the byte and character values on top of the highlights.
+        p.setPen(colors.uiText);
         for (int col = 0; col < m_cols; ++col) {
             const qint64 byteOff = offset + col;
             if (byteOff >= dataSize) break;
-            const bool hasOther = byteOff < otherSize;
             const uint8_t self  = (uint8_t)dataPtr[byteOff];
-            const uint8_t oth   = hasOther ? (uint8_t)otherPtr[byteOff] : 0;
-            const bool differs  = hasOther && (self != oth);
-
-            if (differs != penIsDiff) {
-                p.setPen(differs ? DIFF_TEXT_COL : TEXT_COL);
-                penIsDiff = differs;
-            }
 
             const int hx = paneX + m_addrW + col * m_hexCW;
             const int ax = asciiX0 + col * m_charW;
@@ -276,4 +256,5 @@ void ByteDiffWidget::drawPane(QPainter &p, int paneX,
             p.drawText(ax, ty, ASCII1[self]);
         }
     }
+    p.restore();
 }

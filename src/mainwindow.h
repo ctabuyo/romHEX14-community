@@ -36,6 +36,8 @@
 #include "a2lparser.h"
 #include "a2limportdialog.h"
 #include "project.h"
+#include "trainingguide.h"
+#include "trainingtargets.h"
 #include "newprojectdialog.h"
 #include "romlinkdialog.h"
 #include "featuregate.h"
@@ -45,6 +47,7 @@
 class AIAssistant;
 class UpdateChecker;
 class CommandPalette;
+class TrainingDialog;
 class DiffPanel;
 class SavepointManager;
 class SavepointsPanel;
@@ -190,7 +193,6 @@ private slots:
     // Export-time checksum guard. Verifies the bytes about to be written and,
     // on a mismatch, prompts the user to correct them (correcting `data` in
     // place) or export anyway. Returns false only if the user cancels.
-    bool confirmChecksumBeforeExport(class Project *proj, QByteArray &data);
 
     // View / Window
     void actGoHome();       // close all projects (save prompt) → welcome page
@@ -253,14 +255,31 @@ private:
     void buildActions();
     void buildMenuBar();
     void buildToolBars();
+    void updateToolbarIcons();
     void buildLeftPanel();
     void buildWelcomePage();
+    void showTraining();
+    void showTrainingPractice();
+    bool ensureTrainingProject(const QString &title);
+    void showTrainingGuide();
+    void updateTrainingGuide();
+    void openTrainingTarget(Training::Target target);
+    void startTrainingStep(TrainingGuide::Step step);
+    void clearTrainingInteraction();
+    void setTrainingCue(QWidget *target);
+    void showTrainingHexCompare();
+    void showTrainingLogViewer(Training::Target target);
+    void showTrainingLocator();
+    bool showTrainingLocatorForGoal(Training::Target target);
+    QPair<Project *, MapInfo> trainingMap() const;
     void updateCentralPage();
     void loadLanguage(const QString &lang);
     void retranslateUi();
 
     ads::CDockWidget *openProject(Project *project);
-    void loadROMIntoProject(Project *project, const QString &romPath);
+    bool loadROMIntoProject(Project *project, const QString &romPath);
+    Project *readNewRomProject(const QString &romPath);
+    void reviewRomImport(Project *project);
     void loadA2LIntoProject(Project *project, const QString &a2lPath);
     void runMapAutoDetectOnImport(Project *project);
     void cancelMapScan(Project *project);
@@ -268,6 +287,7 @@ private:
     void updateAutoSaveStatus();
     void refreshProjectTree();     // thin wrapper — arms debounce timer
     void refreshProjectTreeNow();  // actual rebuild
+    QString mapParameterHelp(const MapInfo &map, bool changed) const;
     void updateMapTreeEditorAccents();
 
     struct MapEditorKey {
@@ -326,7 +346,7 @@ private:
     void finalizeProjectWhenUnreferenced(Project *project);
     void broadcastAvailableProjects();   // push m_projects to all ProjectViews
     void finalizeClosedProject(Project *p); // deferred cleanup after sub close
-    void spawnLinkedRomSubwindowsFor(Project *parent);  // re-open child windows after load
+    void spawnLinkedRomSubwindowsFor(Project *parent, int firstIndex = 0);
     QSet<Project *> m_expandAllOnNextBuild;             // projects that should auto-expand all map groups on the next tree rebuild
 
     void editProjectInfo();
@@ -361,12 +381,12 @@ private:
     QSplitter   *m_mainSplitter    = nullptr;
     QWidget     *m_leftPanel       = nullptr;
     QLabel      *m_leftPanelTitle  = nullptr;
+    QLabel      *m_mapNavigationHint = nullptr;
     QTreeWidget *m_projectTree     = nullptr;
     QHash<QString, QTreeWidgetItem *> m_mapTreeItems;
-    QWidget     *m_recentMapsStrip = nullptr;
-    QHBoxLayout *m_recentMapsRow   = nullptr;
+    QPushButton *m_recentMapsButton = nullptr;
+    QPushButton *m_recentMapLatest = nullptr;
     QLabel      *m_recentMapsEmpty = nullptr;
-    QLabel      *m_recentMapsTitle = nullptr;
     QLineEdit   *m_filterEdit           = nullptr;
     QPushButton *m_filterChangedBtn     = nullptr;   // "changed only" toggle
     ads::CDockManager *m_dockManager     = nullptr;
@@ -384,6 +404,8 @@ private:
     QProgressBar   *m_scanStatusBar    = nullptr;
     // VSCode-style auto-save indicator + state.
     QLabel         *m_saveStatusLabel  = nullptr;
+    QLabel         *m_saveStatusIcon   = nullptr;
+    QToolButton    *m_recoveryButton   = nullptr;
     QDateTime       m_lastAutoSaveTime;
     QTimer         *m_saveStatusTickTimer = nullptr;
     QSet<Project*>  m_promptedFirstSave;
@@ -420,6 +442,11 @@ private:
     QMenu *m_menuLang    = nullptr;
     QMenu *m_menuWindow  = nullptr;
     QMenu *m_menuHelp    = nullptr;
+    TrainingDialog *m_trainingDialog = nullptr;
+    TrainingGuide *m_trainingGuide = nullptr;
+    QObject *m_trainingActivity = nullptr;
+    QPointer<QWidget> m_trainingCue;
+    QString m_trainingMapKey;
 
     // ── Datalog menu actions / state ──────────────────────────────────
     void openDatalog();
@@ -441,6 +468,20 @@ private:
     QTimer *m_autoSaveTimer = nullptr;
     void    autoSaveAll();
     void    scheduleAutoSave();
+    bool    saveProject(Project *project, bool saveAs = false, bool automatic = false);
+    bool    confirmProjectClose(Project *project);
+    bool    preservePendingProject(Project *project);
+    void    forgetPendingProject(Project *project);
+    void    openRecoveryCopy();
+    void    showRecoveryCopies(const QString &preferredPath);
+    bool    openProjectFile(const QString &path, QString *error, bool registerInList = false);
+    void    reportProjectOpenFailure(const QString &path, const QString &error);
+    void    showProjectManager(const QString &selectedPath = {}, const QString &error = {});
+    QHash<Project *, QString> m_pendingRecoveryPaths;
+    QHash<Project *, QString> m_saveFailures;
+    QHash<Project *, QStringList> m_recoverySourcePaths;
+    bool m_hasEarlierRecovery = false;
+    bool m_pauseAutoSave = false;
 
     // ── Debounced project-tree refresh ─────────────────────────────────
     QTimer *m_treeRefreshTimer = nullptr;
@@ -460,13 +501,15 @@ private:
     QLabel    *m_fontSizeLabel  = nullptr;
     int        m_treeFontSize   = 10;
     QLabel    *m_treeFontLabel  = nullptr;
+    QPushButton *m_treeFontDecrease = nullptr;
+    QPushButton *m_treeFontIncrease = nullptr;
 
     // ── Display format state (reflected in toolbar toggles) ───────────
     int       m_dataSize    = 1;      // 1/2/4 bytes
     bool      m_dataFloat   = false;
     ByteOrder m_byteOrder   = ByteOrder::BigEndian;
     bool      m_signed      = false;
-    int       m_displayFmt  = 0;      // 0=dec 1=hex 2=bin 3=pct
+    int       m_displayFmt  = 1;      // 0=dec 1=hex 2=bin 3=pct
     bool      m_showDiff    = false;
     bool      m_heightColors= true;
 
@@ -695,4 +738,7 @@ private:
     // ── Debug RPC server (TCP 127.0.0.1:48714) ────────────────────────────
     DebugRpc *m_debugRpc = nullptr;
 #endif
+
+    // Disconnect workspace callbacks before members and QWidget-owned children are destroyed.
+    QObject m_workspaceConnections;
 };

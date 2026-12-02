@@ -172,7 +172,7 @@ const QHash<AliasKey, Signal> &table()
         add(EcuFamily::Autotuner, {"engine temperature", "coolant temperature"}, Signal::CoolantTemp);
         add(EcuFamily::Autotuner, {"engine oil temperature", "oil temperature"}, Signal::OilTemp);
         add(EcuFamily::Autotuner, {"oil pressure"}, Signal::OilPressure);
-        add(EcuFamily::Autotuner, {"throttle valve position"}, Signal::ThrottlePosition);
+        add(EcuFamily::Autotuner, {"throttle valve position", "throttle position"}, Signal::ThrottlePosition);
         add(EcuFamily::Autotuner, {"gaspedal position", "accelerator pedal position"}, Signal::AcceleratorPedal);
         add(EcuFamily::Autotuner, {"fuel high pressure"}, Signal::RailPressureActual);
         add(EcuFamily::Autotuner, {"fuel high pressure setpoint"}, Signal::RailPressureSetpoint);
@@ -187,13 +187,14 @@ const QHash<AliasKey, Signal> &table()
         add(EcuFamily::Autotuner, {"misfire counter"}, Signal::MisfireCounter);
         add(EcuFamily::Autotuner, {"mass air flow"}, Signal::MassAirFlow);
         add(EcuFamily::Autotuner, {"mass air flow setpoint"}, Signal::MassAirFlowSetpoint);
-        add(EcuFamily::Autotuner, {"load actual", "relative load"}, Signal::RelativeLoad);
+        add(EcuFamily::Autotuner, {"load actual", "relative load", "engine load"}, Signal::RelativeLoad);
         add(EcuFamily::Autotuner, {"exhaust gas temperature before catalyst",
                                     "exhaust gas temperature"}, Signal::ExhaustGasTemp);
         add(EcuFamily::Autotuner, {"vehicle speed"}, Signal::VehicleSpeed);
         add(EcuFamily::Autotuner, {"battery voltage"}, Signal::Unknown); // logged but not canonicalized
         add(EcuFamily::Autotuner, {"gear"}, Signal::Gear);
         add(EcuFamily::Autotuner, {"wastegate duty cycle", "wastegate position"}, Signal::WastegatePos);
+        add(EcuFamily::Autotuner, {"engine protection active", "engine protection status"}, Signal::ProtectionActive);
 
         // ===== BMW MSS S55 =====
         add(EcuFamily::BmwMssS55, {"nmot"}, Signal::EngineRpm);

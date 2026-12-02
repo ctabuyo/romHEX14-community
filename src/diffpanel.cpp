@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+#include "uiwidgets.h"
 #include "diffpanel.h"
 
 #include "debug/DebugLog.h"
@@ -15,6 +16,8 @@
 #include <QComboBox>
 #include <QElapsedTimer>
 #include <QFileInfo>
+#include <QFrame>
+#include <QGridLayout>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QKeyEvent>
@@ -27,6 +30,7 @@
 #include <QSpinBox>
 #include <QTableWidget>
 #include <QTableWidgetItem>
+#include <QToolButton>
 #include <QVBoxLayout>
 #include <cstring>
 
@@ -56,14 +60,14 @@ inline DiffSign classify(quint32 a, quint32 b, int wordSize, bool isSigned)
     return (sb > sa) ? DiffSign::Positive : DiffSign::Negative;
 }
 
-inline QColor colorFor(DiffSign s)
+inline QColor colorFor(DiffSign s, bool lightTheme)
 {
     switch (s) {
-    case DiffSign::Positive: return QColor(0xff, 0x6b, 0x6b);   // red — B has more
-    case DiffSign::Negative: return QColor(0x6b, 0xa8, 0xff);   // blue — B has less
-    case DiffSign::Zero:     return QColor(0xe7, 0xee, 0xfc);   // neutral (unused — zero deltas not in list)
+    case DiffSign::Positive: return QColor(lightTheme ? "#ad2d27" : "#ff9288");
+    case DiffSign::Negative: return QColor(lightTheme ? "#185b96" : "#8ac2ff");
+    case DiffSign::Zero:     break;
     }
-    return QColor(0xe7, 0xee, 0xfc);
+    return AppConfig::instance().colors.uiText;
 }
 
 } // namespace
@@ -82,21 +86,60 @@ DiffPanel::DiffPanel(QWidget *parent)
 void DiffPanel::buildUi()
 {
     auto *root = new QVBoxLayout(this);
-    root->setContentsMargins(8, 8, 8, 8);
-    root->setSpacing(6);
+    root->setContentsMargins(10, 10, 10, 10);
+    root->setSpacing(7);
 
-    // ── Row 1: A vs B selectors ───────────────────────────────────────
-    auto *rowAB = new QHBoxLayout();
-    rowAB->setSpacing(4);
-    rowAB->addWidget(new QLabel(tr("A:")));
-    m_pickA = new QComboBox();
-    m_pickA->setMinimumWidth(120);
-    rowAB->addWidget(m_pickA, 1);
-    rowAB->addWidget(new QLabel(tr("B:")));
-    m_pickB = new QComboBox();
-    m_pickB->setMinimumWidth(120);
-    rowAB->addWidget(m_pickB, 1);
-    root->addLayout(rowAB);
+    root->addWidget(UI::makeDialogIntro(tr("Compare files"),
+        tr("Compare the current ROM data from two open projects. Click a row to jump to that location in the files.")));
+
+    auto *inputs = UI::makeCard();
+    auto *inputLayout = new QVBoxLayout(inputs);
+    inputLayout->setContentsMargins(10, 9, 10, 9);
+    inputLayout->setSpacing(7);
+    root->addWidget(inputs);
+
+    auto *sources = new QGridLayout();
+    sources->setColumnStretch(1, 1);
+    const auto addSource = [sources, inputs](int row, const QString &name) {
+        auto *label = new QLabel(name, inputs);
+        auto *picker = new QComboBox(inputs);
+        picker->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+        picker->setMinimumContentsLength(8);
+        picker->setAccessibleName(name);
+        label->setBuddy(picker);
+        sources->addWidget(label, row, 0);
+        sources->addWidget(picker, row, 1);
+        return picker;
+    };
+    m_pickA = addSource(0, tr("Reference A"));
+    m_pickB = addSource(1, tr("Compare B"));
+    inputLayout->addLayout(sources);
+
+    const auto addSection = [inputLayout, inputs](const QString &title, QToolButton *&toggle) {
+        toggle = new QToolButton(inputs);
+        toggle->setText(title);
+        toggle->setCheckable(true);
+        toggle->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+        toggle->setArrowType(Qt::RightArrow);
+        toggle->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Preferred);
+        inputLayout->addWidget(toggle);
+
+        auto *body = new QWidget(inputs);
+        auto *layout = new QVBoxLayout(body);
+        layout->setContentsMargins(0, 0, 0, 0);
+        layout->setSpacing(5);
+        body->hide();
+        inputLayout->addWidget(body);
+        QObject::connect(toggle, &QToolButton::toggled, body, [toggle, body](bool open) {
+            toggle->setArrowType(open ? Qt::DownArrow : Qt::RightArrow);
+            body->setVisible(open);
+        });
+        return layout;
+    };
+    QToolButton *alignmentToggle = nullptr;
+    auto *alignment = addSection(tr("Align byte positions"), alignmentToggle);
+    alignment->addWidget(UI::makeHelpLabel(tr(
+        "An offset finds the matching bytes in B or the target when they start at a different position. Changing an offset only changes the comparison.")));
 
     // ── Row: B alignment (offset + nudges) ────────────────────────────
     //
@@ -106,27 +149,26 @@ void DiffPanel::buildUi()
                                bool forC) -> QWidget *
     {
         auto *holder = new QWidget();
-        auto *lay = new QHBoxLayout(holder);
+        auto *lay = new QGridLayout(holder);
         lay->setContentsMargins(0, 0, 0, 0);
-        lay->setSpacing(2);
+        lay->setSpacing(3);
 
         auto *lbl = new QLabel(label);
-        lbl->setStyleSheet("color:#8b949e;");
-        lay->addWidget(lbl);
+        lbl->setProperty("dialogRole", "help");
+        lay->addWidget(lbl, 0, 0, 1, 3);
 
-        auto makeBtn = [&](const QString &text, int delta) {
-            auto *b = new QPushButton(text);
-            b->setFixedWidth(28);
+        auto makeBtn = [&](int column, int delta) {
+            const QString step = (delta > 0 ? QStringLiteral("+") : QString()) + QString::number(delta);
+            auto *b = new QPushButton(step);
+            b->setObjectName("diffNudge");
+            b->setFont(UI::fixedFont(8));
             b->setFocusPolicy(Qt::NoFocus);   // panel keeps focus for arrow keys
-            b->setToolTip(tr("Nudge by %1 byte%2")
-                              .arg(delta).arg(qAbs(delta) == 1 ? "" : "s"));
+            b->setToolTip(tr("Adjust offset by %1 bytes").arg(step));
+            b->setAccessibleName(b->toolTip());
             connect(b, &QPushButton::clicked, this,
                     [this, delta, forC]() { onNudge(delta, forC); });
-            lay->addWidget(b);
+            lay->addWidget(b, 1, column);
         };
-        makeBtn(QStringLiteral("◀◀◀"), -256);
-        makeBtn(QStringLiteral("◀◀"),  -16);
-        makeBtn(QStringLiteral("◀"),   -1);
 
         spinOut = new QSpinBox();
         spinOut->setRange(-0x7FFFFFF, 0x7FFFFFF);
@@ -134,104 +176,126 @@ void DiffPanel::buildUi()
         spinOut->setAlignment(Qt::AlignRight);
         spinOut->setFixedWidth(90);
         spinOut->setKeyboardTracking(false);
-        spinOut->setToolTip(tr("Offset in bytes; %1 = %1 + offset")
-                                .arg(forC ? "C[address]" : "B[address]"));
-        lay->addWidget(spinOut);
+        spinOut->setAccessibleName(label);
+        UI::setFieldHelp(spinOut, tr("The aligned position is the address in A plus this offset, in bytes."));
+        lbl->setBuddy(spinOut);
+        lay->addWidget(spinOut, 0, 3, 1, 3);
 
-        makeBtn(QStringLiteral("▶"),    1);
-        makeBtn(QStringLiteral("▶▶"),   16);
-        makeBtn(QStringLiteral("▶▶▶"), 256);
-        lay->addStretch(0);
+        makeBtn(0, -256);
+        makeBtn(1, -16);
+        makeBtn(2, -1);
+        makeBtn(3, 1);
+        makeBtn(4, 16);
+        makeBtn(5, 256);
         return holder;
     };
 
-    root->addWidget(makeAlignRow(tr("B offset:"), m_spinOffsetB, /*forC*/false));
+    alignment->addWidget(makeAlignRow(tr("B offset:"), m_spinOffsetB, /*forC*/false));
     m_rowAlignC = makeAlignRow(tr("C offset:"), m_spinOffsetC, /*forC*/true);
     m_rowAlignC->hide();   // shown when a target C is picked
-    root->addWidget(m_rowAlignC);
+    alignment->addWidget(m_rowAlignC);
 
     connect(m_spinOffsetB, QOverload<int>::of(&QSpinBox::valueChanged),
             this, &DiffPanel::onOffsetSpinBChanged);
     connect(m_spinOffsetC, QOverload<int>::of(&QSpinBox::valueChanged),
             this, &DiffPanel::onOffsetSpinCChanged);
 
-    // ── Row 2: Target (C) + source A/B + Reset alignment ──────────────
-    auto *rowC = new QHBoxLayout();
-    rowC->setSpacing(4);
-    rowC->addWidget(new QLabel(tr("Target:")));
-    m_pickC = new QComboBox();
-    m_pickC->setMinimumWidth(120);
-    rowC->addWidget(m_pickC, 1);
-    rowC->addWidget(new QLabel(tr("Source:")));
-    m_srcA = new QRadioButton(tr("A"));
-    m_srcB = new QRadioButton(tr("B"));
-    m_srcA->setChecked(true);
-    rowC->addWidget(m_srcA);
-    rowC->addWidget(m_srcB);
     m_btnReset = new QPushButton(tr("Reset align"));
     m_btnReset->setFocusPolicy(Qt::NoFocus);
     m_btnReset->setToolTip(tr("Clear all alignment regions for this pair"));
-    rowC->addWidget(m_btnReset);
-    root->addLayout(rowC);
+    alignment->addWidget(m_btnReset, 0, Qt::AlignRight);
+
+    QToolButton *copyToggle = nullptr;
+    auto *copy = addSection(tr("Copy differences to a project"), copyToggle);
+    const auto closeOtherSection = [](QToolButton *section, QToolButton *other) {
+        QObject::connect(section, &QToolButton::toggled, other, [other](bool open) {
+            if (open) other->setChecked(false);
+        });
+    };
+    closeOtherSection(alignmentToggle, copyToggle);
+    closeOtherSection(copyToggle, alignmentToggle);
+    copy->addWidget(UI::makeHelpLabel(tr(
+        "Copying changes the working ROM of the target project. You can undo the copy in that project.")));
+    auto *rowC = new QHBoxLayout();
+    rowC->setSpacing(4);
+    auto *targetLabel = new QLabel(tr("Target C"));
+    rowC->addWidget(targetLabel);
+    m_pickC = new QComboBox();
+    m_pickC->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    m_pickC->setMinimumContentsLength(9);
+    m_pickC->setAccessibleName(tr("Target C"));
+    targetLabel->setBuddy(m_pickC);
+    UI::setFieldHelp(m_pickC, tr("The target receives bytes when you use the copy buttons."));
+    rowC->addWidget(m_pickC, 1);
+    copy->addLayout(rowC);
+    auto *sourceRow = new QHBoxLayout();
+    sourceRow->addWidget(new QLabel(tr("Source:")));
+    m_srcA = new QRadioButton(tr("A"));
+    m_srcB = new QRadioButton(tr("B"));
+    m_srcA->setChecked(true);
+    sourceRow->addWidget(m_srcA);
+    sourceRow->addWidget(m_srcB);
+    sourceRow->addStretch();
+    copy->addLayout(sourceRow);
 
     // ── Row 3: Copy buttons ───────────────────────────────────────────
     auto *rowBtn = new QHBoxLayout();
-    rowBtn->setSpacing(4);
-    m_btnCopySel = new QPushButton(tr("Copy selected → Target"));
-    m_btnCopyAll = new QPushButton(tr("Copy all → Target"));
+    rowBtn->setSpacing(6);
+    m_btnCopySel = UI::makePrimaryButton(tr("Write selected rows"));
+    m_btnCopyAll = new QPushButton(tr("Write listed rows"));
     m_btnCopySel->setEnabled(false);
     m_btnCopyAll->setEnabled(false);
-    rowBtn->addWidget(m_btnCopySel);
-    rowBtn->addWidget(m_btnCopyAll);
-    root->addLayout(rowBtn);
+    rowBtn->addWidget(m_btnCopySel, 1);
+    rowBtn->addWidget(m_btnCopyAll, 1);
+    copy->addLayout(rowBtn);
+    m_copyGuide = UI::makeHelpLabel({});
+    copy->addWidget(m_copyGuide);
 
     // ── Severity legend ──────────────────────────────────────────────
-    auto *legend = new QLabel(tr(
-        "<span style='color:#ff6b6b;'>● B &gt; A (+)</span>&nbsp;&nbsp;"
-        "<span style='color:#6ba8ff;'>● B &lt; A (−)</span>"));
-    legend->setStyleSheet("font-size:8pt; color:#8b949e;");
+    auto *legend = new QLabel();
+    legend->setWordWrap(true);
+    const auto updateLegend = [legend] {
+        const bool lightTheme = AppConfig::instance().colors.uiBg.lightness() > 128;
+        legend->setText(tr("Δ = B − A · <span style='color:%1;'>+ B is higher</span> · <span style='color:%2;'>− B is lower</span>")
+            .arg(colorFor(DiffSign::Positive, lightTheme).name(),
+                 colorFor(DiffSign::Negative, lightTheme).name()));
+    };
+    connect(&AppConfig::instance(), &AppConfig::colorsChanged, legend, updateLegend);
+    updateLegend();
+    UI::setFieldHelp(legend, tr("A plus sign means B has the higher value at that location. A minus sign means B has the lower value."));
     root->addWidget(legend);
 
     // ── Summary label ─────────────────────────────────────────────────
-    m_summary = new QLabel(tr("No differences"));
-    m_summary->setStyleSheet("color:#8b949e;");
+    m_summary = new QLabel(tr("Open two projects, then choose them above to compare their ROM data."));
+    m_summary->setProperty("dialogRole", "help");
+    m_summary->setWordWrap(true);
     root->addWidget(m_summary);
 
     // ── Diff table ────────────────────────────────────────────────────
     m_table = new QTableWidget(0, 4);
+    m_table->setFont(UI::fixedFont(9));
+    const QString address = tr("Address");
     m_table->setHorizontalHeaderLabels(
-        QStringList() << tr("Address") << tr("A") << tr("B") << tr("Δ"));
+        QStringList() << address << tr("A") << tr("B") << tr("Δ"));
+    m_table->horizontalHeaderItem(0)->setToolTip(tr("Location in reference A. B and the target use their aligned locations."));
+    m_table->horizontalHeaderItem(3)->setToolTip(legend->toolTip());
+    m_table->setAccessibleName(tr("Differences by address"));
     m_table->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_table->setSelectionMode(QAbstractItemView::ExtendedSelection);
     m_table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     m_table->verticalHeader()->setVisible(false);
-    m_table->verticalHeader()->setDefaultSectionSize(16);
-    m_table->horizontalHeader()->setStretchLastSection(true);
-    m_table->horizontalHeader()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
-    m_table->horizontalHeader()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
-    m_table->horizontalHeader()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
-    m_table->setAlternatingRowColors(false);
+    m_table->verticalHeader()->setDefaultSectionSize(24);
+    auto *tableHeader = m_table->horizontalHeader();
+    tableHeader->setStretchLastSection(true);
+    tableHeader->setMinimumSectionSize(tableHeader->fontMetrics().horizontalAdvance(address) + 20);
+    tableHeader->setSectionResizeMode(0, QHeaderView::ResizeToContents);
+    tableHeader->setSectionResizeMode(1, QHeaderView::ResizeToContents);
+    tableHeader->setSectionResizeMode(2, QHeaderView::ResizeToContents);
+    m_table->setAlternatingRowColors(true);
+    Theme::setLocalStyleSheet(m_table,
+        "QTableWidget { alternate-background-color:${uiPanel}; }"
+        "QHeaderView::section { padding-left:5px; padding-right:5px; }");
     m_table->setShowGrid(false);
-    QFont mono("Consolas", 9);
-    mono.setStyleHint(QFont::Monospace);
-    m_table->setFont(mono);
-    m_table->setStyleSheet(
-        "QTableWidget {"
-        "  background: #0d1117;"
-        "  color: #e7eefc;"
-        "  gridline-color: transparent;"
-        "  selection-background-color: #1f6feb;"
-        "  selection-color: white;"
-        "}"
-        "QTableWidget::item { padding: 1px 6px; border: none; }"
-        "QTableWidget::item:selected { background: #1f6feb; color: white; }"
-        "QHeaderView::section {"
-        "  background: #161b22;"
-        "  color: #8b949e;"
-        "  border: none;"
-        "  padding: 2px 6px;"
-        "  font-weight: normal;"
-        "}");
     root->addWidget(m_table, 1);
 
     // ── Wiring ────────────────────────────────────────────────────────
@@ -251,6 +315,7 @@ void DiffPanel::buildUi()
     connect(m_btnReset, &QPushButton::clicked, this, &DiffPanel::onResetAlignment);
     connect(m_table, &QTableWidget::itemSelectionChanged,
             this, &DiffPanel::onSelectionChanged);
+    connect(m_srcA, &QRadioButton::toggled, this, &DiffPanel::onSelectionChanged);
     connect(m_table, &QTableWidget::cellClicked,
             this, &DiffPanel::onTableActivated);
 }
@@ -378,6 +443,8 @@ void DiffPanel::rebuildPickers()
             QString label = p->name;
             if (label.isEmpty()) label = QFileInfo(p->filePath).completeBaseName();
             cb->addItem(label, QVariant::fromValue<quintptr>(reinterpret_cast<quintptr>(p)));
+            cb->setItemData(cb->count() - 1, p->filePath.isEmpty() ? label
+                : label + QLatin1Char('\n') + p->filePath, Qt::ToolTipRole);
             if (p == prev) wantedIdx = cb->count() - 1;
         }
         if (wantedIdx >= 0) cb->setCurrentIndex(wantedIdx);
@@ -403,13 +470,26 @@ void DiffPanel::rebuildPickers()
             if (p && p != projectA()) { m_pickB->setCurrentIndex(i); break; }
         }
     }
-    // C row only shown when C is picked
+    updatePickerLabels();
+}
+
+void DiffPanel::updatePickerLabels()
+{
     m_rowAlignC->setVisible(projectC() != nullptr);
+    for (auto *picker : {m_pickA, m_pickB, m_pickC}) {
+        QString tooltip = picker->currentData(Qt::ToolTipRole).toString();
+        const QString help = picker->accessibleDescription();
+        if (!help.isEmpty()) {
+            if (!tooltip.isEmpty()) tooltip.append(QLatin1Char('\n'));
+            tooltip.append(help);
+        }
+        picker->setToolTip(tooltip.isEmpty() ? picker->accessibleName() : tooltip);
+    }
 }
 
 void DiffPanel::onPickerChanged()
 {
-    m_rowAlignC->setVisible(projectC() != nullptr);
+    updatePickerLabels();
     syncOffsetSpinsFromMap();
     recompute();
     // The pair (A, B) just changed — MainWindow has to refresh both
@@ -597,14 +677,15 @@ void DiffPanel::recompute()
     m_recomputePending = false;
 
     m_table->setRowCount(0);
-    m_btnCopySel->setEnabled(false);
-    m_btnCopyAll->setEnabled(false);
+    onSelectionChanged();
 
     Project *a = projectA();
     Project *b = projectB();
 
     if (!a || !b || a == b) {
-        m_summary->setText(tr("Pick two different projects to compare"));
+        m_summary->setText(m_pickB->count() < 2
+            ? tr("Open two projects, then choose them above to compare their ROM data.")
+            : tr("Choose a different project for A and B."));
         return;
     }
 
@@ -646,6 +727,7 @@ void DiffPanel::recompute()
     // Total scan: counts every diff even past the display cap, so the
     // summary line shows the full picture.
     qint64 totalDiffs = 0;
+    bool hasComparableValues = false;
     bool capped = false;
 
     for (const AlignRegion &reg : amap->regions()) {
@@ -654,6 +736,7 @@ void DiffPanel::recompute()
         for (qint64 ai = aStart; ai + sz <= aEnd; ai += sz) {
             const qint64 bi = ai + reg.deltaB;
             if (bi < 0 || bi + sz > db.size()) continue;
+            hasComparableValues = true;
             if (std::memcmp(da.constData() + ai, db.constData() + bi, sz) == 0)
                 continue;
             ++totalDiffs;
@@ -673,11 +756,12 @@ void DiffPanel::recompute()
 
     m_table->setUpdatesEnabled(false);
     m_table->setRowCount(diffAddrs.size());
+    const bool lightTheme = AppConfig::instance().colors.uiBg.lightness() > 128;
     for (int row = 0; row < diffAddrs.size(); ++row) {
         const qint64 addr = diffAddrs[row];
         const quint32 va = diffA[row];
         const quint32 vb = diffB[row];
-        const QBrush fg(colorFor(diffSign[row]));
+        const QBrush fg(colorFor(diffSign[row], lightTheme));
 
         auto *iAddr = new QTableWidgetItem(formatAddr(addr));
         iAddr->setData(Qt::UserRole, QVariant::fromValue<qint64>(addr));
@@ -705,17 +789,19 @@ void DiffPanel::recompute()
                     << "ms diffs=" << totalDiffs
                     << " shown=" << diffAddrs.size();
 
-    if (totalDiffs == 0) {
-        m_summary->setText(tr("No differences"));
+    if (!hasComparableValues) {
+        m_summary->setText(tr("No complete values overlap at this offset and bit width. Check the alignment or bit width."));
+    } else if (totalDiffs == 0) {
+        m_summary->setText(tr("The compared values match in the aligned range."));
     } else {
         QString txt;
         if (capped) {
-            txt = tr("%1 differences  (showing first %2 — word size %3)")
+            txt = tr("%1 differences · first %2 listed · %3 bytes per value")
                       .arg(totalDiffs)
                       .arg(diffAddrs.size())
                       .arg(sz);
         } else {
-            txt = tr("%1 differences  (word size: %2)")
+            txt = tr("%1 differences · %2 bytes per value")
                       .arg(totalDiffs).arg(sz);
         }
         if (amap->isGlobal()
@@ -728,8 +814,6 @@ void DiffPanel::recompute()
         m_summary->setText(txt);
     }
 
-    Project *c = projectC();
-    m_btnCopyAll->setEnabled(!diffAddrs.isEmpty() && c && c->currentData.size() > 0);
     onSelectionChanged();
 }
 
@@ -739,9 +823,27 @@ void DiffPanel::recompute()
 
 void DiffPanel::onSelectionChanged()
 {
-    Project *c = projectC();
-    bool anySelected = !m_table->selectionModel()->selectedRows().isEmpty();
-    m_btnCopySel->setEnabled(anySelected && c && c->currentData.size() > 0);
+    Project *source = m_srcA->isChecked() ? projectA() : projectB();
+    Project *target = projectC();
+    const bool hasRows = m_table->rowCount() > 0;
+    const bool hasSelection = m_table->selectionModel()->hasSelection();
+    const bool canWrite = hasRows && source && target && target != source && !target->currentData.isEmpty();
+    m_btnCopyAll->setEnabled(canWrite);
+    m_btnCopySel->setEnabled(canWrite && hasSelection);
+
+    QString guide;
+    if (!target)
+        guide = tr("Choose a target project to enable copying.");
+    else if (target == source)
+        guide = tr("Choose a different project for the source and the target.");
+    else if (target->currentData.isEmpty())
+        guide = tr("The selected target has no ROM data.");
+    else if (!hasRows)
+        guide = tr("Run a comparison with differences to enable copying.");
+    else if (!hasSelection)
+        guide = tr("Select rows in the table to write only those differences.");
+    m_copyGuide->setText(guide);
+    m_copyGuide->setVisible(!guide.isEmpty());
 }
 
 void DiffPanel::onTableActivated(int row, int /*col*/)

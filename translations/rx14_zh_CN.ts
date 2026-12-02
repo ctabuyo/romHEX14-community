@@ -4,9 +4,67 @@
 <context>
     <name>A2LImportDialog</name>
     <message>
+        <source>%1 of %2 map addresses are within the ROM. Compare these example offsets before continuing.
+%3</source>
+        <translation>%2 项定义中，%1 项的地址落在 ROM 内。请先对照下面的文件偏移。
+%3</translation>
+    </message>
+    <message>
+        <source>%1 · inferred from A2L</source>
+        <translation>%1 · 从 A2L 推测</translation>
+    </message>
+    <message>
+        <source>%1: ECU %2 → %3</source>
+        <translation>%1：ECU 地址 %2 → 文件偏移 %3</translation>
+    </message>
+    <message>
+        <source>0x%1 · current project (unverified)</source>
+        <translation>0x%1 · 当前项目记录，尚未验证</translation>
+    </message>
+    <message>
+        <source>A2L base address</source>
+        <translation>A2L 基址</translation>
+    </message>
+    <message>
+        <source>Base in hexadecimal, e.g. 0x80040000</source>
+        <translation>输入十六进制基址，例如 0x80040000</translation>
+    </message>
+    <message>
+        <source>Confirm A2L address mapping</source>
+        <translation>确认 A2L 的地址换算方式</translation>
+    </message>
+    <message>
+        <source>Enter a base manually…</source>
+        <translation>手动输入基址…</translation>
+    </message>
+    <message>
+        <source>Enter a valid 32-bit hexadecimal base address.</source>
+        <translation>请输入有效的 32 位十六进制基址。</translation>
+    </message>
+    <message>
+        <source>I checked the file offsets against the matching definition or reader information.</source>
+        <translation>我已根据匹配的定义或读写工具资料核对文件偏移。</translation>
+    </message>
+    <message>
+        <source>The base comes from the original Intel HEX or S-record file and matches this project's baseline. Select the definitions to preview.</source>
+        <translation>基址来自原始 Intel HEX 或 S-record 文件，已根据项目的原始快照核对。请选择要预览的定义。</translation>
+    </message>
+    <message>
+        <source>The file's address base could not be verified from an unchanged Intel HEX or S-record source. Two bases can place maps inside the file but point to different data.</source>
+        <translation>目前无法从已验证的原始 Intel HEX 或 S-record 文件确认基址。不同基址可能指向文件内不同的数据，请先核对。</translation>
+    </message>
+    <message>
+        <source>Use this base</source>
+        <translation>使用这个基址</translation>
+    </message>
+    <message>
+        <source>outside the ROM</source>
+        <translation>超出 ROM 范围</translation>
+    </message>
+    <message>
         <location filename="../src/a2limportdialog.cpp" line="30"/>
         <source>Import A2L – Select Maps</source>
-        <translation>导入 A2L – 选择地图</translation>
+        <translation>导入 A2L · 选择标定图</translation>
     </message>
     <message>
         <location filename="../src/a2limportdialog.cpp" line="39"/>
@@ -71,12 +129,12 @@
     <message>
         <location filename="../src/a2limportdialog.cpp" line="181"/>
         <source>All Maps  (%1)</source>
-        <translation>所有地图  (%1)</translation>
+        <translation>全部标定图（%1）</translation>
     </message>
     <message>
         <location filename="../src/a2limportdialog.cpp" line="182"/>
         <source>(Ungrouped)  (%1)</source>
-        <translation>（未分组）  (%1)</translation>
+        <translation>未分组（%1）</translation>
     </message>
     <message>
         <location filename="../src/a2limportdialog.cpp" line="437"/>
@@ -87,6 +145,38 @@
         <location filename="../src/a2limportdialog.cpp" line="439"/>
         <source>Import Selected (%1)</source>
         <translation>导入所选 (%1)</translation>
+    </message>
+    <message>
+        <source>A2L describes calibration maps. The base address helps RX14 match description-file addresses to the ROM.</source>
+        <translation>A2L 描述标定图。RX14 用基地址将描述文件中的地址对应到 ROM。</translation>
+    </message>
+    <message>
+        <source>Select every map that is unchecked and clear every map that is checked.</source>
+        <translation>勾选原先未勾选的标定图，同时取消原先已勾选的标定图。</translation>
+    </message>
+    <message>
+        <source>%1 maps found · base address 0x%2</source>
+        <translation>找到 %1 张标定图 · 基地址 0x%2</translation>
+    </message>
+    <message>
+        <source>Check the groups or individual calibration maps you want to import.</source>
+        <translation>勾选要导入的分组或单张标定图。</translation>
+    </message>
+    <message>
+        <source>Table</source>
+        <translation>表格</translation>
+    </message>
+    <message>
+        <source>Curve</source>
+        <translation>曲线</translation>
+    </message>
+    <message>
+        <source>Single value</source>
+        <translation>单值</translation>
+    </message>
+    <message>
+        <source>Value block</source>
+        <translation>数值块</translation>
     </message>
 </context>
 <context>
@@ -195,12 +285,12 @@ Click to cycle → Ask</source>
     <message>
         <location filename="../src/aiassistant.cpp" line="1222"/>
         <source>No API key configured. Set one to start using the AI assistant.</source>
-        <translation>尚未配置 API 密钥。请先设置后再使用 AI 助手。</translation>
+        <translation>尚未配置 API 密钥。设置密钥后即可使用 AI 助手。</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1226"/>
         <source>Set API key</source>
-        <translation>设置 API 密钥</translation>
+        <translation>设置密钥</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1314"/>
@@ -361,12 +451,12 @@ Ask the AI to log a dyno result after a power run.</source>
         <location filename="../src/aiassistant.cpp" line="1938"/>
         <location filename="../src/aiassistant.cpp" line="1941"/>
         <source>%1 for RX14</source>
-        <translation type="unfinished"></translation>
+        <translation>RX14 · %1</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1945"/>
         <source>✦ Switched AI Provider to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>已切换 AI 服务商为 %1</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="2212"/>
@@ -733,6 +823,134 @@ Version **%4** created — you can undo anytime from the version list.</source>
         <source>API keys are stored in application settings only.</source>
         <translation>API 密钥仅存储在应用程序设置中。</translation>
     </message>
+    <message>
+        <source>Ask about the active project. The permission badge shows what the assistant can do in the workspace.</source>
+        <translation>可以询问当前项目。顶部的权限标记说明助手在工作区能执行哪些操作。</translation>
+    </message>
+    <message>
+        <source>An API key is the credential issued by the selected provider. It is hidden while you type.</source>
+        <translation>API 密钥由所选服务商签发，输入内容会隐藏。</translation>
+    </message>
+    <message>
+        <source>The model name identifies which model handles requests. Check the selected provider’s model list.</source>
+        <translation>模型名称决定由哪个模型处理请求。可在所选服务商的模型列表中确认。</translation>
+    </message>
+    <message>
+        <source>The base URL is the address of the provider’s API. Keep the supplied default unless your provider specifies a different address.</source>
+        <translation>接口地址（Base URL）是服务商 API 的入口。服务商有指定地址时再更改默认值。</translation>
+    </message>
+    <message>
+        <source>Send</source>
+        <translation>发送</translation>
+    </message>
+    <message>
+        <source>Review project notes, dynamometer runs, and reusable recipes.</source>
+        <translation>查看项目备注、测功机记录和可重复使用的配方。</translation>
+    </message>
+    <message>
+        <source>Project tuning history</source>
+        <translation>项目调校历史</translation>
+    </message>
+    <message>
+        <source>Notes record the time, category, related map, and remarks.</source>
+        <translation>每条记录包含时间、类别、相关标定图和备注。</translation>
+    </message>
+    <message>
+        <source>Dynamometer results</source>
+        <translation>测功机记录</translation>
+    </message>
+    <message>
+        <source>A dynamometer measures power and torque. The table lists the recorded runs.</source>
+        <translation>测功机用于测量功率和扭矩。下方列出已记录的测试。</translation>
+    </message>
+    <message>
+        <source>Recipe library</source>
+        <translation>配方库</translation>
+    </message>
+    <message>
+        <source>A recipe connects a keyword with an action and matching map names.</source>
+        <translation>配方把关键词与操作及匹配的标定图名称关联起来。</translation>
+    </message>
+    <message>
+        <source>Tuning Log (%1)</source>
+        <translation>调校日志（%1）</translation>
+    </message>
+    <message>
+        <source>Dyno Log (%1)</source>
+        <translation>测功机记录（%1）</translation>
+    </message>
+    <message>
+        <source>Recipes (%1 user + %2 built-in)</source>
+        <translation>配方（%1 自定义 + %2 内置）</translation>
+    </message>
+    <message>
+        <source>Add custom recipes at &lt;code&gt;~/.romHEX14/recipes.json&lt;/code&gt; — they take priority over built-ins.</source>
+        <translation>在 &lt;code&gt;~/.romHEX14/recipes.json&lt;/code&gt; 添加自定义配方。自定义配方优先于内置配方。</translation>
+    </message>
+    <message>
+        <source>Latest: %1 %2   ·   Best: %3 %2   ·   %4 run(s)</source>
+        <translation>最近 %1 %2 · 最高 %3 %2 · 共 %4 次</translation>
+    </message>
+    <message>
+        <source>Select a provider, then verify the model, credential, and service address.</source>
+        <translation>选择服务商，再核对模型、密钥和服务地址。</translation>
+    </message>
+    <message>
+        <source>Enter the API key from your selected provider to use the AI assistant.</source>
+        <translation>先填写所选服务商提供的 API 密钥，才能使用 AI 助手。</translation>
+    </message>
+    <message>
+        <source>Message to the AI assistant</source>
+        <translation>发给 AI 助手的消息</translation>
+    </message>
+    <message>
+        <source>Modification</source>
+        <translation>标定修改</translation>
+    </message>
+    <message>
+        <source>Recipe</source>
+        <translation>配方</translation>
+    </message>
+    <message>
+        <source>Anomaly</source>
+        <translation>异常</translation>
+    </message>
+    <message>
+        <source>Observation</source>
+        <translation>观察记录</translation>
+    </message>
+    <message>
+        <source>No tuning log entries yet. Ask the AI to record a note and it will appear here.</source>
+        <translation>这里还没有调校记录。请 AI 记下一条备注，记录就会显示在这里。</translation>
+    </message>
+    <message>
+        <source>Peak power reached during the run.</source>
+        <translation>这次测试测到的最高功率。</translation>
+    </message>
+    <message>
+        <source>Peak turning force measured during the run.</source>
+        <translation>这次测试测到的最大扭矩，也就是转动的力有多大。</translation>
+    </message>
+    <message>
+        <source>Engine revolutions per minute at peak power.</source>
+        <translation>达到最高功率时，发动机每分钟转动的圈数。</translation>
+    </message>
+    <message>
+        <source>Show tool details</source>
+        <translation>展开工具详情</translation>
+    </message>
+    <message>
+        <source>Hide tool details</source>
+        <translation>收起工具详情</translation>
+    </message>
+    <message>
+        <source>No API key configured. Open the AI menu and choose API key &amp; provider.</source>
+        <translation>尚未配置 API 密钥。请打开 AI 菜单，选择「API 密钥与服务商」。</translation>
+    </message>
+    <message>
+        <source>Provider compatibility symbols</source>
+        <translation>服务商兼容性图标说明</translation>
+    </message>
 </context>
 <context>
     <name>AIFunctionConfirmDlg</name>
@@ -937,7 +1155,7 @@ Version **%4** created — you can undo anytime from the version list.</source>
     <message>
         <location filename="../src/aifunctionsdlg.cpp" line="306"/>
         <source>No maps matching the patterns for &lt;b&gt;%1&lt;/b&gt; were found in this project.</source>
-        <translation>未找到与此功能模式匹配的地图。</translation>
+        <translation>当前项目没有与 &lt;b&gt;%1&lt;/b&gt; 匹配的标定图。</translation>
     </message>
     <message>
         <location filename="../src/aifunctionsdlg.cpp" line="387"/>
@@ -992,7 +1210,7 @@ Version **%4** created — you can undo anytime from the version list.</source>
     <message>
         <location filename="../src/aifunctionsdlg.cpp" line="421"/>
         <source>AI function: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>AI 功能：%1</translation>
     </message>
     <message>
         <location filename="../src/aifunctionsdlg.cpp" line="426"/>
@@ -1003,6 +1221,10 @@ Version **%4** created — you can undo anytime from the version list.</source>
         <location filename="../src/aifunctionsdlg.cpp" line="427"/>
         <source>%1 map(s) modified for &lt;b&gt;%2&lt;/b&gt;.</source>
         <translation>已为 &lt;b&gt;%2&lt;/b&gt; 修改了 %1 个地图。</translation>
+    </message>
+    <message>
+        <source>Choose a function to inspect its description and review proposed changes before applying them.</source>
+        <translation>选择一项功能，查看说明并预览建议改动，再决定是否应用。</translation>
     </message>
 </context>
 <context>
@@ -1325,6 +1547,50 @@ Proceed?</source>
 
 是否继续?</translation>
     </message>
+    <message>
+        <source>Review AI Grid Changes</source>
+        <translation>复核 AI 网格修改</translation>
+    </message>
+    <message>
+        <source>AI proposes changing %1 rows × %2 columns in “%3”.</source>
+        <translation>AI 建议修改「%3」的 %1 行 × %2 列数据。</translation>
+    </message>
+    <message>
+        <source>Not specified</source>
+        <translation>未指定</translation>
+    </message>
+    <message>
+        <source>Unit %1. Compare the current and proposed values. Changed values are highlighted.</source>
+        <translation>单位：%1。请核对每列的当前值与建议值，颜色标出变化。</translation>
+    </message>
+    <message>
+        <source>Col %1 · Current</source>
+        <translation>列 %1 当前</translation>
+    </message>
+    <message>
+        <source>Col %1 · Proposed</source>
+        <translation>列 %1 建议</translation>
+    </message>
+    <message>
+        <source>Preview shows the first %1 rows × %2 columns of %3 rows × %4 columns.</source>
+        <translation>共有 %3 行 × %4 列。此处预览前 %1 行 × %2 列。</translation>
+    </message>
+    <message>
+        <source>Approve Changes</source>
+        <translation>批准修改</translation>
+    </message>
+    <message>
+        <source>Current value to be replaced</source>
+        <translation>将被替换的当前值</translation>
+    </message>
+    <message>
+        <source>Proposed new value</source>
+        <translation>建议写入的新值</translation>
+    </message>
+    <message>
+        <source>Approve when you are ready to write these values to the ROM.</source>
+        <translation>核对数值后，点击批准写入 ROM。</translation>
+    </message>
 </context>
 <context>
     <name>AboutDialog</name>
@@ -1386,7 +1652,7 @@ Proceed?</source>
     <message>
         <location filename="../src/aboutdialog.cpp" line="391"/>
         <source>ADS docking workspace, centralized patch engine, multi-view sync, versioned KP codec, Dutch translation</source>
-        <translation type="unfinished"></translation>
+        <translation>可停靠的工作区、统一补丁引擎、多视图同步、支持多版本 KP 文件和荷兰语界面</translation>
     </message>
     <message>
         <location filename="../src/aboutdialog.cpp" line="417"/>
@@ -1427,6 +1693,34 @@ Proceed?</source>
         <location filename="../src/aboutdialog.cpp" line="328"/>
         <source>BANGKOK</source>
         <translation>曼谷</translation>
+    </message>
+    <message>
+        <source>A2L describes the location and interpretation of ECU calibration data.</source>
+        <translation>A2L 说明 ECU 标定数据的存放位置和读取方式。</translation>
+    </message>
+    <message>
+        <source>Feature overview</source>
+        <translation>功能概览</translation>
+    </message>
+    <message>
+        <source>A2L calibration definition import and automatic grouping</source>
+        <translation>导入 A2L 标定定义并自动分组</translation>
+    </message>
+    <message>
+        <source>2D waveforms and interactive 3D calibration maps</source>
+        <translation>2D 波形与交互式 3D 标定图</translation>
+    </message>
+    <message>
+        <source>Hex editor with highlighted calibration regions</source>
+        <translation>十六进制编辑器，支持高亮标定区域</translation>
+    </message>
+    <message>
+        <source>Inspect and compare ECU calibration projects. Supports A2L.</source>
+        <translation>查看和对比 ECU 标定项目，支持 A2L。</translation>
+    </message>
+    <message>
+        <source>Open several projects and compare their ROM data</source>
+        <translation>同时打开多个项目，对比各自的 ROM 数据</translation>
     </message>
 </context>
 <context>
@@ -1503,6 +1797,10 @@ Proceed?</source>
         <location filename="../src/bytediffwidget.cpp" line="192"/>
         <source>Compare</source>
         <translation>比较</translation>
+    </message>
+    <message>
+        <source>Byte differences</source>
+        <translation>字节差异</translation>
     </message>
 </context>
 <context>
@@ -1640,6 +1938,38 @@ Expected path: %1</source>
         <location filename="../src/checksumelectdlg.cpp" line="96"/>
         <source>⚠ Some algorithms are only available on Windows.</source>
         <translation>⚠ 部分算法仅在 Windows 上可用。</translation>
+    </message>
+    <message>
+        <source>The checksum helps verify whether a ROM file is intact. The applicable algorithm depends on the ECU family.</source>
+        <translation>校验和用于验证 ROM 文件的完整性。适用算法取决于 ECU 系列。</translation>
+    </message>
+    <message>
+        <source>Suggested algorithm: &lt;b&gt;%1&lt;/b&gt;</source>
+        <translation>系统建议的算法：&lt;b&gt;%1&lt;/b&gt;</translation>
+    </message>
+    <message>
+        <source>No algorithm was matched automatically.</source>
+        <translation>未能自动匹配算法。</translation>
+    </message>
+    <message>
+        <source>Checksum algorithm</source>
+        <translation>校验和算法</translation>
+    </message>
+    <message>
+        <source>Choose an algorithm</source>
+        <translation>请选择算法</translation>
+    </message>
+    <message>
+        <source>This installation has no checksum algorithms in its list.</source>
+        <translation>当前安装的算法列表为空。</translation>
+    </message>
+    <message>
+        <source>Check the ECU model against the algorithm before continuing.</source>
+        <translation>继续前，请核对所选算法是否适用于实际 ECU 型号。</translation>
+    </message>
+    <message>
+        <source>Use Selected Algorithm</source>
+        <translation>使用所选算法</translation>
     </message>
 </context>
 <context>
@@ -1956,6 +2286,42 @@ Expected path: %1</source>
         <source>Network error (%1): %2</source>
         <translation>网络错误(%1):%2</translation>
     </message>
+    <message>
+        <source>This window uses the cloud service configured for RX14. The tabs separate diagnostic codes from account-based features.</source>
+        <translation>此窗口使用 RX14 中配置的云服务。诊断故障码和需要账户权限的功能分在不同标签页。</translation>
+    </message>
+    <message>
+        <source>The account token identifies your cloud account. It is optional for the free tier.</source>
+        <translation>账户令牌用于识别你的云端账户。使用免费服务时可以留空。</translation>
+    </message>
+    <message>
+        <source>Filter codes</source>
+        <translation>筛选故障码</translation>
+    </message>
+    <message>
+        <source>Available features</source>
+        <translation>可用功能</translation>
+    </message>
+    <message>
+        <source>Application log</source>
+        <translation>应用日志</translation>
+    </message>
+    <message>
+        <source>Set the server address and the optional account token.</source>
+        <translation>设置服务器地址和可选的账户令牌。</translation>
+    </message>
+    <message>
+        <source>Use Analyse ROM to look up diagnostic trouble codes (DTCs) for this file.</source>
+        <translation>点击「分析 ROM」，查询该文件中的诊断故障码（DTC）。</translation>
+    </message>
+    <message>
+        <source>Manufacturer code</source>
+        <translation>厂商代码</translation>
+    </message>
+    <message>
+        <source>Pro features require a cloud service token. Open Configure to enter it.</source>
+        <translation>专业版功能需要云服务访问令牌。点击「配置」填写。</translation>
+    </message>
 </context>
 <context>
     <name>CommandPalette</name>
@@ -1984,9 +2350,41 @@ Expected path: %1</source>
         <source>[Setting]</source>
         <translation>[设置]</translation>
     </message>
+    <message>
+        <source>↑ ↓ Navigate  ·  Enter Open  ·  Esc Close</source>
+        <translation>↑ ↓ 选择  ·  Enter 确认  ·  Esc 关闭</translation>
+    </message>
+    <message>
+        <source>Command Palette</source>
+        <translation>命令面板</translation>
+    </message>
+    <message>
+        <source>No entries match this search.</source>
+        <translation>没有找到匹配项。</translation>
+    </message>
+    <message>
+        <source>No matches. Try a parameter name, a Chinese or English term, or a file offset.</source>
+        <translation>没有匹配项。试试参数名、中文或英文术语，或文件偏移地址。</translation>
+    </message>
+    <message>
+        <source>Search projects, calibration maps, settings, and actions…</source>
+        <translation>搜索项目、标定图、设置和操作…</translation>
+    </message>
+    <message>
+        <source>Search commands and projects</source>
+        <translation>搜索命令和项目</translation>
+    </message>
 </context>
 <context>
     <name>ConfigDialog</name>
+    <message>
+        <source>Changes have not been applied.</source>
+        <translation>设置尚未应用。</translation>
+    </message>
+    <message>
+        <source>This provider uses a fixed service address. You can select and copy it.</source>
+        <translation>此服务商使用固定地址，你可以选中并复制。</translation>
+    </message>
     <message>
         <location filename="../src/configdialog.cpp" line="67"/>
         <source>Configuration</source>
@@ -2756,6 +3154,94 @@ Expected path: %1</source>
         <source>When enabled, the map list shows the full description after the short identifier (e.g. &quot;KFMIOP  Kennfeld Momentenindizierter Motor&quot;). The default follows the interface language: Chinese shows descriptions, other languages show short names.</source>
         <translation>启用后，地图列表会在简短标识符后显示完整描述（例如&quot;KFMIOP  Kennfeld Momentenindizierter Motor&quot;）。默认设置跟随界面语言：中文显示完整描述，其他语言显示短名称。</translation>
     </message>
+    <message>
+        <source>Settings applied.</source>
+        <translation>设置已应用。</translation>
+    </message>
+    <message>
+        <source>Theme changes preview immediately. Click Apply to keep them.</source>
+        <translation>主题更改会立即预览，点击「应用」后保存。</translation>
+    </message>
+    <message>
+        <source>An API key gives the assistant access to your provider account.</source>
+        <translation>API 密钥用于授权助手访问服务商账户。</translation>
+    </message>
+    <message>
+        <source>Base URL is the server address used to reach this provider.</source>
+        <translation>Base URL 是连接此服务商的服务器地址。</translation>
+    </message>
+    <message>
+        <source>API Docs</source>
+        <translation>API 文档</translation>
+    </message>
+    <message>
+        <source>Set up your workspace, display, and AI connection.</source>
+        <translation>设置工作台外观、数据显示方式和 AI 连接。</translation>
+    </message>
+    <message>
+        <source>Workspace</source>
+        <translation>工作台</translation>
+    </message>
+    <message>
+        <source>Data editors</source>
+        <translation>数据编辑器</translation>
+    </message>
+    <message>
+        <source>Visualizations</source>
+        <translation>图表视图</translation>
+    </message>
+    <message>
+        <source>Appearance &amp; Colors</source>
+        <translation>外观与配色</translation>
+    </message>
+    <message>
+        <source>Calibration Map List</source>
+        <translation>标定图列表</translation>
+    </message>
+    <message>
+        <source>Show full calibration map descriptions</source>
+        <translation>显示完整标定图描述</translation>
+    </message>
+    <message>
+        <source>Show the full description after the short identifier, such as KFMIOP. This is enabled by default in Chinese.</source>
+        <translation>在短标识（如 KFMIOP）后显示完整描述。中文界面默认开启。</translation>
+    </message>
+    <message>
+        <source>AI provider:</source>
+        <translation>服务商：</translation>
+    </message>
+    <message>
+        <source>AI model:</source>
+        <translation>模型：</translation>
+    </message>
+    <message>
+        <source>Service URL:</source>
+        <translation>服务地址：</translation>
+    </message>
+    <message>
+        <source>Provider API key</source>
+        <translation>服务商 API 密钥</translation>
+    </message>
+    <message>
+        <source>Settings sections</source>
+        <translation>设置分类</translation>
+    </message>
+    <message>
+        <source>Model name</source>
+        <translation>模型名称</translation>
+    </message>
+    <message>
+        <source>Choose a listed model or enter its exact name from the selected provider.</source>
+        <translation>选择列表中的模型，或输入服务商提供的完整模型名称。</translation>
+    </message>
+    <message>
+        <source>RX14 stores the key on this computer. Click Apply to save the settings.</source>
+        <translation>RX14 将密钥保存在本机。点击「应用」保存设置。</translation>
+    </message>
+    <message>
+        <source>Connection details</source>
+        <translation>连接信息</translation>
+    </message>
 </context>
 <context>
     <name>CreateMapDlg</name>
@@ -2763,12 +3249,12 @@ Expected path: %1</source>
         <location filename="../src/createmapdlg.cpp" line="25"/>
         <location filename="../src/createmapdlg.cpp" line="119"/>
         <source>Create Map</source>
-        <translation>创建 MAP</translation>
+        <translation>新建标定图</translation>
     </message>
     <message>
         <location filename="../src/createmapdlg.cpp" line="32"/>
         <source>Map templates</source>
-        <translation>MAP 模板</translation>
+        <translation>尺寸模板</translation>
     </message>
     <message>
         <location filename="../src/createmapdlg.cpp" line="39"/>
@@ -2853,11 +3339,159 @@ Expected path: %1</source>
     <message>
         <location filename="../src/createmapdlg.cpp" line="173"/>
         <source>  |  Selection: %1 bytes (%2%)</source>
-        <translation>  |  已选择：%1 字节（%2%）</translation>
+        <translation> · 选区 %1 字节，本图占选区的 %2%</translation>
+    </message>
+    <message>
+        <source>A calibration map gives a block of ROM data a name and a table shape. Use a template to fill its dimensions.</source>
+        <translation>标定图为 ROM 中的一段数据指定名称和表格形状。可用模板填写行列数。</translation>
+    </message>
+    <message>
+        <source>Hexadecimal position of the first value in the ROM file.</source>
+        <translation>标定图第一个值在 ROM 文件中的位置，以十六进制表示。</translation>
+    </message>
+    <message>
+        <source>8-bit (1 byte)</source>
+        <translation>8 位（1 字节）</translation>
+    </message>
+    <message>
+        <source>16-bit (2 bytes)</source>
+        <translation>16 位（2 字节）</translation>
+    </message>
+    <message>
+        <source>32-bit (4 bytes)</source>
+        <translation>32 位（4 字节）</translation>
+    </message>
+    <message>
+        <source>Choose how many bytes make up a single value.</source>
+        <translation>选择每个标定值占用多少个字节。</translation>
+    </message>
+    <message>
+        <source>Signed values can be negative. Unsigned values start at zero.</source>
+        <translation>有符号值可以为负数，无符号值从零开始。</translation>
+    </message>
+    <message>
+        <source>Map layout</source>
+        <translation>标定图结构</translation>
+    </message>
+    <message>
+        <source>Use a name you can find later. Leaving it empty uses the starting address in the name.</source>
+        <translation>取一个方便日后查找的名字。留空时，名称会包含起始地址。</translation>
+    </message>
+    <message>
+        <source>Columns</source>
+        <translation>列数</translation>
+    </message>
+    <message>
+        <source>Rows</source>
+        <translation>行数</translation>
     </message>
 </context>
 <context>
     <name>DiffPanel</name>
+    <message>
+        <source>Compare the current ROM data from two open projects. Click a row to jump to that location in the files.</source>
+        <translation>对照两个已打开项目的当前 ROM 数据。点一行即可在文件中跳到对应位置。</translation>
+    </message>
+    <message>
+        <source>Reference A</source>
+        <translation>基准 A</translation>
+    </message>
+    <message>
+        <source>Compare B</source>
+        <translation>对照 B</translation>
+    </message>
+    <message>
+        <source>Align byte positions</source>
+        <translation>对齐字节位置</translation>
+    </message>
+    <message>
+        <source>An offset finds the matching bytes in B or the target when they start at a different position. Changing an offset only changes the comparison.</source>
+        <translation>偏移量让不同起点的数据对齐，只影响比较位置。</translation>
+    </message>
+    <message>
+        <source>Adjust offset by %1 bytes</source>
+        <translation>将偏移量调整 %1 字节</translation>
+    </message>
+    <message>
+        <source>The aligned position is the address in A plus this offset, in bytes.</source>
+        <translation>以字节为单位，在 A 的地址上加这个偏移量，就是对齐后的位置。</translation>
+    </message>
+    <message>
+        <source>Copy differences to a project</source>
+        <translation>把差异复制到项目</translation>
+    </message>
+    <message>
+        <source>Copying changes the working ROM of the target project. You can undo the copy in that project.</source>
+        <translation>写入会改变目标项目的工作 ROM。可在目标项目中撤销这次写入。</translation>
+    </message>
+    <message>
+        <source>Target C</source>
+        <translation>目标 C</translation>
+    </message>
+    <message>
+        <source>Write selected rows</source>
+        <translation>写入所选行</translation>
+    </message>
+    <message>
+        <source>Write listed rows</source>
+        <translation>写入列表各行</translation>
+    </message>
+    <message>
+        <source>Δ = B − A · &lt;span style=&apos;color:%1;&apos;&gt;+ B is higher&lt;/span&gt; · &lt;span style=&apos;color:%2;&apos;&gt;− B is lower&lt;/span&gt;</source>
+        <translation>差值 Δ = B − A · &lt;span style=&apos;color:%1;&apos;&gt;+ B 较高&lt;/span&gt; · &lt;span style=&apos;color:%2;&apos;&gt;− B 较低&lt;/span&gt;</translation>
+    </message>
+    <message>
+        <source>Open two projects, then choose them above to compare their ROM data.</source>
+        <translation>先打开两个项目，再从上面选择它们，比较各自的 ROM 数据。</translation>
+    </message>
+    <message>
+        <source>Location in reference A. B and the target use their aligned locations.</source>
+        <translation>这里显示基准 A 的地址。B 和目标使用各自对齐后的地址。</translation>
+    </message>
+    <message>
+        <source>Differences by address</source>
+        <translation>按地址查看差异</translation>
+    </message>
+    <message>
+        <source>Choose a different project for A and B.</source>
+        <translation>请给 A 和 B 各选一个不同的项目。</translation>
+    </message>
+    <message>
+        <source>No complete values overlap at this offset and bit width. Check the alignment or bit width.</source>
+        <translation>当前偏移量和位宽下，没有完整的数据可以对照。请检查对齐位置或位宽。</translation>
+    </message>
+    <message>
+        <source>The compared values match in the aligned range.</source>
+        <translation>已对齐并比较的范围内，数值全部一致。</translation>
+    </message>
+    <message>
+        <source>%1 differences · first %2 listed · %3 bytes per value</source>
+        <translation>%1 处差异 · 列出前 %2 处 · 每个值 %3 字节</translation>
+    </message>
+    <message>
+        <source>%1 differences · %2 bytes per value</source>
+        <translation>%1 处差异 · 每个值 %2 字节</translation>
+    </message>
+    <message>
+        <source>Choose a target project to enable copying.</source>
+        <translation>选好接收差异的目标项目后，就可以复制。</translation>
+    </message>
+    <message>
+        <source>Choose a different project for the source and the target.</source>
+        <translation>请分别选择取值来源和写入目标，它们应是不同的项目。</translation>
+    </message>
+    <message>
+        <source>The selected target has no ROM data.</source>
+        <translation>所选目标项目没有 ROM 数据。</translation>
+    </message>
+    <message>
+        <source>Run a comparison with differences to enable copying.</source>
+        <translation>比较结果里有差异时，才能复制。</translation>
+    </message>
+    <message>
+        <source>Select rows in the table to write only those differences.</source>
+        <translation>可先选中表格里的几行，再只写入这些差异。</translation>
+    </message>
     <message>
         <location filename="../src/diffpanel.cpp" line="91"/>
         <source>A:</source>
@@ -2896,7 +3530,7 @@ Expected path: %1</source>
     <message>
         <location filename="../src/diffpanel.cpp" line="165"/>
         <source>Source:</source>
-        <translation>源：</translation>
+        <translation>取值来源：</translation>
     </message>
     <message>
         <location filename="../src/diffpanel.cpp" line="166"/>
@@ -2994,12 +3628,28 @@ Expected path: %1</source>
     <message>
         <location filename="../src/diffpanel.cpp" line="810"/>
         <source>Apply selected diffs (%1 items)</source>
-        <translation type="unfinished"></translation>
+        <translation>应用所选差异（%1 项）</translation>
     </message>
     <message>
         <location filename="../src/diffpanel.cpp" line="811"/>
         <source>Apply all diffs (%1 items)</source>
-        <translation type="unfinished"></translation>
+        <translation>应用全部差异（%1 项）</translation>
+    </message>
+    <message>
+        <source>A and B are the files or versions being compared. Δ is B minus A. Offsets align corresponding bytes when sequences start in different places.</source>
+        <translation>A、B 是待比较的文件或版本，Δ 为 B 减 A。两段数据起始位置不同时，可用偏移量对齐对应字节。</translation>
+    </message>
+    <message>
+        <source>The target receives bytes when you use the copy buttons.</source>
+        <translation>使用复制按钮时，字节会写入此处选定的目标。</translation>
+    </message>
+    <message>
+        <source>Compare files</source>
+        <translation>比较文件</translation>
+    </message>
+    <message>
+        <source>A plus sign means B has the higher value at that location. A minus sign means B has the lower value.</source>
+        <translation>加号表示这个位置的 B 值更高。减号表示 B 值更低。</translation>
     </message>
 </context>
 <context>
@@ -3130,7 +3780,63 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/dtcdialog.cpp" line="61"/>
         <source>Alpha — currently supports Bosch ECUs only (MED17, ME17, EDC17). Requires A2L import with all VALUE maps selected.</source>
-        <translation>Alpha 版 — 目前仅支持 Bosch ECU（MED17、ME17、EDC17）。需要导入 A2L 并选择所有 VALUE 地图。</translation>
+        <translation>测试版支持博世 MED17、ME17、EDC17。导入 A2L 标定说明时，需要勾选所有单值（VALUE）标定图。</translation>
+    </message>
+    <message>
+        <source>DTC means Diagnostic Trouble Code. The list links fault codes to labels and descriptions for the open project.</source>
+        <translation>DTC 即诊断故障码。列表显示当前项目中故障码对应的名称和说明。</translation>
+    </message>
+    <message>
+        <source>Filter codes</source>
+        <translation>筛选故障码</translation>
+    </message>
+    <message>
+        <source>DFC is the name used by the ECU for this fault.</source>
+        <translation>DFC 是 ECU 内部用来标识这项故障的名称。</translation>
+    </message>
+    <message>
+        <source>The control mask is the stored value used to determine whether the fault check is enabled.</source>
+        <translation>控制掩码是文件里用来判断这项故障检查是否启用的数值。</translation>
+    </message>
+    <message>
+        <source>Fault check enabled</source>
+        <translation>此故障检查已启用</translation>
+    </message>
+    <message>
+        <source>Fault check disabled</source>
+        <translation>此故障检查已关闭</translation>
+    </message>
+    <message>
+        <source>No supported fault codes were found in this project. For a supported ECU, check that its A2L file and value maps have been imported.</source>
+        <translation>当前项目里没有找到支持的故障码。如果 ECU 型号受支持，请确认已导入对应的 A2L 文件与单值标定图。</translation>
+    </message>
+    <message>
+        <source>No fault codes match the filter. Clear the search to see the full list.</source>
+        <translation>没有符合搜索条件的故障码。清空搜索框可查看全部。</translation>
+    </message>
+    <message>
+        <source>No supported fault codes found</source>
+        <translation>未找到可识别的故障码</translation>
+    </message>
+    <message>
+        <source>No codes match the search</source>
+        <translation>没有符合搜索条件的故障码</translation>
+    </message>
+    <message>
+        <source>For a supported ECU, check that its A2L file and value maps have been imported.</source>
+        <translation>如果 ECU 型号受支持，请确认已导入对应的 A2L 标定说明和单值标定图。</translation>
+    </message>
+    <message>
+        <source>Clear the search box to see the full list.</source>
+        <translation>清空搜索框可查看全部故障码。</translation>
+    </message>
+    <message>
+        <source>On</source>
+        <translation>开启</translation>
+    </message>
+    <message>
+        <source>Off</source>
+        <translation>关闭</translation>
     </message>
 </context>
 <context>
@@ -3138,7 +3844,7 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/edit/FindSimilarMapsDlg.cpp" line="25"/>
         <source>Find similar maps — %1</source>
-        <translation>查找相似标定图</translation>
+        <translation>查找相似标定图 · %1</translation>
     </message>
     <message>
         <location filename="../src/edit/FindSimilarMapsDlg.cpp" line="41"/>
@@ -3182,8 +3888,8 @@ Remember to save the project and export the ROM.</source>
     </message>
     <message>
         <location filename="../src/edit/FindSimilarMapsDlg.cpp" line="104"/>
-        <source>Reference: &lt;b&gt;%1&lt;/b&gt; — %2×%3 cells, %4 bytes.  Comparing against %5 other map%6 in the project.</source>
-        <translation>参考：</translation>
+        <source>Reference: &lt;b&gt;%1&lt;/b&gt; — %2×%3 cells, %4 bytes.  Other maps to compare: %5.</source>
+        <translation>参考标定图：&lt;b&gt;%1&lt;/b&gt;（%2 × %3 个值，%4 字节）。待比较的其他标定图：%5 张。</translation>
     </message>
     <message>
         <location filename="../src/edit/FindSimilarMapsDlg.cpp" line="134"/>
@@ -3195,57 +3901,105 @@ Remember to save the project and export the ROM.</source>
         <source>Threshold: %1%</source>
         <translation>阈值：%1%</translation>
     </message>
+    <message>
+        <source>Set the minimum match score, then double-click a result to open that map.</source>
+        <translation>设置最低相似度，再双击结果打开对应标定图。</translation>
+    </message>
+    <message>
+        <source>A higher threshold shows fewer, more similar maps.</source>
+        <translation>门槛越高，保留的结果越少，且与参考标定图越相似。</translation>
+    </message>
+    <message>
+        <source>Find similar maps</source>
+        <translation>查找相似标定图</translation>
+    </message>
+    <message>
+        <source>Matching maps</source>
+        <translation>匹配的标定图</translation>
+    </message>
 </context>
 <context>
     <name>FolderPropertiesDialog</name>
     <message>
         <location filename="../src/folderpropertiesdlg.cpp" line="20"/>
         <source>Folder Properties - %1</source>
-        <translation type="unfinished"></translation>
+        <translation>文件夹属性 · %1</translation>
     </message>
     <message>
         <location filename="../src/folderpropertiesdlg.cpp" line="25"/>
         <source>Folder Information</source>
-        <translation type="unfinished"></translation>
+        <translation>文件夹信息</translation>
     </message>
     <message>
         <location filename="../src/folderpropertiesdlg.cpp" line="29"/>
         <source>Folder Name:</source>
-        <translation type="unfinished"></translation>
+        <translation>文件夹名称：</translation>
     </message>
     <message>
         <location filename="../src/folderpropertiesdlg.cpp" line="32"/>
         <source>(Root)</source>
-        <translation type="unfinished"></translation>
+        <translation>（项目根目录）</translation>
     </message>
     <message>
         <location filename="../src/folderpropertiesdlg.cpp" line="40"/>
         <source>Parent Folder:</source>
-        <translation type="unfinished"></translation>
+        <translation>上级文件夹：</translation>
     </message>
     <message>
         <location filename="../src/folderpropertiesdlg.cpp" line="44"/>
         <source>Full Path:</source>
-        <translation type="unfinished"></translation>
+        <translation>完整路径：</translation>
     </message>
     <message>
         <location filename="../src/folderpropertiesdlg.cpp" line="47"/>
         <source>Direct Maps:</source>
-        <translation type="unfinished"></translation>
+        <translation>直接包含的标定图：</translation>
     </message>
     <message>
         <location filename="../src/folderpropertiesdlg.cpp" line="51"/>
         <source>Folder Comment / Description</source>
-        <translation type="unfinished"></translation>
+        <translation>文件夹备注</translation>
     </message>
     <message>
         <location filename="../src/folderpropertiesdlg.cpp" line="54"/>
         <source>Enter documentation notes for this map folder...</source>
-        <translation type="unfinished"></translation>
+        <translation>输入此标定图文件夹的说明…</translation>
+    </message>
+    <message>
+        <source>Choose where this folder appears in the project tree. Root means the top level.</source>
+        <translation>选择文件夹在项目树中的位置。「根目录」表示项目的最上层。</translation>
+    </message>
+    <message>
+        <source>Number of maps directly in this folder.</source>
+        <translation>这个数字统计直接放在本文件夹内的标定图。</translation>
+    </message>
+    <message>
+        <source>Folder properties</source>
+        <translation>文件夹属性</translation>
+    </message>
+    <message>
+        <source>Rename the folder, move it in the project tree, or add notes for the maps it contains.</source>
+        <translation>可以重命名文件夹、调整它在项目树中的位置，或给其中的标定图添加说明。</translation>
+    </message>
+    <message>
+        <source>This name appears in the project tree.</source>
+        <translation>这个名称会显示在项目树中。</translation>
     </message>
 </context>
 <context>
     <name>FrfImportDlg</name>
+    <message>
+        <source>Source file</source>
+        <translation>源文件</translation>
+    </message>
+    <message>
+        <source>No file selected</source>
+        <translation>尚未选择文件</translation>
+    </message>
+    <message>
+        <source>Select a decoded block to enable Save and Open.</source>
+        <translation>选中已解码的数据块后，即可保存或作为项目打开。</translation>
+    </message>
     <message>
         <location filename="../src/frfimportdlg.cpp" line="29"/>
         <source>Import VAG FRF / ODX</source>
@@ -3412,13 +4166,33 @@ Remember to save the project and export the ROM.</source>
         <source>Could not write the file.</source>
         <translation>无法写入文件。</translation>
     </message>
+    <message>
+        <source>Select a decoded block to save it or open it as a project.</source>
+        <translation>选中已解码的数据块后，可将其保存或打开为项目。</translation>
+    </message>
+    <message>
+        <source>Key files</source>
+        <translation>密钥文件</translation>
+    </message>
+    <message>
+        <source>Extracted blocks</source>
+        <translation>提取的数据块</translation>
+    </message>
+    <message>
+        <source>After extracting, select a decoded block to save it or open it as a project.</source>
+        <translation>提取后，选中一行已解码的数据块，即可保存或作为项目打开。</translation>
+    </message>
+    <message>
+        <source>Hexadecimal location assigned to the block in the ECU.</source>
+        <translation>这块数据在 ECU 中的存放位置，以十六进制表示。</translation>
+    </message>
 </context>
 <context>
     <name>HexCompareDlg</name>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="27"/>
         <source>Compare hex — side by side</source>
-        <translation type="unfinished"></translation>
+        <translation>十六进制并排比较</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="76"/>
@@ -3428,42 +4202,42 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="87"/>
         <source>Left:</source>
-        <translation type="unfinished"></translation>
+        <translation>左侧：</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="88"/>
         <source>Right:</source>
-        <translation type="unfinished"></translation>
+        <translation>右侧：</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="99"/>
         <source>no clusters</source>
-        <translation type="unfinished"></translation>
+        <translation>没有连续差异区段</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="107"/>
         <source>Jump to first difference cluster</source>
-        <translation type="unfinished"></translation>
+        <translation>跳到首个连续差异区段</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="108"/>
         <source>Previous cluster</source>
-        <translation type="unfinished"></translation>
+        <translation>上一个差异区段</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="109"/>
         <source>Next cluster</source>
-        <translation type="unfinished"></translation>
+        <translation>下一个差异区段</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="110"/>
         <source>Jump to last cluster</source>
-        <translation type="unfinished"></translation>
+        <translation>跳到最后一个差异区段</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="111"/>
         <source>Cluster:</source>
-        <translation type="unfinished"></translation>
+        <translation>差异区段：</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="141"/>
@@ -3479,27 +4253,91 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="262"/>
         <source>0 / 0</source>
-        <translation type="unfinished"></translation>
+        <translation>0 / 0</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="263"/>
         <source>- / %1</source>
-        <translation type="unfinished"></translation>
+        <translation>– / %1</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="273"/>
-        <source>%1 / %2  ·  0x%3  (%4 B, %5% changed)</source>
-        <translation type="unfinished"></translation>
+        <source>%1 / %2 · 0x%3–0x%4 · %5 of %6 bytes differ (%7%)</source>
+        <translation>第 %1 段，共 %2 段 · 地址 0x%3–0x%4 · %6 个字节中有 %5 个不同（%7%）</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="299"/>
         <source>Pick two projects to compare.</source>
-        <translation type="unfinished"></translation>
+        <translation>选择两个待比较的项目。</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="305"/>
         <source>Size mismatch — Left=%1 B, Right=%2 B (byte-by-byte diff disabled).</source>
-        <translation type="unfinished"></translation>
+        <translation>文件大小不同。左侧 %1 字节，右侧 %2 字节，无法逐字节比较。</translation>
+    </message>
+    <message>
+        <source>Read-only comparison at matching addresses. Scroll either table and the other follows.</source>
+        <translation>按相同地址只读比较两份 ROM。滚动任意一张表，另一张会跟着滚动。</translation>
+    </message>
+    <message>
+        <source>For equal-size ROMs, the byte match rate is the share of bytes with the same value at the same address.</source>
+        <translation>两份 ROM 大小相同时，字节匹配率就是同一地址的数值相同的字节所占的比例。</translation>
+    </message>
+    <message>
+        <source>Orange highlights bytes that differ at the same address. The arrows follow address order, including single-byte differences.</source>
+        <translation>橙色标出同一地址的不同字节。箭头按地址顺序跳转，单个不同字节也能定位。</translation>
+    </message>
+    <message>
+        <source>The rightmost color strip previews the whole ROM. Colors show byte values. The blue frame shows the current view. Click or drag to jump.</source>
+        <translation>最右侧的颜色条是整份 ROM 的缩略图。颜色表示数值大小，蓝框标出当前查看范围。点击或拖动可跳转。</translation>
+    </message>
+    <message>
+        <source>ROM overview strip</source>
+        <translation>ROM 文件总览条</translation>
+    </message>
+    <message>
+        <source>The length and color of each line reflect byte values in that part of the ROM. In the table, orange highlights bytes that differ at the same address.</source>
+        <translation>每条横线的颜色和长短反映对应那段的字节数值。表格里的橙色标出两份 ROM 在同一地址的不同字节。</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Byte match&lt;/b&gt; &lt;span style='color:%1; font-size:14pt; font-weight:700;'&gt;%2%&lt;/span&gt;  &lt;span style='color:%3;'&gt;· %4 differing bytes of %5&lt;/span&gt;</source>
+        <translation>&lt;b&gt;字节匹配率&lt;/b&gt; &lt;span style='color:%1; font-size:14pt; font-weight:700;'&gt;%2%&lt;/span&gt;  &lt;span style='color:%3;'&gt;· %5 个字节中有 %4 个不同&lt;/span&gt;</translation>
+    </message>
+    <message>
+        <source>Compare ROM bytes</source>
+        <translation>ROM 字节比较</translation>
+    </message>
+    <message>
+        <source>First ROM:</source>
+        <translation>第一份 ROM：</translation>
+    </message>
+    <message>
+        <source>Second ROM:</source>
+        <translation>第二份 ROM：</translation>
+    </message>
+    <message>
+        <source>Choose two ROMs to locate differences.</source>
+        <translation>请选择两份 ROM 来定位差异。</translation>
+    </message>
+    <message>
+        <source>No overlapping bytes to compare.</source>
+        <translation>两份 ROM 没有可对照的共同地址。</translation>
+    </message>
+    <message>
+        <source>No sections to jump to</source>
+        <translation>没有可跳转的差异区段</translation>
+    </message>
+    <message>
+        <source>Both selectors show the same project. Choose a different ROM to compare.</source>
+        <translation>两侧目前是同一个项目。请选择另一份 ROM 来比较。</translation>
+    </message>
+    <message>
+        <source>Both ROMs are empty.</source>
+        <translation>两份 ROM 都没有数据。</translation>
+    </message>
+    <message>
+        <source>Different sizes · A %1 B, B %2 B. Only shared addresses are compared.</source>
+        <translation>两份 ROM 大小不同（A %1 字节，B %2 字节）。只对照两份 ROM 都有的地址。</translation>
     </message>
 </context>
 <context>
@@ -3547,9 +4385,25 @@ Remember to save the project and export the ROM.</source>
 <context>
     <name>HexWidget</name>
     <message>
+        <source>Copy selected bytes</source>
+        <translation>复制选中的字节</translation>
+    </message>
+    <message>
+        <source>Choose a ROM to view its bytes.</source>
+        <translation>选择一份 ROM，即可查看其中的字节。</translation>
+    </message>
+    <message>
+        <source>ROM overview</source>
+        <translation>ROM 全文件缩略条</translation>
+    </message>
+    <message>
+        <source>This strip shows the entire ROM. The outlined area is the part you can see in the table. Click or drag here to move there without changing bytes.</source>
+        <translation>缩略条代表整份 ROM。边框圈出表格当前显示的位置。点击或拖动可以跳到其他位置，不会修改数据。</translation>
+    </message>
+    <message>
         <location filename="../src/hexwidget.cpp" line="176"/>
         <source>Drag to change bytes per row</source>
-        <translation type="unfinished"></translation>
+        <translation>拖动可调整每行显示多少个字节。</translation>
     </message>
     <message>
         <location filename="../src/hexwidget.cpp" line="200"/>
@@ -3564,27 +4418,27 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/hexwidget.cpp" line="212"/>
         <source>&lt;b&gt;Map: %1&lt;/b&gt;&lt;br&gt;Span: 0x%2 – 0x%3 (%4 bytes)</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;标定图：%1&lt;/b&gt;&lt;br&gt;文件位置：0x%2 – 0x%3（%4 字节）</translation>
     </message>
     <message>
         <location filename="../src/hexwidget.cpp" line="700"/>
         <source>%1×%2 (%3 Bit)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 × %2（每格 %3 位）</translation>
     </message>
     <message>
         <location filename="../src/hexwidget.cpp" line="701"/>
         <source>%1 Bit</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 位</translation>
     </message>
     <message>
         <location filename="../src/hexwidget.cpp" line="708"/>
         <source>Map @ 0x%1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>地址 0x%1 的标定图：%2</translation>
     </message>
     <message>
         <location filename="../src/hexwidget.cpp" line="710"/>
         <source>%1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1：%2</translation>
     </message>
     <message>
         <location filename="../src/hexwidget.cpp" line="1224"/>
@@ -3665,6 +4519,14 @@ Remember to save the project and export the ROM.</source>
         <location filename="../src/hexwidget.cpp" line="1410"/>
         <source>Bar view</source>
         <translation>条形视图</translation>
+    </message>
+    <message>
+        <source>Address</source>
+        <translation>地址</translation>
+    </message>
+    <message>
+        <source>Bars</source>
+        <translation>数值条</translation>
     </message>
 </context>
 <context>
@@ -3779,9 +4641,33 @@ Remember to save the project and export the ROM.</source>
 <context>
     <name>KPImportDlg</name>
     <message>
+        <source>ECU</source>
+        <translation>ECU</translation>
+    </message>
+    <message>
+        <source>Address range: 0x%1–0x%2 · ROM in file: %3 bytes</source>
+        <translation>地址范围 0x%1–0x%2 · 文件内 ROM %3 字节</translation>
+    </message>
+    <message>
+        <source>Enter hexadecimal offsets.</source>
+        <translation>偏移量用十六进制填写。</translation>
+    </message>
+    <message>
+        <source>Include maps without a byte dump</source>
+        <translation>包含没有字节数据的标定图</translation>
+    </message>
+    <message>
+        <source>%1 of %2 checked</source>
+        <translation>已勾选 %1 / %2</translation>
+    </message>
+    <message>
+        <source>Select at least one map to continue.</source>
+        <translation>至少勾选一张标定图才能继续。</translation>
+    </message>
+    <message>
         <location filename="../src/kpimportdlg.cpp" line="269"/>
         <source>Import Map Pack</source>
-        <translation>导入图表包</translation>
+        <translation>导入标定图包</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="322"/>
@@ -3858,7 +4744,7 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="422"/>
         <source>when comparing:</source>
-        <translation type="unfinished"></translation>
+        <translation>比较时：</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="425"/>
@@ -3878,22 +4764,22 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="451"/>
         <source>Map values</source>
-        <translation>图表值</translation>
+        <translation>标定值</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="455"/>
         <source>Map structure</source>
-        <translation>图表结构</translation>
+        <translation>标定图定义</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="462"/>
         <source>Also maps for which no hexdump is available</source>
-        <translation type="unfinished"></translation>
+        <translation>也包含没有原始字节数据的标定图</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="464"/>
         <source>Also import empty folders</source>
-        <translation type="unfinished"></translation>
+        <translation>同时导入空文件夹</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="478"/>
@@ -3968,22 +4854,22 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="504"/>
         <source>Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>文件夹</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="566"/>
         <source>%1x%2 elements (%3 bytes, %4-bit %5)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 × %2 个值（%3 字节，%4 位%5）</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="571"/>
         <source>signed</source>
-        <translation type="unfinished"></translation>
+        <translation>有符号</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="571"/>
         <source>unsigned</source>
-        <translation type="unfinished"></translation>
+        <translation>无符号</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="590"/>
@@ -4010,9 +4896,681 @@ Remember to save the project and export the ROM.</source>
         <source>(negative)</source>
         <translation>(负向)</translation>
     </message>
+    <message>
+        <source>Include calibration values supplied by the map pack.</source>
+        <translation>同时导入标定图包中提供的标定数值。</translation>
+    </message>
+    <message>
+        <source>Include map definitions such as names, dimensions, addresses, and axes.</source>
+        <translation>导入标定图定义，包括名称、行列数、地址及坐标轴等。</translation>
+    </message>
+    <message>
+        <source>Skip definitions that match maps already in the project.</source>
+        <translation>跳过与项目中现有标定图重复的定义。</translation>
+    </message>
+    <message>
+        <source>Map: a table with rows and columns.</source>
+        <translation>表格（MAP）：由行和列组成。</translation>
+    </message>
+    <message>
+        <source>Curve: values arranged along one axis.</source>
+        <translation>曲线（CURVE）：数值沿一个坐标轴排列。</translation>
+    </message>
+    <message>
+        <source>Value: a single calibration value.</source>
+        <translation>数值：在这里表示表格、曲线之外的标定值。</translation>
+    </message>
+    <message>
+        <source>Review which maps to import and where they sit in the current ROM.</source>
+        <translation>核对要导入的标定图，以及它们在当前 ROM 中的位置。</translation>
+    </message>
+    <message>
+        <source>Maps to import</source>
+        <translation>待导入标定图</translation>
+    </message>
+    <message>
+        <source>Import Selected</source>
+        <translation>导入所选</translation>
+    </message>
+    <message>
+        <source>Table</source>
+        <translation>表格</translation>
+    </message>
+    <message>
+        <source>Curve</source>
+        <translation>曲线</translation>
+    </message>
+    <message>
+        <source>Value</source>
+        <translation>数值</translation>
+    </message>
 </context>
 <context>
     <name>MainWindow</name>
+    <message>
+        <source> · ROM data unchanged.</source>
+        <translation> · ROM 数据保持原样。</translation>
+    </message>
+    <message>
+        <source>Save a ROM copy for later review or prepare a delivery folder with the exact BIN and its report.</source>
+        <translation>可保存 ROM 副本供复核，也可将同一份 BIN 和对应报告保存到交付文件夹。</translation>
+    </message>
+    <message>
+        <source>File fingerprints</source>
+        <translation>文件指纹</translation>
+    </message>
+    <message>
+        <source>Output</source>
+        <translation>导出文件</translation>
+    </message>
+    <message>
+        <source>Rollback baseline</source>
+        <translation>回退基准</translation>
+    </message>
+    <message>
+        <source>Use the identifier shown by the compatible reader/writer.</source>
+        <translation>以适配的读写工具显示的标定 ID 为准。</translation>
+    </message>
+    <message>
+        <source>Correct and verify the copy to unlock delivery.</source>
+        <translation>请先修正导出副本并重新通过校验。</translation>
+    </message>
+    <message>
+        <source>Delivery requires a passing checksum. You can still save a ROM copy.</source>
+        <translation>校验通过后才能生成交付文件夹。当前仍可保存 ROM 副本。</translation>
+    </message>
+    <message>
+        <source>Delivery requires a rollback baseline of the same size.</source>
+        <translation>准备交付前需要一份大小相同的回退基准。</translation>
+    </message>
+    <message>
+        <source>Add the controller hardware and software IDs in Project Properties.</source>
+        <translation>请先在「项目属性」中补充控制器的硬件号和软件号。</translation>
+    </message>
+    <message>
+        <source>Enter the target calibration ID to continue.</source>
+        <translation>请填写目标标定 ID。</translation>
+    </message>
+    <message>
+        <source>Confirm the controller, rollback file and reviewed evidence to continue.</source>
+        <translation>请核对控制器、回退文件和证据，再勾选确认。</translation>
+    </message>
+    <message>
+        <source>Ready to save the BIN and its matching report.</source>
+        <translation>可保存 BIN 和与其匹配的报告。</translation>
+    </message>
+    <message>
+        <source>%1 bytes · SHA-256</source>
+        <translation>%1 字节 · SHA-256</translation>
+    </message>
+    <message>
+        <source>Passed</source>
+        <translation>已通过</translation>
+    </message>
+    <message>
+        <source>Mismatch</source>
+        <translation>不匹配</translation>
+    </message>
+    <message>
+        <source>Unverified</source>
+        <translation>未校验</translation>
+    </message>
+    <message>
+        <source>Verification error</source>
+        <translation>校验错误</translation>
+    </message>
+    <message>
+        <source>Algorithm: %1</source>
+        <translation>校验算法 %1</translation>
+    </message>
+    <message>
+        <source>Correction returned a different file size. The existing export copy is still selected.</source>
+        <translation>修正后的文件长度发生变化，导出仍会使用修正前的数据。</translation>
+    </message>
+    <message>
+        <source>%1 definitions share a name with an existing map at a different address. They will be kept separately.</source>
+        <translation>%1 项定义和已有标定图同名，但地址不同。它们会分别保留。</translation>
+    </message>
+    <message>
+        <source>&lt;tr&gt;&lt;td style='padding:2px 12px;'&gt;Selected definitions:&lt;/td&gt;&lt;td&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;</source>
+        <translation>&lt;tr&gt;&lt;td style='padding:2px 12px;'&gt;选中的定义&lt;/td&gt;&lt;td&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;</translation>
+    </message>
+    <message>
+        <source>A2L identity or layout needs review</source>
+        <translation>需要复核 A2L 的控制器标识或数据布局</translation>
+    </message>
+    <message>
+        <source>A2L import applied %1 definitions.</source>
+        <translation>已应用 %1 项 A2L 定义。</translation>
+    </message>
+    <message>
+        <source>A2L import preview</source>
+        <translation>A2L 导入预览</translation>
+    </message>
+    <message>
+        <source>Add %1 definitions and update %2 matches. Existing names, notes and folders stay intact.</source>
+        <translation>新增 %1 项，更新 %2 项匹配定义。保留已有名称、笔记和文件夹。</translation>
+    </message>
+    <message>
+        <source>Add %1 definitions. Leave %2 matches unchanged.</source>
+        <translation>新增 %1 项，保留 %2 项匹配定义。</translation>
+    </message>
+    <message>
+        <source>All selected definitions are already in the project.</source>
+        <translation>选中的定义已全部存在于项目中。</translation>
+    </message>
+    <message>
+        <source>Append only · keep existing definitions</source>
+        <translation>仅新增 · 保留现有定义</translation>
+    </message>
+    <message>
+        <source>Apply definitions</source>
+        <translation>应用定义</translation>
+    </message>
+    <message>
+        <source>I reviewed the address mapping and want to remove the existing definitions.</source>
+        <translation>我已核对地址，确认移除项目中的现有定义。</translation>
+    </message>
+    <message>
+        <source>I verified that this A2L matches the current ROM.</source>
+        <translation>我已核对这份 A2L 与当前 ROM 的匹配关系。</translation>
+    </message>
+    <message>
+        <source>Import A2L</source>
+        <translation>导入 A2L</translation>
+    </message>
+    <message>
+        <source>Merge · update matching name and address</source>
+        <translation>合并 · 更新名称和地址均相同的定义</translation>
+    </message>
+    <message>
+        <source>Preview A2L import</source>
+        <translation>预览 A2L 导入</translation>
+    </message>
+    <message>
+        <source>Replace %1 existing definitions with %2 selected definitions.</source>
+        <translation>用选中的 %2 项定义替换现有的 %1 项定义。</translation>
+    </message>
+    <message>
+        <source>Replace · remove the project's current definitions</source>
+        <translation>替换 · 移除项目中的现有定义</translation>
+    </message>
+    <message>
+        <source>Review the definitions before applying them. Import changes project metadata and preserves the ROM bytes.</source>
+        <translation>先核对定义和地址，再确认导入。导入只改项目里的定义，ROM 字节保持原样。</translation>
+    </message>
+    <message>
+        <source>Sampled layout evidence</source>
+        <translation>数据布局抽查</translation>
+    </message>
+    <message>
+        <source>The A2L hardware/software identifier was not found in this ROM. Verify it with the original file before proceeding.</source>
+        <translation>当前 ROM 未检出 A2L 声明的控制器标识。请先对照来源文件核验。</translation>
+    </message>
+    <message>
+        <source>The sampled layout checks were weak. Verify the ECU version and a known map before proceeding.</source>
+        <translation>数据布局的抽查未达到预期。先核对 ECU 版本，再确认一张已知的标定图。</translation>
+    </message>
+    <message>
+        <source>There was not enough identity or layout evidence to verify this definition.</source>
+        <translation>现有控制器标识和布局证据不足，无法确认这份定义的适配性。</translation>
+    </message>
+    <message>
+        <source>This file does not contain any usable A2L characteristics.</source>
+        <translation>文件中没有可用的 A2L 参数定义。</translation>
+    </message>
+    <message>
+        <source>%1 bytes · SHA-256 %2
+%3</source>
+        <translation>%1 字节 · SHA-256 %2
+%3</translation>
+    </message>
+    <message>
+        <source>%1 changed bytes · %2 outside known map cells</source>
+        <translation>共变更 %1 字节，%2 字节位于已知标定图的数据格之外。</translation>
+    </message>
+    <message>
+        <source>Baseline SHA-256 %1</source>
+        <translation>基准文件 SHA-256 %1</translation>
+    </message>
+    <message>
+        <source>Changes cannot be checked without a baseline of the same size.</source>
+        <translation>缺少大小相同的基准文件，无法核对改动。</translation>
+    </message>
+    <message>
+        <source>Changes versus baseline</source>
+        <translation>与基准文件的差异</translation>
+    </message>
+    <message>
+        <source>Choose a new delivery folder name</source>
+        <translation>为交付文件夹选择新名称</translation>
+    </message>
+    <message>
+        <source>Choose a new file to keep the source ROM and project intact.</source>
+        <translation>请选择新的文件名，以保留源 ROM 和项目文件。</translation>
+    </message>
+    <message>
+        <source>Correct and verify the export copy</source>
+        <translation>修正导出副本的校验和并复核</translation>
+    </message>
+    <message>
+        <source>Correction failed: %1</source>
+        <translation>校验和修正失败。%1</translation>
+    </message>
+    <message>
+        <source>Could not create the delivery folder. %1</source>
+        <translation>无法创建交付文件夹。%1</translation>
+    </message>
+    <message>
+        <source>Could not write %1.
+%2</source>
+        <translation>无法写入 %1。
+%2</translation>
+    </message>
+    <message>
+        <source>Could not open %1.
+%2</source>
+        <translation>无法打开 %1。
+%2</translation>
+    </message>
+    <message>
+        <source>Delivery files saved to %1</source>
+        <translation>交付文件已保存至 %1</translation>
+    </message>
+    <message>
+        <source>Delivery folder (*.rx14-delivery)</source>
+        <translation>交付文件夹 (*.rx14-delivery)</translation>
+    </message>
+    <message>
+        <source>Delivery requires a verified checksum, controller details and a rollback baseline.</source>
+        <translation>生成交付文件夹前，需要通过校验并核对控制器资料及回退基准。</translation>
+    </message>
+    <message>
+        <source>First outside range: 0x%1–0x%2</source>
+        <translation>第一段图外变更位于 0x%1–0x%2。</translation>
+    </message>
+    <message>
+        <source>I reviewed the file differences and the available log evidence.</source>
+        <translation>我已复核文件差异和现有日志证据。</translation>
+    </message>
+    <message>
+        <source>I verified the target hardware, software and calibration ID, and identified the rollback file.</source>
+        <translation>我已核对目标硬件、软件和标定 ID，并已确认回退文件。</translation>
+    </message>
+    <message>
+        <source>Log evidence for this version</source>
+        <translation>这份数据关联的日志</translation>
+    </message>
+    <message>
+        <source>Mismatch — checksum did not pass.</source>
+        <translation>校验不匹配。当前数据未通过校验。</translation>
+    </message>
+    <message>
+        <source>No comparable rollback baseline.</source>
+        <translation>没有可比对的回退基准。</translation>
+    </message>
+    <message>
+        <source>No log evidence is linked to these exact ROM bytes.</source>
+        <translation>当前这份 ROM 数据未关联日志证据。</translation>
+    </message>
+    <message>
+        <source>Not verified — no checksum algorithm identified.</source>
+        <translation>未校验。没有识别到可用的算法。</translation>
+    </message>
+    <message>
+        <source>Not verified — this checksum is unsupported on this platform.</source>
+        <translation>未校验。本平台暂不支持这项算法。</translation>
+    </message>
+    <message>
+        <source>Open a project with ROM data first. The report compares the current ROM to a baseline.</source>
+        <translation>请先打开一个包含 ROM 数据的项目。报告会将当前 ROM 与基准数据比较。</translation>
+    </message>
+    <message>
+        <source>Original ROM snapshot embedded in this project</source>
+        <translation>项目内嵌的原始 ROM 快照</translation>
+    </message>
+    <message>
+        <source>Output file and rollback baseline</source>
+        <translation>输出文件与回退基准</translation>
+    </message>
+    <message>
+        <source>ROM export review</source>
+        <translation>导出 ROM 前的检查</translation>
+    </message>
+    <message>
+        <source>Review the exact bytes you are saving. RX14 creates files for your reader/writer; no ECU is connected here.</source>
+        <translation>核对准备保存的数据。导出的文件可交给匹配的读写工具进一步验证，当前步骤只保存文件。</translation>
+    </message>
+    <message>
+        <source>Save ROM copy…</source>
+        <translation>保存 ROM 副本…</translation>
+    </message>
+    <message>
+        <source>Save delivery folder…</source>
+        <translation>保存交付文件夹…</translation>
+    </message>
+    <message>
+        <source>Target calibration ID</source>
+        <translation>目标标定 ID</translation>
+    </message>
+    <message>
+        <source>Target calibration ID from the supported flashing tool</source>
+        <translation>输入适配的读写工具显示的目标标定 ID</translation>
+    </message>
+    <message>
+        <source>The corrected copy did not pass verification: %1</source>
+        <translation>修正后的副本未通过校验。%1</translation>
+    </message>
+    <message>
+        <source>The delivery destination already exists. Choose a new name.</source>
+        <translation>目标位置已经存在。请使用新名称。</translation>
+    </message>
+    <message>
+        <source>This version contains no ROM data.</source>
+        <translation>这个版本没有 ROM 数据。</translation>
+    </message>
+    <message>
+        <source>Verification failed — the checksum could not be read.</source>
+        <translation>校验失败。未能完成校验运算。</translation>
+    </message>
+    <message>
+        <source>Verified — checksum passed.</source>
+        <translation>已验证。校验结果通过。</translation>
+    </message>
+    <message>
+        <source>Version and controller</source>
+        <translation>文件版本与控制器</translation>
+    </message>
+    <message>
+        <source>Version: %1
+Hardware: %2
+Software: %3</source>
+        <translation>版本 %1
+硬件号 %2
+软件号 %3</translation>
+    </message>
+    <message>
+        <source>Checksum correction changed the ROM size.</source>
+        <translation>校验修正返回的数据长度发生变化。</translation>
+    </message>
+    <message>
+        <source>Could not apply the corrected checksum to the project.</source>
+        <translation>无法将修正后的校验值应用到项目。</translation>
+    </message>
+    <message>
+        <source>Recalculate and write checksum for:
+
+ECU: %1
+Algorithm: %2
+
+This changes the working ROM and can be undone. With autosave on, RX14 will also save the project.</source>
+        <translation>重新计算并写入校验值。
+
+ECU %1
+算法 %2
+
+这会改动工作 ROM，可以撤销。开启自动保存时，RX14 还会写入项目文件。</translation>
+    </message>
+    <message>
+        <source>Open Recovery Copy…</source>
+        <translation>打开恢复副本…</translation>
+    </message>
+    <message>
+        <source>Recovery Copies</source>
+        <translation>恢复副本</translation>
+    </message>
+    <message>
+        <source>Save Recovered Project</source>
+        <translation>保存恢复的项目</translation>
+    </message>
+    <message>
+        <source>Choose a different file name to preserve the original project and its recovery copy.</source>
+        <translation>请使用不同的文件名，以保留原项目及其恢复副本。</translation>
+    </message>
+    <message>
+        <source>A recovery copy could not be written. Keep this project open to retain the changes.</source>
+        <translation>未能写入恢复副本。请保持项目打开，以保留这次改动。</translation>
+    </message>
+    <message>
+        <source>Unsaved changes</source>
+        <translation>当时未保存的改动</translation>
+    </message>
+    <message>
+        <source>Previously saved version</source>
+        <translation>上一版已保存项目</translation>
+    </message>
+    <message>
+        <source>Choose a copy to open as a new unsaved project. Use Save As to keep the recovered changes in a separate file.</source>
+        <translation>选中副本后，以未保存的新项目打开。需要保留恢复的改动时，请另存为新文件。</translation>
+    </message>
+    <message>
+        <source>Available recovery copies</source>
+        <translation>可打开的恢复副本</translation>
+    </message>
+    <message>
+        <source>Copy type</source>
+        <translation>副本类型</translation>
+    </message>
+    <message>
+        <source>Copy time</source>
+        <translation>副本写入时间</translation>
+    </message>
+    <message>
+        <source>No recovery copies are listed. Browse for a copy saved elsewhere.</source>
+        <translation>列表里还没有恢复副本。你也可以浏览并打开保存在其他位置的副本。</translation>
+    </message>
+    <message>
+        <source>Browse for a Copy…</source>
+        <translation>浏览其他副本…</translation>
+    </message>
+    <message>
+        <source>Open as Separate Project</source>
+        <translation>作为新项目打开</translation>
+    </message>
+    <message>
+        <source>Recovery file: %1</source>
+        <translation>恢复文件：%1</translation>
+    </message>
+    <message>
+        <source>Original project: %1</source>
+        <translation>原项目：%1</translation>
+    </message>
+    <message>
+        <source>Unsaved recovery copies are available in Project → Open Recovery Copy.</source>
+        <translation>发现未保存的恢复副本。可从「项目 → 打开恢复副本」查看。</translation>
+    </message>
+    <message>
+        <source>The project was saved, but its previous version could not be copied to recovery.</source>
+        <translation>项目已保存，上一版未能复制到恢复目录。</translation>
+    </message>
+    <message>
+        <source>The project was saved, but its tuning branches could not be copied to the new folder.</source>
+        <translation>项目已保存，调校分支未能复制到新目录。</translation>
+    </message>
+    <message>
+        <source>Could not save %1.
+%2</source>
+        <translation>无法保存 %1。
+%2</translation>
+    </message>
+    <message>
+        <source>A recovery copy is available from the Project menu.</source>
+        <translation>可从「项目 → 打开恢复副本」找回当前改动。</translation>
+    </message>
+    <message>
+        <source>Recovery projects (*.rx14proj *.autosave *.tmp);;All Files (*)</source>
+        <translation>恢复项目 (*.rx14proj *.autosave *.tmp);;所有文件 (*)</translation>
+    </message>
+    <message>
+        <source>Could not read the recovery copy.
+%1</source>
+        <translation>无法读取恢复副本。
+%1</translation>
+    </message>
+    <message>
+        <source>%1 (recovered)</source>
+        <translation>%1（已恢复）</translation>
+    </message>
+    <message>
+        <source>Recovery copy opened. Save it as a separate project to keep the recovered changes.</source>
+        <translation>恢复副本已打开。请另存为项目来保留恢复的改动。</translation>
+    </message>
+    <message>
+        <source>Save failed</source>
+        <translation>保存失败</translation>
+    </message>
+    <message>
+        <source>Find a Map by Goal</source>
+        <translation>按目标找标定图</translation>
+    </message>
+    <message>
+        <source>ECU Training</source>
+        <translation>ECU 教学模式</translation>
+    </message>
+    <message>
+        <source>Learn ECU calibration and rehearse flashing with a sample.</source>
+        <translation>从零学 ECU 标定，用示例练习标定和刷写流程。</translation>
+    </message>
+    <message>
+        <source>Guide for the Current File</source>
+        <translation>当前文件跟练</translation>
+    </message>
+    <message>
+        <source>Open an existing RX14 project, import a ROM into a new project, or start an offline exercise with sample data.</source>
+        <translation>可以打开已有 RX14 项目、导入 ROM 来新建项目，或者使用示例数据做离线练习。</translation>
+    </message>
+    <message>
+        <source>Import ROM…</source>
+        <translation>导入 ROM…</translation>
+    </message>
+    <message>
+        <source>Open Sample Exercise</source>
+        <translation>打开示例练习</translation>
+    </message>
+    <message>
+        <source>Open an RX14 project or ROM first. You can also use the offline exercise in ECU Training.</source>
+        <translation>请先打开一个 RX14 项目或 ROM。你也可以在 ECU 教学模式里用示例离线练习。</translation>
+    </message>
+    <message>
+        <source>Finish the current cell edit before changing the preview.</source>
+        <translation>请先结束当前单元格编辑，再切换预览。</translation>
+    </message>
+    <message>
+        <source>Target boost pressure. The ECU uses engine speed and load to look up the boost pressure it is aiming for. The table shows a target, which can differ from measured pressure.</source>
+        <translation>目标增压压力。发动机电脑按转速和负荷查表，得到希望达到的增压压力。表里是目标值，实际压力可能和它不同。</translation>
+    </message>
+    <message>
+        <source>Diagnostic threshold. The diagnostic logic compares a reading with this limit. The source definition identifies the reading.</source>
+        <translation>诊断阈值。发动机电脑把读数和这个界限比较。具体是哪项读数，以原始标定定义为准。</translation>
+    </message>
+    <message>
+        <source>Accelerator pedal demand. This shows the driving request the ECU reads from the pedal input.</source>
+        <translation>油门踏板需求。表示发动机电脑根据踩踏板的程度读到的驾驶需求。</translation>
+    </message>
+    <message>
+        <source>Exhaust gas recirculation reference. This describes how much exhaust is routed back to the engine intake.</source>
+        <translation>废气再循环参考。表示有多少排出的废气被送回发动机进气侧。</translation>
+    </message>
+    <message>
+        <source>Idle speed target. This is the speed the ECU aims to maintain when the engine is idling.</source>
+        <translation>目标怠速。表示发动机怠速运转时，发动机电脑希望维持的转速。</translation>
+    </message>
+    <message>
+        <source>Ignition timing example. This shows when the spark plug fires in the engine cycle.</source>
+        <translation>点火时机示例。表示火花塞在发动机运转循环中的什么时候点火。</translation>
+    </message>
+    <message>
+        <source>Injection duration example. This demo shows how long a fuel injection lasts.</source>
+        <translation>喷油持续时间示例。表示一次喷油持续多久。</translation>
+    </message>
+    <message>
+        <source>Target lambda. This is the desired air-to-fuel ratio relative to the theoretical ratio. A value of 1 is the theoretical ratio.</source>
+        <translation>目标空燃比系数（λ）。表示目标空气与燃油比例是理论比例的几倍。数值为 1 时，目标比例等于理论比例。</translation>
+    </message>
+    <message>
+        <source>Nitrogen oxides model. This is a fictional example of values used by an emissions model.</source>
+        <translation>氮氧化物（NOx）模型。这里是排放模型所用数值的虚构示例。</translation>
+    </message>
+    <message>
+        <source>Fuel rail pressure target. This is the pressure the common-rail fuel system aims to reach.</source>
+        <translation>目标油轨压力。表示共轨燃油系统希望达到的压力。</translation>
+    </message>
+    <message>
+        <source>Smoke limit. This table limits fueling to reduce excessive black smoke.</source>
+        <translation>烟度限制。用这张表限制喷油量，避免产生过多黑烟。</translation>
+    </message>
+    <message>
+        <source>Temperature protection. These values are used by temperature protection logic.</source>
+        <translation>温度保护。发动机电脑使用这些数值进行温度保护。</translation>
+    </message>
+    <message>
+        <source>Torque limit. This shows the maximum requested torque allowed for the listed conditions.</source>
+        <translation>扭矩上限。表示在表里对应的工况下，允许请求的最大扭矩。</translation>
+    </message>
+    <message>
+        <source>Turbo wastegate request. This is a request for the valve that lets exhaust bypass the turbine.</source>
+        <translation>涡轮废气旁通阀请求。表示发给旁通阀的控制指令，这个阀可让废气绕过涡轮。</translation>
+    </message>
+    <message>
+        <source>Original description</source>
+        <translation>原始说明</translation>
+    </message>
+    <message>
+        <source>Parameter unit: %1</source>
+        <translation>数值单位：%1</translation>
+    </message>
+    <message>
+        <source>Parameter unit is not defined.</source>
+        <translation>数值单位未定义。</translation>
+    </message>
+    <message>
+        <source>No confirmed Chinese explanation is available for this parameter. Refer to the source definition.</source>
+        <translation>暂无已确认的中文说明。具体用途请以原始标定定义为准。</translation>
+    </message>
+    <message>
+        <source>No description is available for this parameter.</source>
+        <translation>这项参数没有提供说明。</translation>
+    </message>
+    <message>
+        <source>Calibration table · %1 columns × %2 rows</source>
+        <translation>标定表 · %1 列 × %2 行</translation>
+    </message>
+    <message>
+        <source>Calibration curve · %1 points</source>
+        <translation>标定曲线 · %1 个点</translation>
+    </message>
+    <message>
+        <source>Single calibration value</source>
+        <translation>单个标定值</translation>
+    </message>
+    <message>
+        <source>Calibration value block</source>
+        <translation>一组标定值</translation>
+    </message>
+    <message>
+        <source>ROM file offset %1</source>
+        <translation>ROM 文件偏移 %1</translation>
+    </message>
+    <message>
+        <source>Definition starts at ROM offset %1</source>
+        <translation>标定图定义起点位于 ROM 文件偏移 %1。</translation>
+    </message>
+    <message>
+        <source>First data cell starts at ROM offset %1</source>
+        <translation>第一个数值格位于 ROM 文件偏移 %1。</translation>
+    </message>
+    <message>
+        <source>Project note</source>
+        <translation>项目备注</translation>
+    </message>
+    <message>
+        <source>Map values differ from the original ROM.</source>
+        <translation>这张标定图的数值与原版 ROM 有差异。</translation>
+    </message>
+    <message>
+        <source>More toolbar actions</source>
+        <translation>展开工具栏，查看其他操作</translation>
+    </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2446"/>
         <location filename="../src/mainwindow.cpp" line="2971"/>
@@ -4140,7 +5698,7 @@ Remember to save the project and export the ROM.</source>
         <location filename="../src/mainwindow.cpp" line="2526"/>
         <location filename="../src/mainwindow.cpp" line="3036"/>
         <source>Sync 2D view scroll across all open projects</source>
-        <translation>同步所有已打开项目的2D视图滚动</translation>
+        <translation>打开多个项目时，将十六进制和二维波形对齐到相同位置，方便比较。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3093"/>
@@ -4241,18 +5799,18 @@ Remember to save the project and export the ROM.</source>
         <location filename="../src/mainwindow.cpp" line="998"/>
         <location filename="../src/mainwindow.cpp" line="3532"/>
         <source>Map Selection</source>
-        <translation>地图选择</translation>
+        <translation>标定图列表</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3534"/>
         <source>Filter maps…</source>
-        <translation>筛选地图…</translation>
+        <translation>筛选标定图…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2524"/>
         <location filename="../src/mainwindow.cpp" line="3034"/>
         <source>Move cursor to previous map  (Ctrl+←)</source>
-        <translation>移动光标到上一张地图  (Ctrl+←)</translation>
+        <translation>跳到上一张标定图的位置（Ctrl+←）。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="432"/>
@@ -4272,6 +5830,10 @@ Remember to save the project and export the ROM.</source>
         <location filename="../src/mainwindow.cpp" line="3537"/>
         <source>Type</source>
         <translation>类型</translation>
+    </message>
+    <message>
+        <source>Right-click a column heading to show or hide ID, type, size, or address.</source>
+        <translation>右键点击列标题，可以显示或隐藏标识、类型、尺寸和地址。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1685"/>
@@ -4304,12 +5866,12 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="1014"/>
         <source>Decrease list font size</source>
-        <translation>减小列表字体大小</translation>
+        <translation>缩小标定图列表的字</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1024"/>
         <source>Increase list font size</source>
-        <translation>增大列表字体大小</translation>
+        <translation>放大标定图列表的字</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1090"/>
@@ -4410,13 +5972,13 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="1341"/>
         <source>Show only modified maps</source>
-        <translation>仅显示已修改的 MAP</translation>
+        <translation>只显示数值有改动的标定图</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1428"/>
         <location filename="../src/mainwindow.cpp" line="3536"/>
         <source>ID</source>
-        <translation type="unfinished"></translation>
+        <translation>标识</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1429"/>
@@ -4427,97 +5989,97 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="1527"/>
         <source>Recent Maps</source>
-        <translation>最近的映射图</translation>
+        <translation>最近查看的标定图</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1540"/>
         <source>No recent maps yet</source>
-        <translation>暂无最近的映射图</translation>
+        <translation>还没有查看过标定图</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1651"/>
         <source>View in hexdump</source>
-        <translation type="unfinished"></translation>
+        <translation>在十六进制视图中定位</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1652"/>
         <source>Search for name</source>
-        <translation type="unfinished"></translation>
+        <translation>按名称搜索</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1653"/>
         <source>Copy name</source>
-        <translation type="unfinished"></translation>
+        <translation>复制名称</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1656"/>
         <source>Close selected map windows</source>
-        <translation type="unfinished"></translation>
+        <translation>关闭所选标定图窗口</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1657"/>
         <source>Close all map windows</source>
-        <translation type="unfinished"></translation>
+        <translation>关闭所有标定图窗口</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1665"/>
         <source>Unstar %1 maps</source>
-        <translation type="unfinished"></translation>
+        <translation>取消收藏 %1 张标定图</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1666"/>
         <source>Unstar map</source>
-        <translation type="unfinished"></translation>
+        <translation>取消收藏标定图</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1667"/>
         <source>Star %1 maps</source>
-        <translation type="unfinished"></translation>
+        <translation>收藏 %1 张标定图</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1668"/>
         <source>Star map</source>
-        <translation type="unfinished"></translation>
+        <translation>收藏标定图</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1670"/>
         <source>Duplicate %1 maps</source>
-        <translation type="unfinished"></translation>
+        <translation>复制 %1 张标定图</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1671"/>
         <source>Duplicate</source>
-        <translation type="unfinished"></translation>
+        <translation>创建副本</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1672"/>
         <source>Select…</source>
-        <translation type="unfinished"></translation>
+        <translation>选择…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1673"/>
         <source>All maps</source>
-        <translation type="unfinished"></translation>
+        <translation>全部标定图</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1674"/>
         <source>Starred maps</source>
-        <translation type="unfinished"></translation>
+        <translation>已收藏的标定图</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1675"/>
         <source>Clear selection</source>
-        <translation type="unfinished"></translation>
+        <translation>取消选择</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1677"/>
         <source>New folder with selected maps…</source>
-        <translation type="unfinished"></translation>
+        <translation>将所选标定图放入新文件夹…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1679"/>
         <source>Move to folder…</source>
-        <translation type="unfinished"></translation>
+        <translation>移动到文件夹…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1686"/>
@@ -4537,12 +6099,12 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="1692"/>
         <source>Delete %1 maps…</source>
-        <translation type="unfinished"></translation>
+        <translation>删除 %1 张标定图…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1693"/>
         <source>Delete Map…</source>
-        <translation type="unfinished"></translation>
+        <translation>删除标定图…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1716"/>
@@ -4574,7 +6136,7 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="1748"/>
         <source>Folder Properties…</source>
-        <translation type="unfinished"></translation>
+        <translation>文件夹属性…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1755"/>
@@ -4584,7 +6146,7 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="1872"/>
         <source>Copied %1 map name(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>已复制 %1 张标定图的名称</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1929"/>
@@ -4605,44 +6167,44 @@ Remember to save the project and export the ROM.</source>
         <location filename="../src/mainwindow.cpp" line="2005"/>
         <location filename="../src/mainwindow.cpp" line="2005"/>
         <source>New folder</source>
-        <translation type="unfinished"></translation>
+        <translation>新建文件夹</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2007"/>
         <source>New Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>新建文件夹</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2008"/>
         <location filename="../src/mainwindow.cpp" line="2020"/>
         <source>Folder path:</source>
-        <translation type="unfinished"></translation>
+        <translation>文件夹路径：</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2017"/>
         <location filename="../src/mainwindow.cpp" line="2022"/>
         <source>(Project root)</source>
-        <translation type="unfinished"></translation>
+        <translation>（项目最上层）</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2019"/>
         <source>Move to Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>移动到文件夹</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2101"/>
         <source>Delete Map</source>
-        <translation type="unfinished"></translation>
+        <translation>删除标定图</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2103"/>
         <source>Delete %1 selected map definitions?</source>
-        <translation type="unfinished"></translation>
+        <translation>删除所选的 %1 张标定图定义？</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2104"/>
         <source>Delete the map definition &quot;%1&quot;?</source>
-        <translation type="unfinished"></translation>
+        <translation>删除「%1」的标定图定义？</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2130"/>
@@ -4745,7 +6307,7 @@ API 未返回任何数据。
         <location filename="../src/mainwindow.cpp" line="2454"/>
         <location filename="../src/mainwindow.cpp" line="2980"/>
         <source>Import a .kp map pack and apply map labels to the current project</source>
-        <translation>导入 .kp 映射图包并将映射图标签应用到当前项目</translation>
+        <translation>KP 是标定图定义包，可把图名、地址和尺寸等资料加入当前项目。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2462"/>
@@ -4839,7 +6401,7 @@ If you are in mainland China, the GFW (防火长城) may be blocking the update 
         <location filename="../src/mainwindow.cpp" line="2456"/>
         <location filename="../src/mainwindow.cpp" line="2982"/>
         <source>Import a TunerPro .xdf definition and apply its maps to the current project</source>
-        <translation>导入 TunerPro .xdf 定义并将其地图应用到当前项目</translation>
+        <translation>XDF 是 TunerPro 的标定图定义文件，可把其中的标定图加入当前项目。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2457"/>
@@ -4857,7 +6419,7 @@ If you are in mainland China, the GFW (防火长城) may be blocking the update 
         <location filename="../src/mainwindow.cpp" line="2465"/>
         <location filename="../src/mainwindow.cpp" line="2992"/>
         <source>Export WinOLS Project (.ols)…</source>
-        <translation type="unfinished"></translation>
+        <translation>导出 WinOLS 项目（.ols）…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2479"/>
@@ -4875,67 +6437,67 @@ If you are in mainland China, the GFW (防火长城) may be blocking the update 
         <location filename="../src/mainwindow.cpp" line="2482"/>
         <location filename="../src/mainwindow.cpp" line="3002"/>
         <source>Cloud Tools (DTC &amp;&amp; Features)…</source>
-        <translation type="unfinished"></translation>
+        <translation>云工具（故障码和功能）…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2492"/>
         <location filename="../src/mainwindow.cpp" line="3067"/>
         <source>Import a CSV map list (Address;Name;Size) and add the map definitions to the project</source>
-        <translation>导入 CSV 地图列表(Address;Name;Size)并将地图定义添加到项目</translation>
+        <translation>从文本清单导入标定图。每行依次填写地址、名称和大小，用分号隔开。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2496"/>
         <location filename="../src/mainwindow.cpp" line="3008"/>
         <source>Restore Workspace Layout</source>
-        <translation type="unfinished"></translation>
+        <translation>恢复默认工作区布局</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2497"/>
         <location filename="../src/mainwindow.cpp" line="3009"/>
         <source>Save Workspace Layout…</source>
-        <translation type="unfinished"></translation>
+        <translation>保存工作区布局…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2499"/>
         <location filename="../src/mainwindow.cpp" line="3013"/>
         <location filename="../src/mainwindow.cpp" line="3071"/>
         <source>Float / Re-dock Active Window</source>
-        <translation type="unfinished"></translation>
+        <translation>浮动当前窗口或移回工作区</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2500"/>
         <location filename="../src/mainwindow.cpp" line="3011"/>
         <source>Load Workspace Layout…</source>
-        <translation type="unfinished"></translation>
+        <translation>载入工作区布局…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2507"/>
         <location filename="../src/mainwindow.cpp" line="3069"/>
         <source>Restore the default per-project tab layout  (Shift+F4)</source>
-        <translation type="unfinished"></translation>
+        <translation>把各项目的标签页恢复到默认位置（Shift+F4）。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2508"/>
         <location filename="../src/mainwindow.cpp" line="3070"/>
         <source>Save the current dock arrangement as a named layout  (Shift+F5)</source>
-        <translation type="unfinished"></translation>
+        <translation>为当前面板排列取名，方便下次载入（Shift+F5）。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2510"/>
         <source>Float or re-dock the active document  (Alt+F5)</source>
-        <translation type="unfinished"></translation>
+        <translation>把当前窗口单独移到桌面，或移回工作区（Alt+F5）。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2511"/>
         <location filename="../src/mainwindow.cpp" line="3072"/>
         <source>Restore a saved workspace layout</source>
-        <translation type="unfinished"></translation>
+        <translation>打开之前保存的面板排列。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2525"/>
         <location filename="../src/mainwindow.cpp" line="3035"/>
         <source>Move cursor to next map  (Ctrl+→)</source>
-        <translation>移动光标到下一张地图  (Ctrl+→)</translation>
+        <translation>跳到下一张标定图的位置（Ctrl+→）。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2532"/>
@@ -4953,13 +6515,13 @@ If you are in mainland China, the GFW (防火长城) may be blocking the update 
         <location filename="../src/mainwindow.cpp" line="2589"/>
         <location filename="../src/mainwindow.cpp" line="3037"/>
         <source>Optimize value range — fit colour scale to current map</source>
-        <translation>优化数值范围 — 将色阶适配当前地图</translation>
+        <translation>按当前标定图的数据范围调整颜色，帮助看清高低变化。只改变显示。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2591"/>
         <location filename="../src/mainwindow.cpp" line="3038"/>
         <source>Show difference to original ROM data</source>
-        <translation>显示与原始 ROM 数据的差异</translation>
+        <translation>Δ 表示当前值减去原始 ROM 中的值。切换此按钮只改变显示。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2593"/>
@@ -4971,79 +6533,79 @@ If you are in mainland China, the GFW (防火长城) may be blocking the update 
         <location filename="../src/mainwindow.cpp" line="2594"/>
         <location filename="../src/mainwindow.cpp" line="3040"/>
         <source>Apply custom scaling factor</source>
-        <translation>应用自定义缩放系数</translation>
+        <translation>应用自定义换算系数，将原始值换算为显示值。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2595"/>
         <location filename="../src/mainwindow.cpp" line="3041"/>
         <source>Reset to original scaling factor</source>
-        <translation>重置为原始缩放系数</translation>
+        <translation>恢复原有换算系数。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2602"/>
         <location filename="../src/mainwindow.cpp" line="3042"/>
         <source>8-bit cell width</source>
-        <translation>8 位单元格宽度</translation>
+        <translation>位宽 8 位：每个数值占 1 个字节。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2603"/>
         <location filename="../src/mainwindow.cpp" line="3043"/>
         <source>16-bit cell width</source>
-        <translation>16 位单元格宽度</translation>
+        <translation>位宽 16 位：每个数值占 2 个字节。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2604"/>
         <location filename="../src/mainwindow.cpp" line="3044"/>
         <source>32-bit cell width</source>
-        <translation>32 位单元格宽度</translation>
+        <translation>位宽 32 位：每个数值占 4 个字节。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2605"/>
         <location filename="../src/mainwindow.cpp" line="3045"/>
         <source>32-bit float cell width</source>
-        <translation>32 位浮点单元格宽度</translation>
+        <translation>32 位浮点：使用 4 个字节表示可带小数的数值。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2617"/>
         <location filename="../src/mainwindow.cpp" line="3046"/>
         <source>Low byte first (Little Endian)</source>
-        <translation>低字节在前（小端）</translation>
+        <translation>LE（小端）：读取多字节数值时，低位字节在前。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2618"/>
         <location filename="../src/mainwindow.cpp" line="3047"/>
         <source>High byte first (Big Endian)</source>
-        <translation>高字节在前（大端）</translation>
+        <translation>BE（大端）：读取多字节数值时，高位字节在前。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2628"/>
         <location filename="../src/mainwindow.cpp" line="3048"/>
         <source>Signed integer interpretation</source>
-        <translation>有符号整数解释</translation>
+        <translation>有符号整数：可表示负数。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2629"/>
         <location filename="../src/mainwindow.cpp" line="3049"/>
         <source>Unsigned integer interpretation</source>
-        <translation>无符号整数解释</translation>
+        <translation>无符号整数：只表示零和正数。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2641"/>
         <location filename="../src/mainwindow.cpp" line="3050"/>
         <source>Display values as decimal</source>
-        <translation>以十进制显示数值</translation>
+        <translation>以十进制显示，使用 0–9。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2642"/>
         <location filename="../src/mainwindow.cpp" line="3051"/>
         <source>Display values as hexadecimal</source>
-        <translation>以十六进制显示数值</translation>
+        <translation>以十六进制显示，使用 0–9 和 A–F，常用于读取原始字节。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2643"/>
         <location filename="../src/mainwindow.cpp" line="3052"/>
         <source>Display values as binary</source>
-        <translation>以二进制显示数值</translation>
+        <translation>以二进制显示，使用 0 和 1。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2644"/>
@@ -5055,7 +6617,7 @@ If you are in mainland China, the GFW (防火长城) may be blocking the update 
         <location filename="../src/mainwindow.cpp" line="2657"/>
         <location filename="../src/mainwindow.cpp" line="3054"/>
         <source>Turn height colours on / off</source>
-        <translation>开启 / 关闭高度颜色</translation>
+        <translation>用颜色区分数值高低。切换此按钮只改变显示。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2664"/>
@@ -5212,12 +6774,12 @@ Use “Disable DTC &amp;&amp; Features…” for ROM-based (signature-driven) de
     <message>
         <location filename="../src/mainwindow.cpp" line="2978"/>
         <source>Import an A2L description file (.a2l) and map labels</source>
-        <translation type="unfinished"></translation>
+        <translation>A2L 是 ECU 标定说明文件，帮助软件识别标定图的位置和名称。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2991"/>
         <source>Export modified ROM file</source>
-        <translation type="unfinished"></translation>
+        <translation>将当前程序和标定数据导出为 ROM 文件。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3015"/>
@@ -5232,17 +6794,17 @@ Use “Disable DTC &amp;&amp; Features…” for ROM-based (signature-driven) de
     <message>
         <location filename="../src/mainwindow.cpp" line="3017"/>
         <source>Previous Map</source>
-        <translation type="unfinished"></translation>
+        <translation>上一张标定图</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3018"/>
         <source>Next Map</source>
-        <translation type="unfinished"></translation>
+        <translation>下一张标定图</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3019"/>
         <source>Synchronize Cursors</source>
-        <translation type="unfinished"></translation>
+        <translation>同步各项目的查看位置</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3020"/>
@@ -5262,7 +6824,7 @@ Use “Disable DTC &amp;&amp; Features…” for ROM-based (signature-driven) de
     <message>
         <location filename="../src/mainwindow.cpp" line="3023"/>
         <source>32-bit Float</source>
-        <translation type="unfinished"></translation>
+        <translation>32 位浮点数</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3024"/>
@@ -5287,67 +6849,67 @@ Use “Disable DTC &amp;&amp; Features…” for ROM-based (signature-driven) de
     <message>
         <location filename="../src/mainwindow.cpp" line="3028"/>
         <source>Decimal</source>
-        <translation type="unfinished"></translation>
+        <translation>十进制</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3029"/>
         <source>Hexadecimal</source>
-        <translation type="unfinished"></translation>
+        <translation>十六进制</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3030"/>
         <source>Binary</source>
-        <translation type="unfinished"></translation>
+        <translation>二进制</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3031"/>
         <source>Percentage</source>
-        <translation type="unfinished"></translation>
+        <translation>百分比</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3032"/>
         <source>Show Difference</source>
-        <translation type="unfinished"></translation>
+        <translation>显示差值</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3033"/>
         <source>Height Colours</source>
-        <translation type="unfinished"></translation>
+        <translation>用颜色显示数值高低</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3058"/>
         <source>Show / hide the Differences dock</source>
-        <translation type="unfinished"></translation>
+        <translation>显示或隐藏差异面板</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3059"/>
         <source>Show / hide the Tuning Branches (Savepoints) dock</source>
-        <translation type="unfinished"></translation>
+        <translation>显示或隐藏调校分支面板。分支可用来记录和切换不同的调校版本。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3060"/>
         <source>Compare active ROM against the original unmodified file</source>
-        <translation type="unfinished"></translation>
+        <translation>把当前 ROM 和最初载入的 ROM 逐项比较。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3083"/>
         <source>Repeat the last edit operation</source>
-        <translation type="unfinished"></translation>
+        <translation>再执行一次上次的编辑操作。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3084"/>
         <source>Insert comment / annotation at current location</source>
-        <translation type="unfinished"></translation>
+        <translation>给当前位置添加文字备注。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3085"/>
         <source>Insert marker at current location</source>
-        <translation type="unfinished"></translation>
+        <translation>在当前位置放置标记，方便稍后跳回。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3086"/>
         <source>Delete annotation at current location</source>
-        <translation type="unfinished"></translation>
+        <translation>删除当前位置的注释或标记。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3106"/>
@@ -5491,7 +7053,7 @@ Use “Disable DTC &amp;&amp; Features…” for ROM-based (signature-driven) de
         <location filename="../src/mainwindow.cpp" line="3557"/>
         <source>N+</source>
         <extracomment>Toolbar icon label for &quot;New Project&quot; (keep very short, 2-3 chars)</extracomment>
-        <translation>项目</translation>
+        <translation>新建</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3559"/>
@@ -5524,7 +7086,7 @@ Use “Disable DTC &amp;&amp; Features…” for ROM-based (signature-driven) de
     <message>
         <location filename="../src/mainwindow.cpp" line="3746"/>
         <source>Hex editor font size</source>
-        <translation>十六进制编辑器字体大小</translation>
+        <translation>调整十六进制编辑区的字大小。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="4030"/>
@@ -5661,28 +7223,28 @@ Convert it to A2L (ASAP2) first — e.g. with your OLS/DAMOS toolchain&apos;s &q
     <message>
         <location filename="../src/mainwindow.cpp" line="4946"/>
         <source>Import WinOLS Project</source>
-        <translation type="unfinished"></translation>
+        <translation>导入 WinOLS 项目</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="4947"/>
         <source>WinOLS files (*.ols *.kp);;All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>WinOLS 文件 (*.ols *.kp);;所有文件 (*)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="4978"/>
         <location filename="../src/mainwindow.cpp" line="6826"/>
         <source>No Versions found in WinOLS file.</source>
-        <translation type="unfinished"></translation>
+        <translation>该 WinOLS 文件里没有可导入的版本。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="5042"/>
         <source>Imported WinOLS project: %1 — %2 maps, %3 extra version(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>已导入 WinOLS 项目 %1，含 %2 张标定图和 %3 个附加版本。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="5047"/>
         <source>Imported WinOLS project: %1 — %2 maps loaded</source>
-        <translation type="unfinished"></translation>
+        <translation>已导入 WinOLS 项目 %1，载入 %2 张标定图。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7058"/>
@@ -5697,17 +7259,17 @@ Convert it to A2L (ASAP2) first — e.g. with your OLS/DAMOS toolchain&apos;s &q
     <message>
         <location filename="../src/mainwindow.cpp" line="7151"/>
         <source>Export WinOLS</source>
-        <translation type="unfinished"></translation>
+        <translation>导出 WinOLS 文件</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7179"/>
         <source>Cannot Export to WinOLS</source>
-        <translation type="unfinished"></translation>
+        <translation>无法导出为 WinOLS 文件</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7180"/>
         <source>This project cannot be exported to a WinOLS .ols file.</source>
-        <translation type="unfinished"></translation>
+        <translation>当前项目无法导出为 WinOLS 的 .ols 文件。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7182"/>
@@ -5717,22 +7279,24 @@ Alternatives:
   • Save Project (.rx14proj) — preserves all your edits, maps and A2L data
   • Export ROM (.bin) — writes the raw ROM bytes you can flash directly
   • Re-import an existing .ols file as your starting point, then OLS export will work end-to-end</source>
-        <translation type="unfinished"></translation>
+        <translation>WinOLS 导出需要 .ols 文件带来的分段信息。这个项目由 HEX、BIN 或 SREC 原始 ROM 创建，因此缺少这些信息。
+
+你仍可保存 .rx14proj，保留本次编辑、标定图和 A2L 资料，或用「导出 ROM」生成 .bin 文件。需要 .ols 时，请从已有的 .ols 文件导入后开始编辑。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7207"/>
         <source>Export WinOLS Project</source>
-        <translation type="unfinished"></translation>
+        <translation>导出 WinOLS 项目</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7208"/>
         <source>WinOLS files (*.ols);;All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>WinOLS 文件 (*.ols);;所有文件 (*)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7229"/>
         <source>Exported WinOLS project to: %1 (%2 bytes, %3 maps)</source>
-        <translation type="unfinished"></translation>
+        <translation>WinOLS 项目已导出到 %1（%2 字节，%3 张标定图）。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="8141"/>
@@ -5745,7 +7309,9 @@ Alternatives:
         <source>No scan roots configured.
 
 Open Project Manager → WinOLS Catalog → Settings to import paths from WinOLS&apos; ols.cfg first.</source>
-        <translation type="unfinished"></translation>
+        <translation>还没有设置要扫描的文件夹。
+
+打开「项目管理器 → WinOLS 目录 → 设置」，先从 WinOLS 的 ols.cfg 导入文件夹路径。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="8152"/>
@@ -5873,7 +7439,12 @@ ECU: %1
 Algorithm: %2
 
 All checksum blocks are valid and match.</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ 校验和通过
+
+ECU：%1
+算法：%2
+
+各数据区段的校验值均匹配。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10013"/>
@@ -6386,7 +7957,7 @@ Open it now?</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="5718"/>
         <source>Recent projects</source>
-        <translation>最近的项目</translation>
+        <translation>最近项目</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="6361"/>
@@ -6579,6 +8150,22 @@ ECU: %1</translation>
         <translation>自动保存模式</translation>
     </message>
     <message>
+        <source>Current mode: %1. Open to choose when edits are saved.</source>
+        <translation>当前为「%1」。打开后可以选择什么时候保存改动。</translation>
+    </message>
+    <message>
+        <source>Choose when RX14 writes changes to the project. Cancel keeps the current mode.</source>
+        <translation>请选择什么时候把改动写入项目。取消会保留当前模式。</translation>
+    </message>
+    <message>
+        <source>File offset %1</source>
+        <translation>文件偏移 %1</translation>
+    </message>
+    <message>
+        <source>This calibration map has changed. Search again to open it.</source>
+        <translation>这张标定图已发生变化。请重新搜索后再打开。</translation>
+    </message>
+    <message>
         <location filename="../src/mainwindow.cpp" line="10114"/>
         <source>Off / After Delay / On Focus Change / On Window Deactivate</source>
         <translation>关闭 / 延迟后 / 焦点切换时 / 窗口失活时</translation>
@@ -6663,7 +8250,7 @@ ECU: %1</translation>
         <location filename="../src/mainwindow.cpp" line="1397"/>
         <location filename="../src/mainwindow.cpp" line="3550"/>
         <source>Maps</source>
-        <translation>图表</translation>
+        <translation>表格</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2560"/>
@@ -6761,12 +8348,12 @@ ECU: %1</translation>
     <message>
         <location filename="../src/mainwindow.cpp" line="2988"/>
         <source>Import a WinOLS project file (.ols)</source>
-        <translation type="unfinished"></translation>
+        <translation>导入 WinOLS 项目文件（.ols）。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2993"/>
         <source>Export as WinOLS project file (.ols)</source>
-        <translation type="unfinished"></translation>
+        <translation>导出为 WinOLS 项目文件（.ols）</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="4481"/>
@@ -6909,7 +8496,7 @@ ECU: %1</translation>
     <message>
         <location filename="../src/mainwindow.cpp" line="6535"/>
         <source>Hexdump  </source>
-        <translation>Hexdump  </translation>
+        <translation>十六进制数据  </translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="6547"/>
@@ -6924,12 +8511,12 @@ ECU: %1</translation>
     <message>
         <location filename="../src/mainwindow.cpp" line="6346"/>
         <source>My maps  (%1)</source>
-        <translation>我的 MAP（%1）</translation>
+        <translation>我的标定图（%1）</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="6599"/>
         <source>Potential maps  (0)</source>
-        <translation>候选 MAP（0）</translation>
+        <translation>候选标定图（0）</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="6796"/>
@@ -7132,37 +8719,37 @@ Description: %2</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="3228"/>
         <source>Data &amp;Width</source>
-        <translation type="unfinished"></translation>
+        <translation>位宽(&amp;W)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3234"/>
         <source>Byte &amp;Order</source>
-        <translation type="unfinished"></translation>
+        <translation>字节顺序(&amp;O)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3238"/>
         <source>&amp;Sign</source>
-        <translation type="unfinished"></translation>
+        <translation>数值符号(&amp;S)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3242"/>
         <source>Number &amp;Format</source>
-        <translation type="unfinished"></translation>
+        <translation>数字格式(&amp;F)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3296"/>
         <source>Find &amp;Map…</source>
-        <translation type="unfinished"></translation>
+        <translation>查找标定图(&amp;M)…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="4934"/>
         <source>Updated existing maps from %1</source>
-        <translation type="unfinished"></translation>
+        <translation>已使用 %1 更新现有标定图</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="4938"/>
         <source>; %1 data range(s) applied</source>
-        <translation type="unfinished"></translation>
+        <translation>，已应用 %1 段数据</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="5530"/>
@@ -7233,7 +8820,7 @@ Description: %2</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="6011"/>
         <source>Recent maps</source>
-        <translation>最近的映射图</translation>
+        <translation>最近查看的标定图</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="6142"/>
@@ -7243,42 +8830,42 @@ Description: %2</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="6390"/>
         <source>Folder — use the arrow to expand or collapse</source>
-        <translation type="unfinished"></translation>
+        <translation>文件夹。点击旁边的小箭头可以展开或收起。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7252"/>
         <source>Save Workspace Layout</source>
-        <translation type="unfinished"></translation>
+        <translation>保存工作区布局</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7253"/>
         <source>Layout name:</source>
-        <translation type="unfinished"></translation>
+        <translation>布局名称：</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7300"/>
         <source>No saved workspace layouts.</source>
-        <translation type="unfinished"></translation>
+        <translation>暂无已保存的工作区布局。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7304"/>
         <source>Load Workspace Layout</source>
-        <translation type="unfinished"></translation>
+        <translation>载入工作区布局</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7305"/>
         <source>Layout:</source>
-        <translation type="unfinished"></translation>
+        <translation>布局：</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7319"/>
         <source>Saved workspace layout ‘%1’</source>
-        <translation type="unfinished"></translation>
+        <translation>已保存工作区布局「%1」</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7328"/>
         <source>Restored workspace layout ‘%1’</source>
-        <translation type="unfinished"></translation>
+        <translation>已恢复工作区布局「%1」</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="9326"/>
@@ -7603,7 +9190,7 @@ Import an A2L file first to define ECU maps.</source>
         <location filename="../src/mainwindow.cpp" line="2486"/>
         <location filename="../src/mainwindow.cpp" line="3061"/>
         <source>Verify the ROM checksum using the ECU-specific algorithm</source>
-        <translation>使用 ECU 专用算法验证 ROM 校验和</translation>
+        <translation>校验和（Checksum）用于检查 ROM 数据完整性。此操作按 ECU 对应算法查验。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2487"/>
@@ -8089,9 +9676,271 @@ ECU：%1
 
 %1</translation>
     </message>
+    <message>
+        <source>ECU Calibration</source>
+        <translation>ECU 标定工作台</translation>
+    </message>
+    <message>
+        <source>Inspect ROM files, review calibration maps, and compare versions.</source>
+        <translation>查看 ROM 和标定图，比较原始数据与修改版。</translation>
+    </message>
+    <message>
+        <source>Start a project from a ROM file read from the ECU.</source>
+        <translation>从 ECU 读取的 ROM 文件新建项目。</translation>
+    </message>
+    <message>
+        <source>Continue working on a saved RX14 project.</source>
+        <translation>继续查看或编辑已保存的 RX14 项目。</translation>
+    </message>
+    <message>
+        <source>ROM is the program and calibration data read from the ECU.</source>
+        <translation>ROM 指从 ECU 读取的程序和标定数据。</translation>
+    </message>
+    <message>
+        <source>ECU is the vehicle’s electronic control unit. A ROM is the program and calibration data read from it.</source>
+        <translation>ECU 是车辆的电子控制单元。ROM 指从 ECU 读取的程序和标定数据。</translation>
+    </message>
+    <message>
+        <source>Quick Actions</source>
+        <translation>快捷操作</translation>
+    </message>
+    <message>
+        <source>Project Manager</source>
+        <translation>项目管理器</translation>
+    </message>
+    <message>
+        <source>Browse and manage your saved projects.</source>
+        <translation>查看和管理已保存的项目。</translation>
+    </message>
+    <message>
+        <source>Find a Command</source>
+        <translation>查找命令</translation>
+    </message>
+    <message>
+        <source>Search for a menu command or tool by name.</source>
+        <translation>按名称查找菜单命令或工具。</translation>
+    </message>
+    <message>
+        <source>Click a map to locate it. Double-click to open.</source>
+        <translation>单击定位，双击打开标定图。</translation>
+    </message>
+    <message>
+        <source>A calibration map is a value, curve, or table used by the ECU.</source>
+        <translation>标定图（Map）是 ECU 使用的单值、曲线或表格。</translation>
+    </message>
+    <message>
+        <source>Start with a ROM file, then name the RX14 project.</source>
+        <translation>先选择 ROM 文件，再为 RX14 项目命名。</translation>
+    </message>
+    <message>
+        <source>Open a project that has already been saved as an .rx14proj file.</source>
+        <translation>打开已保存的 .rx14proj 项目文件。</translation>
+    </message>
+    <message>
+        <source>A version snapshot records the current state of the ROM so you can return to it later.</source>
+        <translation>版本快照保存当前 ROM 状态，方便以后查看或切换回来。</translation>
+    </message>
+    <message>
+        <source>Export the current ROM as a binary file outside the project.</source>
+        <translation>把当前 ROM 导出为项目之外的二进制文件。</translation>
+    </message>
+    <message>
+        <source>Import</source>
+        <translation>导入</translation>
+    </message>
+    <message>
+        <source>Views</source>
+        <translation>视图</translation>
+    </message>
+    <message>
+        <source>Cell width</source>
+        <translation>位宽</translation>
+    </message>
+    <message>
+        <source>Byte order</source>
+        <translation>字节序</translation>
+    </message>
+    <message>
+        <source>Display</source>
+        <translation>显示</translation>
+    </message>
+    <message>
+        <source>Vehicle / ECU</source>
+        <translation>车辆 / ECU</translation>
+    </message>
+    <message>
+        <source>Last modified</source>
+        <translation>最近修改</translation>
+    </message>
+    <message>
+        <source>Enter a byte address. Use 0x before a hexadecimal value.</source>
+        <translation>输入字节地址。十六进制值请加 0x 前缀。</translation>
+    </message>
+    <message>
+        <source>Give the current arrangement of panels and document tabs a name.</source>
+        <translation>为当前面板和文档标签页的排列方式命名。</translation>
+    </message>
+    <message>
+        <source>Choose a saved arrangement of panels and document tabs.</source>
+        <translation>选择一个已保存的面板与标签页布局。</translation>
+    </message>
+    <message>
+        <source>The label identifies this imported ROM in the version list.</source>
+        <translation>版本列表会用此名称标识导入的 ROM。</translation>
+    </message>
+    <message>
+        <source>Choose a linked ROM or a saved version as the comparison source.</source>
+        <translation>选择关联 ROM 或已保存版本作为比较来源。</translation>
+    </message>
+    <message>
+        <source>Choose whether to look for candidate maps when opening a ROM.</source>
+        <translation>选择打开 ROM 时是否自动查找候选标定图。</translation>
+    </message>
+    <message>
+        <source>A2L does not match this ROM</source>
+        <translation>此 A2L 与当前 ROM 不匹配</translation>
+    </message>
+    <message>
+        <source>A2L Import Complete</source>
+        <translation>A2L 导入完成</translation>
+    </message>
+    <message>
+        <source>Review the imported definitions and the match details below.</source>
+        <translation>核对下方的导入定义数量和匹配详情。</translation>
+    </message>
+    <message>
+        <source>Candidate maps</source>
+        <translation>候选标定图</translation>
+    </message>
+    <message>
+        <source>These locations were inferred from the ROM. Check the address and dimensions before adding them.</source>
+        <translation>这些位置是从 ROM 推断的。添加前请核对地址和尺寸。</translation>
+    </message>
+    <message>
+        <source>Target language:</source>
+        <translation>目标语言：</translation>
+    </message>
+    <message>
+        <source>Choose the current working ROM or a saved version before selecting the output file.</source>
+        <translation>选择当前工作 ROM 或一个已保存版本，然后指定导出文件。</translation>
+    </message>
+    <message>
+        <source>Export</source>
+        <translation>导出</translation>
+    </message>
+    <message>
+        <source>Review the identifiers found in the selected ROM.</source>
+        <translation>核对所选 ROM 中识别到的信息。</translation>
+    </message>
+    <message>
+        <source>Select an operation for the chosen calibration maps.</source>
+        <translation>为所选标定图选择一项操作。</translation>
+    </message>
+    <message>
+        <source>Enter the value for the chosen operation.</source>
+        <translation>输入所选操作所需的数值。</translation>
+    </message>
+    <message>
+        <source>File</source>
+        <translation>文件</translation>
+    </message>
+    <message>
+        <source>Number sign</source>
+        <translation>符号</translation>
+    </message>
+    <message>
+        <source>Number of columns × rows in the proposed table.</source>
+        <translation>候选标定表的列数 × 行数。</translation>
+    </message>
+    <message>
+        <source>The score reflects how strongly the byte pattern resembles a calibration map.</source>
+        <translation>分数表示这段字节有多像标定图。</translation>
+    </message>
+    <message>
+        <source>Only map names and descriptions in this group are translated.</source>
+        <translation>仅翻译这一组里的标定图名称和说明。</translation>
+    </message>
+    <message>
+        <source>History</source>
+        <translation>查看记录</translation>
+    </message>
+    <message>
+        <source>Active calibration map</source>
+        <translation>当前正在看的标定图</translation>
+    </message>
+    <message>
+        <source>Open calibration map</source>
+        <translation>已打开的标定图</translation>
+    </message>
+    <message>
+        <source>Drop a ROM or click to start importing</source>
+        <translation>拖放 ROM，或点击开始导入</translation>
+    </message>
+    <message>
+        <source>Cannot load ROM file:
+%1
+
+%2
+
+Choose another ROM file to continue.</source>
+        <translation>无法加载 ROM 文件：
+%1
+
+%2
+
+请重新选择 ROM 文件后继续。</translation>
+    </message>
+    <message>
+        <source>The imported project is in memory. Retry, choose another location, or keep it open and save it later.</source>
+        <translation>导入的项目目前只在内存里。可以重试、另选保存位置，或保持打开并稍后手动保存。</translation>
+    </message>
+    <message>
+        <source>Keep Open Without Saving</source>
+        <translation>保持打开，稍后保存</translation>
+    </message>
+    <message>
+        <source>Retry</source>
+        <translation>重试</translation>
+    </message>
+    <message>
+        <source>Show percentages in the Differences panel</source>
+        <translation>在差异面板显示百分比。</translation>
+    </message>
+    <message>
+        <source>Percentages are shown in the Differences panel. The ROM table displays hexadecimal bytes.</source>
+        <translation>百分比显示在差异面板。ROM 表格继续以十六进制显示字节。</translation>
+    </message>
 </context>
 <context>
     <name>Map3DSimWidget</name>
+    <message>
+        <source>3D simulation unavailable</source>
+        <translation>当前无法显示 3D 模拟</translation>
+    </message>
+    <message>
+        <source>Back to table</source>
+        <translation>返回表格</translation>
+    </message>
+    <message>
+        <source>The table has %1 columns and %2 rows. 3D simulation needs at least 2 columns and 2 rows.</source>
+        <translation>此表有 %1 列、%2 行。3D 模拟至少需要 2 列和 2 行。</translation>
+    </message>
+    <message>
+        <source>The table has %1 columns and %2 rows. 3D simulation supports up to %3 rows and %3 columns.</source>
+        <translation>此表有 %1 列、%2 行。3D 模拟的行数和列数最多各为 %3。</translation>
+    </message>
+    <message>
+        <source>Row %1, column %2 points beyond the ROM data. Check the map address and cell width in the table.</source>
+        <translation>按当前定义读取到第 %1 行、第 %2 列时超出 ROM 文件范围。请在表格中核对标定图地址和位宽。</translation>
+    </message>
+    <message>
+        <source>Row %1, column %2 cannot be converted to a finite value. Check the cell type and conversion in the table.</source>
+        <translation>第 %1 行、第 %2 列无法换算成有效数值。请在表格中核对数据类型和换算规则。</translation>
+    </message>
+    <message>
+        <source>The converted values span too large a range for the 3D surface. Inspect the values and conversion in the table.</source>
+        <translation>换算值的范围过大，无法绘制三维曲面。请在表格中检查数值和换算规则。</translation>
+    </message>
     <message>
         <location filename="../src/map3dsimwidget.cpp" line="39"/>
         <source>RPM:</source>
@@ -8106,6 +9955,74 @@ ECU：%1
         <location filename="../src/map3dsimwidget.cpp" line="440"/>
         <source>Open a 2D MAP to view 3D simulation</source>
         <translation>打开一个 2D MAP 以查看 3D 仿真</translation>
+    </message>
+    <message>
+        <source>Open a table with at least two rows and two columns to view the 3D simulation.</source>
+        <translation>打开至少两行两列的标定表，即可查看三维模拟。</translation>
+    </message>
+    <message>
+        <source>Row %1, column %2  ·  Hex address %3  ·  Raw value %4  ·  Converted value (Z) %5%6   |   X %7  ·  Y %8</source>
+        <translation>行 %1，列 %2  ·  十六进制地址 %3  ·  原始值（raw）%4  ·  换算值（Z）%5%6   |   X %7  ·  Y %8</translation>
+    </message>
+    <message>
+        <source>Rows and columns are numbered from zero. The hex address is the position of this cell’s first byte in the ROM file. $ marks hexadecimal. The raw value is the stored number shown as unsigned. The converted value applies the map’s sign and conversion rules and shows the unit when defined. Z on the plot shows the converted value for this cell.</source>
+        <translation>行、列都从 0 开始编号。十六进制地址告诉你这个格子的数据从 ROM 文件的哪个位置开始。$ 表示该地址用 0–9 和 A–F 记录。原始值是文件里存的数字，界面把它当作非负数显示。换算值按标定图的规则识别正负号或做比例等换算，有单位时会一起显示。图上的 Z 就是这个格子的换算值。</translation>
+    </message>
+    <message>
+        <source>Rows and columns start at 0. $ marks the cell’s first-byte offset in ROM. Raw is the unsigned stored value. Z applies map conversion and shows defined units.</source>
+        <translation>行列从 0 编号。$ 表示该格首字节的十六进制文件偏移；原始值按无符号显示，Z 按标定规则换算并显示单位。</translation>
+    </message>
+    <message>
+        <source>Row %1, col %2 · ROM offset %3 · Raw %4  |  Converted Z %5%6 · X %7 / Y %8</source>
+        <translation>行 %1，列 %2 · 文件偏移 %3 · 原始值（raw）%4  |  换算值（Z）%5%6 · X %7 / Y %8</translation>
+    </message>
+    <message>
+        <source>X-axis preview position</source>
+        <translation>X 轴预览位置</translation>
+    </message>
+    <message>
+        <source>Y-axis preview position</source>
+        <translation>Y 轴预览位置</translation>
+    </message>
+    <message>
+        <source>The map contains cells that cannot be shown in 3D.</source>
+        <translation>这张标定图包含无法在三维视图中显示的格子。请在表格核对数据类型和文件范围。</translation>
+    </message>
+    <message>
+        <source>Rows and columns are numbered from zero. The hex address is the position of this cell’s first byte in the ROM file. $ marks hexadecimal. Raw shows the stored bits as an unsigned number, including for floating-point cells. The converted value applies the map’s sign and conversion rules and shows the unit when defined. The readout shows the nearest stored cell. The surface between cells is drawn by interpolation.</source>
+        <translation>行列从 0 开始。$ 代表十六进制，地址指这格第一个字节在 ROM 文件里的位置。原始值把存储位当作不带正负号的数字显示，浮点数也按此规则。换算值按标定定义处理正负号和比例，并显示已定义的单位。底部读的是离滑杆最近的存储格，格子之间的曲面由插值绘制。</translation>
+    </message>
+    <message>
+        <source>X selects the column. The readout uses a column number if a breakpoint is unavailable.</source>
+        <translation>X 用来选一列。没有可用轴刻度时，底部显示列号。</translation>
+    </message>
+    <message>
+        <source>Y selects the row. The readout uses a row number if a breakpoint is unavailable.</source>
+        <translation>Y 用来选一行。没有可用轴刻度时，底部显示行号。</translation>
+    </message>
+    <message>
+        <source>RPM means engine revolutions per minute.</source>
+        <translation>RPM 是发动机转速，单位为转/分。</translation>
+    </message>
+    <message>
+        <source>LOAD means engine load. Its scale and unit come from the map definition.</source>
+        <translation>LOAD 是发动机负荷，具体刻度和单位以这张标定图定义为准。</translation>
+    </message>
+    <message>
+        <source>Axis parameter: %1</source>
+        <translation>轴参数：%1</translation>
+    </message>
+    <message>
+        <source>Axis unit: %1</source>
+        <translation>轴单位：%1</translation>
+    </message>
+    <message>
+        <source>RPM speed</source>
+        <translation>RPM 转速</translation>
+    </message>
+    <message>
+        <source>LOAD</source>
+        <translation>LOAD 负荷</translation>
     </message>
 </context>
 <context>
@@ -8175,85 +10092,109 @@ ECU：%1
         <source>Wireframe</source>
         <translation>线框</translation>
     </message>
+    <message>
+        <source>Drag to rotate the surface. Scroll to zoom.</source>
+        <translation>拖动可旋转曲面，滚动可缩放。</translation>
+    </message>
+    <message>
+        <source>Select a calibration map to view it in 3D.</source>
+        <translation>在左侧选择一张标定图，查看三维曲面。</translation>
+    </message>
+    <message>
+        <source>Select a map with at least two rows and two columns for the 3D view.</source>
+        <translation>三维视图需要至少两行两列。请选择符合尺寸的标定图。</translation>
+    </message>
+    <message>
+        <source>The map contains cells that cannot be shown in 3D.</source>
+        <translation>这张标定图包含无法在三维视图中显示的格子。请在表格核对数据类型和文件范围。</translation>
+    </message>
 </context>
 <context>
     <name>MapEditorView</name>
     <message>
+        <source>Parameter help</source>
+        <translation>参数说明</translation>
+    </message>
+    <message>
+        <source>Show the parameter meaning, its unit, the source definition and the first data address.</source>
+        <translation>展开此参数的含义、单位、原始定义和数据起始地址。</translation>
+    </message>
+    <message>
         <location filename="../src/mapeditorview.cpp" line="286"/>
         <source>Map</source>
-        <translation type="unfinished"></translation>
+        <translation>标定图</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="313"/>
         <source>Cell:</source>
-        <translation type="unfinished">单元格：</translation>
+        <translation>位宽：</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="317"/>
         <location filename="../src/mapeditorview.cpp" line="1289"/>
         <source>8-bit</source>
-        <translation type="unfinished">8 位</translation>
+        <translation>8 位</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="318"/>
         <location filename="../src/mapeditorview.cpp" line="1290"/>
         <source>16-bit</source>
-        <translation type="unfinished">16 位</translation>
+        <translation>16 位</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="319"/>
         <location filename="../src/mapeditorview.cpp" line="1291"/>
         <source>32-bit</source>
-        <translation type="unfinished">32 位</translation>
+        <translation>32 位</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="330"/>
         <source>Order:</source>
-        <translation type="unfinished">字节序：</translation>
+        <translation>字节序：</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="334"/>
         <location filename="../src/mapeditorview.cpp" line="1297"/>
         <source>Big Endian</source>
-        <translation type="unfinished">大端</translation>
+        <translation>大端</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="335"/>
         <location filename="../src/mapeditorview.cpp" line="1298"/>
         <source>Little Endian</source>
-        <translation type="unfinished">小端</translation>
+        <translation>小端</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="340"/>
         <source>Cols:</source>
-        <translation type="unfinished"></translation>
+        <translation>显示列数：</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="346"/>
         <source>Visual columns only — does not change the map dimensions</source>
-        <translation type="unfinished"></translation>
+        <translation>只调整显示列数，标定图的实际尺寸保持原样。</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="352"/>
         <location filename="../src/mapeditorview.cpp" line="2576"/>
         <source>Undo  Ctrl+Z</source>
-        <translation type="unfinished">撤销  Ctrl+Z</translation>
+        <translation>撤销  Ctrl+Z</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="353"/>
         <location filename="../src/mapeditorview.cpp" line="2578"/>
         <source>Redo  Ctrl+Y</source>
-        <translation type="unfinished">重做  Ctrl+Y</translation>
+        <translation>重做  Ctrl+Y</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="361"/>
         <source>Show original values (read-only)</source>
-        <translation type="unfinished">显示原始值（只读）</translation>
+        <translation>查看原版 ROM 里的值（只读）。</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="363"/>
         <source>Heat</source>
-        <translation type="unfinished">热图</translation>
+        <translation>热图</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="366"/>
@@ -8268,37 +10209,37 @@ ECU：%1
     <message>
         <location filename="../src/mapeditorview.cpp" line="377"/>
         <source>3D Simulation View</source>
-        <translation type="unfinished">3D 仿真视图</translation>
+        <translation>3D 模拟视图</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="386"/>
         <location filename="../src/mapeditorview.cpp" line="1306"/>
         <source>Values</source>
-        <translation type="unfinished">数值</translation>
+        <translation>数值</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="387"/>
         <location filename="../src/mapeditorview.cpp" line="1307"/>
         <source>Raw Hex</source>
-        <translation type="unfinished"></translation>
+        <translation>原始十六进制</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="388"/>
         <location filename="../src/mapeditorview.cpp" line="1308"/>
         <source>Raw Dec</source>
-        <translation type="unfinished"></translation>
+        <translation>原始十进制</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="389"/>
         <location filename="../src/mapeditorview.cpp" line="1309"/>
         <source>Δ Original</source>
-        <translation type="unfinished">Δ 原始</translation>
+        <translation>与原版差值</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="390"/>
         <location filename="../src/mapeditorview.cpp" line="1310"/>
         <source>% Original</source>
-        <translation type="unfinished">% 原始</translation>
+        <translation>与原版变化 %</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="392"/>
@@ -8394,7 +10335,7 @@ Please try again.</source>
     <message>
         <location filename="../src/mapeditorview.cpp" line="668"/>
         <source>Font size</source>
-        <translation type="unfinished">字体大小</translation>
+        <translation>字体大小</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="689"/>
@@ -8404,7 +10345,7 @@ Please try again.</source>
     <message>
         <location filename="../src/mapeditorview.cpp" line="695"/>
         <source>value</source>
-        <translation type="unfinished">数值</translation>
+        <translation>值</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="706"/>
@@ -8433,7 +10374,7 @@ Tip: select cells and press Enter to type directly</source>
         <location filename="../src/mapeditorview.cpp" line="723"/>
         <location filename="../src/mapeditorview.cpp" line="1316"/>
         <source>Interp</source>
-        <translation type="unfinished">插值</translation>
+        <translation>插值</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="726"/>
@@ -8452,12 +10393,12 @@ column is filled linearly between its ends. Select at least 3 cells.</source>
     <message>
         <location filename="../src/mapeditorview.cpp" line="842"/>
         <source>Float to Desktop (Dual Monitor)  (Alt+F5)</source>
-        <translation type="unfinished"></translation>
+        <translation>浮动到桌面（双显示器）　Alt+F5</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="844"/>
         <source>Re-dock into Main Workspace  (Alt+F5)</source>
-        <translation type="unfinished"></translation>
+        <translation>停靠回主工作区　Alt+F5</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="847"/>
@@ -8547,17 +10488,17 @@ column is filled linearly between its ends. Select at least 3 cells.</source>
     <message>
         <location filename="../src/mapeditorview.cpp" line="1679"/>
         <source>Map edit</source>
-        <translation type="unfinished"></translation>
+        <translation>编辑标定图</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="1776"/>
         <source>Clamp selected cells</source>
-        <translation type="unfinished"></translation>
+        <translation>将所选数值限制在允许范围</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="1777"/>
         <source>One or more calculated values exceed this cell type&apos;s range and will be clamped. Continue?</source>
-        <translation type="unfinished"></translation>
+        <translation>部分计算结果超出当前数据类型的范围，将取最近的边界值。继续吗？</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="1826"/>
@@ -8567,27 +10508,27 @@ column is filled linearly between its ends. Select at least 3 cells.</source>
     <message>
         <location filename="../src/mapeditorview.cpp" line="1935"/>
         <source>Enter a finite numeric value, or press Esc to cancel.</source>
-        <translation type="unfinished"></translation>
+        <translation>请输入有限数值，或按 Esc 取消。</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="1940"/>
         <source>Clamp cell value</source>
-        <translation type="unfinished"></translation>
+        <translation>将数值限制在允许范围</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="1941"/>
         <source>The entered value exceeds this cell&apos;s range and will be clamped. Continue?</source>
-        <translation type="unfinished"></translation>
+        <translation>输入值超出单元格允许的范围，将取最近的边界值。继续吗？</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="2293"/>
         <source>Clamp pasted cells</source>
-        <translation type="unfinished"></translation>
+        <translation>将粘贴值限制在允许范围</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="2294"/>
         <source>One or more pasted values exceed this cell type&apos;s range and will be clamped. Continue?</source>
-        <translation type="unfinished"></translation>
+        <translation>部分粘贴值超出当前数据类型的范围，将取最近的边界值。继续吗？</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="2576"/>
@@ -8635,6 +10576,370 @@ column is filled linearly between its ends. Select at least 3 cells.</source>
         <location filename="../src/mapeditorview.cpp" line="2620"/>
         <source>%1 cells selected  ·  Enter or type to set all to the same value  ·  Use Δ bar for +% or add  ·  Ctrl+Z undo</source>
         <translation type="unfinished">已选择 %1 个单元格  ·  Enter 或输入内容将所有单元格设为相同值  ·  Δ 栏用于加百分比或加值  ·  Ctrl+Z 撤销</translation>
+    </message>
+    <message>
+        <source>Bit width of each map value. It determines how many ROM bytes form one value.</source>
+        <translation>每个标定值的位宽，决定读取多少个 ROM 字节组成一个值。</translation>
+    </message>
+    <message>
+        <source>Byte order controls how the bytes of a multi-byte value are read. Big endian reads the high byte first.</source>
+        <translation>字节序决定多字节数值的读取顺序。大端先读高位字节，小端先读低位字节。</translation>
+    </message>
+    <message>
+        <source>Values shows converted physical values. Raw Hex and Raw Dec show the stored values. Δ and % compare against the original ROM.</source>
+        <translation>数值显示换算后的物理量。原始十六进制和原始十进制显示存储值。Δ 和 % 分别显示相对原始 ROM 的差值和变化百分比。</translation>
+    </message>
+    <message>
+        <source>Enter to edit selected cells.</source>
+        <translation>选中单元格后按回车编辑。</translation>
+    </message>
+    <message>
+        <source>Δ is the amount used by the add, percentage, or set operation on the selected cells.</source>
+        <translation>Δ 是对所选单元格执行加值、加百分比或设为指定值时使用的数。</translation>
+    </message>
+    <message>
+        <source>Colors show the relative size of values within this calibration map.</source>
+        <translation>用颜色区分这张标定图中数值的相对大小。</translation>
+    </message>
+    <message>
+        <source>View this calibration map as a 3D surface.</source>
+        <translation>用三维曲面查看这张标定图的数值分布。</translation>
+    </message>
+    <message>
+        <source>Read-only view. To edit, turn off Original and choose Values, Raw Hex, or Raw Dec.</source>
+        <translation>当前视图为只读。若要编辑，请关闭「原版 ROM」，再选择「数值」「原始十六进制」或「原始十进制」。</translation>
+    </message>
+    <message>
+        <source>Display:</source>
+        <translation>显示：</translation>
+    </message>
+    <message>
+        <source>3D Sim</source>
+        <translation>3D 模拟</translation>
+    </message>
+    <message>
+        <source>Original</source>
+        <translation>原版 ROM</translation>
+    </message>
+    <message>
+        <source>Correct map address</source>
+        <translation>校正标定图地址</translation>
+    </message>
+    <message>
+        <source>RX14 could not verify the location of this map in the linked ROM. Use a hexadecimal address you have verified.</source>
+        <translation>RX14 无法核实此标定图在关联 ROM 中的位置。请输入你已核对的十六进制地址。</translation>
+    </message>
+    <message>
+        <source>Hexadecimal address:</source>
+        <translation>十六进制地址：</translation>
+    </message>
+    <message>
+        <source>Surface view · Drag to rotate and scroll to zoom.</source>
+        <translation>曲面视图 · 拖动旋转，滚动缩放。</translation>
+    </message>
+    <message>
+        <source>3D simulation · Use the X and Y sliders to read an individual cell.</source>
+        <translation>三维模拟 · 用 X/Y 滑块查看某个单元格的值。</translation>
+    </message>
+    <message>
+        <source>Map name:</source>
+        <translation>标定图名称：</translation>
+    </message>
+    <message>
+        <source>%1 (engine speed, rev/min)</source>
+        <translation>%1（发动机转速，转/分）</translation>
+    </message>
+    <message>
+        <source>%1 (engine load)</source>
+        <translation>%1（发动机负荷）</translation>
+    </message>
+    <message>
+        <source>When axis points are unavailable, X and Y show column and row numbers.</source>
+        <translation>缺少坐标轴数据时，X 显示列序号，Y 显示行序号。</translation>
+    </message>
+    <message>
+        <source>Bit width chooses how many bytes make up each cell. 8 bits uses 1 byte, 16 uses 2, and 32 uses 4. Changing it does not write data. Check the width before editing because it also affects later writes.</source>
+        <translation>位宽决定一个格子用几个字节。8 位读 1 个字节，16 位读 2 个，32 位读 4 个。切换时只换读法，项目数据保持原样。编辑前请核对位宽，因为它也决定之后每次写入几个字节。</translation>
+    </message>
+    <message>
+        <source>Byte order chooses how bytes are combined. For example, bytes 01 02 read as 258 in big endian and 513 in little endian. Switching order does not write data. Check it before editing. Some imported maps specify their own byte order.</source>
+        <translation>大端和小端决定字节按什么顺序拼成一个数。例如，同样的 01 02，大端读作 258，小端读作 513。切换时只换读法，编辑前请核对。部分导入的标定图自带字节顺序，以它的定义为准。</translation>
+    </message>
+    <message>
+        <source>The heatmap colors the table so you can spot larger and smaller values. Toggling it changes colors only.</source>
+        <translation>热图用表格的底色帮你找出哪些格子的值较高、哪些较低。开关热图只改颜色，格子里的数值保持原样。</translation>
+    </message>
+    <message>
+        <source>Δ is the number used by the three buttons next to this box. Typing here does not edit the map. With Δ set to 5, the percent button increases the selected values by 5%, + adds 5, and = sets them to 5.</source>
+        <translation>Δ 是给右边三个按钮用的数字。只输入不会改值。例如填 5，百分比按钮让所选数值增加 5%，「+」把每个值加 5，「=」把每个值设成 5。</translation>
+    </message>
+    <message>
+        <source>Adjust by percentage</source>
+        <translation>按百分比增减</translation>
+    </message>
+    <message>
+        <source>Changes the selected cells by the percentage entered in Δ. Use a negative number to reduce them.</source>
+        <translation>会改写所选格子。输入 5 表示增加 5%，输入 -5 表示减少 5%。</translation>
+    </message>
+    <message>
+        <source>Add a number</source>
+        <translation>加上指定数值</translation>
+    </message>
+    <message>
+        <source>Adds the number entered in Δ to the selected cells. Use a negative number to subtract.</source>
+        <translation>会改写所选格子。每个格子都会加上 Δ 里输入的数字，输入负数就会减。</translation>
+    </message>
+    <message>
+        <source>Set to a number</source>
+        <translation>设为指定数值</translation>
+    </message>
+    <message>
+        <source>Sets the selected cells to the number in Δ. An empty box is treated as 0.</source>
+        <translation>会把所选格子设为 Δ 里输入的数字。输入框留空按 0 处理。</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Edits project values&lt;/b&gt; · Typing in Δ alone is safe. The percent, +, and = buttons apply the number to selected cells. = treats blank as 0. Interpolate rewrites the cells between the selected range’s endpoints or corners.</source>
+        <translation>&lt;b&gt;会改项目里的标定值&lt;/b&gt;　只填 Δ 不改值，点百分比、「+」或「=」才应用（「=」留空按 0）。插值会改写选区外框内的中间格子。</translation>
+    </message>
+    <message>
+        <source>Select an area at least three rows or three columns across. Interpolate keeps the endpoints of a line or the corners of a block and immediately recalculates the cells between them, including gaps in the selection.</source>
+        <translation>先选一段连续的格子，至少跨 3 行或 3 列。插值保留两端或四角，用它们算出更平滑的过渡值。点击后会直接改写选区外框内的中间格子，包括未逐个选中的格子。</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Viewing only&lt;/b&gt; · Bit width chooses how many bytes make up each cell (8 bits = 1 byte).</source>
+        <translation>&lt;b&gt;只改变查看方式，不写入数据&lt;/b&gt;　位宽决定每个格子读几个字节。8 位读 1 个字节，16 位读 2 个，32 位读 4 个。</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Viewing only&lt;/b&gt; · Bit width chooses how many bytes make up each cell (8 bits = 1 byte). Big endian reads the high byte first and little endian reads the low byte first. The heatmap uses color to show value size.</source>
+        <translation>&lt;b&gt;只改变查看方式，不写入数据&lt;/b&gt;　位宽选每格读几个字节。大端高位先，小端低位先。热图用颜色区分高低。</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Auto-save unavailable&lt;/b&gt; · This editor is not attached to a project.</source>
+        <translation>&lt;b&gt;自动保存不可用&lt;/b&gt;　这张标定图没有关联到项目。</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Auto-save is on&lt;/b&gt; · Changes are written to the project file about %1 seconds after the last edit.</source>
+        <translation>&lt;b&gt;自动保存已开启&lt;/b&gt;　改值后停手约 %1 秒，改动会写入项目文件。</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Auto-save is on&lt;/b&gt; · RX14 writes pending changes to the project file when you switch workspace tabs or panels.</source>
+        <translation>&lt;b&gt;自动保存已开启&lt;/b&gt;　切换工作区标签页或面板时，改动会写入项目文件。</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Auto-save is on&lt;/b&gt; · RX14 writes pending changes to the project file when you switch away from RX14.</source>
+        <translation>&lt;b&gt;自动保存已开启&lt;/b&gt;　切到其他应用时，改动会写入项目文件。</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Auto-save is off&lt;/b&gt; · Click Save or press %1 to write changes to the project file.</source>
+        <translation>&lt;b&gt;自动保存已关闭&lt;/b&gt;　改完请点「保存」或按 %1，把改动写入项目文件。</translation>
+    </message>
+    <message>
+        <source>If the project does not have a file yet, choose a location when RX14 asks where to save it.</source>
+        <translation>如果还没有项目文件，请在 RX14 提示时选择保存位置。</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Edits values&lt;/b&gt; · Enter Δ, then apply %+, + or = (blank = uses 0). Interpolate fills between the selection’s endpoints or corners.</source>
+        <translation>&lt;b&gt;会改标定值&lt;/b&gt; · 填 Δ 后点 %+、+ 或 =（= 留空按 0）。插值根据两端或四角，计算中间的格子。</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Auto-save unavailable&lt;/b&gt; · No project attached</source>
+        <translation>&lt;b&gt;自动保存不可用&lt;/b&gt; · 当前编辑器未关联项目</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Viewing only&lt;/b&gt; · Bit width sets bytes per cell (8 bits = 1 byte).</source>
+        <translation>&lt;b&gt;只影响查看&lt;/b&gt; · 位宽决定每格读取几个字节（8 位 = 1 字节）。</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Viewing only&lt;/b&gt; · Bit width sets bytes per cell. Big endian is high byte first, little endian low byte first. Heatmap colors show relative values.</source>
+        <translation>&lt;b&gt;只影响查看&lt;/b&gt; · 位宽决定每格读几个字节；大端高字节在前，小端低字节在前；热图用颜色区分高低。</translation>
+    </message>
+    <message>
+        <source>3D simulation · X/Y sliders read cells. Without axis points, X is the column and Y is the row.</source>
+        <translation>三维模拟 · 拖动 X/Y 滑杆查看格值。图上没有设置坐标值时，X 是列号，Y 是行号。</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Auto-save on&lt;/b&gt; · Writes the project file about %1 s after edits</source>
+        <translation>&lt;b&gt;自动保存已开启&lt;/b&gt; · 改完约 %1 秒后写入项目文件</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Auto-save on&lt;/b&gt; · Writes the project file when switching workspace tabs or panels</source>
+        <translation>&lt;b&gt;自动保存已开启&lt;/b&gt; · 切换工作区标签页或面板时写入项目文件</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Auto-save on&lt;/b&gt; · Writes the project file when switching to another app</source>
+        <translation>&lt;b&gt;自动保存已开启&lt;/b&gt; · 切到其他应用时写入项目文件</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Auto-save off&lt;/b&gt; · Press %1 to save manually</source>
+        <translation>&lt;b&gt;自动保存已关闭&lt;/b&gt; · 按 %1 手动保存项目</translation>
+    </message>
+    <message>
+        <source>This is the position of the first byte of the map in the ROM.</source>
+        <translation>这是标定图第一个字节在 ROM 文件里的位置。</translation>
+    </message>
+    <message>
+        <source>Table</source>
+        <translation>表格</translation>
+    </message>
+    <message>
+        <source>Show the calibration cells in a table.</source>
+        <translation>用表格查看标定图的每个格子。</translation>
+    </message>
+    <message>
+        <source>3D surface</source>
+        <translation>三维曲面</translation>
+    </message>
+    <message>
+        <source>Edits selected values</source>
+        <translation>会改所选值</translation>
+    </message>
+    <message>
+        <source>The actions in this row can change the selected calibration values.</source>
+        <translation>这一行的操作可能改写选中的标定值。</translation>
+    </message>
+    <message>
+        <source>%1 × %2 · ROM offset %3</source>
+        <translation>%1 × %2 · ROM 文件偏移 %3</translation>
+    </message>
+    <message>
+        <source>Selected · Row %1, column %2 · Value %3 · Enter to edit · Ctrl+Z undo</source>
+        <translation>已选中 · 行 %1、列 %2 · 显示值 %3 · 回车编辑 · Ctrl+Z 撤销</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Viewing only&lt;/b&gt; · Bit width sets bytes per cell. Big endian is high byte first, little endian low byte first. Blue shows lower values and gold shows higher values on the heatmap.</source>
+        <translation>&lt;b&gt;只影响查看&lt;/b&gt; · 位宽决定每格读几个字节。大端高字节在前，小端低字节在前。热图蓝色偏低、金色偏高。</translation>
+    </message>
+    <message>
+        <source>RomHEX 14 cannot guarantee this data is correct (link confidence: %1%).  Verify before editing.</source>
+        <translation>RomHEX 14 无法确认这些数据是否正确（关联可信度：%1%）。编辑前请核对。</translation>
+    </message>
+    <message>
+        <source>64-bit</source>
+        <translation>64 位</translation>
+    </message>
+    <message>
+        <source>Bit width chooses how many bytes make up each cell. 8 bits uses 1 byte, 16 uses 2, 32 uses 4, and 64 uses 8. Changing it does not write data. Check the width before editing because it also affects later writes.</source>
+        <translation>位宽决定一个格子用几个字节。8、16、32、64 位分别用 1、2、4、8 个字节。切换位宽只改变读法，也决定之后每格写入几个字节，改数值前请核对。</translation>
+    </message>
+    <message>
+        <source>Δ is the number used by the three buttons next to this box. Typing here does not edit the map. With Δ set to 5, preview an increase of 5%, a gain of 5, or a new value of 5. Changes are made when you confirm.</source>
+        <translation>Δ 为右侧三个操作提供数值。示例填 5，可预览每格增加 5%、增加 5 或设为 5。确认应用后才会改值。</translation>
+    </message>
+    <message>
+        <source>Previews adjusting the selected cells by the percentage in Δ. Use a negative number to reduce them.</source>
+        <translation>预览所选格子按 Δ 百分比增减。填 5 表示增加 5%，填 -5 表示减少 5%。</translation>
+    </message>
+    <message>
+        <source>Previews adding the number in Δ to the selected cells. Use a negative number to subtract.</source>
+        <translation>预览每个选中格子加上 Δ。填负数就会减。</translation>
+    </message>
+    <message>
+        <source>Previews setting the selected cells to the number in Δ. An empty box is treated as 0.</source>
+        <translation>预览把所有选中格子设为 Δ 中的数值。输入框留空按 0 处理。</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Edits project values after confirmation&lt;/b&gt; · Use %, +, or = to preview a change. = treats blank as 0. Interpolation previews the cells between the selection’s endpoints or corners.</source>
+        <translation>&lt;b&gt;确认后才改项目数值&lt;/b&gt; · 用 %+、+ 或 = 打开预览（= 留空按 0）。插值会预览两端或四角之间的格子。</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;Preview before applying&lt;/b&gt; · %+ changes by a percentage, + adds a number, and = sets a value (blank = uses 0). Interpolation fills between endpoints or corners.</source>
+        <translation>&lt;b&gt;先预览，再应用&lt;/b&gt; · %+ 按百分比改，+ 加数值，= 设数值（留空按 0）。插值按两端或四角推算中间值。</translation>
+    </message>
+    <message>
+        <source>Values shows converted physical values. Raw Hex and Raw Dec show the stored values. Δ and % compare against the original ROM. These modes only affect the table.</source>
+        <translation>数值显示换算量，原始十六进制和原始十进制显示存储值，Δ 和 % 显示相对原版的差值和变化百分比。这些显示选项适用于表格。</translation>
+    </message>
+    <message>
+        <source>Select an area at least three rows or three columns across. Interpolate keeps the endpoints of a line or the corners of a block. Preview shows all cells that would change, including gaps in the selection.</source>
+        <translation>先选至少跨 3 行或 3 列的范围。插值保留两端或四角，预览会列出所有将更改的格子，包括范围中未单独选中的格子。</translation>
+    </message>
+    <message>
+        <source>No usable values in this selection.</source>
+        <translation>所选范围里没有可用的数值。</translation>
+    </message>
+    <message>
+        <source>No cell values would change.</source>
+        <translation>这次操作没有要更改的格子。</translation>
+    </message>
+    <message>
+        <source>%1 cells will change. Row and column numbers start at 0. Values in parentheses are stored bytes shown in hex.</source>
+        <translation>本次会更改 %1 个格子。行列从 0 编号，括号内是十六进制显示的原始存储值。</translation>
+    </message>
+    <message>
+        <source>%1 changed cells were adjusted to the closest allowed value.</source>
+        <translation>%1 个格子的结果超出存储范围，预览已按能存下的最近值显示。</translation>
+    </message>
+    <message>
+        <source>%1 values could not be applied and will be skipped.</source>
+        <translation>%1 个值无法应用，将跳过。</translation>
+    </message>
+    <message>
+        <source>Row, column</source>
+        <translation>行，列</translation>
+    </message>
+    <message>
+        <source>ROM offset</source>
+        <translation>文件偏移</translation>
+    </message>
+    <message>
+        <source>Before</source>
+        <translation>改动前</translation>
+    </message>
+    <message>
+        <source>After</source>
+        <translation>改动后</translation>
+    </message>
+    <message>
+        <source>Apply changes</source>
+        <translation>应用改动</translation>
+    </message>
+    <message>
+        <source>The ROM changed during preview. Review and try again.</source>
+        <translation>预览期间 ROM 数据发生变化，请重新核对后再预览。</translation>
+    </message>
+    <message>
+        <source>Enter a number in Δ to preview this edit.</source>
+        <translation>请在 Δ 中输入数字，再预览这次改动。</translation>
+    </message>
+    <message>
+        <source>Preview selected cell changes</source>
+        <translation>预览所选格子改动</translation>
+    </message>
+    <message>
+        <source>Interpolation needs the map's original column count. Restore %1 display columns and select the area again.</source>
+        <translation>插值按标定图的实际行列计算。请把显示列数恢复为 %1，再选择范围。</translation>
+    </message>
+    <message>
+        <source>Interpolation needs valid values at the endpoints or corners.</source>
+        <translation>插值需要两个端点或四个角都有有效数值。</translation>
+    </message>
+    <message>
+        <source>Preview interpolation</source>
+        <translation>预览插值改动</translation>
+    </message>
+    <message>
+        <source>Preview pasted values</source>
+        <translation>预览粘贴改动</translation>
+    </message>
+    <message>
+        <source>Original ROM</source>
+        <translation>原版 ROM</translation>
+    </message>
+    <message>
+        <source>Working ROM</source>
+        <translation>工作版 ROM</translation>
+    </message>
+    <message>
+        <source>%1 · Converted values. Drag to rotate and scroll to zoom.</source>
+        <translation>%1 · 显示换算值。拖动旋转，滚动缩放。</translation>
+    </message>
+    <message>
+        <source>%1 · X/Y sliders read cells. Without axis points, X is the column and Y is the row.</source>
+        <translation>%1 · 拖动 X/Y 滑杆读格值。没有轴刻度时，X 是列号，Y 是行号。</translation>
+    </message>
+    <message>
+        <source>%1 · Use X/Y to inspect a cell. Hover over the axis labels for help.</source>
+        <translation>%1 · 拖动 X/Y 查看格值。悬停轴标签可看说明。</translation>
     </message>
 </context>
 <context>
@@ -8705,7 +11010,22 @@ column is filled linearly between its ends. Select at least 3 cells.</source>
     </message>
 </context>
 <context>
+    <name>MapPack</name>
+    <message>
+        <source>Map name matches more than one address: %1</source>
+        <translation>标定图「%1」有多个同名地址，已跳过。</translation>
+    </message>
+    <message>
+        <source>Map %1: cell width or layout mismatch — skipped</source>
+        <translation>标定图「%1」的单元格位宽或存储排列不匹配，已跳过。</translation>
+    </message>
+</context>
+<context>
     <name>MapPackDlg</name>
+    <message>
+        <source>The project changed. Reopen the map pack to review it again.</source>
+        <translation>项目已变化。请重新打开标定包并核对后再应用。</translation>
+    </message>
     <message>
         <location filename="../src/mappackdlg.cpp" line="60"/>
         <source>&lt;b&gt;Export map pack&lt;/b&gt;  ·  %1 changed map(s) from &lt;i&gt;%2&lt;/i&gt;</source>
@@ -8925,6 +11245,30 @@ Warnings:
         <source>Applied %1 map(s) at %2</source>
         <translation>已于 %2 应用 %1 个地图</translation>
     </message>
+    <message>
+        <source>A map pack groups selected calibration maps into one file. Check the Include column to choose its contents.</source>
+        <translation>标定图包把多张标定图放进一个文件。勾选「包含」列可选择本次涉及的标定图。</translation>
+    </message>
+    <message>
+        <source>An optional name for the pack, shown when it is opened later.</source>
+        <translation>图包名称可留空。再次打开图包时会显示这个名称。</translation>
+    </message>
+    <message>
+        <source>Choose the maps to include and name the exported pack.</source>
+        <translation>勾选要导出的标定图并为图包命名。</translation>
+    </message>
+    <message>
+        <source>Export map pack</source>
+        <translation>导出标定图包</translation>
+    </message>
+    <message>
+        <source>Calibration maps</source>
+        <translation>标定图</translation>
+    </message>
+    <message>
+        <source>Definition-only entries describe where a map is and how it is read. Entries with data also contain its values.</source>
+        <translation>仅定义会记录标定图的位置和读取方法。含数据的条目还会带上标定值。</translation>
+    </message>
 </context>
 <context>
     <name>MapPropertiesDialog</name>
@@ -8936,7 +11280,7 @@ Warnings:
     <message>
         <location filename="../src/mappropertiesdlg.cpp" line="130"/>
         <source>Map</source>
-        <translation>地图</translation>
+        <translation>标定图</translation>
     </message>
     <message>
         <location filename="../src/mappropertiesdlg.cpp" line="131"/>
@@ -9022,13 +11366,13 @@ Warnings:
     <message>
         <location filename="../src/mappropertiesdlg.cpp" line="313"/>
         <source>Line skip:</source>
-        <translation type="unfinished"></translation>
+        <translation>行间跳过字节：</translation>
     </message>
     <message>
         <location filename="../src/mappropertiesdlg.cpp" line="324"/>
         <location filename="../src/mappropertiesdlg.cpp" line="493"/>
         <source>Data organization:</source>
-        <translation>数据组织：</translation>
+        <translation>位宽和字节序：</translation>
     </message>
     <message>
         <location filename="../src/mappropertiesdlg.cpp" line="328"/>
@@ -9060,7 +11404,7 @@ Warnings:
         <location filename="../src/mappropertiesdlg.cpp" line="338"/>
         <location filename="../src/mappropertiesdlg.cpp" line="498"/>
         <source>Reciprocal (1/x)</source>
-        <translation type="unfinished"></translation>
+        <translation>取倒数（1/x）</translation>
     </message>
     <message>
         <location filename="../src/mappropertiesdlg.cpp" line="339"/>
@@ -9103,7 +11447,7 @@ Warnings:
     <message>
         <location filename="../src/mappropertiesdlg.cpp" line="475"/>
         <source>Sig byte (hex):</source>
-        <translation type="unfinished"></translation>
+        <translation>特征字节（十六进制）：</translation>
     </message>
     <message>
         <location filename="../src/mappropertiesdlg.cpp" line="482"/>
@@ -9123,7 +11467,7 @@ Warnings:
     <message>
         <location filename="../src/mappropertiesdlg.cpp" line="499"/>
         <source>Reverse direction</source>
-        <translation type="unfinished"></translation>
+        <translation>反向排列</translation>
     </message>
     <message>
         <location filename="../src/mappropertiesdlg.cpp" line="553"/>
@@ -9144,6 +11488,226 @@ Warnings:
         <location filename="../src/mappropertiesdlg.cpp" line="571"/>
         <source>Search axis in ROM…</source>
         <translation>在 ROM 中搜索轴…</translation>
+    </message>
+    <message>
+        <source>Set the table shape, units, and axis labels on the tabs below. Changes are previewed in the map editor.</source>
+        <translation>在下方各标签页中配置表格形状、单位与坐标轴。标定图编辑器会即时预览更改。</translation>
+    </message>
+    <message>
+        <source>Hexadecimal file offset where this map stores its first value.</source>
+        <translation>标定图第一个值在文件中的位置，以十六进制表示。</translation>
+    </message>
+    <message>
+        <source>The folder where this map appears in the project tree.</source>
+        <translation>这张标定图在项目树中显示的文件夹。</translation>
+    </message>
+    <message>
+        <source>Sets the value width and byte order. LoHi puts the low byte first. HiLo puts the high byte first.</source>
+        <translation>位宽决定一个数占几个字节。小端的低位字节在前，大端的高位字节在前。</translation>
+    </message>
+    <message>
+        <source>Number of bytes to skip between rows of map values.</source>
+        <translation>读取完一行标定值后，到下一行前需要跳过的字节数。</translation>
+    </message>
+    <message>
+        <source>Number of bytes to skip between consecutive values.</source>
+        <translation>读取两个相邻标定值时，中间需要跳过的字节数。</translation>
+    </message>
+    <message>
+        <source>The numeral system used to show the values.</source>
+        <translation>选择以十进制、十六进制或二进制显示数值。</translation>
+    </message>
+    <message>
+        <source>Select where the axis gets its values. Fixed / Index uses the index positions.</source>
+        <translation>指定坐标轴数值从哪里读取。选择固定值 / 序号时，可按序号显示。</translation>
+    </message>
+    <message>
+        <source>Hexadecimal file offset for axis values stored in the ROM.</source>
+        <translation>坐标轴值在 ROM 文件中的位置，以十六进制表示。</translation>
+    </message>
+    <message>
+        <source>Convert a stored value to its displayed value: raw value × factor + offset.</source>
+        <translation>把存储值换算成显示值，公式为原始值 × 系数 + 偏移量。</translation>
+    </message>
+    <message>
+        <source>Map properties</source>
+        <translation>标定图属性</translation>
+    </message>
+    <message>
+        <source>Map identity</source>
+        <translation>标定图信息</translation>
+    </message>
+    <message>
+        <source>Storage and dimensions</source>
+        <translation>存储与行列数</translation>
+    </message>
+    <message>
+        <source>Display and comparison</source>
+        <translation>显示与比较</translation>
+    </message>
+    <message>
+        <source>Axis identity</source>
+        <translation>坐标轴信息</translation>
+    </message>
+    <message>
+        <source>Displayed value = raw value × factor + offset</source>
+        <translation>显示值 = 原始值 × 系数 + 偏移量</translation>
+    </message>
+    <message>
+        <source>Factor:</source>
+        <translation>系数：</translation>
+    </message>
+    <message>
+        <source>Offset:</source>
+        <translation>偏移量：</translation>
+    </message>
+    <message>
+        <source>Axis storage</source>
+        <translation>坐标轴存储</translation>
+    </message>
+    <message>
+        <source>Axis display</source>
+        <translation>坐标轴显示</translation>
+    </message>
+    <message>
+        <source>Record what the map does or how its values were verified.</source>
+        <translation>记录标定图的用途，或记录如何核对其中的数值。</translation>
+    </message>
+    <message>
+        <source>Export map data</source>
+        <translation>导出标定图数据</translation>
+    </message>
+    <message>
+        <source>Locate axis values</source>
+        <translation>查找坐标轴数值</translation>
+    </message>
+    <message>
+        <source>8-bit (1 byte)</source>
+        <translation>8 位（1 字节）</translation>
+    </message>
+    <message>
+        <source>16-bit, little endian</source>
+        <translation>16 位 · 小端</translation>
+    </message>
+    <message>
+        <source>16-bit, big endian</source>
+        <translation>16 位 · 大端</translation>
+    </message>
+    <message>
+        <source>32-bit, little endian</source>
+        <translation>32 位 · 小端</translation>
+    </message>
+    <message>
+        <source>32-bit, big endian</source>
+        <translation>32 位 · 大端</translation>
+    </message>
+    <message>
+        <source>Table (MAP)</source>
+        <translation>表格（MAP）</translation>
+    </message>
+    <message>
+        <source>Curve (CURVE)</source>
+        <translation>曲线（CURVE）</translation>
+    </message>
+    <message>
+        <source>Single value (VALUE)</source>
+        <translation>单值（VALUE）</translation>
+    </message>
+    <message>
+        <source>Value block (VAL_BLK)</source>
+        <translation>数值块（VAL_BLK）</translation>
+    </message>
+    <message>
+        <source>2D Inverse</source>
+        <translation>二维（反向）</translation>
+    </message>
+    <message>
+        <source>3D</source>
+        <translation>三维</translation>
+    </message>
+    <message>
+        <source>3D Inverse</source>
+        <translation>三维（反向）</translation>
+    </message>
+    <message>
+        <source>A table has rows and columns, a curve uses one axis, and a single value stores one number.</source>
+        <translation>表格有行和列，曲线沿一个坐标轴排列，单值只存一个数。</translation>
+    </message>
+    <message>
+        <source>ROM address</source>
+        <translation>ROM 文件地址</translation>
+    </message>
+    <message>
+        <source>From the header</source>
+        <translation>从数据头读取</translation>
+    </message>
+    <message>
+        <source>Graphic</source>
+        <translation>图形</translation>
+    </message>
+    <message>
+        <source>Fixed / index</source>
+        <translation>固定值 / 序号</translation>
+    </message>
+    <message>
+        <source>Bytes to skip before the first stored value of this map.</source>
+        <translation>这张图的第一个标定值之前要跳过的字节数。</translation>
+    </message>
+    <message>
+        <source>An optional identifying byte recorded with this axis. Enter it in hexadecimal, for example 0xA5.</source>
+        <translation>用来标记这条坐标轴的字节，可留空。填写时用十六进制，例如 0xA5。</translation>
+    </message>
+    <message>
+        <source>Number of columns (X axis)</source>
+        <translation>列数（X 轴）</translation>
+    </message>
+    <message>
+        <source>Number of rows (Y axis)</source>
+        <translation>行数（Y 轴）</translation>
+    </message>
+    <message>
+        <source>CSV files open in a spreadsheet. Raw values are the numbers stored in the ROM.</source>
+        <translation>CSV 文件可以用电子表格打开。原始值是直接存放在 ROM 里的数字。</translation>
+    </message>
+    <message>
+        <source>Axis values are the numbers shown along the column and row headers.</source>
+        <translation>轴刻度是显示在各列上方或各行左侧的数字。</translation>
+    </message>
+    <message>
+        <source>Copying to linked axes is unavailable.</source>
+        <translation>这里暂不能把内容复制到关联的轴。</translation>
+    </message>
+    <message>
+        <source>No identifier is defined for this axis.</source>
+        <translation>这条轴没有设置标识。</translation>
+    </message>
+    <message>
+        <source>Choose how RX14 reads and displays this map. Changes are previewed in the editor. Choose OK to apply the properties.</source>
+        <translation>这里设置 RX14 如何读取和显示这张标定图。编辑器会即时预览，点「确定」应用属性。</translation>
+    </message>
+    <message>
+        <source>Identifier:</source>
+        <translation>标识：</translation>
+    </message>
+    <message>
+        <source>The X axis labels the columns across the top, for example engine speed (RPM).</source>
+        <translation>X 轴是表格顶部的列标题，例如发动机转速（RPM）。</translation>
+    </message>
+    <message>
+        <source>The Y axis labels the rows down the left side, for example engine load (LOAD).</source>
+        <translation>Y 轴是表格左侧的行标题，例如发动机负荷（LOAD）。</translation>
+    </message>
+    <message>
+        <source>Value display</source>
+        <translation>标定值显示</translation>
+    </message>
+    <message>
+        <source>Use Display in the map editor to switch between raw, converted, and difference values.</source>
+        <translation>要切换原始值、换算值或差值，请用标定图编辑器的「显示」菜单。</translation>
+    </message>
+    <message>
+        <source>Read integer values as signed, so stored values can represent negative numbers.</source>
+        <translation>将整数按有符号格式读取后，部分原始数据会显示为负数。</translation>
     </message>
 </context>
 <context>
@@ -9189,9 +11753,33 @@ to reveal its data here.</source>
         <source>Write keys to ROM</source>
         <translation>将密钥写入 ROM</translation>
     </message>
+    <message>
+        <source>Open a supported control-module file to view its identification and recorded settings here.</source>
+        <translation>打开受支持的控制模块文件后，这里会显示模块身份和文件中记录的设置。</translation>
+    </message>
+    <message>
+        <source>VIN is the vehicle identification number. Select the value to copy it.</source>
+        <translation>VIN 是车辆识别代号，也叫车架号。可选中号码进行复制。</translation>
+    </message>
+    <message>
+        <source>Pro subscription · applied on the secure server</source>
+        <translation>需要 Pro 订阅 · 在安全服务器上执行</translation>
+    </message>
+    <message>
+        <source>Component protection</source>
+        <translation>组件保护</translation>
+    </message>
 </context>
 <context>
     <name>NewProjectDialog</name>
+    <message>
+        <source>e.g. Bosch MED17</source>
+        <translation>例如 Bosch MED17</translation>
+    </message>
+    <message>
+        <source>Choose a ROM file to enable Create Project.</source>
+        <translation>先选择 ROM 文件，然后就可以创建项目。</translation>
+    </message>
     <message>
         <location filename="../src/newprojectdialog.cpp" line="28"/>
         <source>New Project</source>
@@ -9317,6 +11905,34 @@ to reveal its data here.</source>
         <source>e.g.  3.8L,  2000cc,  1984cc</source>
         <translation>例如  3.8L、2000cc、1984cc</translation>
     </message>
+    <message>
+        <source>Select the file read from the ECU (vehicle electronic control unit) to start a project.</source>
+        <translation>选择从 ECU（车辆电子控制单元）读出的文件，即可创建项目。</translation>
+    </message>
+    <message>
+        <source>ECU model or family, such as Bosch MED17.</source>
+        <translation>ECU 的型号或系列，例如博世 MED17。</translation>
+    </message>
+    <message>
+        <source>SW Number identifies the software read from the ECU.</source>
+        <translation>SW Number 是软件编号，用来识别从 ECU 读出的软件。</translation>
+    </message>
+    <message>
+        <source>Start with a ROM file, then add any vehicle details you know.</source>
+        <translation>先选择 ROM 文件，再填写已知的车辆信息。</translation>
+    </message>
+    <message>
+        <source>RX14 can fill in ECU details it recognizes in the file.</source>
+        <translation>RX14 可以自动填入从文件中识别到的 ECU 信息。</translation>
+    </message>
+    <message>
+        <source>Vehicle</source>
+        <translation>车辆信息</translation>
+    </message>
+    <message>
+        <source>ECU and engine</source>
+        <translation>ECU 与发动机</translation>
+    </message>
 </context>
 <context>
     <name>OLSParser</name>
@@ -9400,7 +12016,7 @@ ROM 数据已成功加载 — 您可以导入 A2L 文件
         <location filename="../src/patcheditordlg.cpp" line="93"/>
         <location filename="../src/patcheditordlg.cpp" line="358"/>
         <source>Map</source>
-        <translation>地图</translation>
+        <translation>标定图</translation>
     </message>
     <message>
         <location filename="../src/patcheditordlg.cpp" line="93"/>
@@ -9663,9 +12279,61 @@ Link a ROM first via the Compare menu.</source>
         <source>Saved patched ROM to %1</source>
         <translation>已将修补后的 ROM 保存到 %1</translation>
     </message>
+    <message>
+        <source>An .rxpatch file records a set of changes. The table summarizes the contents of the open script.</source>
+        <translation>.rxpatch 文件记录一组改动。左侧表格概览当前脚本包含的内容。</translation>
+    </message>
+    <message>
+        <source>Choose the linked ROM to use as the target.</source>
+        <translation>选择要应用补丁的关联 ROM。</translation>
+    </message>
+    <message>
+        <source>Patch contents (JSON). Valid edits are used when you save or apply the patch.</source>
+        <translation>补丁内容（JSON）。保存或应用补丁时会使用有效的编辑。</translation>
+    </message>
+    <message>
+        <source>Patch contents (JSON)</source>
+        <translation>补丁内容（JSON）</translation>
+    </message>
+    <message>
+        <source>Review the changes before applying them to the ROM open in this project.</source>
+        <translation>先查看改动明细，再把补丁应用到当前项目的 ROM。</translation>
+    </message>
+    <message>
+        <source>Choose a ROM already linked to this project as the patch target.</source>
+        <translation>从已关联到当前项目的 ROM 中选一个作为补丁目标。</translation>
+    </message>
+    <message>
+        <source>Choose a ROM file to read, then choose where to save the patched result.</source>
+        <translation>选好需要读取的 ROM 文件，再选补丁结果要保存的位置。</translation>
+    </message>
+    <message>
+        <source>JSON is the text format used to store the patch. Valid edits are used when you save or apply the patch.</source>
+        <translation>JSON 是补丁使用的文本格式。保存或应用补丁时，会采用格式正确的编辑结果。</translation>
+    </message>
+    <message>
+        <source>Result details</source>
+        <translation>处理详情</translation>
+    </message>
 </context>
 <context>
     <name>Project</name>
+    <message>
+        <source>The project file could not be read. %1</source>
+        <translation>无法读取项目文件。%1</translation>
+    </message>
+    <message>
+        <source>The project file could not be found. It may have been moved.</source>
+        <translation>找不到项目文件。它可能已经移动。</translation>
+    </message>
+    <message>
+        <source>The project file is empty.</source>
+        <translation>项目文件是空的。</translation>
+    </message>
+    <message>
+        <source>This file is not a valid RX14 project or its data is damaged.</source>
+        <translation>文件格式无法识别，或 RX14 项目数据已损坏。</translation>
+    </message>
     <message>
         <location filename="../src/project.cpp" line="190"/>
         <source>ORI</source>
@@ -9674,6 +12342,42 @@ Link a ROM first via the Compare menu.</source>
 </context>
 <context>
     <name>ProjectManagerDialog</name>
+    <message>
+        <source>Locate Project File…</source>
+        <translation>重新定位项目文件…</translation>
+    </message>
+    <message>
+        <source>Find the project at its new location and update this list.</source>
+        <translation>找到移动后的项目文件，并更新列表中的路径。</translation>
+    </message>
+    <message>
+        <source>Recovery Copies…</source>
+        <translation>恢复副本…</translation>
+    </message>
+    <message>
+        <source>Rename in List…</source>
+        <translation>修改列表名称…</translation>
+    </message>
+    <message>
+        <source>Change the display name in this list. The project file keeps its name and contents.</source>
+        <translation>只修改这里的显示名称，磁盘上的项目文件名和内容保持原样。</translation>
+    </message>
+    <message>
+        <source>Display name in the project list</source>
+        <translation>项目列表里的显示名称</translation>
+    </message>
+    <message>
+        <source>File not found. Locate the project file or check recovery copies.</source>
+        <translation>找不到文件。请重新定位项目文件，或查看恢复副本。</translation>
+    </message>
+    <message>
+        <source>This project file is not readable. Check access or try recovery copies.</source>
+        <translation>无法读取项目文件。请检查访问权限，或查看恢复副本。</translation>
+    </message>
+    <message>
+        <source>Could not update the project list. Try again after checking access.</source>
+        <translation>无法更新项目列表。请检查访问权限后重试。</translation>
+    </message>
     <message>
         <location filename="../src/projectmanagerdlg.cpp" line="90"/>
         <source>Project Manager</source>
@@ -10055,6 +12759,90 @@ Total scan-fallback roots: %3.</translation>
         <location filename="../src/projectmanagerdlg.cpp" line="299"/>
         <source>File not found on disk</source>
         <translation>磁盘上未找到文件</translation>
+    </message>
+    <message>
+        <source>Double-click a project to open it.</source>
+        <translation>双击列表中的项目即可打开。</translation>
+    </message>
+    <message>
+        <source>A2L calibration definitions are attached to this project.</source>
+        <translation>此项目附带 A2L 标定定义。</translation>
+    </message>
+    <message>
+        <source>WOLS Catalog lists files from an existing WinOLS project collection.</source>
+        <translation>WOLS 目录用于浏览现有 WinOLS 项目库中的文件。</translation>
+    </message>
+    <message>
+        <source>Open a saved RX14 project or browse a WinOLS catalog.</source>
+        <translation>打开已保存的 RX14 项目，或浏览 WinOLS 项目目录。</translation>
+    </message>
+    <message>
+        <source>Selected project</source>
+        <translation>所选项目</translation>
+    </message>
+    <message>
+        <source>Choose a project in the table.</source>
+        <translation>在表格中选择一个项目。</translation>
+    </message>
+    <message>
+        <source>Choose an import method</source>
+        <translation>选择导入方式</translation>
+    </message>
+    <message>
+        <source>Import from ols.cfg</source>
+        <translation>从 ols.cfg 导入</translation>
+    </message>
+    <message>
+        <source>Read the folder list from WinOLS and keep the scan folders already configured.</source>
+        <translation>从 WinOLS 读取文件夹列表，并保留已配置的扫描文件夹。</translation>
+    </message>
+    <message>
+        <source>Choose folders manually</source>
+        <translation>手动选择文件夹</translation>
+    </message>
+    <message>
+        <source>Choose the folder containing Cache_*.db. You can also locate the .ols files for the active catalog.</source>
+        <translation>请选择包含 Cache_*.db 的文件夹。也可以为当前目录定位 .ols 文件。</translation>
+    </message>
+    <message>
+        <source>Configure manually</source>
+        <translation>手动配置</translation>
+    </message>
+    <message>
+        <source>Cancel</source>
+        <translation>取消</translation>
+    </message>
+    <message>
+        <source>ECU Model</source>
+        <translation>ECU 型号</translation>
+    </message>
+    <message>
+        <source>No Cache_*.db found</source>
+        <translation>未找到 Cache_*.db</translation>
+    </message>
+    <message>
+        <source>Open Settings to import WinOLS folders or choose a folder that contains Cache_*.db.</source>
+        <translation>点击「设置」导入 WinOLS 的文件夹列表，或选择包含 Cache_*.db 的文件夹。</translation>
+    </message>
+    <message>
+        <source>No local projects yet. Choose New Project to start.</source>
+        <translation>还没有本地项目。点击「新建项目」开始。</translation>
+    </message>
+    <message>
+        <source>No projects match. Try a shorter name or clear the search.</source>
+        <translation>没有找到符合条件的项目。缩短关键词，或清空搜索框。</translation>
+    </message>
+    <message>
+        <source>No matching records. Try a shorter search.</source>
+        <translation>没有找到符合条件的记录。试试更短的关键词。</translation>
+    </message>
+    <message>
+        <source>No WinOLS projects to display.</source>
+        <translation>当前没有可显示的 WinOLS 项目。</translation>
+    </message>
+    <message>
+        <source>Choose where RX14 should look for your WinOLS projects.</source>
+        <translation>选择 RX14 从哪里读取 WinOLS 项目。</translation>
     </message>
 </context>
 <context>
@@ -10565,9 +13353,157 @@ defined</source>
         <source>Cancel</source>
         <translation>取消</translation>
     </message>
+    <message>
+        <source>User defined</source>
+        <translation>用户自定义</translation>
+    </message>
+    <message>
+        <source>VIN is the vehicle identification number.</source>
+        <translation>VIN 是车辆识别代号，也叫车架号。</translation>
+    </message>
+    <message>
+        <source>Part number assigned by the vehicle manufacturer.</source>
+        <translation>整车厂分配的零件编号。</translation>
+    </message>
+    <message>
+        <source>Part number assigned by the ECU manufacturer.</source>
+        <translation>ECU 制造商分配的零件编号。</translation>
+    </message>
+    <message>
+        <source>Software identifier recorded for this ECU.</source>
+        <translation>此 ECU 对应的软件编号。</translation>
+    </message>
+    <message>
+        <source>Read-only sum of the ROM bytes.</source>
+        <translation>ROM 字节加总值，此处仅供查看。</translation>
+    </message>
+    <message>
+        <source>ECU model:</source>
+        <translation>ECU 型号：</translation>
+    </message>
+    <message>
+        <source>ECU producer and model are required.</source>
+        <translation>请填写 ECU 制造商和型号。</translation>
+    </message>
+    <message>
+        <source>Required — choose or enter a value.</source>
+        <translation>必填，请选择或输入一个值。</translation>
+    </message>
+    <message>
+        <source>Project Properties</source>
+        <translation>项目属性</translation>
+    </message>
+    <message>
+        <source>ECU and engine</source>
+        <translation>ECU 与发动机</translation>
+    </message>
+    <message>
+        <source>Vehicle and client</source>
+        <translation>车辆与客户</translation>
+    </message>
+    <message>
+        <source>Project and notes</source>
+        <translation>项目与备注</translation>
+    </message>
+    <message>
+        <source>RX14 reads these details from the current ROM when it can.</source>
+        <translation>RX14 会尝试从当前 ROM 中读取这些信息。</translation>
+    </message>
+    <message>
+        <source>Record noteworthy versions, changes, or test observations…</source>
+        <translation>记录版本、变更内容或试验情况…</translation>
+    </message>
+    <message>
+        <source>Created by:</source>
+        <translation>创建人：</translation>
+    </message>
+    <message>
+        <source>Modified by:</source>
+        <translation>修改人：</translation>
+    </message>
+    <message>
+        <source>Project Details</source>
+        <translation>项目信息</translation>
+    </message>
+    <message>
+        <source>License plate:</source>
+        <translation>车牌号：</translation>
+    </message>
+    <message>
+        <source>Vehicle maker part no.:</source>
+        <translation>整车厂零件编号：</translation>
+    </message>
+    <message>
+        <source>ECU maker part no.:</source>
+        <translation>ECU 厂商零件编号：</translation>
+    </message>
+    <message>
+        <source>Software number:</source>
+        <translation>软件编号：</translation>
+    </message>
+    <message>
+        <source>Software version:</source>
+        <translation>软件版本：</translation>
+    </message>
+    <message>
+        <source>ROM byte sum:</source>
+        <translation>ROM 字节加总：</translation>
+    </message>
+    <message>
+        <source>Calibration map language:</source>
+        <translation>标定图语言：</translation>
+    </message>
+    <message>
+        <source>VIN is the vehicle identification number, also called the chassis number.</source>
+        <translation>VIN 是车辆识别代号，也叫车架号。</translation>
+    </message>
+    <message>
+        <source>Project folder</source>
+        <translation>项目所在文件夹</translation>
+    </message>
+    <message>
+        <source>%1 bytes (%2 KiB)</source>
+        <translation>%1 字节（%2 KiB）</translation>
+    </message>
+    <message>
+        <source>These fields are saved as project details.</source>
+        <translation>这些字段只保存为项目资料。</translation>
+    </message>
 </context>
 <context>
     <name>ProjectView</name>
+    <message>
+        <source>Enter a hexadecimal address, for example 0x1A0.</source>
+        <translation>请输入十六进制地址，例如 0x1A0。</translation>
+    </message>
+    <message>
+        <source>Open a ROM with data before going to an address.</source>
+        <translation>请先打开一份包含数据的 ROM，再跳转到指定地址。</translation>
+    </message>
+    <message>
+        <source>Address %1 is outside this ROM. The last file offset is %2.</source>
+        <translation>地址 %1 超出这份 ROM 的范围。最后一个字节的文件偏移是 %2。</translation>
+    </message>
+    <message>
+        <source>Address %1</source>
+        <translation>地址 %1</translation>
+    </message>
+    <message>
+        <source>Address %1 · file offset %2</source>
+        <translation>地址 %1 · 文件偏移 %2</translation>
+    </message>
+    <message>
+        <source>Go to ROM address</source>
+        <translation>跳转到 ROM 地址</translation>
+    </message>
+    <message>
+        <source>Enter a hexadecimal address or file offset, for example 0x1A0, then press Enter. A file offset counts bytes from the start of the file.</source>
+        <translation>输入十六进制地址或文件偏移，例如 0x1A0，再按回车。文件偏移从文件首字节 0 算起。</translation>
+    </message>
+    <message>
+        <source>Each address identifies bytes in the ROM. Drag the overview strip on the right to move through the file.</source>
+        <translation>地址标出字节的位置。拖动右侧缩略条，可以跳到文件的其他位置。</translation>
+    </message>
     <message>
         <location filename="../src/projectview.cpp" line="42"/>
         <location filename="../src/projectview.cpp" line="271"/>
@@ -10601,7 +13537,7 @@ defined</source>
         <location filename="../src/projectview.cpp" line="68"/>
         <location filename="../src/projectview.cpp" line="608"/>
         <source>Compare with:</source>
-        <translation>与以下内容比较：</translation>
+        <translation>对比版本：</translation>
     </message>
     <message>
         <location filename="../src/projectview.cpp" line="74"/>
@@ -10655,12 +13591,12 @@ defined</source>
     <message>
         <location filename="../src/projectview.cpp" line="194"/>
         <source>Hex edit</source>
-        <translation type="unfinished"></translation>
+        <translation>编辑十六进制数据</translation>
     </message>
     <message>
         <location filename="../src/projectview.cpp" line="228"/>
         <source>Waveform edit</source>
-        <translation type="unfinished"></translation>
+        <translation>编辑波形对应数据</translation>
     </message>
     <message>
         <location filename="../src/projectview.cpp" line="249"/>
@@ -10760,6 +13696,86 @@ defined</source>
         <location filename="../src/projectview.cpp" line="706"/>
         <source>Dismiss — don&apos;t show this hint again for this project</source>
         <translation>关闭 — 不再为此项目显示此提示</translation>
+    </message>
+    <message>
+        <source>Hex</source>
+        <translation>十六进制</translation>
+    </message>
+    <message>
+        <source>2D Waveform</source>
+        <translation>2D 波形</translation>
+    </message>
+    <message>
+        <source>3D Map</source>
+        <translation>3D 标定图</translation>
+    </message>
+    <message>
+        <source>View the ROM file as addresses and raw bytes.</source>
+        <translation>地址是字节在 ROM 文件中的位置。原始字节是文件里直接存放的数值。</translation>
+    </message>
+    <message>
+        <source>View the ROM data as a waveform to compare changes and spot patterns.</source>
+        <translation>把 ROM 中的数值连成曲线，方便比较改动、寻找数值变化的位置。</translation>
+    </message>
+    <message>
+        <source>View the selected calibration map as a 3D surface.</source>
+        <translation>用三维曲面查看已选标定图的数值分布。</translation>
+    </message>
+    <message>
+        <source>Jump to an address in the ROM file. Enter a hex value such as 0x1A000 and press Enter.</source>
+        <translation>定位到 ROM 文件的地址。输入 0x1A000 这类十六进制值，再按回车。</translation>
+    </message>
+    <message>
+        <source>A2L describes the names, addresses, axes, and units of calibration maps.</source>
+        <translation>A2L 是标定描述文件，记录标定图的名称、地址、坐标轴和单位。</translation>
+    </message>
+    <message>
+        <source>Import an A2L file to give maps their names, axes, and units. Candidate maps appear as the background scan finds them.</source>
+        <translation>导入 A2L 描述文件，补充标定图的名称、坐标轴和单位。后台扫描找到的候选标定图会自动出现。</translation>
+    </message>
+    <message>
+        <source>Drag to rotate the calibration surface. Scroll to zoom.</source>
+        <translation>曲面的高低代表数值大小。拖动旋转，滚动缩放。</translation>
+    </message>
+    <message>
+        <source>A version snapshot preserves the current ROM for later comparison.</source>
+        <translation>版本快照保存当前 ROM，方便日后比较。</translation>
+    </message>
+    <message>
+        <source>Working ROM:</source>
+        <translation>工作 ROM：</translation>
+    </message>
+    <message>
+        <source>Save snapshot…</source>
+        <translation>保存快照…</translation>
+    </message>
+    <message>
+        <source>Compare to:</source>
+        <translation>对照 ROM：</translation>
+    </message>
+    <message>
+        <source>Selecting a saved snapshot asks to restore it as the working ROM.</source>
+        <translation>选择已保存的快照后，会先请你确认是否用它替换工作 ROM。</translation>
+    </message>
+    <message>
+        <source>Choose a reference to highlight differences without modifying the working ROM.</source>
+        <translation>选择对照版本会标出不同之处，工作 ROM 的数据保持原样。</translation>
+    </message>
+    <message>
+        <source>Current (working)</source>
+        <translation>当前（工作中）</translation>
+    </message>
+    <message>
+        <source>Middle-drag to pan. Left-drag to select. Shift + left-drag changes the working ROM as you draw.</source>
+        <translation>中键拖动平移，左键拖动选区。按住 Shift 用左键绘制时，会立即改写工作 ROM。</translation>
+    </message>
+    <message>
+        <source>Undo ROM Edit</source>
+        <translation>撤销 ROM 编辑</translation>
+    </message>
+    <message>
+        <source>Undo the latest change to this ROM, including a drawn stroke.</source>
+        <translation>撤销这份 ROM 的上一次编辑，也可以撤销一整笔绘制。</translation>
     </message>
 </context>
 <context>
@@ -11067,22 +14083,22 @@ defined</source>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="209"/>
         <source>List All Tabs</source>
-        <translation type="unfinished"></translation>
+        <translation>列出所有标签页</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="220"/>
         <source>Detach Group</source>
-        <translation type="unfinished"></translation>
+        <translation>将这组标签页移到独立窗口</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="247"/>
         <source>Minimize</source>
-        <translation type="unfinished"></translation>
+        <translation>最小化</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockWidgetTab.cpp" line="274"/>
         <source>Close Tab</source>
-        <translation type="unfinished"></translation>
+        <translation>关闭标签页</translation>
     </message>
     <message>
         <location filename="../src/mapvaluecodec.cpp" line="28"/>
@@ -11132,6 +14148,34 @@ defined</source>
 </context>
 <context>
     <name>RomCompareDlg</name>
+    <message>
+        <source>No linked map has an adopted address. Open Byte Diff to view the raw bytes.</source>
+        <translation>这份 ROM 暂无已采用的标定图地址。可打开字节差异查看原始数据。</translation>
+    </message>
+    <message>
+        <source>%1 of %2 linked maps changed · Only adopted addresses are compared</source>
+        <translation>%2 张已关联的标定图中有 %1 张变化 · 仅比较已采用的地址</translation>
+    </message>
+    <message>
+        <source>No numeric delta could be read for %1 changed cells.</source>
+        <translation>有 %1 个已变化的格子无法计算数值差。</translation>
+    </message>
+    <message>
+        <source>Stored bytes: %1</source>
+        <translation>存储字节：%1</translation>
+    </message>
+    <message>
+        <source>Δ %1</source>
+        <translation>差值 %1</translation>
+    </message>
+    <message>
+        <source>Change from the reference value: %1</source>
+        <translation>与参考值的差：%1</translation>
+    </message>
+    <message>
+        <source>A numeric change is unavailable for these bytes.</source>
+        <translation>这些字节发生了变化，无法换算出数值差。</translation>
+    </message>
     <message>
         <location filename="../src/romcomparedlg.cpp" line="35"/>
         <source>Compare  —  %1  vs  %2</source>
@@ -11213,7 +14257,7 @@ WARNING: Only apply to the same ECU variant and base ROM.</source>
     <message>
         <location filename="../src/romcomparedlg.cpp" line="197"/>
         <source>Map</source>
-        <translation>地图</translation>
+        <translation>标定图</translation>
     </message>
     <message>
         <location filename="../src/romcomparedlg.cpp" line="197"/>
@@ -11223,17 +14267,17 @@ WARNING: Only apply to the same ECU variant and base ROM.</source>
     <message>
         <location filename="../src/romcomparedlg.cpp" line="197"/>
         <source>Changed cells</source>
-        <translation>变更单元格</translation>
+        <translation>改动格数</translation>
     </message>
     <message>
         <location filename="../src/romcomparedlg.cpp" line="197"/>
         <source>Max Δ</source>
-        <translation>最大Δ</translation>
+        <translation>最大差值</translation>
     </message>
     <message>
         <location filename="../src/romcomparedlg.cpp" line="197"/>
         <source>Avg Δ</source>
-        <translation>平均Δ</translation>
+        <translation>平均差值</translation>
     </message>
     <message>
         <location filename="../src/romcomparedlg.cpp" line="219"/>
@@ -11248,7 +14292,7 @@ WARNING: Only apply to the same ECU variant and base ROM.</source>
     <message>
         <location filename="../src/romcomparedlg.cpp" line="268"/>
         <source>Map Differences  (%1)</source>
-        <translation>地图差异  (%1)</translation>
+        <translation>标定图差异（%1）</translation>
     </message>
     <message>
         <location filename="../src/romcomparedlg.cpp" line="320"/>
@@ -11274,6 +14318,78 @@ WARNING: Only apply to the same ECU variant and base ROM.</source>
         <location filename="../src/romcomparedlg.cpp" line="413"/>
         <source>Compare: %1   —   %2</source>
         <translation>比较：%1   —   %2</translation>
+    </message>
+    <message>
+        <source>Select a map to compare its values below. Δ is the difference from the reference value.</source>
+        <translation>选择一张标定图，在下方对照两份数值。Δ 表示与参考值的差值。</translation>
+    </message>
+    <message>
+        <source>The %1 ROM has byte differences outside A2L maps (likely ECU-specific checksums). A full patch captures these for exact reproduction but will produce incorrect checksums if applied to a different base ROM.</source>
+        <translation>%1 ROM 在 A2L 标定图之外也有字节差异，可能来自该 ECU 的校验和。完整补丁会保留这些差异，应用到不同的基础 ROM 时会产生不正确的校验和。</translation>
+    </message>
+    <message>
+        <source>&lt;b&gt;%1&lt;/b&gt; of &lt;b&gt;%2&lt;/b&gt; maps have differences.  Reference: %3   Compare: %4</source>
+        <translation>&lt;b&gt;%1&lt;/b&gt; 张标定图有差异，共 &lt;b&gt;%2&lt;/b&gt; 张。参考 ROM：%3　比较 ROM：%4</translation>
+    </message>
+    <message>
+        <source>ROM comparison</source>
+        <translation>ROM 比较</translation>
+    </message>
+    <message>
+        <source>Compare %1 against %2 by calibration map or by individual bytes.</source>
+        <translation>按标定图或单个字节，对比 %1 与 %2。</translation>
+    </message>
+    <message>
+        <source>Map cells only</source>
+        <translation>仅标定图单元格</translation>
+    </message>
+    <message>
+        <source>Full patch (same ECU)</source>
+        <translation>完整补丁（同一 ECU）</translation>
+    </message>
+    <message>
+        <source>Include the changed A2L cells. Checksums are handled separately.</source>
+        <translation>包含有差异的 A2L 标定图单元格。校验和需另行处理。</translation>
+    </message>
+    <message>
+        <source>Include byte differences outside the maps. Use the same ECU variant and base ROM.</source>
+        <translation>同时包含标定图之外的字节差异。请使用相同的 ECU 型号和基础 ROM。</translation>
+    </message>
+    <message>
+        <source>Number of cells that changed, followed by the total number of cells.</source>
+        <translation>先看改动了几格，再看标定图总共有几格。</translation>
+    </message>
+    <message>
+        <source>Largest change in one cell, regardless of direction.</source>
+        <translation>单个格子变化的最大幅度，增加或减少都按正数计算。</translation>
+    </message>
+    <message>
+        <source>Average change in magnitude across all cells, including unchanged cells.</source>
+        <translation>把全表每格的变化幅度加起来再除以格数。原样的格子按零算。</translation>
+    </message>
+    <message>
+        <source>Review the changed calibration maps or compare individual bytes at matching addresses.</source>
+        <translation>查看有改动的标定图，或按同一地址逐字节对照。</translation>
+    </message>
+    <message>
+        <source>Reference ROM</source>
+        <translation>参考 ROM</translation>
+    </message>
+    <message>
+        <source>Comparison ROM</source>
+        <translation>比较 ROM</translation>
+    </message>
+    <message>
+        <source>No changed calibration maps to show. Open Byte Diff to review changes outside the map definitions.</source>
+        <translation>没有标定图改动。可切到「字节差异」查看标定图范围以外的变化。</translation>
+    </message>
+    <message>
+        <source>%1 of %2 calibration maps changed</source>
+        <translation>共 %2 张标定图，%1 张有改动</translation>
+    </message>
+    <message>
+        <source>Orange marks different values at the same address. The accent color marks bytes present in only one ROM. Scroll to move both views.</source>
+        <translation>橙色标出同一地址上不同的字节，强调色标出仅一份 ROM 中有的字节。滚动时两份数据同步移动。</translation>
     </message>
 </context>
 <context>
@@ -11422,22 +14538,128 @@ Please load the reference HEX file into the project first.</source>
         <source>Accept</source>
         <translation>接受</translation>
     </message>
+    <message>
+        <source>A name to recognize this ROM later when choosing a comparison source.</source>
+        <translation>为这份 ROM 起一个好辨认的名称，之后选择比较对象时会显示。</translation>
+    </message>
+    <message>
+        <source>Confidence describes how closely the target data matched the reference map. Check lower-confidence results before using them.</source>
+        <translation>置信度表示目标数据与参考标定图的匹配程度。置信度较低的结果请先核对再使用。</translation>
+    </message>
+    <message>
+        <source>Select a ROM to link</source>
+        <translation>选择要关联的 ROM</translation>
+    </message>
+    <message>
+        <source>RX14 searches the target ROM for the calibration maps defined by the project’s A2L.</source>
+        <translation>RX14 会在目标 ROM 中查找项目 A2L 定义的标定图。</translation>
+    </message>
+    <message>
+        <source>Target ROM</source>
+        <translation>目标 ROM</translation>
+    </message>
+    <message>
+        <source>Review linked maps</source>
+        <translation>查看关联结果</translation>
+    </message>
+    <message>
+        <source>Link summary</source>
+        <translation>关联摘要</translation>
+    </message>
+    <message>
+        <source>Matched maps: %1 / %2 · Dominant address offset: %3%4</source>
+        <translation>已匹配标定图：%1 / %2 · 主要地址偏移：%3%4</translation>
+    </message>
+    <message>
+        <source>Use this label for a known original ROM you want to recognize when comparing.</source>
+        <translation>如果确认这是出厂原版 ROM，可以勾选。比较时更容易认出这一份。</translation>
+    </message>
+    <message>
+        <source>Only adopted addresses appear as maps in the linked ROM. Review estimated addresses against the target definition before editing.</source>
+        <translation>已采用地址的图才会出现在关联 ROM 的标定图列表中。编辑前，请对照目标文件的定义核对估算地址。</translation>
+    </message>
+    <message>
+        <source>Adopted File Offset</source>
+        <translation>采用的文件偏移</translation>
+    </message>
+    <message>
+        <source>%1 · reference file offset 0x%2</source>
+        <translation>%1 · 参考文件偏移 0x%2</translation>
+    </message>
+    <message>
+        <source>Adopted · exact</source>
+        <translation>已采用 · 精确匹配</translation>
+    </message>
+    <message>
+        <source>Adopted · estimated</source>
+        <translation>已采用 · 估算</translation>
+    </message>
+    <message>
+        <source>Confidence shows the strength of the match. An estimated address still needs review before editing.</source>
+        <translation>可信度反映数据的匹配程度。估算出的地址需要在编辑前核对。</translation>
+    </message>
+    <message>
+        <source>No address could be found for this map in the target file.</source>
+        <translation>在目标文件中没有找到这张标定图的位置。</translation>
+    </message>
+    <message>
+        <source>Needs review</source>
+        <translation>待复核</translation>
+    </message>
+    <message>
+        <source>Candidate offset 0x%1 was not adopted. Check confidence, duplicate map names, and whether all map bytes fit in the target file.</source>
+        <translation>候选偏移 0x%1 未采用。请核对可信度、是否有同名图，以及整张图的数据是否在目标文件范围内。</translation>
+    </message>
+    <message>
+        <source>Cannot load the target ROM:
+%1
+
+%2</source>
+        <translation>无法加载目标 ROM：
+%1
+
+%2</translation>
+    </message>
+    <message>
+        <source>Adopted %1 · Needs review %2 · Not found %3</source>
+        <translation>已采用 %1 张 · 待复核 %2 张 · 未找到 %3 张</translation>
+    </message>
+    <message>
+        <source>Link Reviewed ROM</source>
+        <translation>关联已审核的 ROM</translation>
+    </message>
+    <message>
+        <source>Link ROM Data Only</source>
+        <translation>仅关联 ROM 数据</translation>
+    </message>
 </context>
 <context>
     <name>RomOverviewBar</name>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="42"/>
         <source>ROM overview — Drag top bar left or right to shift map pack offset over the target ROM</source>
-        <translation type="unfinished"></translation>
+        <translation>上轨显示待导入的标定图包，下轨显示目标 ROM。拖动上轨可调整图包的地址偏移。</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="92"/>
         <source>IMPORTED MAP PACK (MOVABLE)</source>
-        <translation type="unfinished"></translation>
+        <translation>待导入图包（可拖动）</translation>
+    </message>
+    <message>
+        <source>Target ROM (0x0 to 0x%1)</source>
+        <translation>目标 ROM（0x0 至 0x%1）</translation>
     </message>
 </context>
 <context>
     <name>SavepointManager</name>
+    <message>
+        <source>Before switching to %1</source>
+        <translation>切换到「%1」前</translation>
+    </message>
+    <message>
+        <source>Switch tuning branch</source>
+        <translation>切换调校分支</translation>
+    </message>
     <message>
         <location filename="../src/savepoints/SavepointManager.cpp" line="53"/>
         <source>untitled #%1</source>
@@ -11446,6 +14668,80 @@ Please load the reference HEX file into the project first.</source>
 </context>
 <context>
     <name>SavepointsPanel</name>
+    <message>
+        <source>Save a named copy of the working ROM so you can restore it later.</source>
+        <translation>给当前工作 ROM 留一份有名字的副本，方便之后恢复。</translation>
+    </message>
+    <message>
+        <source>Save branch</source>
+        <translation>保存分支</translation>
+    </message>
+    <message>
+        <source>Keep a copy of the working ROM in the branch file next to the project.</source>
+        <translation>把当前工作 ROM 的副本保存在项目旁的分支文件里。</translation>
+    </message>
+    <message>
+        <source>Restore</source>
+        <translation>恢复</translation>
+    </message>
+    <message>
+        <source>Replace the working ROM with this branch. If the bytes differ, RX14 first saves a version snapshot.</source>
+        <translation>用这个分支的数据替换工作 ROM。数据有差异时，RX14 会先保留一份当前版本。</translation>
+    </message>
+    <message>
+        <source>Remove the saved branch. The current ROM data stays as it is.</source>
+        <translation>移除已保存的分支副本。当前 ROM 数据会保留。</translation>
+    </message>
+    <message>
+        <source>Open a project to view or save its branches.</source>
+        <translation>请先打开项目，再查看或保存它的分支。</translation>
+    </message>
+    <message>
+        <source>%1
+Save the project first, then name and save its first branch.</source>
+        <translation>%1
+保存项目后，就可以命名并保存第一个分支。</translation>
+    </message>
+    <message>
+        <source>%1 · %2 saved branches</source>
+        <translation>%1 · 已保存 %2 个分支</translation>
+    </message>
+    <message>
+        <source>%1 bytes differ from the original</source>
+        <translation>与原版相差 %1 字节</translation>
+    </message>
+    <message>
+        <source>Saved %1</source>
+        <translation>保存于 %1</translation>
+    </message>
+    <message>
+        <source>Active branch. Later edits can change the working ROM while this copy stays saved.</source>
+        <translation>当前分支。继续编辑会改变工作 ROM，这份副本仍保留保存时的数据。</translation>
+    </message>
+    <message>
+        <source>Active branch · %1</source>
+        <translation>当前分支 · %1</translation>
+    </message>
+    <message>
+        <source>Could not save the branch. Save the project first and check that its original ROM is available.</source>
+        <translation>无法保存分支。请先保存项目，并检查是否有原始 ROM。</translation>
+    </message>
+    <message>
+        <source>Switch tuning branch</source>
+        <translation>切换调校分支</translation>
+    </message>
+    <message>
+        <source>Restore the ROM from “%1”? If its bytes differ, RX14 saves the current ROM as a version snapshot. Undo can return to it immediately.</source>
+        <translation>从「%1」恢复 ROM？如果内容不同，RX14 会先为当前 ROM 保存一个版本快照。可立即撤销切换。</translation>
+    </message>
+    <message>
+        <source>Could not restore the branch. Check that it belongs to this original ROM and that the project folder is writable.</source>
+        <translation>无法恢复分支。请确认分支对应当前原始 ROM，并检查项目目录能否写入。</translation>
+    </message>
+    <message>
+        <source>Could not save the branch changes.</source>
+        <translation>无法保存分支更改。</translation>
+    </message>
     <message>
         <location filename="../src/savepoints/SavepointsPanel.cpp" line="50"/>
         <source>Branch name (e.g. &apos;boost +0.2 trial&apos;)</source>
@@ -11541,6 +14837,26 @@ This cannot be undone.</source>
         <source>  ·  %1 byte%2  ·  %3</source>
         <translation>  ·  %1 byte%2  ·  %3</translation>
     </message>
+    <message>
+        <source>A savepoint keeps a copy of the current ROM in a named branch. Pick a branch to see its details.</source>
+        <translation>保存点把当前 ROM 状态存成一个有名称的分支。选中分支可查看详情。</translation>
+    </message>
+    <message>
+        <source>Saved branches</source>
+        <translation>已保存分支</translation>
+    </message>
+    <message>
+        <source>Branch name</source>
+        <translation>分支名称</translation>
+    </message>
+    <message>
+        <source>Name the branch so you can recognize it later. Example: Baseline before test.</source>
+        <translation>使用便于日后辨认的名称，例如“测试前基准”。</translation>
+    </message>
+    <message>
+        <source>Current branch</source>
+        <translation>当前分支</translation>
+    </message>
 </context>
 <context>
     <name>SliderEditDlg</name>
@@ -11553,6 +14869,30 @@ This cannot be undone.</source>
         <location filename="../src/edit/SliderEditDlg.cpp" line="52"/>
         <source>Drag the slider — the selection updates live.</source>
         <translation>拖动滑块 — 选区实时更新。</translation>
+    </message>
+    <message>
+        <source>Drag the slider or enter an exact value. The selection updates as you work. Cancel restores the previous values.</source>
+        <translation>拖动滑块或输入精确数值，选区会即时更新。取消可恢复原来的数值。</translation>
+    </message>
+    <message>
+        <source>Enter the same value for every point in the selection.</source>
+        <translation>为选区内的所有数据点输入相同的数值。</translation>
+    </message>
+    <message>
+        <source>Exact value</source>
+        <translation>精确数值</translation>
+    </message>
+    <message>
+        <source>Minimum allowed value</source>
+        <translation>允许的最小值</translation>
+    </message>
+    <message>
+        <source>Maximum allowed value</source>
+        <translation>允许的最大值</translation>
+    </message>
+    <message>
+        <source>Preview value for selected points</source>
+        <translation>所选点的预览数值</translation>
     </message>
 </context>
 <context>
@@ -11621,6 +14961,10 @@ This cannot be undone.</source>
         <location filename="../src/uiwidgets.cpp" line="618"/>
         <source>DESTRUCTIVE</source>
         <translation>破坏性</translation>
+    </message>
+    <message>
+        <source>Review changes</source>
+        <translation>核对变更</translation>
     </message>
 </context>
 <context>
@@ -11728,12 +15072,12 @@ This cannot be undone.</source>
     <message>
         <location filename="../src/valuesearchdlg.cpp" line="135"/>
         <source>Raw</source>
-        <translation>原始</translation>
+        <translation>原始值</translation>
     </message>
     <message>
         <location filename="../src/valuesearchdlg.cpp" line="135"/>
         <source>Physical</source>
-        <translation>物理值</translation>
+        <translation>换算值</translation>
     </message>
     <message>
         <location filename="../src/valuesearchdlg.cpp" line="150"/>
@@ -11743,7 +15087,7 @@ This cannot be undone.</source>
     <message>
         <location filename="../src/valuesearchdlg.cpp" line="152"/>
         <source>Create Map Here</source>
-        <translation>在此创建地图</translation>
+        <translation>在此新建标定图</translation>
     </message>
     <message>
         <location filename="../src/valuesearchdlg.cpp" line="154"/>
@@ -11766,6 +15110,110 @@ This cannot be undone.</source>
         <location filename="../src/valuesearchdlg.cpp" line="221"/>
         <source> — showing first %1</source>
         <translation> — 显示前 %1 个</translation>
+    </message>
+    <message>
+        <source>A tolerance of 2 includes values up to 2 units above or below your target.</source>
+        <translation>容差设为 2 时，会匹配目标值上下各 2 个单位内的数据。</translation>
+    </message>
+    <message>
+        <source>Choose how many bytes form a value, or select Float 32 for decimal numbers stored as floating point.</source>
+        <translation>选择每个值的位宽；如果数据按浮点格式存储，请选 32 位浮点。</translation>
+    </message>
+    <message>
+        <source>Big endian reads the high byte first. Little endian reads the low byte first.</source>
+        <translation>大端先读高位字节，小端先读低位字节。</translation>
+    </message>
+    <message>
+        <source>Search results appear below. Double-click a result to go to its address.</source>
+        <translation>搜索结果会显示在下方。双击一行即可跳到该地址。</translation>
+    </message>
+    <message>
+        <source>Find values by number, then open a matching address in the workspace.</source>
+        <translation>按数值查找数据，再在工作区打开匹配的地址。</translation>
+    </message>
+    <message>
+        <source>Search criteria</source>
+        <translation>搜索条件</translation>
+    </message>
+    <message>
+        <source>Matching addresses</source>
+        <translation>匹配地址</translation>
+    </message>
+    <message>
+        <source>ROM encoding</source>
+        <translation>ROM 编码</translation>
+    </message>
+    <message>
+        <source>Scale to physical values</source>
+        <translation>换算为物理量</translation>
+    </message>
+    <message>
+        <source>For integer data, allow stored values to represent negative numbers.</source>
+        <translation>读取整数时，勾选后可以把部分存储值识别为负数。</translation>
+    </message>
+    <message>
+        <source>For a 2-byte value, search addresses 0, 2, 4 and so on. Clear the box to test every address.</source>
+        <translation>以 2 字节的值为例，勾选后查地址 0、2、4 等。取消勾选会从每个地址尝试读取。</translation>
+    </message>
+    <message>
+        <source>Compared value = decoded value × factor + offset. Keep factor 1 and offset 0 to compare the decoded value as read.</source>
+        <translation>换算值 = 读出的原始值 × 系数 + 偏移。系数为 1、偏移为 0 时直接比较读出的数值。</translation>
+    </message>
+    <message>
+        <source>Hexadecimal position of the matching value in the ROM.</source>
+        <translation>匹配值存放在 ROM 文件中的位置，用十六进制表示。</translation>
+    </message>
+    <message>
+        <source>Value before applying factor and offset. Floating-point raw values show the stored hexadecimal bits.</source>
+        <translation>应用系数和偏移前的值。浮点数在这里显示文件中存储的十六进制数据。</translation>
+    </message>
+    <message>
+        <source>Value after applying the factor and offset. This is the value compared with your target.</source>
+        <translation>应用系数和偏移得到的数值，软件用它与搜索目标比较。</translation>
+    </message>
+    <message>
+        <source>Search is read-only. Open a match to see where the value is stored in the ROM.</source>
+        <translation>查找是只读操作。打开匹配项可以看到这个值存放在 ROM 文件的哪里。</translation>
+    </message>
+    <message>
+        <source>e.g. 6500 or 12.5</source>
+        <translation>例如 6500 或 12.5</translation>
+    </message>
+    <message>
+        <source>Target value:</source>
+        <translation>目标值：</translation>
+    </message>
+    <message>
+        <source>Value offset:</source>
+        <translation>换算偏移量：</translation>
+    </message>
+    <message>
+        <source>Multiply the value read from the ROM by this factor before comparing it.</source>
+        <translation>比较前，将从 ROM 读出的数值乘以该系数。</translation>
+    </message>
+    <message>
+        <source>Add this number after applying the factor. It adjusts the compared value.</source>
+        <translation>乘以系数后再加上这个数，得到用于比较的换算值。</translation>
+    </message>
+    <message>
+        <source>Enter a target and choose Search. Double-click a result to open its address.</source>
+        <translation>填好目标值后点「搜索」。双击一条结果可跳到对应地址。</translation>
+    </message>
+    <message>
+        <source>Open the new map dialog at the selected ROM address.</source>
+        <translation>以当前选中的 ROM 地址打开新建标定图弹窗。</translation>
+    </message>
+    <message>
+        <source>Move the workspace cursor to the selected ROM address.</source>
+        <translation>将工作区光标移到当前选中的 ROM 地址。</translation>
+    </message>
+    <message>
+        <source>Enter a decimal number for the target, such as 6500 or 12.5.</source>
+        <translation>请输入十进制目标值，例如 6500 或 12.5。</translation>
+    </message>
+    <message>
+        <source>No matches. Check the bit width and byte order, or try a larger tolerance.</source>
+        <translation>没有找到匹配值。请核对位宽和字节序，或试着增大容差。</translation>
     </message>
 </context>
 <context>
@@ -11979,13 +15427,25 @@ This cannot be undone.</source>
         <source>Set all selected cells to:</source>
         <translation>将所有选定单元格设置为：</translation>
     </message>
+    <message>
+        <source>Move over the trace to inspect values</source>
+        <translation>在曲线上移动鼠标可看读数</translation>
+    </message>
+    <message>
+        <source>Drawing changes ROM values</source>
+        <translation>正在绘制并改写数值</translation>
+    </message>
+    <message>
+        <source>ROM values changed · Undo available</source>
+        <translation>数值已修改 · 可撤销</translation>
+    </message>
 </context>
 <context>
     <name>WelcomeWidget</name>
     <message>
         <location filename="../src/aiassistant.cpp" line="626"/>
         <source>AI Assistant for RX14</source>
-        <translation type="unfinished"></translation>
+        <translation>RX14 AI 助手</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="633"/>
@@ -12077,6 +15537,10 @@ This cannot be undone.</source>
         <source>Show all modified maps</source>
         <translation>显示所有已修改的图表</translation>
     </message>
+    <message>
+        <source>Choose a prompt below or type your own question.</source>
+        <translation>选择下方的提示，或输入自己的问题。</translation>
+    </message>
 </context>
 <context>
     <name>ads::CAutoHideTab</name>
@@ -12126,34 +15590,34 @@ This cannot be undone.</source>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="885"/>
         <source>Detach</source>
-        <translation type="unfinished"></translation>
+        <translation>移到独立窗口</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="885"/>
         <source>Detach Group</source>
-        <translation type="unfinished"></translation>
+        <translation>将这组标签页移到独立窗口</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="890"/>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="946"/>
         <source>Unpin (Dock)</source>
-        <translation type="unfinished"></translation>
+        <translation>取消固定并停靠</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="890"/>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="951"/>
         <source>Pin Group</source>
-        <translation type="unfinished"></translation>
+        <translation>固定这组标签页</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="896"/>
         <source>Pin Group To...</source>
-        <translation type="unfinished"></translation>
+        <translation>固定这组标签页到…</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="898"/>
         <source>Top</source>
-        <translation type="unfinished"></translation>
+        <translation>顶部</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="899"/>
@@ -12168,13 +15632,13 @@ This cannot be undone.</source>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="901"/>
         <source>Bottom</source>
-        <translation type="unfinished"></translation>
+        <translation>底部</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="909"/>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="963"/>
         <source>Minimize</source>
-        <translation type="unfinished"></translation>
+        <translation>最小化</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="910"/>
@@ -12187,22 +15651,22 @@ This cannot be undone.</source>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="914"/>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="972"/>
         <source>Close Group</source>
-        <translation type="unfinished"></translation>
+        <translation>关闭这组标签页</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="920"/>
         <source>Close Other Groups</source>
-        <translation type="unfinished"></translation>
+        <translation>关闭其他标签页组</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="955"/>
         <source>Pin Active Tab (Press Ctrl to Pin Group)</source>
-        <translation type="unfinished"></translation>
+        <translation>固定当前标签页（按 Ctrl 固定整组）</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="968"/>
         <source>Close Active Tab</source>
-        <translation type="unfinished"></translation>
+        <translation>关闭当前标签页</translation>
     </message>
 </context>
 <context>
@@ -12270,8 +15734,8 @@ This cannot be undone.</source>
     </message>
     <message>
         <location filename="../src/datalog/ChannelTreeWidget.cpp" line="33"/>
-        <source>Clear</source>
-        <translation>清除</translation>
+        <source>Uncheck all</source>
+        <translation>全不选</translation>
     </message>
     <message>
         <location filename="../src/datalog/ChannelTreeWidget.cpp" line="34"/>
@@ -12292,6 +15756,18 @@ This cannot be undone.</source>
         <location filename="../src/datalog/ChannelTreeWidget.cpp" line="169"/>
         <source>Other (raw)</source>
         <translation>其他（原始）</translation>
+    </message>
+    <message>
+        <source>A channel is a measured signal stored in the log, such as engine speed or pressure. Check it to show its curve.</source>
+        <translation>通道是日志里记录的一项测量信号，例如转速或压力。勾选通道即可显示曲线。</translation>
+    </message>
+    <message>
+        <source>Cylinder %1</source>
+        <translation>第 %1 缸</translation>
+    </message>
+    <message>
+        <source>Original CSV column: %1</source>
+        <translation>CSV 原始列名：%1</translation>
     </message>
 </context>
 <context>
@@ -12416,6 +15892,14 @@ A 系列：%1 · B 系列：%2</translation>
         <source>Peak RPM</source>
         <translation>最高转速</translation>
     </message>
+    <message>
+        <source>Choose two CSV logs. The comparison uses the longest detected acceleration interval from each file, and Δ shows B minus A.</source>
+        <translation>选取两份 CSV 日志。软件会各自取检测到的最长加速区段进行比较，Δ 表示 B 减 A。</translation>
+    </message>
+    <message>
+        <source>The result is the value in log B minus the value in log A.</source>
+        <translation>这个数值是日志 B 的结果减去日志 A 的结果。</translation>
+    </message>
 </context>
 <context>
     <name>datalog::LogViewerWindow</name>
@@ -12469,12 +15953,12 @@ A 系列：%1 · B 系列：%2</translation>
     <message>
         <location filename="../src/datalog/LogViewerWindow.cpp" line="71"/>
         <source>Pulls</source>
-        <translation>拉力段</translation>
+        <translation>加速区段</translation>
     </message>
     <message>
         <location filename="../src/datalog/LogViewerWindow.cpp" line="76"/>
         <source>Pull stats</source>
-        <translation>拉力段统计</translation>
+        <translation>区段统计</translation>
     </message>
     <message>
         <location filename="../src/datalog/LogViewerWindow.cpp" line="84"/>
@@ -12529,7 +16013,7 @@ A 系列：%1 · B 系列：%2</translation>
     <message>
         <location filename="../src/datalog/LogViewerWindow.cpp" line="141"/>
         <source>%1 rows · %2 channels · %3 pulls · family: %4</source>
-        <translation>%1 行 · %2 通道 · %3 拉力段 · 系列：%4</translation>
+        <translation>%1 条采样 · %2 个通道 · %3 个加速区段 · ECU 系列 %4</translation>
     </message>
     <message>
         <location filename="../src/datalog/LogViewerWindow.cpp" line="240"/>
@@ -12575,6 +16059,58 @@ A 系列：%1 · B 系列：%2</translation>
         <location filename="../src/datalog/LogViewerWindow.cpp" line="248"/>
         <source>Time @ WOT</source>
         <translation>全油门时间</translation>
+    </message>
+    <message>
+        <source>Move the pointer over the chart to read the time and channel values. Select channels on the left to change what is plotted.</source>
+        <translation>在图上移动指针可读取时间和通道数值。勾选左侧通道可切换显示曲线。</translation>
+    </message>
+    <message>
+        <source>A pull is an acceleration interval detected in the log. Select one to focus the chart and read its statistics.</source>
+        <translation>Pull 指日志中检测到的加速区段。选中一个区段，曲线会定位到该段并显示统计数据。</translation>
+    </message>
+    <message>
+        <source>Show the full time span of this log.</source>
+        <translation>显示这份日志的完整时间范围。</translation>
+    </message>
+    <message>
+        <source>Select an acceleration interval (pull) to focus the chart and see its statistics.</source>
+        <translation>加速区段也叫拉力段。点选一段可定位曲线并查看统计。</translation>
+    </message>
+    <message>
+        <source>DTC means diagnostic trouble code. OBD is the onboard diagnostics code.</source>
+        <translation>DTC 是诊断故障码。OBD 是车载诊断系统，这一列显示该系统记录的代码。</translation>
+    </message>
+    <message>
+        <source>Change in engine speed from the start to the peak of this interval.</source>
+        <translation>这段加速从起始转速到最高转速的增量。</translation>
+    </message>
+    <message>
+        <source>Log panels</source>
+        <translation>日志面板</translation>
+    </message>
+    <message>
+        <source>Show or hide the channel, acceleration, and companion-file panels.</source>
+        <translation>显示或隐藏通道、加速区段、故障码和 ECU 标识面板。</translation>
+    </message>
+    <message>
+        <source>No diagnostic trouble codes were read from the companion file. The file should be next to the CSV, with the same name followed by _DTC.txt.</source>
+        <translation>未读取到故障码。如果有配套文件，请放在 CSV 的同一文件夹中，文件名用 CSV 的名称加上 _DTC.txt。</translation>
+    </message>
+    <message>
+        <source>No controller identification was loaded. RX14 looks for an ID*.txt file in the same folder as the CSV.</source>
+        <translation>未读取到 ECU 标识。RX14 会在 CSV 的同一文件夹中查找文件名以 ID 开头的 .txt 文件。</translation>
+    </message>
+    <message>
+        <source>No acceleration intervals were detected. You can still select channels to view their curves.</source>
+        <translation>这份日志未识别到加速区段。勾选左侧通道仍可查看曲线。</translation>
+    </message>
+    <message>
+        <source>Select an acceleration interval above to see its statistics.</source>
+        <translation>选择上方的加速区段，即可查看转速、压力等统计。</translation>
+    </message>
+    <message>
+        <source>Statistics appear when the log contains a detected acceleration interval.</source>
+        <translation>选中识别出的加速区段后，这里会显示统计数据。</translation>
     </message>
 </context>
 <context>
@@ -12782,6 +16318,34 @@ A 系列：%1 · B 系列：%2</translation>
         <location filename="../src/io/legion/LegionDlg.cpp" line="541"/>
         <source>Nothing selected to apply.</source>
         <translation>未选择要应用的项。</translation>
+    </message>
+    <message>
+        <source>Files is the number of catalog entries in a group. Common addresses are positions that appear in multiple entries.</source>
+        <translation>「文件数」表示本组包含的目录条目数量。「共同地址」表示多个条目中出现的相同位置。</translation>
+    </message>
+    <message>
+        <source>Scan and choose a group</source>
+        <translation>扫描并选择分组</translation>
+    </message>
+    <message>
+        <source>Review and select changes</source>
+        <translation>核对并选择改动</translation>
+    </message>
+    <message>
+        <source>Preview</source>
+        <translation>预览</translation>
+    </message>
+    <message>
+        <source>Scan the catalog for similar tunes (at least %1% match) and group them by purpose.</source>
+        <translation>扫描目录，查找匹配度至少为 %1% 的调校文件，并按用途分组。</translation>
+    </message>
+    <message>
+        <source>Raise the percentage to show only suggestions with more agreement between files.</source>
+        <translation>调高这个百分比，只显示各文件意见更一致的建议。</translation>
+    </message>
+    <message>
+        <source>Select a row to preview it. Only checked suggestions are applied.</source>
+        <translation>点击一行可预览。应用时只处理已经勾选的建议。</translation>
     </message>
 </context>
 <context>
@@ -13171,6 +16735,10 @@ A 系列：%1 · B 系列：%2</translation>
         <source>Close</source>
         <translation>关闭</translation>
     </message>
+    <message>
+        <source>A fingerprint is a compact comparison record. The index is used to find similar files in future searches.</source>
+        <translation>文件指纹是用于比较文件的精简特征记录。相似度索引会供以后的文件搜索使用。</translation>
+    </message>
 </context>
 <context>
     <name>winols::SimilarFilesDlg</name>
@@ -13413,6 +16981,382 @@ Copy it now? This reads your WinOLS Cache_*.db once (read-only) into a local dat
         <location filename="../src/io/winols/SimilarFilesDlg.cpp" line="1239"/>
         <source>No scan roots configured.  Open Project Manager → WOLS Catalog → Settings to import paths from ols.cfg first.</source>
         <translation>未配置扫描根目录。请打开项目管理器 → WOLS 目录 → 设置，先从 ols.cfg 导入路径。</translation>
+    </message>
+    <message>
+        <source>The minimum similarity filters the results. % Match summarizes fingerprint similarity. Byte% is the share of bytes compared that match when available.</source>
+        <translation>最低相似度用于筛选结果。「匹配百分比」反映特征相似度。「字节百分比」有数据时表示比较过的字节中完全相同的比例。</translation>
+    </message>
+    <message>
+        <source>Raise this percentage to show only closer matches.</source>
+        <translation>提高百分比，只显示更相近的结果。</translation>
+    </message>
+    <message>
+        <source>Rebuild the index of ROM fingerprints used to find similar files.</source>
+        <translation>重新建立 ROM 特征索引，用于查找相似文件。</translation>
+    </message>
+    <message>
+        <source>Similarity of the files’ fingerprints. A fingerprint is a compact summary for comparisons.</source>
+        <translation>比较文件指纹后得出的相似度。文件指纹是一份方便比较的简短摘要。</translation>
+    </message>
+    <message>
+        <source>Percentage of the compared bytes that contain the same value.</source>
+        <translation>参与比较的字节中，数值完全相同的占比。</translation>
+    </message>
+    <message>
+        <source>Reading the WinOLS catalog and copying its entries to RX14’s local database. The original catalog stays unchanged.</source>
+        <translation>正在读取 WinOLS 目录，并把目录记录复制到 RX14 的本地数据库。WinOLS 原目录会保留原样。</translation>
+    </message>
+</context>
+<context>
+    <name>BubbleWidget</name>
+    <message>
+        <source>You</source>
+        <translation>你</translation>
+    </message>
+    <message>
+        <source>AI Assistant</source>
+        <translation>AI 助手</translation>
+    </message>
+</context>
+<context>
+    <name>Datalog</name>
+    <message>
+        <source>Engine protection active</source>
+        <translation>发动机保护状态</translation>
+    </message>
+    <message>
+        <source>Time</source>
+        <translation>时间</translation>
+    </message>
+    <message>
+        <source>Engine RPM</source>
+        <translation>发动机转速</translation>
+    </message>
+    <message>
+        <source>Engine torque</source>
+        <translation>发动机扭矩</translation>
+    </message>
+    <message>
+        <source>Engine torque setpoint</source>
+        <translation>目标发动机扭矩</translation>
+    </message>
+    <message>
+        <source>Boost (intake mfd)</source>
+        <translation>进气歧管压力</translation>
+    </message>
+    <message>
+        <source>Boost setpoint</source>
+        <translation>目标增压压力</translation>
+    </message>
+    <message>
+        <source>Ambient pressure</source>
+        <translation>环境气压</translation>
+    </message>
+    <message>
+        <source>Lambda actual</source>
+        <translation>实际空燃比系数 λ</translation>
+    </message>
+    <message>
+        <source>Lambda target</source>
+        <translation>目标空燃比系数 λ</translation>
+    </message>
+    <message>
+        <source>Lambda controller</source>
+        <translation>空燃比反馈调节</translation>
+    </message>
+    <message>
+        <source>Intake air temp</source>
+        <translation>进气温度</translation>
+    </message>
+    <message>
+        <source>Coolant temp</source>
+        <translation>冷却液温度</translation>
+    </message>
+    <message>
+        <source>Oil temp</source>
+        <translation>机油温度</translation>
+    </message>
+    <message>
+        <source>Oil pressure</source>
+        <translation>机油压力</translation>
+    </message>
+    <message>
+        <source>Throttle</source>
+        <translation>节气门开度</translation>
+    </message>
+    <message>
+        <source>Accelerator pedal</source>
+        <translation>油门踏板位置</translation>
+    </message>
+    <message>
+        <source>Rail pressure (actual)</source>
+        <translation>实际燃油轨压</translation>
+    </message>
+    <message>
+        <source>Rail pressure (setpoint)</source>
+        <translation>目标燃油轨压</translation>
+    </message>
+    <message>
+        <source>Fuel low pressure setpoint</source>
+        <translation>目标低压燃油压力</translation>
+    </message>
+    <message>
+        <source>Injection duration</source>
+        <translation>喷油持续时间</translation>
+    </message>
+    <message>
+        <source>Long term fuel trim</source>
+        <translation>长期燃油修正</translation>
+    </message>
+    <message>
+        <source>Short term fuel trim</source>
+        <translation>短期燃油修正</translation>
+    </message>
+    <message>
+        <source>Ignition timing</source>
+        <translation>点火角</translation>
+    </message>
+    <message>
+        <source>Knock retard</source>
+        <translation>爆震点火延迟</translation>
+    </message>
+    <message>
+        <source>Knock detected</source>
+        <translation>检测到爆震</translation>
+    </message>
+    <message>
+        <source>Misfire counter</source>
+        <translation>失火次数</translation>
+    </message>
+    <message>
+        <source>Wastegate</source>
+        <translation>涡轮废气旁通阀位置</translation>
+    </message>
+    <message>
+        <source>MAF</source>
+        <translation>进气质量流量</translation>
+    </message>
+    <message>
+        <source>MAF setpoint</source>
+        <translation>目标进气质量流量</translation>
+    </message>
+    <message>
+        <source>Relative load</source>
+        <translation>相对负荷</translation>
+    </message>
+    <message>
+        <source>Gear</source>
+        <translation>挡位</translation>
+    </message>
+    <message>
+        <source>Exhaust temp</source>
+        <translation>排气温度</translation>
+    </message>
+    <message>
+        <source>Speed</source>
+        <translation>车速</translation>
+    </message>
+    <message>
+        <source>(unknown)</source>
+        <translation>（未知信号）</translation>
+    </message>
+    <message>
+        <source>Engine</source>
+        <translation>发动机</translation>
+    </message>
+    <message>
+        <source>Boost &amp; Air</source>
+        <translation>增压和进气</translation>
+    </message>
+    <message>
+        <source>Lambda &amp; Exhaust</source>
+        <translation>空燃比和排气</translation>
+    </message>
+    <message>
+        <source>Ignition</source>
+        <translation>点火</translation>
+    </message>
+    <message>
+        <source>Fuel</source>
+        <translation>燃油</translation>
+    </message>
+    <message>
+        <source>Aux</source>
+        <translation>其他信号</translation>
+    </message>
+</context>
+<context>
+    <name>RomPatch</name>
+    <message>
+        <source>address mismatch (project: 0x%1, patch: 0x%2) — using project address</source>
+        <translation>地址不一致（项目 0x%1，补丁 0x%2），已采用项目地址。</translation>
+    </message>
+    <message>
+        <source>map not found by name, applying by stored address 0x%1</source>
+        <translation>按名称未找到标定图，已按补丁记录的地址 0x%1 应用。</translation>
+    </message>
+    <message>
+        <source>map not found in project and no source address stored</source>
+        <translation>项目里没有找到标定图，补丁也没有记录来源地址。</translation>
+    </message>
+    <message>
+        <source>out of ROM bounds (base=0x%1 off=%2 len=%3 romLen=%4)</source>
+        <translation>数据超出 ROM 范围（起点 0x%1，偏移 %2，长度 %3，ROM 长度 %4）。</translation>
+    </message>
+    <message>
+        <source>CRC mismatch — ROM region differs from source (applied anyway)</source>
+        <translation>CRC 校验值不同，说明这段 ROM 数据与补丁来源不同，已继续应用。</translation>
+    </message>
+    <message>
+        <source>%1 cell(s) had unexpected values (applied anyway)</source>
+        <translation>%1 个格子的当前值与补丁预期不同，已继续应用。</translation>
+    </message>
+    <message>
+        <source>%1 cell(s) applied</source>
+        <translation>已应用 %1 个格子的改动。</translation>
+    </message>
+    <message>
+        <source>%1 cell(s) applied — </source>
+        <translation>已应用 %1 个格子的改动。</translation>
+    </message>
+</context>
+<context>
+    <name>TuneReport</name>
+    <message>
+        <source>Project</source>
+        <translation>项目</translation>
+    </message>
+    <message>
+        <source>Vehicle</source>
+        <translation>车辆</translation>
+    </message>
+    <message>
+        <source>ECU</source>
+        <translation>控制器</translation>
+    </message>
+    <message>
+        <source>Project software ID</source>
+        <translation>项目记录的软件号</translation>
+    </message>
+    <message>
+        <source>Project hardware ID</source>
+        <translation>项目记录的硬件号</translation>
+    </message>
+    <message>
+        <source>Target calibration ID (entered by operator)</source>
+        <translation>操作者填写的目标标定 ID</translation>
+    </message>
+    <message>
+        <source>Author</source>
+        <translation>作者</translation>
+    </message>
+    <message>
+        <source>Generated</source>
+        <translation>生成时间</translation>
+    </message>
+    <message>
+        <source>Baseline SHA-256</source>
+        <translation>基准文件 SHA-256</translation>
+    </message>
+    <message>
+        <source>Output SHA-256</source>
+        <translation>导出文件 SHA-256</translation>
+    </message>
+    <message>
+        <source>Output size (bytes)</source>
+        <translation>导出文件大小（字节）</translation>
+    </message>
+    <message>
+        <source>Rollback source</source>
+        <translation>回退基准来源</translation>
+    </message>
+    <message>
+        <source>%1 bytes differ from the baseline. %2 bytes in %3 ranges are outside known map cells.</source>
+        <translation>与基准文件相比，共变更 %1 字节。其中 %2 字节分布在已知标定格之外的 %3 个区段。</translation>
+    </message>
+    <message>
+        <source>File comparison</source>
+        <translation>文件差异</translation>
+    </message>
+    <message>
+        <source>These offsets can include axes, headers, checksum areas, or undefined data.</source>
+        <translation>这些偏移可能涉及坐标轴、文件头、校验区域或缺少定义的数据。</translation>
+    </message>
+    <message>
+        <source>Checksum</source>
+        <translation>校验和</translation>
+    </message>
+    <message>
+        <source>Log evidence</source>
+        <translation>日志证据</translation>
+    </message>
+    <message>
+        <source>No evidence is linked to this ROM.</source>
+        <translation>这份 ROM 尚未关联日志证据。</translation>
+    </message>
+    <message>
+        <source>No mapped cell differences to display.</source>
+        <translation>已知标定格没有需要显示的差异。</translation>
+    </message>
+    <message>
+        <source>Map</source>
+        <translation>标定图</translation>
+    </message>
+    <message>
+        <source>Type</source>
+        <translation>类型</translation>
+    </message>
+    <message>
+        <source>Address</source>
+        <translation>文件偏移</translation>
+    </message>
+    <message>
+        <source>Dimensions</source>
+        <translation>尺寸</translation>
+    </message>
+    <message>
+        <source>%1 (min/max)</source>
+        <translation>%1（最小值 / 最大值）</translation>
+    </message>
+    <message>
+        <source>Mean difference</source>
+        <translation>均值变化</translation>
+    </message>
+    <message>
+        <source>Changed cells</source>
+        <translation>变更格数</translation>
+    </message>
+    <message>
+        <source>Decoded pairs</source>
+        <translation>成功换算的格数</translation>
+    </message>
+    <message>
+        <source>Ranges and means use cells that could be decoded in both files. Changed cells count byte differences.</source>
+        <translation>范围和均值只使用两个文件都能换算的格子。变更格数按底层字节比较。</translation>
+    </message>
+    <message>
+        <source>Tuning Report</source>
+        <translation>调校报告</translation>
+    </message>
+    <message>
+        <source>%1 — Tuning Report</source>
+        <translation>%1 · 调校报告</translation>
+    </message>
+    <message>
+        <source>%1 of %2 maps changed, with %3 modified cells.</source>
+        <translation>比较了 %2 张标定图，%1 张有变化，共变更 %3 个格子。</translation>
+    </message>
+    <message>
+        <source>en</source>
+        <translation>zh-CN</translation>
+    </message>
+    <message>
+        <source>Calibration maps</source>
+        <translation>标定图差异</translation>
+    </message>
+    <message>
+        <source>Generated by romHEX14.</source>
+        <translation>由 romHEX14 生成。</translation>
     </message>
 </context>
 </TS>

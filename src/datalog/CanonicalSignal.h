@@ -37,10 +37,13 @@ enum class Signal : int {
     Gear,
     ExhaustGasTemp,
     VehicleSpeed,
+    ProtectionActive,
     Unknown
 };
 
 QString signalName(Signal s);
-QString signalCategory(Signal s);   // "Engine" / "Boost" / "Lambda" / "Ignition" / "Fuel" / "Aux"
+QString signalCategory(Signal s);
+const char *signalNameSource(Signal s);
+const char *signalCategorySource(Signal s);
 
 } // namespace datalog

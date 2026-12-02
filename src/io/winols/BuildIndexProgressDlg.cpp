@@ -4,10 +4,12 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+#include "uiwidgets.h"
 #include "io/winols/BuildIndexProgressDlg.h"
 #include "io/winols/SimilarityIndex.h"
 
 #include <QFileInfo>
+#include <QFrame>
 #include <QGridLayout>
 #include <QHBoxLayout>
 #include <QLabel>
@@ -43,52 +45,45 @@ BuildIndexProgressDlg::BuildIndexProgressDlg(SimilarityIndex *idx,
     setWindowTitle(tr("Building similarity index"));
     setModal(true);
     setMinimumSize(720, 540);
-    setStyleSheet(
-        "QDialog { background:#0d1117; color:#e6edf3; }"
-        "QLabel { color:#c9d1d9; }"
-        "QLabel#header  { color:#58a6ff; font-size:14pt; font-weight:600; }"
-        "QLabel#caption { color:#8b949e; font-size:9pt; "
-        "  text-transform:uppercase; letter-spacing:1px; }"
-        "QLabel#big     { color:#e6edf3; font-size:18pt; "
-        "  font-family:'Consolas','Courier New',monospace; }"
-        "QLabel#tiny    { color:#8b949e; font-size:8pt; }"
-        "QPushButton { background:#21262d; color:#e6edf3;"
-        "  border:1px solid #30363d; border-radius:4px;"
+    Theme::setLocalStyleSheet(this,
+        "QDialog { background:${uiBg}; color:${uiText}; }"
+        "QLabel { color:${uiText}; }"
+        "QLabel#caption { color:${uiTextDim}; font-weight:600; }"
+        "QLabel#big { color:${uiText}; font-size:17pt; }"
+        "QLabel#tiny { color:${uiTextDim}; }"
+        "QPushButton { background:${buttonBg}; color:${uiText};"
+        "  border:1px solid ${uiBorder}; border-radius:4px;"
         "  padding:6px 18px; min-width:80px; }"
-        "QPushButton:hover { background:#2d333b; }"
-        "QPushButton:disabled { color:#484f58; border-color:#21262d; }"
-        "QPushButton#pause { border-color:#d29922; color:#e3b341; }"
-        "QPushButton#cancel { border-color:#da3633; color:#f85149; }"
+        "QPushButton:hover { background:${buttonBg}; }"
+        "QPushButton:disabled { color:${uiTextDim}; border-color:${buttonBg}; }"
+        "QPushButton#pause { border-color:${uiWarning}; color:${uiWarning}; }"
+        "QPushButton#cancel { border-color:${uiDanger}; color:${uiDanger}; }"
         "QProgressBar {"
-        "  background:#161b22; border:1px solid #30363d;"
+        "  background:${uiPanel}; border:1px solid ${uiBorder};"
         "  border-radius:4px; height:18px; text-align:center;"
-        "  color:#e6edf3; font-weight:600;"
+        "  color:${uiText}; font-weight:600;"
         "}"
         "QProgressBar::chunk {"
-        "  background: qlineargradient(x1:0,y1:0,x2:1,y2:0,"
-        "    stop:0 #1f6feb, stop:1 #58a6ff);"
+        "  background:${uiAccent};"
         "  border-radius:3px;"
         "}"
-        "QPlainTextEdit { background:#161b22; color:#8b949e;"
-        "  border:1px solid #30363d; border-radius:4px;"
-        "  font-family:'Consolas','Courier New',monospace; "
-        "  font-size:8pt; }");
+        "QPlainTextEdit { background:${uiPanel}; color:${uiTextDim};"
+        "  border:1px solid ${uiBorder}; border-radius:4px; }");
 
     auto *root = new QVBoxLayout(this);
     root->setContentsMargins(20, 20, 20, 20);
     root->setSpacing(14);
-
-    auto *header = new QLabel(tr("Indexing ROM fingerprints"));
-    header->setObjectName("header");
-    root->addWidget(header);
 
     m_subhead = new QLabel(tr(
         "Computing similarity fingerprints for every .ols / .kp / .bin "
         "below the configured WOLS catalog roots.  This is a one-time scan; "
         "subsequent searches will be instant."));
     m_subhead->setWordWrap(true);
-    m_subhead->setStyleSheet("color:#8b949e;");
-    root->addWidget(m_subhead);
+    Theme::setLocalStyleSheet(m_subhead, "color:${uiTextDim};");
+    auto *intro = UI::makeDialogIntro(tr("Indexing ROM fingerprints"),
+        tr("A fingerprint is a compact comparison record. The index is used to find similar files in future searches."));
+    intro->layout()->addWidget(m_subhead);
+    root->addWidget(intro);
 
     m_bar = new QProgressBar();
     m_bar->setRange(0, 100);
@@ -96,37 +91,47 @@ BuildIndexProgressDlg::BuildIndexProgressDlg(SimilarityIndex *idx,
     m_bar->setFormat(QStringLiteral("%p%   ·   %v / %m"));
     root->addWidget(m_bar);
 
-    auto *grid = new QGridLayout();
+    auto *metrics = UI::makeCard();
+    auto *grid = new QGridLayout(metrics);
+    grid->setContentsMargins(13, 10, 13, 10);
     grid->setHorizontalSpacing(28);
     grid->setVerticalSpacing(2);
     auto addStat = [&](int col, const QString &cap, QLabel **value) {
         auto *c = new QLabel(cap); c->setObjectName("caption");
         *value  = new QLabel(QStringLiteral("—"));
         (*value)->setObjectName("big");
+        (*value)->setFont(UI::fixedFont());
         grid->addWidget(c,      0, col);
         grid->addWidget(*value, 1, col);
+        grid->setColumnStretch(col, 1);
     };
     addStat(0, tr("Files"),    &m_lblFiles);
     addStat(1, tr("Rate"),     &m_lblRate);
     addStat(2, tr("Elapsed"),  &m_lblElapsed);
     addStat(3, tr("ETA"),      &m_lblEta);
-    root->addLayout(grid);
+    root->addWidget(metrics);
 
+    auto *current = UI::makeCard();
+    auto *currentLayout = new QVBoxLayout(current);
+    currentLayout->setContentsMargins(13, 9, 13, 10);
+    currentLayout->setSpacing(4);
     auto *curCap = new QLabel(tr("Currently"));
     curCap->setObjectName("caption");
-    root->addWidget(curCap);
+    currentLayout->addWidget(curCap);
     m_lblCurrent = new QLabel(tr("preparing scan…"));
-    m_lblCurrent->setStyleSheet(
-        "color:#e6edf3; font-family:Consolas,monospace; font-size:9pt;");
+    m_lblCurrent->setTextFormat(Qt::PlainText);
+    m_lblCurrent->setFont(UI::fixedFont(10));
     m_lblCurrent->setTextInteractionFlags(Qt::TextSelectableByMouse);
     m_lblCurrent->setWordWrap(true);
-    root->addWidget(m_lblCurrent);
+    currentLayout->addWidget(m_lblCurrent);
+    root->addWidget(current);
 
     auto *logCap = new QLabel(tr("Recent activity"));
     logCap->setObjectName("caption");
     root->addWidget(logCap);
     m_log = new QPlainTextEdit();
     m_log->setReadOnly(true);
+    m_log->setFont(UI::fixedFont(10));
     m_log->setMaximumBlockCount(200);
     m_log->setMinimumHeight(120);
     root->addWidget(m_log, 1);
@@ -238,7 +243,7 @@ void BuildIndexProgressDlg::onFinished(int processed, bool cancelled)
     m_subhead->setText(cancelled
         ? tr("Cancelled by user.  %1 files indexed.").arg(processed)
         : tr("Done — %1 files indexed and ready to query.").arg(processed));
-    m_subhead->setStyleSheet(cancelled ? "color:#f85149;" : "color:#3fb950;");
+    Theme::setLocalStyleSheet(m_subhead, cancelled ? "color:${uiDanger};" : "color:${uiSuccess};");
     m_lblCurrent->setText(QStringLiteral("—"));
     m_lblHint->setText(tr("You can close this dialog."));
     m_pause->setEnabled(false);

@@ -5,11 +5,12 @@
  */
 
 #include "valuesearchdlg.h"
-#include "appconfig.h"
+#include "uiwidgets.h"
 
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QGridLayout>
+#include <QGroupBox>
 #include <QLabel>
 #include <QLineEdit>
 #include <QComboBox>
@@ -18,6 +19,7 @@
 #include <QPushButton>
 #include <QTableWidget>
 #include <QHeaderView>
+#include <QItemSelectionModel>
 #include <cmath>
 #include <cstring>
 
@@ -26,133 +28,154 @@ ValueSearchDlg::ValueSearchDlg(const QByteArray &rom, ByteOrder defaultOrder, QW
     , m_rom(rom)
 {
     setWindowTitle(tr("Find Value in ROM"));
-    resize(560, 480);
-
-    const AppColors &c = AppConfig::instance().colors;
-    setStyleSheet("QDialog{background:" + c.uiBg.name() + ";}"
-                  "QLabel{color:" + c.uiText.name() + ";}"
-                  "QCheckBox{color:" + c.uiText.name() + ";}");
-
-    const QString fieldStyle =
-        "QLineEdit,QComboBox,QDoubleSpinBox{background:" + c.inputBg.name() +
-        ";color:" + c.uiText.name() + ";border:1px solid " + c.inputBorder.name() +
-        ";border-radius:4px;padding:3px 6px;}"
-        "QComboBox QAbstractItemView{background:" + c.inputBg.name() +
-        ";color:" + c.uiText.name() + ";selection-background-color:" + c.uiAccent.name() + ";}";
+    resize(840, 600);
 
     auto *root = new QVBoxLayout(this);
-    root->setContentsMargins(14, 14, 14, 12);
-    root->setSpacing(10);
+    root->setContentsMargins(Theme::spaceL, Theme::spaceL, Theme::spaceL, Theme::spaceL);
+    root->setSpacing(Theme::spaceM);
+    root->addWidget(UI::makeDialogIntro(windowTitle(),
+        tr("Search is read-only. Open a match to see where the value is stored in the ROM.")));
 
+    auto *body = new QHBoxLayout();
+    body->setSpacing(Theme::spaceM);
+    auto *criteria = new QGroupBox(tr("Search criteria"));
+    auto *criteriaLayout = new QVBoxLayout(criteria);
+    criteriaLayout->setSpacing(Theme::spaceS);
     auto *grid = new QGridLayout();
-    grid->setHorizontalSpacing(8);
-    grid->setVerticalSpacing(6);
+    grid->setHorizontalSpacing(Theme::spaceS);
+    grid->setVerticalSpacing(Theme::spaceXS);
+    grid->setColumnStretch(1, 1);
     int r = 0;
 
-    auto label = [&](const QString &t){ auto *l = new QLabel(t); return l; };
+    auto label = [](const QString &text, QWidget *field) {
+        auto *caption = new QLabel(text);
+        caption->setBuddy(field);
+        field->setAccessibleName(text.endsWith(u':') || text.endsWith(u'：') ? text.chopped(1) : text);
+        return caption;
+    };
 
     m_valueEdit = new QLineEdit();
-    m_valueEdit->setStyleSheet(fieldStyle);
-    m_valueEdit->setPlaceholderText(tr("e.g. 6500  — physical value to find"));
-    grid->addWidget(label(tr("Value:")),   r, 0);
-    grid->addWidget(m_valueEdit,           r, 1, 1, 3); ++r;
+    m_valueEdit->setFont(UI::fixedFont());
+    m_valueEdit->setPlaceholderText(tr("e.g. 6500 or 12.5"));
+    grid->addWidget(label(tr("Target value:"), m_valueEdit), r, 0);
+    grid->addWidget(m_valueEdit,           r, 1); ++r;
 
+    grid->addWidget(UI::makeSectionHeader(tr("ROM encoding")), r++, 0, 1, 2);
     m_typeCombo = new QComboBox();
-    m_typeCombo->setStyleSheet(fieldStyle);
     m_typeCombo->addItem(tr("8-bit"),  1);
     m_typeCombo->addItem(tr("16-bit"), 2);
     m_typeCombo->addItem(tr("32-bit"), 4);
     m_typeCombo->addItem(tr("Float 32"), 5);   // 5 = float sentinel
     m_typeCombo->setCurrentIndex(1);
-    grid->addWidget(label(tr("Data type:")), r, 0);
-    grid->addWidget(m_typeCombo,             r, 1);
+    UI::setFieldHelp(m_typeCombo, tr("Choose how many bytes form a value, or select Float 32 for decimal numbers stored as floating point."));
+    grid->addWidget(label(tr("Data type:"), m_typeCombo), r, 0);
+    grid->addWidget(m_typeCombo,             r, 1); ++r;
 
     m_orderCombo = new QComboBox();
-    m_orderCombo->setStyleSheet(fieldStyle);
     m_orderCombo->addItem(tr("Big Endian"),    int(ByteOrder::BigEndian));
     m_orderCombo->addItem(tr("Little Endian"), int(ByteOrder::LittleEndian));
     m_orderCombo->setCurrentIndex(defaultOrder == ByteOrder::LittleEndian ? 1 : 0);
-    grid->addWidget(label(tr("Byte order:")), r, 2);
-    grid->addWidget(m_orderCombo,             r, 3); ++r;
+    UI::setFieldHelp(m_orderCombo, tr("Big endian reads the high byte first. Little endian reads the low byte first."));
+    grid->addWidget(label(tr("Byte order:"), m_orderCombo), r, 0);
+    grid->addWidget(m_orderCombo,             r, 1); ++r;
 
     m_signedChk = new QCheckBox(tr("Signed"));
+    UI::setFieldHelp(m_signedChk, tr("For integer data, allow stored values to represent negative numbers."));
     m_alignedChk = new QCheckBox(tr("Aligned only"));
     m_alignedChk->setChecked(true);
-    m_alignedChk->setToolTip(tr("Only match at offsets that are a multiple of the data width"));
-    grid->addWidget(m_signedChk,  r, 1);
-    grid->addWidget(m_alignedChk, r, 2, 1, 2); ++r;
+    UI::setFieldHelp(m_alignedChk, tr("For a 2-byte value, search addresses 0, 2, 4 and so on. Clear the box to test every address."));
+    auto *encodingOptions = new QHBoxLayout();
+    encodingOptions->addWidget(m_signedChk);
+    encodingOptions->addWidget(m_alignedChk);
+    encodingOptions->addStretch(1);
+    grid->addLayout(encodingOptions, r++, 0, 1, 2);
 
     m_tolSpin = new QDoubleSpinBox();
-    m_tolSpin->setStyleSheet(fieldStyle);
     m_tolSpin->setRange(0.0, 1e9);
     m_tolSpin->setDecimals(3);
     m_tolSpin->setValue(0.0);
-    grid->addWidget(label(tr("Tolerance ±:")), r, 0);
+    UI::setFieldHelp(m_tolSpin, tr("A tolerance of 2 includes values up to 2 units above or below your target."));
+    grid->addWidget(label(tr("Tolerance ±:"), m_tolSpin), r, 0);
     grid->addWidget(m_tolSpin,                 r, 1); ++r;
 
+    grid->addWidget(UI::makeSectionHeader(tr("Scale to physical values")), r++, 0, 1, 2);
     m_factorSpin = new QDoubleSpinBox();
-    m_factorSpin->setStyleSheet(fieldStyle);
     m_factorSpin->setRange(-1e9, 1e9);
     m_factorSpin->setDecimals(6);
     m_factorSpin->setValue(1.0);
+    UI::setFieldHelp(m_factorSpin, tr("Multiply the value read from the ROM by this factor before comparing it."));
     m_offsetSpin = new QDoubleSpinBox();
-    m_offsetSpin->setStyleSheet(fieldStyle);
     m_offsetSpin->setRange(-1e9, 1e9);
     m_offsetSpin->setDecimals(6);
     m_offsetSpin->setValue(0.0);
-    grid->addWidget(label(tr("Scale factor:")), r, 0);
-    grid->addWidget(m_factorSpin,               r, 1);
-    grid->addWidget(label(tr("Offset:")),       r, 2);
-    grid->addWidget(m_offsetSpin,               r, 3); ++r;
+    UI::setFieldHelp(m_offsetSpin, tr("Add this number after applying the factor. It adjusts the compared value."));
+    grid->addWidget(label(tr("Scale factor:"), m_factorSpin), r, 0);
+    grid->addWidget(m_factorSpin,               r, 1); ++r;
+    grid->addWidget(label(tr("Value offset:"), m_offsetSpin), r, 0);
+    grid->addWidget(m_offsetSpin,               r, 1);
 
-    root->addLayout(grid);
+    criteriaLayout->addLayout(grid);
 
-    auto *hint = new QLabel(tr(
-        "Searches every address whose stored value equals the target. Scaling is "
-        "applied as physical = raw × factor + offset before comparison — leave at "
-        "1 / 0 to match the raw number."));
-    hint->setWordWrap(true);
-    hint->setStyleSheet("color:#8b949e; font-size:8pt;");
-    root->addWidget(hint);
+    auto *hint = UI::makeHelpLabel(tr(
+        "Compared value = decoded value × factor + offset. Keep factor 1 and offset 0 to compare the decoded value as read."));
+    criteriaLayout->addWidget(hint);
 
-    auto *btnSearch = new QPushButton(tr("Search"));
-    btnSearch->setStyleSheet(
-        "QPushButton{background:" + c.uiAccent.name() + ";color:#fff;border:none;"
-        "border-radius:4px;padding:5px 16px;font-weight:bold;}"
-        "QPushButton:hover{background:" + c.uiAccent.lighter(120).name() + ";}");
+    auto *btnSearch = UI::makePrimaryButton(tr("Search"));
     connect(btnSearch, &QPushButton::clicked, this, &ValueSearchDlg::runSearch);
     connect(m_valueEdit, &QLineEdit::returnPressed, this, &ValueSearchDlg::runSearch);
     auto *searchRow = new QHBoxLayout();
     searchRow->addStretch();
     searchRow->addWidget(btnSearch);
-    root->addLayout(searchRow);
+    criteriaLayout->addLayout(searchRow);
+    criteriaLayout->addStretch(1);
+    body->addWidget(criteria, 2);
 
-    m_statusLabel = new QLabel();
-    m_statusLabel->setStyleSheet("color:#8b949e; font-size:8pt;");
-    root->addWidget(m_statusLabel);
+    auto *results = UI::makeCard();
+    auto *resultsLayout = new QVBoxLayout(results);
+    resultsLayout->setContentsMargins(Theme::spaceS, Theme::spaceS, Theme::spaceS, Theme::spaceS);
+    resultsLayout->setSpacing(Theme::spaceS);
+    resultsLayout->addWidget(UI::makeSectionHeader(tr("Matching addresses")));
+    m_statusLabel = UI::makeHelpLabel(tr("Enter a target and choose Search. Double-click a result to open its address."));
+    m_statusLabel->setObjectName(QStringLiteral("valueSearchStatus"));
+    resultsLayout->addWidget(m_statusLabel);
 
     m_table = new QTableWidget(0, 3);
+    m_table->setAccessibleName(tr("Matching addresses"));
     m_table->setHorizontalHeaderLabels({tr("Address"), tr("Raw"), tr("Physical")});
-    m_table->horizontalHeader()->setStretchLastSection(true);
+    m_table->horizontalHeaderItem(0)->setToolTip(tr("Hexadecimal position of the matching value in the ROM."));
+    m_table->horizontalHeaderItem(1)->setToolTip(tr("Value before applying factor and offset. Floating-point raw values show the stored hexadecimal bits."));
+    m_table->horizontalHeaderItem(2)->setToolTip(tr("Value after applying the factor and offset. This is the value compared with your target."));
+    m_table->horizontalHeader()->setSectionResizeMode(QHeaderView::Stretch);
+    m_table->setAlternatingRowColors(true);
+    Theme::setLocalStyleSheet(m_table, "QTableWidget { alternate-background-color:${uiPanel}; }");
+    m_table->verticalHeader()->setDefaultSectionSize(28);
     m_table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     m_table->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_table->setSelectionMode(QAbstractItemView::SingleSelection);
     m_table->verticalHeader()->setVisible(false);
-    m_table->setStyleSheet(
-        "QTableWidget{background:" + c.inputBg.name() + ";color:" + c.uiText.name() +
-        ";gridline-color:" + c.uiBorder.name() + ";border:1px solid " + c.uiBorder.name() + ";}"
-        "QHeaderView::section{background:" + c.uiPanel.name() + ";color:" + c.uiTextDim.name() +
-        ";border:none;padding:4px;}");
     connect(m_table, &QTableWidget::cellDoubleClicked, this, [this](int, int) { goToSelected(); });
-    root->addWidget(m_table, 1);
+    resultsLayout->addWidget(m_table, 1);
+    body->addWidget(results, 3);
+    root->addLayout(body, 1);
 
     auto *btnRow = new QHBoxLayout();
     auto *btnClose = new QPushButton(tr("Close"));
     connect(btnClose, &QPushButton::clicked, this, &QDialog::close);
     auto *btnMap = new QPushButton(tr("Create Map Here"));
+    btnMap->setObjectName(QStringLiteral("valueSearchCreateMap"));
+    UI::setFieldHelp(btnMap, tr("Open the new map dialog at the selected ROM address."));
     connect(btnMap, &QPushButton::clicked, this, &ValueSearchDlg::createMapAtSelected);
     auto *btnGo = new QPushButton(tr("Go To Address"));
+    btnGo->setObjectName(QStringLiteral("valueSearchGo"));
+    UI::setFieldHelp(btnGo, tr("Move the workspace cursor to the selected ROM address."));
     connect(btnGo, &QPushButton::clicked, this, &ValueSearchDlg::goToSelected);
+    const auto updateResultActions = [this, btnMap, btnGo] {
+        const bool hasSelection = selectedAddressRow() >= 0;
+        btnMap->setEnabled(hasSelection);
+        btnGo->setEnabled(hasSelection);
+    };
+    connect(m_table->selectionModel(), &QItemSelectionModel::selectionChanged, this, updateResultActions);
+    updateResultActions();
     btnRow->addWidget(btnClose);
     btnRow->addStretch();
     btnRow->addWidget(btnMap);
@@ -167,7 +190,12 @@ void ValueSearchDlg::runSearch()
 
     bool ok = false;
     const double target = m_valueEdit->text().trimmed().toDouble(&ok);
-    if (!ok) { m_statusLabel->setText(tr("Enter a numeric value to search for.")); return; }
+    if (!ok || !std::isfinite(target)) {
+        m_statusLabel->setText(tr("Enter a decimal number for the target, such as 6500 or 12.5."));
+        m_valueEdit->setFocus();
+        m_valueEdit->selectAll();
+        return;
+    }
 
     const int typeSel = m_typeCombo->currentData().toInt();
     const bool isFloat = (typeSel == 5);
@@ -209,6 +237,11 @@ void ValueSearchDlg::runSearch()
                     isFloat ? QStringLiteral("0x%1").arg(rawv, 0, 16)
                             : QString::number(readRomValueAsDouble(raw, len, uint32_t(off), cellSize, bo, isSigned), 'g', 8)));
                 m_table->setItem(row, 2, new QTableWidgetItem(QString::number(phys, 'g', 8)));
+                for (int column = 0; column < 3; ++column) {
+                    auto *item = m_table->item(row, column);
+                    item->setFont(UI::fixedFont());
+                    item->setTextAlignment(Qt::AlignVCenter | (column == 0 ? Qt::AlignLeft : Qt::AlignRight));
+                }
                 m_rowAddr.append(uint32_t(off));
                 ++shown;
             }
@@ -217,6 +250,10 @@ void ValueSearchDlg::runSearch()
 
     m_table->resizeColumnsToContents();
     m_table->horizontalHeader()->setStretchLastSection(true);
+    if (found == 0) {
+        m_statusLabel->setText(tr("No matches. Check the bit width and byte order, or try a larger tolerance."));
+        return;
+    }
     QString msg = tr("%n match(es)", nullptr, found);
     if (found > shown) msg += tr(" — showing first %1").arg(shown);
     m_statusLabel->setText(msg);

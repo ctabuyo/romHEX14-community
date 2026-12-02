@@ -33,9 +33,10 @@ struct DiffRun {
 struct MapDiff {
     MapInfo  map;
     int      changedCells = 0;
+    int      unavailableChanges = 0;
     double   maxAbsDelta  = 0.0;
     double   avgAbsDelta  = 0.0;
-    // Physical-unit delta per cell (index matches flat cell order: row-major)
+    // Physical deltas in ROM storage order. Non-finite deltas cannot be compared.
     QVector<double> cellDeltas;
     // Raw addresses in each ROM
     uint32_t refOffset = 0;   // map offset in reference ROM
@@ -57,12 +58,13 @@ public:
 
     // Per-map value differences.
     // cmpOffsets: map name → file offset in cmpRom (from RomLinkSession).
-    //   If empty, assumes the same offsets as the reference maps.
+    // Unmapped maps use their reference offset unless requireCompareOffset is set.
     static QVector<MapDiff> diffMaps(
         const QByteArray &refRom,
         const QByteArray &cmpRom,
         const QVector<MapInfo> &maps,
         ByteOrder byteOrder,
-        const QMap<QString, uint32_t> &cmpOffsets = {}
+        const QMap<QString, uint32_t> &cmpOffsets = {},
+        bool requireCompareOffset = false
     );
 };

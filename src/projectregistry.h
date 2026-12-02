@@ -23,6 +23,7 @@ struct ProjectEntry {
     QDateTime createdAt;
     QDateTime changedAt;
     bool      hasA2L = false;
+    bool      customName = false;
 };
 
 // QObject so callers can `connect(&ProjectRegistry::instance(),
@@ -38,7 +39,8 @@ public:
     // Remove from list (does NOT delete the file)
     void unregisterProject(const QString &path);
     // Rename a project in the registry
-    void renameProject(const QString &path, const QString &newName);
+    bool renameProject(const QString &path, const QString &newName);
+    bool relocateProject(const QString &oldPath, const QString &newPath, const Project *project);
 
     QVector<ProjectEntry> entries() const { return m_entries; }
 
@@ -53,7 +55,7 @@ private:
     ProjectRegistry();
     QString registryPath() const;
     void load();
-    void save() const;
+    bool save() const;
 
     QVector<ProjectEntry> m_entries;
 };

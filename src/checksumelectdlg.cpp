@@ -4,12 +4,15 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+#include "uiwidgets.h"
+#include "uiicons.h"
 #include "checksumelectdlg.h"
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QDialogButtonBox>
 #include <QLabel>
 #include <QComboBox>
+#include <QPushButton>
 #include <QSettings>
 #include <QCloseEvent>
 #include <algorithm>
@@ -53,23 +56,33 @@ ChecksumSelectDlg::ChecksumSelectDlg(const QByteArray& rom, const QString& ecuTy
 
     // ── Layout ────────────────────────────────────────────────────────────────
     auto* layout = new QVBoxLayout(this);
-    layout->setSpacing(8);
+    layout->setContentsMargins(16, 16, 16, 16);
+    layout->setSpacing(10);
+    layout->addWidget(UI::makeDialogIntro(windowTitle(),
+        tr("The checksum helps verify whether a ROM file is intact. The applicable algorithm depends on the ECU family.")));
+
+    auto *summary = UI::makeCard(this);
+    auto *summaryLayout = new QVBoxLayout(summary);
+    summaryLayout->setContentsMargins(12, 8, 12, 8);
+    summaryLayout->setSpacing(5);
 
     // ECU type label
     const QString ecuDisplay = ecuType.isEmpty() ? tr("(not set)") : ecuType;
     auto* ecuLabel = new QLabel(tr("ECU type: <b>%1</b>").arg(ecuDisplay.toHtmlEscaped()), this);
-    layout->addWidget(ecuLabel);
+    ecuLabel->setWordWrap(true);
+    summaryLayout->addWidget(ecuLabel);
 
     // Auto-detected algorithm label
     QString autoDetectText;
     if (bestMatch.devNum != 0) {
-        autoDetectText = tr("Auto-detected algorithm: <b>%1</b>").arg(bestMatch.description.toHtmlEscaped());
+        autoDetectText = tr("Suggested algorithm: <b>%1</b>").arg(bestMatch.description.toHtmlEscaped());
     } else {
-        autoDetectText = tr("Auto-detected algorithm: <b>(no match found)</b>");
+        autoDetectText = tr("No algorithm was matched automatically.");
     }
     auto* autoLabel = new QLabel(autoDetectText, this);
     autoLabel->setWordWrap(true);
-    layout->addWidget(autoLabel);
+    summaryLayout->addWidget(autoLabel);
+    layout->addWidget(summary);
 
     layout->addSpacing(4);
 
@@ -79,38 +92,65 @@ ChecksumSelectDlg::ChecksumSelectDlg(const QByteArray& rom, const QString& ecuTy
 
     // Combo box
     m_combo = new QComboBox(this);
-    m_combo->setMinimumWidth(460);
+    m_combo->setAccessibleName(tr("Checksum algorithm"));
+    m_combo->setPlaceholderText(tr("Choose an algorithm"));
+    m_combo->setMinimumContentsLength(20);
+    m_combo->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    selectLabel->setBuddy(m_combo);
     for (const auto& d : m_dlls) {
         QString text = d.description;
         if (d.hasNative)
             text += tr(" (built-in)");
         m_combo->addItem(text);
+        m_combo->setItemData(m_combo->count() - 1, text, Qt::ToolTipRole);
     }
     layout->addWidget(m_combo);
+    const QString selectionHelp = m_dlls.isEmpty()
+        ? tr("This installation has no checksum algorithms in its list.")
+        : tr("Check the ECU model against the algorithm before continuing.");
+    layout->addWidget(UI::makeHelpLabel(selectionHelp));
 
     layout->addSpacing(4);
 
     // Platform note
 #ifndef Q_OS_WIN
+    auto *noteRow = new QHBoxLayout;
+    noteRow->setSpacing(6);
+    auto *noteIcon = new QLabel(this);
+    const QColor warningInk(Theme::resolveStyleSheet(QStringLiteral("${uiWarning}")));
+    noteIcon->setPixmap(UI::icon(UI::Glyph::Warning, warningInk, 16).pixmap(
+        QSize(16, 16), devicePixelRatioF()));
+    noteRow->addWidget(noteIcon, 0, Qt::AlignTop);
     auto* noteLabel = new QLabel(
-        tr("\xe2\x9a\xa0 Some algorithms are only available on Windows."),
+        tr("\xe2\x9a\xa0 Some algorithms are only available on Windows.")
+            .remove(QChar(0x26a0)).remove(QChar(0xfe0f)).trimmed(),
         this);
-    noteLabel->setStyleSheet("color: orange; font-size: 11px;");
+    noteLabel->setProperty("dialogRole", "warning");
     noteLabel->setWordWrap(true);
-    layout->addWidget(noteLabel);
+    noteRow->addWidget(noteLabel, 1);
+    layout->addLayout(noteRow);
 #endif
 
     layout->addSpacing(8);
 
     // OK / Cancel buttons
     auto* buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, this);
+    auto *continueButton = buttons->button(QDialogButtonBox::Ok);
+    continueButton->setText(tr("Use Selected Algorithm"));
+    continueButton->setObjectName(QStringLiteral("primary"));
     connect(buttons, &QDialogButtonBox::accepted, this, &QDialog::accept);
     connect(buttons, &QDialogButtonBox::rejected, this, &QDialog::reject);
     layout->addWidget(buttons);
 
-    // Pre-select best match (index 0 if it exists)
-    if (bestMatch.devNum != 0 && !m_dlls.isEmpty())
-        m_combo->setCurrentIndex(0);
+    // Only a detected candidate may be preselected. A sorted list does not imply a match.
+    m_combo->setCurrentIndex(bestMatch.devNum != 0 ? 0 : -1);
+    m_combo->setEnabled(!m_dlls.isEmpty());
+    const auto updateSelection = [this, continueButton, selectionHelp](int index) {
+        continueButton->setEnabled(index >= 0);
+        UI::setFieldHelp(m_combo, index >= 0 ? m_combo->currentText() : selectionHelp);
+    };
+    connect(m_combo, &QComboBox::currentIndexChanged, this, updateSelection);
+    updateSelection(m_combo->currentIndex());
 
     restoreGeometry(QSettings("CT14", "RX14")
                     .value("dialogGeometry/ChecksumSelectDlg").toByteArray());

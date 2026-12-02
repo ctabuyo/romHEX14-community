@@ -4,7 +4,9 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+#include "uiwidgets.h"
 #include "map3dwidget.h"
+#include "mapvaluecodec.h"
 #include <QPainter>
 #include <QMouseEvent>
 #include <QWheelEvent>
@@ -12,18 +14,23 @@
 #include <QMenu>
 #include <cmath>
 #include <algorithm>
+#include <cstring>
+#include <limits>
 
 Map3DWidget::Map3DWidget(QWidget *parent)
     : QWidget(parent)
 {
     setMouseTracking(true);
+    UI::setFieldHelp(this, tr("Drag to rotate the surface. Scroll to zoom."));
+    connect(&AppConfig::instance(), &AppConfig::colorsChanged, this, [this] { update(); });
 }
 
-void Map3DWidget::showMap(const QByteArray &romData, const MapInfo &map)
+void Map3DWidget::showMap(const QByteArray &romData, const MapInfo &map, ByteOrder byteOrder)
 {
     m_data = romData;
     m_map = map;
-    m_cellSize = map.dataSize;
+    m_cellSize = MapValueCodec::cellWidth(map);
+    m_byteOrder = byteOrder;
     m_hasMap = true;
     update();
 }
@@ -44,21 +51,19 @@ void Map3DWidget::resetView()
 
 QVector<QVector<double>> Map3DWidget::extractGrid() const
 {
-    const uint8_t *raw = reinterpret_cast<const uint8_t*>(m_data.constData());
-    int dataLen = m_data.size();
-    int cols = m_map.dimensions.x;
-    int rows = qMax(1, m_map.dimensions.y);
+    const int cols = m_map.dimensions.x;
+    const int rows = m_map.dimensions.y;
+    if (cols < 2 || rows < 2 || cols > 256 || rows > 256) return {};
     QVector<QVector<double>> grid(rows);
 
     for (int r = 0; r < rows; r++) {
         grid[r].resize(cols);
         for (int c = 0; c < cols; c++) {
-            uint32_t offset = m_map.address + m_map.mapDataOffset
-                             + uint32_t(m_map.columnMajor ? c * rows + r : r * cols + c) * m_cellSize;
-            uint32_t rv = readRomValue(raw, dataLen, offset, m_cellSize, m_byteOrder);
-            grid[r][c] = m_map.hasScaling
-                         ? m_map.scaling.toPhysical(signExtendRaw(rv, m_cellSize, m_map.dataSigned))
-                         : signExtendRaw(rv, m_cellSize, m_map.dataSigned);
+            const quint64 offset = MapValueCodec::cellOffset(m_map, r, c);
+            if (offset > std::numeric_limits<uint32_t>::max()) return {};
+            const auto value = MapValueCodec::decode(m_data, uint32_t(offset), m_map, m_byteOrder);
+            if (!value.isUsable()) return {};
+            grid[r][c] = value.physicalValue;
         }
     }
     return grid;
@@ -92,18 +97,15 @@ Map3DWidget::Point3D Map3DWidget::project(double x, double y, double z,
 
 QColor Map3DWidget::surfaceColor(double pct, double depth) const
 {
-    double shade = 0.6 + (depth + 1.0) * 0.2;
-    int r = qBound(0, (int)(qMin(1.0, pct * 500.0 / 255.0) * 255.0 * shade), 255);
-    int g = qBound(0, (int)(qMin(1.0, (1.0 - std::abs(pct - 0.5) * 2.0)) * 255.0 * shade), 255);
-    int b = qBound(0, (int)(qMin(1.0, (1.0 - pct) * 400.0 / 255.0) * 255.0 * shade), 255);
-    return QColor(r, g, b);
+    const int lighting = qBound(76, qRound(92 + depth * 10), 108);
+    return heatColor(pct).lighter(lighting);
 }
 
 QColor Map3DWidget::wireColor(double pct) const
 {
-    int r = (int)(pct * 255);
-    int b = (int)((1.0 - pct) * 255);
-    return QColor(qBound(0, r, 255), 80, qBound(0, b, 255), 200);
+    const QColor color = heatColor(pct);
+    return AppConfig::instance().colors.uiBg.lightness() > 128
+        ? color.darker(125) : color.lighter(140);
 }
 
 void Map3DWidget::paintEvent(QPaintEvent *)
@@ -111,30 +113,34 @@ void Map3DWidget::paintEvent(QPaintEvent *)
     QPainter p(this);
     p.setRenderHint(QPainter::Antialiasing);
 
-    int w = width();
-    int h = height();
-
-    // Background
-    p.fillRect(0, 0, w, h, QColor(7, 11, 20));
+    const auto &colors = AppConfig::instance().colors;
+    p.fillRect(rect(), colors.uiBg);
 
     if (!m_hasMap || m_data.isEmpty()) {
-        p.setPen(QColor(136, 136, 160));
-        p.drawText(rect(), Qt::AlignCenter, "Select a map to view in 3D");
+        p.setPen(colors.uiTextDim);
+        p.drawText(rect().adjusted(24, 0, -24, 0), Qt::AlignCenter | Qt::TextWordWrap,
+                   tr("Select a calibration map to view it in 3D."));
         return;
     }
 
-    auto grid = extractGrid();
-    int rows = grid.size();
-    int cols = grid[0].size();
-
-    if (rows < 2 || cols < 2) {
-        p.setPen(QColor(136, 136, 160));
-        p.drawText(rect(), Qt::AlignCenter, "Map needs at least 2x2 dimensions for 3D view");
+    if (m_map.dimensions.y < 2 || m_map.dimensions.x < 2) {
+        p.setPen(colors.uiTextDim);
+        p.drawText(rect().adjusted(24, 0, -24, 0), Qt::AlignCenter | Qt::TextWordWrap,
+                   tr("Select a map with at least two rows and two columns for the 3D view."));
         return;
     }
+    const auto grid = extractGrid();
+    if (grid.isEmpty()) {
+        p.setPen(colors.uiTextDim);
+        p.drawText(rect().adjusted(24, 0, -24, 0), Qt::AlignCenter | Qt::TextWordWrap,
+                   tr("The map contains cells that cannot be shown in 3D."));
+        return;
+    }
+    const int rows = grid.size();
+    const int cols = grid.first().size();
 
     // Find min/max
-    double minV = 1e18, maxV = -1e18;
+    double minV = grid.first().first(), maxV = minV;
     for (const auto &row : grid) {
         for (auto v : row) {
             if (v < minV) minV = v;
@@ -152,10 +158,9 @@ void Map3DWidget::paintEvent(QPaintEvent *)
     auto cellModified = [&](int r, int c) -> bool {
         if (!m_showOriginalDiff) return false;
         if (m_originalData.isEmpty()) return false;
-        const qint64 addr = static_cast<qint64>(m_map.address)
-                          + static_cast<qint64>(r * cols + c) * m_cellSize;
-        if (addr < 0 || addr + m_cellSize > m_data.size()) return false;
-        if (addr + m_cellSize > m_originalData.size())     return false;
+        const quint64 addr = MapValueCodec::cellOffset(m_map, r, c);
+        const auto bytesAvailable = quint64(qMin(m_data.size(), m_originalData.size()));
+        if (addr > bytesAvailable || quint64(m_cellSize) > bytesAvailable - addr) return false;
         return std::memcmp(m_data.constData() + addr,
                            m_originalData.constData() + addr, m_cellSize) != 0;
     };
@@ -209,7 +214,7 @@ void Map3DWidget::paintEvent(QPaintEvent *)
 
     // Axis labels
     p.setBrush(Qt::NoBrush);
-    QFont labelFont("Segoe UI", 11);
+    QFont labelFont = UI::uiFont(11);
     p.setFont(labelFont);
 
     auto xEnd = project(cols - 1, 0, minV, cols, rows, minV, range);
@@ -217,11 +222,17 @@ void Map3DWidget::paintEvent(QPaintEvent *)
     auto origin = project(0, 0, minV, cols, rows, minV, range);
     auto top = project(0, 0, maxV, cols, rows, minV, range);
 
-    p.setPen(QColor(58, 145, 208));
-    p.drawText(QPointF(xEnd.x, xEnd.y + 20), QString("X (%1)").arg(cols));
-    p.setPen(QColor(124, 58, 237));
-    p.drawText(QPointF(yEnd.x - 20, yEnd.y), QString("Y (%1)").arg(rows));
-    p.setPen(QColor(107, 127, 163));
+    const auto endLabel = [this](const QString &axisName, const AxisInfo &axis, int count) {
+        const auto value = MapValueCodec::axisValue(m_data, axis, count - 1, m_byteOrder);
+        if (!value) return QStringLiteral("%1 (%2)").arg(axisName).arg(count);
+        return QStringLiteral("%1 %2 %3").arg(axisName, MapValueCodec::formatAxisValue(axis, *value),
+                                             axis.scaling.unit).trimmed();
+    };
+    p.setPen(colors.mapAxisXText);
+    p.drawText(QPointF(xEnd.x, xEnd.y + 20), endLabel(QStringLiteral("X"), m_map.xAxis, cols));
+    p.setPen(colors.mapAxisYText);
+    p.drawText(QPointF(yEnd.x - 20, yEnd.y), endLabel(QStringLiteral("Y"), m_map.yAxis, rows));
+    p.setPen(colors.uiTextDim);
     p.drawText(QPointF(origin.x - 30, origin.y + 5), QString::number(minV, 'g', 6));
     p.drawText(QPointF(top.x - 30, top.y + 5), QString::number(maxV, 'g', 6));
 }
@@ -270,6 +281,7 @@ void Map3DWidget::contextMenuEvent(QContextMenuEvent *event)
     if (!m_hasMap) return;   // nothing meaningful to edit
     QMenu menu(this);
     auto *editMenu = menu.addMenu(tr("Edit map"));
+    editMenu->setEnabled(!m_readOnly);
     struct E { const char *label; int code; };
     const E entries[] = {
         { QT_TR_NOOP("Value +1"),                 0 },

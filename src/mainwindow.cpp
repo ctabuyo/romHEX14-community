@@ -7,6 +7,7 @@
 #include "annotations/AnnotationStore.h"
 #include "io/MapListExporter.h"
 #include "io/TuneReport.h"
+#include "mapvaluecodec.h"
 #include "io/XdfIo.h"
 #include "io/OlsMapJson.h"
 #include "edit/FindSimilarMapsDlg.h"
@@ -21,12 +22,16 @@
 #include "module/ModulePanel.h"
 #include "io/legion/Legion.h"
 #include <QCryptographicHash>
+#include <QUuid>
+#include <QScopedValueRollback>
 #include "savepoints/SavepointsPanel.h"
 #include "debug/DebugLog.h"
 #include <QDockWidget>
 #include "DockManager.h"
 #include "DockWidget.h"
 #include "DockAreaWidget.h"
+#include "FloatingDockContainer.h"
+#include "IconProvider.h"
 #include <QElapsedTimer>
 #include <QScrollBar>
 #ifdef RX14_DEBUG_RPC
@@ -34,7 +39,6 @@
 #  include "logger.h"
 #  include <QJsonObject>
 #  include <QJsonArray>
-#  include <QPixmap>
 #  include <QDir>
 #endif
 #include "updatechecker.h"
@@ -77,9 +81,13 @@
 #include "aifunctionsdlg.h"
 #include "aiassistant.h"
 #include "uiwidgets.h"
+#include "uiicons.h"
 #include "uiscale.h"
-#include "brandlogo.h"
 #include "commandpalette.h"
+#include "trainingdialog.h"
+#include "trainingcue.h"
+#include "traininglocator.h"
+#include "datalog/LogViewerWindow.h"
 #include <QAbstractButton>
 #include <QScreen>
 #include <QShowEvent>
@@ -91,29 +99,37 @@
 #include <QListWidgetItem>
 #include <QTableWidget>
 #include <QTableWidgetItem>
+#include <QTreeWidgetItemIterator>
 #include <QAbstractItemView>
 #include <QApplication>
 #include <QClipboard>
-#include <QStyle>
+#include <QCheckBox>
+#include <QDir>
 #include <QMouseEvent>
 #include <QPointer>
 #include <QPainterPath>
 #include <QRegularExpression>
 #include <cstring>
+#include <optional>
 #include <QRandomGenerator>
 #include <QStandardPaths>
 #include <QFileDialog>
 #include <QMenuBar>
 #include <QToolBar>
+#include <QHelpEvent>
 #include <QToolTip>
 #include <QStatusBar>
 #include <QVBoxLayout>
+#include <QTextBrowser>
 #include <QHBoxLayout>
 #include <QDragEnterEvent>
 #include <QDropEvent>
 #include <QMimeData>
 #include <QFile>
 #include <QFileInfo>
+#include <QSaveFile>
+#include <QScopeGuard>
+#include <QStyle>
 #include <QMessageBox>
 #include <QInputDialog>
 #include <QCloseEvent>
@@ -135,18 +151,22 @@
 #include <QFont>
 #include <QLibraryInfo>
 #include <QSettings>
+#include <QSlider>
+#include <QTemporaryFile>
+#include <QTemporaryDir>
 #include <QLocale>
 #include <QDateTime>
 #include <QScrollArea>
+#include <QPixmap>
+#include <QGridLayout>
 #include <QSignalBlocker>
-#include <QGraphicsDropShadowEffect>
 #include <QRadialGradient>
-#include <QLinearGradient>
 #include <QUrl>
 #include <functional>
 #include <numeric>
 
 static const int kTreeFolderRole = Qt::UserRole + 5;
+static const int kTreeGlyphRole = Qt::UserRole + 16;
 
 // ADS persists a layout by dock object name. QObject addresses are only valid
 // for one process, so derive names from project/map identities that survive a
@@ -231,7 +251,33 @@ static QString suggestedProjectBasename(const Project *p)
     return sanitize(p->displayName());
 }
 
-static QIcon makeIcon(const QString &sym, const QColor &color, int ptSize = -1)
+static QDir projectRecoveryDirectory()
+{
+    return QDir(ProjectRegistry::defaultProjectDir() + QStringLiteral("/recovery"));
+}
+
+static QMap<QString, uint32_t> adoptedLinkedOffsets(const QVector<MapInfo> &maps, const LinkedRom &rom)
+{
+    QHash<QString, int> occurrences;
+    for (const auto &map : maps) ++occurrences[map.name];
+    QMap<QString, uint32_t> adopted;
+    for (const auto &map : maps) {
+        const auto address = rom.mapOffsets.constFind(map.name);
+        if (address == rom.mapOffsets.cend() || occurrences.value(map.name) != 1
+            || rom.mapConfidence.value(map.name, 100) < 50) continue;
+        const quint64 end = quint64(*address) + map.mapDataOffset + map.cellDataLength();
+        if (end <= quint64(rom.data.size())) adopted.insert(map.name, *address);
+    }
+    return adopted;
+}
+
+static QString projectRecoveryKey(const QString &path)
+{
+    return QString::fromLatin1(QCryptographicHash::hash(QFileInfo(path).absoluteFilePath().toUtf8(),
+                                                      QCryptographicHash::Sha256).toHex().left(16));
+}
+
+static QIcon makeLabelIcon(const QString &sym, const QColor &color, int ptSize = -1)
 {
     const int S = s_iconSize;
     const qreal dpr = qApp->devicePixelRatio();
@@ -251,7 +297,7 @@ static QIcon makeIcon(const QString &sym, const QColor &color, int ptSize = -1)
 
     // CJK gets bigger font (80% of S), Latin gets smaller (60% of S)
     int pxFont = (ptSize > 0) ? ptSize : (hasCJK ? (S * 8 / 10) : (S * 6 / 10));
-    QFont f("Segoe UI", 10, QFont::Bold);
+    QFont f = UI::uiFont(10, QFont::Bold);
     f.setStyleHint(QFont::SansSerif);
     f.setPixelSize(pxFont);
     QFontMetrics fm(f);
@@ -267,55 +313,66 @@ static QIcon makeIcon(const QString &sym, const QColor &color, int ptSize = -1)
     return QIcon(pm);
 }
 
-// Arrow icon for Prev / Next map (triangle + "M" label)
-static QIcon makeNavIcon(bool prevDir, const QColor &col)
+static QIcon mapSidebarIcon(UI::Glyph glyph, int size = 14)
 {
-    const int S = s_iconSize;
-    const qreal dpr = qApp->devicePixelRatio();
-    const int pxS = qRound(S * dpr);
-    QPixmap pm(pxS, pxS);
-    pm.setDevicePixelRatio(dpr);
-    pm.fill(Qt::transparent);
-    QPainter p(&pm);
-    p.setRenderHint(QPainter::Antialiasing);
-    p.setBrush(col);
-    p.setPen(Qt::NoPen);
-
-    QPolygon tri;
-    if (prevDir) tri << QPoint(15,3) << QPoint(6,11) << QPoint(15,19);
-    else         tri << QPoint(7,3)  << QPoint(16,11) << QPoint(7,19);
-    p.drawPolygon(tri);
-
-    p.setPen(col.lighter(170));
-    QFont f("Segoe UI", 5, QFont::Bold);
-    p.setFont(f);
-    QRect textR = prevDir ? QRect(15,8,6,7) : QRect(1,8,6,7);
-    p.drawText(textR, Qt::AlignCenter, "M");
-    return QIcon(pm);
+    const auto &colors = AppConfig::instance().colors;
+    switch (glyph) {
+    case UI::Glyph::Folder:
+    case UI::Glyph::FolderOpen:
+    case UI::Glyph::History:
+    case UI::Glyph::Table:
+    case UI::Glyph::Chip:
+        return UI::icon(glyph, QColor(Theme::resolveStyleSheet("${uiAccentInk}")), size);
+    case UI::Glyph::Curve:
+        return UI::icon(glyph, QColor(colors.uiBg.lightness() > 128 ? "#65469a" : "#c7b5f3"), size);
+    case UI::Glyph::Value:
+    case UI::Glyph::Target:
+    case UI::Glyph::Check:
+        return UI::icon(glyph, QColor(Theme::resolveStyleSheet("${uiSuccess}")), size);
+    case UI::Glyph::Edit:
+    case UI::Glyph::Star:
+        return UI::icon(glyph, QColor(Theme::resolveStyleSheet("${uiWarning}")), size);
+    default:
+        return UI::icon(glyph, colors.uiTextDim, size);
+    }
 }
 
-// Gradient-filled rectangle icon for Height Colors
-static QIcon makeGradientIcon()
+static QIcon modifiedFilterIcon(bool active)
 {
-    const int S = s_iconSize;
-    const qreal dpr = qApp->devicePixelRatio();
-    const int pxS = qRound(S * dpr);
-    QPixmap pm(pxS, pxS);
-    pm.setDevicePixelRatio(dpr);
-    pm.fill(Qt::transparent);
-    QPainter p(&pm);
-    p.setRenderHint(QPainter::Antialiasing);
-
-    QLinearGradient g(2, 8, 20, 8);
-    g.setColorAt(0.0,  QColor(0x00,0x40,0xff));
-    g.setColorAt(0.33, QColor(0x00,0xcc,0x00));
-    g.setColorAt(0.66, QColor(0xff,0xaa,0x00));
-    g.setColorAt(1.0,  QColor(0xff,0x22,0x00));
-    p.setBrush(g);
-    p.setPen(QPen(QColor("" + AppConfig::instance().colors.uiBorder.name() + ""), 1));
-    p.drawRoundedRect(2, 7, 18, 8, 2, 2);
-    return QIcon(pm);
+    const auto &colors = AppConfig::instance().colors;
+    return UI::icon(UI::Glyph::Filter,
+        active ? QColor(Theme::resolveStyleSheet("${uiWarning}")) : colors.uiTextDim, 16);
 }
+
+static void setTreeGlyph(QTreeWidgetItem *item, UI::Glyph glyph, const QIcon &icon)
+{
+    item->setData(0, kTreeGlyphRole, static_cast<int>(glyph));
+    item->setIcon(0, icon);
+}
+
+static const QIcon &cachedTreeIcon(QHash<int, QIcon> &icons, UI::Glyph glyph)
+{
+    const int key = static_cast<int>(glyph);
+    const auto it = icons.constFind(key);
+    if (it != icons.cend())
+        return it.value();
+    return icons.insert(key, mapSidebarIcon(glyph)).value();
+}
+
+struct DockButtonGlyph {
+    ads::eIcon role;
+    const char *objectName;
+    UI::Glyph glyph;
+};
+
+static constexpr DockButtonGlyph kDockButtonGlyphs[] = {
+    { ads::TabCloseIcon, "tabCloseButton", UI::Glyph::Close },
+    { ads::AutoHideIcon, "dockAreaAutoHideButton", UI::Glyph::Pin },
+    { ads::DockAreaMenuIcon, "tabsMenuButton", UI::Glyph::ChevronDown },
+    { ads::DockAreaUndockIcon, "detachGroupButton", UI::Glyph::Undock },
+    { ads::DockAreaCloseIcon, "dockAreaCloseButton", UI::Glyph::Close },
+    { ads::DockAreaMinimizeIcon, "dockAreaMinimizeButton", UI::Glyph::Minimize },
+};
 
 static QString fmtSize(qint64 b)
 {
@@ -367,7 +424,7 @@ MainWindow::MainWindow(QWidget *parent)
     m_dockManager->setObjectName(QStringLiteral("workspaceDockManager"));
     // Dock chrome colors come from applyDockManagerTheme(), invoked via
     // applyUiTheme() below and on every later theme change.
-    connect(m_dockManager, &ads::CDockManager::focusedDockWidgetChanged, this,
+    connect(m_dockManager, &ads::CDockManager::focusedDockWidgetChanged, &m_workspaceConnections,
             [this](ads::CDockWidget *, ads::CDockWidget *current) {
         if (!current)
             return;
@@ -406,7 +463,7 @@ MainWindow::MainWindow(QWidget *parent)
     m_mainSplitter->setStretchFactor(0, 0);
     m_mainSplitter->setStretchFactor(1, 1);
     m_mainSplitter->setStretchFactor(2, 0);
-    m_mainSplitter->setSizes({360, 1040, 0});
+    m_mainSplitter->setSizes({270, 1130, 0});
 
     connect(m_aiAssistant, &AIAssistant::projectModified, this, [this]() {
         // A dock/menu may own focus, so refresh every live project view rather
@@ -461,9 +518,24 @@ MainWindow::MainWindow(QWidget *parent)
     // VSCode-style auto-save indicator: "✓ Saved 12s ago" / "● Modified".
     // Refreshes on every save event and via a 1Hz ticker so the elapsed
     // time stays current without the user having to do anything.
-    m_saveStatusLabel = new QLabel(this);
-    m_saveStatusLabel->setStyleSheet("color:#3fb950;");
-    statusBar()->addPermanentWidget(m_saveStatusLabel);
+    auto *saveStatus = new QWidget(statusBar());
+    auto *saveStatusLayout = new QHBoxLayout(saveStatus);
+    saveStatusLayout->setContentsMargins(0, 0, 0, 0);
+    saveStatusLayout->setSpacing(4);
+    m_saveStatusIcon = new QLabel(saveStatus);
+    m_saveStatusIcon->hide();
+    m_saveStatusLabel = new QLabel(saveStatus);
+    saveStatusLayout->addWidget(m_saveStatusIcon);
+    saveStatusLayout->addWidget(m_saveStatusLabel);
+    m_recoveryButton = new QToolButton(saveStatus);
+    m_recoveryButton->setObjectName(QStringLiteral("projectRecoveryStatusButton"));
+    m_recoveryButton->setAutoRaise(true);
+    m_recoveryButton->setToolButtonStyle(Qt::ToolButtonTextOnly);
+    m_recoveryButton->setText(tr("Recovery Copies"));
+    m_recoveryButton->hide();
+    connect(m_recoveryButton, &QToolButton::clicked, this, &MainWindow::openRecoveryCopy);
+    saveStatusLayout->addWidget(m_recoveryButton);
+    statusBar()->addPermanentWidget(saveStatus);
     m_saveStatusTickTimer = new QTimer(this);
     m_saveStatusTickTimer->setInterval(1000);
     connect(m_saveStatusTickTimer, &QTimer::timeout,
@@ -523,16 +595,19 @@ MainWindow::MainWindow(QWidget *parent)
     ubLay->setContentsMargins(12,6,12,6);
     ubLay->setSpacing(10);
     // Animated pulse dot
-    auto *dotLabel = new QLabel("\u2B24");
-    dotLabel->setStyleSheet("color:#22c55e;font-size:7pt");
+    auto *dotLabel = new QLabel();
+    const auto setPulse = [dotLabel](bool bright) {
+        const QColor green(Theme::resolveStyleSheet("${uiSuccess}"));
+        const auto pulse = UI::icon(UI::Glyph::Value, bright ? green : green.lighter(135), 12);
+        dotLabel->setPixmap(pulse.pixmap(QSize(12, 12), dotLabel->devicePixelRatioF()));
+    };
+    setPulse(true);
     ubLay->addWidget(dotLabel);
     // Pulsing animation for dot
-    auto *dotAnim = new QPropertyAnimation(dotLabel, "maximumWidth");
-    Q_UNUSED(dotAnim); // just for the pulse effect via timer
     auto *pulseTimer = new QTimer(dotLabel);
-    connect(pulseTimer, &QTimer::timeout, dotLabel, [dotLabel]() {
+    connect(pulseTimer, &QTimer::timeout, dotLabel, [setPulse]() {
         static bool bright = false;
-        dotLabel->setStyleSheet(bright ? "color:#22c55e;font-size:7pt" : "color:#4ade80;font-size:7pt");
+        setPulse(bright);
         bright = !bright;
     });
     pulseTimer->start(800);
@@ -553,6 +628,7 @@ MainWindow::MainWindow(QWidget *parent)
     ubLay->addWidget(m_updateProgress);
     m_updateBtn = new QPushButton(tr("Update Now"));
     auto *ubBtn = m_updateBtn;
+    ubBtn->setIcon(UI::icon(UI::Glyph::Import, QColor(Qt::white), 15));
     ubBtn->setCursor(Qt::PointingHandCursor);
     ubBtn->setStyleSheet(
         "QPushButton{background:qlineargradient(x1:0,y1:0,x2:1,y2:0,"
@@ -561,7 +637,10 @@ MainWindow::MainWindow(QWidget *parent)
         "QPushButton:hover{background:qlineargradient(x1:0,y1:0,x2:1,y2:0,"
         "stop:0 " + AppConfig::instance().colors.uiAccent.lighter(120).name() + ",stop:1 #9b5de5)}");
     ubLay->addWidget(ubBtn);
-    auto *ubClose = new QPushButton("\u2715");
+    auto *ubClose = new QPushButton();
+    ubClose->setObjectName(QStringLiteral("updateBarClose"));
+    ubClose->setIcon(UI::icon(UI::Glyph::Close, AppConfig::instance().colors.uiTextDim, 15));
+    ubClose->setAccessibleName(tr("Close"));
     ubClose->setFixedSize(28,28);
     ubClose->setCursor(Qt::PointingHandCursor);
     ubClose->setStyleSheet("QPushButton{background:none;color:" + AppConfig::instance().colors.uiTextDim.name() + ";border:none;font-size:11pt}"
@@ -573,6 +652,22 @@ MainWindow::MainWindow(QWidget *parent)
     cwLay->setContentsMargins(0,0,0,0);
     cwLay->setSpacing(0);
     cwLay->addWidget(m_updateBar);
+    m_trainingGuide = new TrainingGuide(centralWrap);
+    m_trainingGuide->hide();
+    cwLay->addWidget(m_trainingGuide);
+    connect(m_trainingGuide, &TrainingGuide::closeRequested, this, [this] {
+        clearTrainingInteraction();
+        m_trainingGuide->hide();
+    });
+    connect(m_trainingGuide, &TrainingGuide::courseRequested, this, [this] {
+        clearTrainingInteraction();
+        m_trainingGuide->hide();
+        showTraining();
+    });
+    connect(m_trainingGuide, &TrainingGuide::practiceRequested, this, &MainWindow::showTrainingPractice);
+    connect(m_trainingGuide, &TrainingGuide::actionRequested, this, &MainWindow::startTrainingStep);
+    connect(m_trainingGuide, &TrainingGuide::stepChanged, this, &MainWindow::startTrainingStep);
+    connect(m_trainingGuide, &TrainingGuide::locatorRequested, this, &MainWindow::showTrainingLocator);
 
     // Stack: [0] welcome page, [1] unified document workspace with sidebars
     m_centralStack = new QStackedWidget();
@@ -614,66 +709,30 @@ MainWindow::MainWindow(QWidget *parent)
         m_updateLabel->setText(tr("Update available: <b>v%1</b> — %2").arg(ver, changelog));
         m_updateBar->show();
     });
+    auto showUpdateResult = [this](const QString &title, const QString &message) {
+        if (m_updateChecker->property("silent").toBool())
+            return;
+
+        QDialog dialog(this);
+        dialog.setWindowTitle(title);
+        dialog.setMinimumWidth(400);
+        auto *layout = new QVBoxLayout(&dialog);
+        layout->setContentsMargins(16, 16, 16, 16);
+        layout->setSpacing(12);
+        layout->addWidget(UI::makeDialogIntro(title, message));
+        auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok, &dialog);
+        connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+        layout->addWidget(buttons);
+        dialog.exec();
+    };
     connect(m_updateChecker, &UpdateChecker::noUpdateAvailable,
-            this, [this]() {
-        if (!m_updateChecker->property("silent").toBool()) {
-            auto *dlg = new QDialog(this);
-            dlg->setWindowTitle(tr("Updates"));
-            dlg->setFixedSize(380, 200);
-            dlg->setStyleSheet("QDialog{background:" + AppConfig::instance().colors.uiBg.name() + ";border:1px solid " + AppConfig::instance().colors.buttonBg.name() + "}"
-                "QLabel{color:" + AppConfig::instance().colors.uiText.name() + "}QPushButton{background:" + AppConfig::instance().colors.uiAccent.name() + ";color:white;"
-                "border:none;border-radius:6px;padding:8px 24px;font-weight:bold}"
-                "QPushButton:hover{background:" + AppConfig::instance().colors.uiAccent.lighter(120).name() + "}");
-            auto *lay = new QVBoxLayout(dlg);
-            lay->setAlignment(Qt::AlignCenter);
-            lay->setSpacing(12);
-            auto *icon = new QLabel("\u2705");
-            icon->setStyleSheet("font-size:36pt");
-            icon->setAlignment(Qt::AlignCenter);
-            lay->addWidget(icon);
-            auto *msg = new QLabel(tr("You are running the latest version (v%1).")
-                .arg(UpdateChecker::currentVersion()));
-            msg->setStyleSheet("font-size:11pt;color:" + AppConfig::instance().colors.uiTextDim.name() + "");
-            msg->setAlignment(Qt::AlignCenter);
-            msg->setWordWrap(true);
-            lay->addWidget(msg);
-            auto *ok = new QPushButton(tr("OK"));
-            ok->setFixedWidth(100);
-            connect(ok, &QPushButton::clicked, dlg, &QDialog::accept);
-            lay->addWidget(ok, 0, Qt::AlignCenter);
-            dlg->setAttribute(Qt::WA_DeleteOnClose);
-            dlg->exec();
-        }
+            this, [this, showUpdateResult]() {
+        showUpdateResult(tr("Updates"),
+            tr("You are running the latest version (v%1).").arg(UpdateChecker::currentVersion()));
     });
-    connect(m_updateChecker, &UpdateChecker::checkFailed,
-            this, [this](const QString &err) {
-        if (!m_updateChecker->property("silent").toBool()) {
-            auto *dlg = new QDialog(this);
-            dlg->setWindowTitle(tr("Update Check Failed"));
-            dlg->setFixedSize(400, 200);
-            dlg->setStyleSheet("QDialog{background:" + AppConfig::instance().colors.uiBg.name() + ";border:1px solid " + AppConfig::instance().colors.buttonBg.name() + "}"
-                "QLabel{color:" + AppConfig::instance().colors.uiText.name() + "}QPushButton{background:#da3633;color:white;"
-                "border:none;border-radius:6px;padding:8px 24px;font-weight:bold}"
-                "QPushButton:hover{background:#f85149}");
-            auto *lay = new QVBoxLayout(dlg);
-            lay->setAlignment(Qt::AlignCenter);
-            lay->setSpacing(12);
-            auto *icon = new QLabel("\u26A0");
-            icon->setStyleSheet("font-size:36pt");
-            icon->setAlignment(Qt::AlignCenter);
-            lay->addWidget(icon);
-            auto *msg = new QLabel(err);
-            msg->setStyleSheet("font-size:10pt;color:#f59e0b");
-            msg->setAlignment(Qt::AlignCenter);
-            msg->setWordWrap(true);
-            lay->addWidget(msg);
-            auto *ok = new QPushButton(tr("OK"));
-            ok->setFixedWidth(100);
-            connect(ok, &QPushButton::clicked, dlg, &QDialog::accept);
-            lay->addWidget(ok, 0, Qt::AlignCenter);
-            dlg->setAttribute(Qt::WA_DeleteOnClose);
-            dlg->exec();
-        }
+    connect(m_updateChecker, &UpdateChecker::checkFailed, this,
+            [this, showUpdateResult](const QString &err) {
+        showUpdateResult(tr("Update Check Failed"), err);
     });
     connect(ubBtn, &QPushButton::clicked, this, [this]() {
         if (m_updateUrl.isEmpty()) return;
@@ -807,19 +866,14 @@ MainWindow::MainWindow(QWidget *parent)
     connect(m_treeRefreshTimer, &QTimer::timeout,
             this, [this](){ this->refreshProjectTreeNow(); });
 
-    // ── Stale-sidecar cleanup (one-time migration) ───────────────────────
-    // The old autosave system wrote to <project>.rx14proj.autosave files.
-    // VSCode-style auto-save (Option A) writes the real .rx14proj
-    // atomically, so any leftover .autosave from previous versions is
-    // junk — remove it on startup so the user isn't haunted by it.
-    QTimer::singleShot(1500, this, [this]() {
-        const QString autoSaveDir = ProjectRegistry::defaultProjectDir() + "/autosave";
-        QDir dir(autoSaveDir);
-        for (const QString &f : dir.entryList({"*.autosave"}, QDir::Files))
-            QFile::remove(autoSaveDir + "/" + f);
-        for (const auto &entry : ProjectRegistry::instance().entries())
-            QFile::remove(entry.path + ".autosave");
-    });
+    // Surface unsaved recovery copies from an earlier session.
+    m_hasEarlierRecovery = !projectRecoveryDirectory().entryList({QStringLiteral("*-unsaved.rx14proj")}, QDir::Files).isEmpty();
+    if (m_hasEarlierRecovery) {
+        updateAutoSaveStatus();
+        QTimer::singleShot(1500, this, [this]() {
+            statusBar()->showMessage(tr("Unsaved recovery copies are available in Project → Open Recovery Copy."), 10000);
+        });
+    }
 
     // ── Differences panel (right-side QDockWidget) ─────────────────────────
     // Compare two open projects byte-by-byte, optionally copy diffs into a
@@ -923,8 +977,8 @@ void MainWindow::loadLanguage(const QString &lang)
     qApp->removeTranslator(&m_qtTr);
     qApp->removeTranslator(&m_appTr);
 
-    const bool qtOk = m_qtTr.load("qt_" + lang,
-                                  QLibraryInfo::path(QLibraryInfo::TranslationsPath));
+    const bool qtOk = m_qtTr.load("qtbase_" + lang, ":/qt-i18n")
+        || m_qtTr.load("qt_" + lang, QLibraryInfo::path(QLibraryInfo::TranslationsPath));
     // Try resource first, then filesystem next to exe, then source dir
     bool appOk = m_appTr.load(":/i18n/rx14_" + lang + ".qm");
     if (!appOk) {
@@ -948,6 +1002,7 @@ void MainWindow::loadLanguage(const QString &lang)
     // displaySettingsChanged, which rebuilds the project tree.
     AppConfig::instance().reapplyLanguageDefaults();
 
+    qApp->setFont(UI::applicationFont(lang));
     retranslateUi();
 
     // Also retranslate any open ProjectViews.
@@ -963,37 +1018,38 @@ void MainWindow::loadLanguage(const QString &lang)
     // strings pick up the new language (both are tr()'d at parse/build time).
     refreshModulePanel();
 
-    // ── Set font per language ────────────────────────────────────────
-    QFont baseFont = qApp->font();
-    if (lang == "zh_CN" || lang == "zh") {
-        // High-quality CJK fonts per platform
-#ifdef Q_OS_WIN
-        QFont zhFont("Microsoft YaHei UI", baseFont.pointSize());
-#elif defined(Q_OS_MACOS)
-        QFont zhFont("PingFang SC", baseFont.pointSize());
-#else
-        QFont zhFont("Noto Sans CJK SC", baseFont.pointSize());
-#endif
-        zhFont.setStyleStrategy(QFont::PreferAntialias);
-        qApp->setFont(zhFont);
-    } else if (lang == "th") {
-#ifdef Q_OS_WIN
-        QFont thFont("Leelawadee UI", baseFont.pointSize());
-#elif defined(Q_OS_MACOS)
-        QFont thFont("Thonburi", baseFont.pointSize());
-#else
-        QFont thFont("Noto Sans Thai", baseFont.pointSize());
-#endif
-        thFont.setStyleStrategy(QFont::PreferAntialias);
-        qApp->setFont(thFont);
-    } else {
-        QFont defaultFont("Segoe UI", baseFont.pointSize());
-        defaultFont.setStyleStrategy(QFont::PreferAntialias);
-        qApp->setFont(defaultFont);
-    }
+
 }
 
 // ── Left panel ────────────────────────────────────────────────────────────────
+
+static QProgressDialog *makeTranslationProgress(QWidget *parent, const QString &title,
+                                                const QString &message, const QString &cancel,
+                                                int total)
+{
+    auto *progress = new QProgressDialog(message, cancel, 0, total, parent);
+    progress->setWindowTitle(title);
+    progress->setObjectName("translationProgress");
+    auto *status = UI::makeHelpLabel(message);
+    status->setTextFormat(Qt::PlainText);
+    progress->setLabel(status);
+    Theme::setLocalStyleSheet(progress,
+        "QProgressDialog#translationProgress { background:${uiBg}; }"
+        "QProgressDialog#translationProgress QLabel { color:${uiText}; padding:7px 0; }"
+        "QProgressDialog#translationProgress QProgressBar {"
+        "  background:${uiPanel}; border:1px solid ${uiBorder}; border-radius:5px;"
+        "  color:${uiText}; min-height:16px; text-align:center; }"
+        "QProgressDialog#translationProgress QProgressBar::chunk {"
+        "  background:${uiAccent}; border-radius:4px; }");
+    progress->setWindowModality(Qt::WindowModal);
+    progress->setMinimumDuration(0);
+    progress->setAutoClose(false);
+    progress->setAutoReset(false);
+    progress->setValue(0);
+    progress->setMinimumWidth(440);
+    progress->resize(480, progress->sizeHint().height());
+    return progress;
+}
 
 void MainWindow::buildLeftPanel()
 {
@@ -1006,37 +1062,32 @@ void MainWindow::buildLeftPanel()
 
     // Title bar
     auto *titleBar = new QWidget();
-    titleBar->setStyleSheet("background:" + AppConfig::instance().colors.uiPanel.name() + "; border-bottom:1px solid " + AppConfig::instance().colors.uiBorder.name() + ";");
+    titleBar->setObjectName("mapSidebarBar");
     auto *titleLay = new QHBoxLayout(titleBar);
-    titleLay->setContentsMargins(8, 5, 8, 5);
+    titleLay->setContentsMargins(10, 3, 8, 3);
+    titleLay->setSpacing(3);
     m_leftPanelTitle = new QLabel(tr("Map Selection"));
-    m_leftPanelTitle->setStyleSheet(
-        "color:" + AppConfig::instance().colors.uiTextDim.name() + "; font-size:8pt; font-weight:bold;"
-        "letter-spacing:0.5px; text-transform:uppercase; background:transparent;");
+    m_leftPanelTitle->setObjectName("mapSidebarTitle");
     titleLay->addWidget(m_leftPanelTitle);
     titleLay->addStretch();
 
     // Font size control — –  9pt  +
-    const QString fsBtnSS =
-        "QPushButton { background:" + AppConfig::instance().colors.buttonBg.name() + "; color:" + AppConfig::instance().colors.uiTextDim.name() + "; border:1px solid " + AppConfig::instance().colors.uiBorder.name() + ";"
-        " border-radius:3px; font-size:11pt; font-weight:bold; padding:0; }"
-        "QPushButton:hover  { background:" + AppConfig::instance().colors.uiBorder.name() + "; color:" + AppConfig::instance().colors.uiText.name() + "; }"
-        "QPushButton:pressed{ background:" + AppConfig::instance().colors.uiAccent.name() + "; color:#fff; border-color:" + AppConfig::instance().colors.uiAccent.name() + "; }";
-
-    auto *btnFsMinus = new QPushButton("−");
-    btnFsMinus->setFixedSize(28, 28);
+    auto *btnFsMinus = m_treeFontDecrease = new QPushButton();
+    btnFsMinus->setFixedSize(24, 24);
     btnFsMinus->setToolTip(tr("Decrease list font size"));
-    btnFsMinus->setStyleSheet(fsBtnSS);
+    btnFsMinus->setAccessibleName(btnFsMinus->toolTip());
+    btnFsMinus->setObjectName("mapFontButton");
 
     m_treeFontLabel = new QLabel(QString("%1").arg(m_treeFontSize));
-    m_treeFontLabel->setFixedWidth(28);
+    m_treeFontLabel->setFixedWidth(24);
     m_treeFontLabel->setAlignment(Qt::AlignCenter);
-    m_treeFontLabel->setStyleSheet("color:" + AppConfig::instance().colors.uiTextDim.name() + "; font-size:7.5pt; background:transparent;");
+    m_treeFontLabel->setObjectName("mapSidebarHint");
 
-    auto *btnFsPlus = new QPushButton("+");
-    btnFsPlus->setFixedSize(28, 28);
+    auto *btnFsPlus = m_treeFontIncrease = new QPushButton();
+    btnFsPlus->setFixedSize(24, 24);
     btnFsPlus->setToolTip(tr("Increase list font size"));
-    btnFsPlus->setStyleSheet(fsBtnSS);
+    btnFsPlus->setAccessibleName(btnFsPlus->toolTip());
+    btnFsPlus->setObjectName("mapFontButton");
 
     titleLay->addWidget(btnFsMinus);
     titleLay->addWidget(m_treeFontLabel);
@@ -1062,8 +1113,9 @@ void MainWindow::buildLeftPanel()
     m_langCombo->hide(); // never shown; dialog creates its own visible combo
 
     // AI Translate All button — lives in the title bar, right-aligned
-    m_btnTranslateAll = new QPushButton(tr("✦ AI Translate"));
+    m_btnTranslateAll = new QPushButton(tr("✦ AI Translate").remove(QChar(0x2726)).trimmed());
     m_btnTranslateAll->setFixedHeight(20);
+    m_btnTranslateAll->setIconSize(QSize(12, 12));
     m_btnTranslateAll->setStyleSheet(
         "QPushButton { background:#1a2a45; color:" + AppConfig::instance().colors.uiAccent.lighter(140).name() + "; border:1px solid " + AppConfig::instance().colors.uiAccent.name() + ";"
         " border-radius:3px; font-size:7pt; font-weight:bold; padding:0 7px; }"
@@ -1102,25 +1154,33 @@ void MainWindow::buildLeftPanel()
         // ── Pre-flight dialog ──────────────────────────────────────────────
         QDialog ask(this);
         ask.setWindowTitle(tr("AI Translation"));
-        ask.setMinimumWidth(340);
+        ask.setMinimumWidth(400);
         auto *askLay = new QVBoxLayout(&ask);
+        askLay->setContentsMargins(16, 16, 16, 16);
         askLay->setSpacing(12);
 
+        auto *scope = UI::makeCard(&ask);
+        auto *scopeLayout = new QVBoxLayout(scope);
+        scopeLayout->setContentsMargins(12, 10, 12, 11);
+        scopeLayout->setSpacing(8);
         auto *askLabel = new QLabel(
-            tr("<b>Translate %1 maps</b>").arg(items.size()), &ask);
-        auto *askSub = new QLabel(
-            tr("Run a sample of 25 maps first to verify quality, or translate everything now."), &ask);
-        askSub->setWordWrap(true);
-        askSub->setStyleSheet("color:" + AppConfig::instance().colors.uiTextDim.name() + ";");
+            tr("<b>Translate %1 maps</b>").arg(items.size()), scope);
+        askLabel->setTextFormat(Qt::RichText);
+        askLabel->setProperty("dialogRole", "heading");
+        askLabel->setWordWrap(true);
+        scopeLayout->addWidget(askLabel);
+        scopeLayout->addWidget(UI::makeHelpLabel(tr(
+            "Run a sample of 25 maps first to verify quality, or translate everything now."), scope));
 
         // Language row
         auto *langRow = new QHBoxLayout();
-        auto *langLabel = new QLabel(tr("Language:"), &ask);
+        auto *langLabel = new QLabel(tr("Target language:"), &ask);
         auto *langCombo = new QComboBox(&ask);
         langCombo->addItem("English",  QStringLiteral("en"));
         langCombo->addItem("中文",      QStringLiteral("zh_CN"));
         langCombo->setCurrentIndex(m_langCombo->currentIndex() < langCombo->count()
                                    ? m_langCombo->currentIndex() : 0);
+        langLabel->setBuddy(langCombo);
         langRow->addWidget(langLabel);
         langRow->addWidget(langCombo, 1);
 
@@ -1128,17 +1188,17 @@ void MainWindow::buildLeftPanel()
         auto *btnRow  = new QHBoxLayout();
         auto *btnCancel = new QPushButton(tr("Cancel"), &ask);
         auto *btnSample = new QPushButton(tr("Sample (25)"), &ask);
-        auto *btnAll    = new QPushButton(tr("Translate All"), &ask);
+        auto *btnAll    = UI::makePrimaryButton(tr("Translate All"), &ask);
         btnAll->setDefault(true);
         btnRow->addWidget(btnCancel);
         btnRow->addStretch();
         btnRow->addWidget(btnSample);
         btnRow->addWidget(btnAll);
 
-        askLay->addWidget(askLabel);
-        askLay->addWidget(askSub);
+        askLay->addWidget(scope);
         askLay->addLayout(langRow);
         askLay->addLayout(btnRow);
+        ask.resize(460, ask.sizeHint().height());
 
         bool sampleOnly = false;
         bool accepted   = false;
@@ -1159,16 +1219,8 @@ void MainWindow::buildLeftPanel()
         const int total = items.size();
 
         // Progress dialog — modal but processes events so UI stays alive
-        auto *progress = new QProgressDialog(
-            tr("Translating %1 maps…").arg(total),
-            tr("Cancel"), 0, total, this);
-        progress->setWindowTitle(tr("AI Translation"));
-        progress->setWindowModality(Qt::WindowModal);
-        progress->setMinimumDuration(0);
-        progress->setAutoClose(false);
-        progress->setAutoReset(false);
-        progress->setValue(0);
-        progress->setMinimumWidth(360);
+        auto *progress = makeTranslationProgress(this, tr("AI Translation"),
+            tr("Translating %1 maps…").arg(total), tr("Cancel"), total);
 
         // Shared cancel flag — lets in-flight requests finish but drops results
         auto cancelled = std::make_shared<bool>(false);
@@ -1271,16 +1323,8 @@ void MainWindow::buildLeftPanel()
                     auto remaining_items = allItems.mid(25);
                     const int remTotal   = remaining_items.size();
 
-                    auto *prog2 = new QProgressDialog(
-                        tr("Translating %1 maps…").arg(remTotal),
-                        tr("Cancel"), 0, remTotal, this);
-                    prog2->setWindowTitle(tr("AI Translation"));
-                    prog2->setWindowModality(Qt::WindowModal);
-                    prog2->setMinimumDuration(0);
-                    prog2->setAutoClose(false);
-                    prog2->setAutoReset(false);
-                    prog2->setValue(0);
-                    prog2->setMinimumWidth(360);
+                    auto *prog2 = makeTranslationProgress(this, tr("AI Translation"),
+                        tr("Translating %1 maps…").arg(remTotal), tr("Cancel"), remTotal);
 
                     auto cancelled2 = std::make_shared<bool>(false);
                     connect(prog2, &QProgressDialog::canceled, this, [cancelled2]() {
@@ -1333,91 +1377,69 @@ void MainWindow::buildLeftPanel()
 
     // ── Search bar ────────────────────────────────────────────────────────
     auto *filterBar = new QWidget();
-    filterBar->setStyleSheet("background:" + AppConfig::instance().colors.uiBg.name() + "; border-bottom:1px solid " + AppConfig::instance().colors.buttonBg.name() + ";");
-    auto *filterLay = new QHBoxLayout(filterBar);
-    filterLay->setContentsMargins(8, 6, 8, 6);
-    filterLay->setSpacing(6);
+    filterBar->setObjectName("mapSidebarBand");
+    auto *filterStack = new QVBoxLayout(filterBar);
+    filterStack->setContentsMargins(8, 5, 8, 5);
+    filterStack->setSpacing(4);
+
+    auto *filterLay = new QHBoxLayout();
+    filterLay->setSpacing(4);
+    filterStack->addLayout(filterLay);
     m_filterEdit = new QLineEdit();
-    m_filterEdit->setPlaceholderText(tr("筛选地图…"));
+    m_filterEdit->setPlaceholderText(tr("Filter maps…"));
+    m_filterEdit->setAccessibleName(tr("Filter maps…"));
     m_filterEdit->setClearButtonEnabled(true);
     m_filterEdit->setMinimumHeight(26);
-    m_filterEdit->setStyleSheet(
-        "QLineEdit { background:" + AppConfig::instance().colors.uiPanel.name() + "; color:" + AppConfig::instance().colors.uiText.name() + "; border:1px solid " + AppConfig::instance().colors.uiBorder.name() + ";"
-        " border-radius:5px; padding:0 8px; font-size:9pt; }"
-        "QLineEdit:focus { border-color:" + AppConfig::instance().colors.uiAccent.name() + "; }");
+    m_filterEdit->setObjectName("mapFilter");
     filterLay->addWidget(m_filterEdit, 1);
 
     m_filterChangedBtn = new QPushButton();
-    m_filterChangedBtn->setIcon(makeIcon("●", QColor("#7d8590")));
     m_filterChangedBtn->setCheckable(true);
-    m_filterChangedBtn->setFixedSize(28, 28);
+    m_filterChangedBtn->setFixedSize(26, 26);
     m_filterChangedBtn->setIconSize(QSize(16, 16));
     m_filterChangedBtn->setToolTip(tr("Show only modified maps"));
-    m_filterChangedBtn->setStyleSheet(
-        "QPushButton { background:" + AppConfig::instance().colors.uiPanel.name() + "; border:1px solid " + AppConfig::instance().colors.uiBorder.name() + "; border-radius:5px; }"
-        "QPushButton:checked { border-color:#ff7b72; background:#2d1215; }"
-        "QPushButton:hover   { border-color:" + AppConfig::instance().colors.uiTextDim.name() + "; }"
-        "QPushButton:focus   { border:2px solid " + AppConfig::instance().colors.uiAccent.lighter(140).name() + "; }");
+    m_filterChangedBtn->setAccessibleName(m_filterChangedBtn->toolTip());
+    m_filterChangedBtn->setObjectName("mapFilterToggle");
     connect(m_filterChangedBtn, &QPushButton::toggled, this, [this](bool on) {
-        m_filterChangedBtn->setIcon(makeIcon("●", on ? QColor("#ff7b72") : QColor("#7d8590")));
+        m_filterChangedBtn->setIcon(modifiedFilterIcon(on));
     });
     filterLay->addWidget(m_filterChangedBtn);
-    lay->addWidget(filterBar);
+    // Filter chips: project status first, map type second.
 
-    // ── Filter chip bar — two rows ────────────────────────────────────────
-    auto *chipBar = new QWidget();
-    chipBar->setStyleSheet("background:" + AppConfig::instance().colors.uiBg.name() + "; border-bottom:1px solid " + AppConfig::instance().colors.buttonBg.name() + ";");
-    auto *chipGrid = new QVBoxLayout(chipBar);
-    chipGrid->setContentsMargins(6, 5, 6, 5);
-    chipGrid->setSpacing(4);
-
-    const QString chipSS =
-        "QPushButton { background:" + AppConfig::instance().colors.uiPanel.name() + "; color:" + AppConfig::instance().colors.uiText.name() + "; border:1px solid " + AppConfig::instance().colors.uiBorder.name() + ";"
-        " border-radius:4px; font-size:8.5pt; padding:2px 0; text-align:center; min-width:0; min-height:0; }"
-        "QPushButton:checked { background:#1a2a45; color:" + AppConfig::instance().colors.uiAccent.lighter(140).name() + "; border-color:" + AppConfig::instance().colors.uiAccent.name() + "; font-weight:bold; }"
-        "QPushButton:hover:!checked { background:#1c2128; color:" + AppConfig::instance().colors.uiText.name() + "; border-color:#7d8590; }"
-        "QPushButton:focus { border:2px solid " + AppConfig::instance().colors.uiAccent.lighter(140).name() + "; }";
-
-    auto makeChip = [&](const QString &sym, const QColor &iconCol,
-                        const QString &label, QPushButton *&out,
-                        const QString &extraSS = {}) {
+    auto makeChip = [](const QString &label, QPushButton *&out) {
         out = new QPushButton(label);
-        out->setIcon(makeIcon(sym, iconCol, sym.size() > 1 ? 7 : 10));
+        out->setObjectName("mapFilterChip");
         out->setIconSize(QSize(16, 16));
         out->setCheckable(true);
         out->setFixedHeight(24);
-        out->setStyleSheet(chipSS + extraSS);
     };
 
     // Row 1: All | Modified | Starred | Recent
     auto *row1 = new QHBoxLayout();
     row1->setSpacing(4);
-    makeChip("≡",  QColor("" + AppConfig::instance().colors.uiTextDim.name() + ""), tr("All"),      m_chipAll);
-    makeChip("Δ",  QColor("#f0883e"), tr("Modified"),  m_chipModified);
-    makeChip("★",  QColor("#d4a017"), tr("Starred"),   m_chipStarred);
-    makeChip("◷",  QColor("" + AppConfig::instance().colors.uiAccent.lighter(140).name() + ""), tr("Recent"),    m_chipRecent);
+    makeChip(tr("All"),      m_chipAll);
+    makeChip(tr("Modified"), m_chipModified);
+    makeChip(tr("Starred"),  m_chipStarred);
+    makeChip(tr("Recent"),   m_chipRecent);
     row1->addWidget(m_chipAll,      1);
-    row1->addWidget(m_chipModified, 2);
-    row1->addWidget(m_chipStarred,  2);
-    row1->addWidget(m_chipRecent,   2);
+    row1->addWidget(m_chipModified, 1);
+    row1->addWidget(m_chipStarred,  1);
+    row1->addWidget(m_chipRecent,   1);
 
     // Row 2: Values | Curves | Maps
     auto *row2 = new QHBoxLayout();
     row2->setSpacing(4);
-    makeChip("●", QColor("#3fb950"), tr("Values"), m_chipValue,
-        "QPushButton:checked{background:#0d2a18;color:#3fb950;border-color:#2ea043;font-weight:bold;}");
-    makeChip("∿", QColor("#bc8cff"), tr("Curves"), m_chipCurve,
-        "QPushButton:checked{background:#1e1535;color:#bc8cff;border-color:#8957e5;font-weight:bold;}");
-    makeChip("▦", QColor("" + AppConfig::instance().colors.uiAccent.lighter(120).name() + ""), tr("Maps"),   m_chipMap,
-        "QPushButton:checked{background:#0d1f3c;color:#79c0ff;border-color:" + AppConfig::instance().colors.uiAccent.lighter(120).name() + ";font-weight:bold;}");
+    makeChip(tr("Values"), m_chipValue);
+    makeChip(tr("Curves"), m_chipCurve);
+    makeChip(tr("Maps"),   m_chipMap);
     row2->addWidget(m_chipValue, 1);
     row2->addWidget(m_chipCurve, 1);
     row2->addWidget(m_chipMap,   1);
 
-    chipGrid->addLayout(row1);
-    chipGrid->addLayout(row2);
+    filterStack->addLayout(row1);
+    filterStack->addLayout(row2);
     m_chipAll->setChecked(true);
-    lay->addWidget(chipBar);
+    lay->addWidget(filterBar);
 
     // Wire chips
     auto onChip = [this](QPushButton *pressed, PanelFilter mode) {
@@ -1438,6 +1460,7 @@ void MainWindow::buildLeftPanel()
 
     // ── Tree — configurable table columns, with the hierarchy in Name ─────
     m_projectTree = new QTreeWidget();
+    m_projectTree->viewport()->installEventFilter(this);
     m_projectTree->setColumnCount(5);
     m_projectTree->setHeaderLabels({tr("Name"), tr("Address"), tr("ID"),
                                     tr("Type"), tr("Size")});
@@ -1457,8 +1480,8 @@ void MainWindow::buildLeftPanel()
     treeHeader->setSectionsMovable(true);
     treeHeader->setStretchLastSection(false);
     treeHeader->setSectionResizeMode(QHeaderView::Interactive);
-    treeHeader->resizeSection(0, 260);
-    treeHeader->resizeSection(1, 96);
+    treeHeader->resizeSection(0, 154);
+    treeHeader->resizeSection(1, 92);
     treeHeader->resizeSection(2, 260);
     treeHeader->resizeSection(3, 72);
     treeHeader->resizeSection(4, 72);
@@ -1467,8 +1490,13 @@ void MainWindow::buildLeftPanel()
     const QByteArray savedHeaderState = rx14::appSettings()
                                             .value(treeHeaderStateKey)
                                             .toByteArray();
-    if (!savedHeaderState.isEmpty())
-        treeHeader->restoreState(savedHeaderState);
+    if (savedHeaderState.isEmpty() || !treeHeader->restoreState(savedHeaderState)) {
+        m_projectTree->setColumnHidden(2, true);
+        m_projectTree->setColumnHidden(3, true);
+        m_projectTree->setColumnHidden(4, true);
+    }
+    UI::setFieldHelp(treeHeader,
+        tr("Right-click a column heading to show or hide ID, type, size, or address."));
 
     auto saveTreeHeaderState = [treeHeader, treeHeaderStateKey]() {
         rx14::appSettings().setValue(treeHeaderStateKey, treeHeader->saveState());
@@ -1498,66 +1526,60 @@ void MainWindow::buildLeftPanel()
         }
         menu.exec(treeHeader->mapToGlobal(pos));
     });
-    m_projectTree->setStyleSheet(
-        "QTreeWidget { background:" + AppConfig::instance().colors.uiBg.name() + "; color:" + AppConfig::instance().colors.uiText.name() + "; border:none; }"
-        "QHeaderView::section { background:" + AppConfig::instance().colors.uiPanel.name() + "; color:" + AppConfig::instance().colors.uiTextDim.name() + "; border:0; border-right:1px solid " + AppConfig::instance().colors.uiBorder.name() + "; border-bottom:1px solid " + AppConfig::instance().colors.uiBorder.name() + "; padding:4px 6px; font-weight:600; }"
-        "QTreeWidget::item { padding:3px 6px; min-height:24px; }"
-        "QTreeWidget::item:selected { background:#1f3a6e; color:#ffffff; }"
-        "QTreeWidget::item:hover:!selected { background:" + AppConfig::instance().colors.uiPanel.name() + "; }"
-        "QTreeWidget::branch { background:" + AppConfig::instance().colors.uiBg.name() + "; }"
-        "QTreeWidget:focus { border:1px solid " + AppConfig::instance().colors.uiAccent.lighter(140).name() + "; }"
-        "QScrollBar:vertical { background:" + AppConfig::instance().colors.uiBg.name() + "; width:8px; border:none; }"
-        "QScrollBar::handle:vertical { background:#7d8590; border-radius:4px; min-height:24px; }"
-        "QScrollBar::groove:vertical { background:" + AppConfig::instance().colors.uiBg.name() + "; }"
-        "QScrollBar::add-page:vertical, QScrollBar::sub-page:vertical { background:" + AppConfig::instance().colors.uiBg.name() + "; }"
-        "QScrollBar::add-line:vertical, QScrollBar::sub-line:vertical { height:0; }"
-        "QScrollBar:horizontal { background:" + AppConfig::instance().colors.uiBg.name() + "; height:8px; border:none; }"
-        "QScrollBar::handle:horizontal { background:#7d8590; border-radius:4px; min-width:24px; }"
-        "QScrollBar::groove:horizontal { background:" + AppConfig::instance().colors.uiBg.name() + "; }"
-        "QScrollBar::add-page:horizontal, QScrollBar::sub-page:horizontal { background:" + AppConfig::instance().colors.uiBg.name() + "; }"
-        "QScrollBar::add-line:horizontal, QScrollBar::sub-line:horizontal { width:0; }");
-
-    // Folder navigation nodes use the platform's open/closed folder icons.
+    // Folder navigation nodes share the workbench's open/closed folder icons.
     // Map leaves retain their colored type icon instead.
     connect(m_projectTree, &QTreeWidget::itemExpanded, this,
             [](QTreeWidgetItem *item) {
         if (item->data(0, kTreeFolderRole).toBool())
-            item->setIcon(0, QApplication::style()->standardIcon(QStyle::SP_DirOpenIcon));
+            setTreeGlyph(item, UI::Glyph::FolderOpen, mapSidebarIcon(UI::Glyph::FolderOpen));
     });
     connect(m_projectTree, &QTreeWidget::itemCollapsed, this,
             [](QTreeWidgetItem *item) {
         if (item->data(0, kTreeFolderRole).toBool())
-            item->setIcon(0, QApplication::style()->standardIcon(QStyle::SP_DirClosedIcon));
+            setTreeGlyph(item, UI::Glyph::Folder, mapSidebarIcon(UI::Glyph::Folder));
     });
 
     // ── Recent Maps strip (above the tree) ────────────────────────────────
-    m_recentMapsStrip = new QWidget();
-    m_recentMapsStrip->setStyleSheet(
-        "background:" + AppConfig::instance().colors.uiBg.name() + "; border-bottom:1px solid " + AppConfig::instance().colors.buttonBg.name() + ";");
-    auto *recentLay = new QVBoxLayout(m_recentMapsStrip);
-    recentLay->setContentsMargins(8, 5, 8, 5);
-    recentLay->setSpacing(3);
+    auto *recentStrip = new QWidget();
+    recentStrip->setObjectName("mapSidebarBand");
+    auto *recentLay = new QHBoxLayout(recentStrip);
+    recentLay->setContentsMargins(8, 4, 8, 4);
+    recentLay->setSpacing(5);
 
-    m_recentMapsTitle = new QLabel(tr("Recent Maps"));
-    m_recentMapsTitle->setStyleSheet(
-        "color:" + AppConfig::instance().colors.uiTextDim.name() + "; font-size:9pt; font-weight:600;"
-        "letter-spacing:0.5px; background:transparent;");
-    recentLay->addWidget(m_recentMapsTitle);
+    m_recentMapsButton = new QPushButton(tr("History"), recentStrip);
+    m_recentMapsButton->setObjectName("mapRecentChip");
+    m_recentMapsButton->setFixedHeight(22);
+    m_recentMapsButton->setIconSize(QSize(13, 13));
+    UI::setFieldHelp(m_recentMapsButton, tr("Recent Maps"));
+    auto *recentMenu = new QMenu(m_recentMapsButton);
+    recentMenu->setToolTipsVisible(true);
+    m_recentMapsButton->setMenu(recentMenu);
+    recentLay->addWidget(m_recentMapsButton);
 
-    auto *recentRowWrap = new QWidget(m_recentMapsStrip);
-    recentRowWrap->setStyleSheet("background:transparent;");
-    m_recentMapsRow = new QHBoxLayout(recentRowWrap);
-    m_recentMapsRow->setContentsMargins(0, 0, 0, 0);
-    m_recentMapsRow->setSpacing(4);
-    recentLay->addWidget(recentRowWrap);
+    m_recentMapLatest = new QPushButton(recentStrip);
+    m_recentMapLatest->setObjectName("mapRecentChip");
+    m_recentMapLatest->setFixedHeight(22);
+    m_recentMapLatest->setIconSize(QSize(13, 13));
+    m_recentMapLatest->setCursor(Qt::PointingHandCursor);
+    recentLay->addWidget(m_recentMapLatest);
+    connect(m_recentMapLatest, &QPushButton::clicked, this, [recentMenu]() {
+        const auto actions = recentMenu->actions();
+        if (!actions.isEmpty())
+            actions.constFirst()->trigger();
+    });
 
-    m_recentMapsEmpty = new QLabel(tr("No recent maps yet"), recentRowWrap);
-    m_recentMapsEmpty->setStyleSheet(
-        "color:#6e7681; font-size:8pt; font-style:italic; background:transparent;");
-    m_recentMapsRow->addWidget(m_recentMapsEmpty);
-    m_recentMapsRow->addStretch();
+    m_recentMapsEmpty = new QLabel(tr("No recent maps yet"), recentStrip);
+    m_recentMapsEmpty->setObjectName("mapSidebarHint");
+    recentLay->addWidget(m_recentMapsEmpty);
+    recentLay->addStretch();
 
-    lay->addWidget(m_recentMapsStrip);
+    lay->addWidget(recentStrip);
+
+    m_mapNavigationHint = new QLabel;
+    m_mapNavigationHint->setObjectName("mapSidebarHint");
+    m_mapNavigationHint->setContentsMargins(10, 3, 10, 3);
+    m_mapNavigationHint->setWordWrap(true);
+    lay->addWidget(m_mapNavigationHint);
 
     lay->addWidget(m_projectTree, 1);
 
@@ -1579,6 +1601,7 @@ void MainWindow::buildLeftPanel()
             this, [this](QTreeWidgetItem *current, QTreeWidgetItem *) {
         if (current && current->data(0, Qt::UserRole + 2).isValid())
             activateTreeMapItem(current);
+        updateTrainingGuide();
     });
 
     // Item activation is emitted for both double-click and Enter.  Keeping
@@ -1766,7 +1789,8 @@ void MainWindow::buildLeftPanel()
             // ── AI Translate Group (only for group header items with translation module) ──
             if (ApiClient::instance().hasModule(QStringLiteral("translation"))) {
                 menu.addSeparator();
-                actTranslateGroup = menu.addAction(tr("✦ AI Translate Group…"));
+                actTranslateGroup = menu.addAction(UI::icon(UI::Glyph::Assistant, 16),
+                    tr("✦ AI Translate Group…").remove(QChar(0x2726)).trimmed());
             }
         }
 
@@ -2260,33 +2284,45 @@ void MainWindow::buildLeftPanel()
             // ── Pre-flight dialog ──────────────────────────────────────────────
             QDialog ask(this);
             ask.setWindowTitle(tr("AI Translation"));
-            ask.setMinimumWidth(340);
+            ask.setMinimumWidth(400);
             auto *askLay = new QVBoxLayout(&ask);
+            askLay->setContentsMargins(16, 16, 16, 16);
             askLay->setSpacing(12);
 
+            auto *scope = UI::makeCard(&ask);
+            auto *scopeLayout = new QVBoxLayout(scope);
+            scopeLayout->setContentsMargins(12, 10, 12, 11);
+            scopeLayout->setSpacing(8);
             auto *askLabel = new QLabel(tr("<b>Translate group \"%1\" (%2 maps)</b>")
-                .arg(groupName).arg(groupItems.size()), &ask);
+                .arg(groupName.toHtmlEscaped()).arg(groupItems.size()), scope);
             askLabel->setTextFormat(Qt::RichText);
+            askLabel->setProperty("dialogRole", "heading");
+            askLabel->setWordWrap(true);
+            scopeLayout->addWidget(askLabel);
+            scopeLayout->addWidget(UI::makeHelpLabel(tr(
+                "Only map names and descriptions in this group are translated."), scope));
 
             auto *langRow  = new QHBoxLayout();
-            auto *langLabel = new QLabel(tr("Language:"), &ask);
+            auto *langLabel = new QLabel(tr("Target language:"), &ask);
             auto *langCombo = new QComboBox(&ask);
             langCombo->addItem("English",  QStringLiteral("en"));
             langCombo->addItem("中文",      QStringLiteral("zh_CN"));
+            langLabel->setBuddy(langCombo);
             langRow->addWidget(langLabel);
             langRow->addWidget(langCombo, 1);
 
             auto *btnRow    = new QHBoxLayout();
             auto *btnCancel = new QPushButton(tr("Cancel"), &ask);
-            auto *btnOk     = new QPushButton(tr("Translate"), &ask);
+            auto *btnOk     = UI::makePrimaryButton(tr("Translate"), &ask);
             btnOk->setDefault(true);
             btnRow->addWidget(btnCancel);
             btnRow->addStretch();
             btnRow->addWidget(btnOk);
 
-            askLay->addWidget(askLabel);
+            askLay->addWidget(scope);
             askLay->addLayout(langRow);
             askLay->addLayout(btnRow);
+            ask.resize(460, ask.sizeHint().height());
 
             connect(btnCancel, &QPushButton::clicked, &ask, &QDialog::reject);
             connect(btnOk,     &QPushButton::clicked, &ask, &QDialog::accept);
@@ -2296,16 +2332,8 @@ void MainWindow::buildLeftPanel()
             const int total = groupItems.size();
 
             // ── Progress dialog ────────────────────────────────────────────────
-            auto *progress = new QProgressDialog(
-                tr("Translating group \"%1\"…").arg(groupName),
-                tr("Cancel"), 0, total, this);
-            progress->setWindowTitle(tr("AI Translation"));
-            progress->setWindowModality(Qt::WindowModal);
-            progress->setMinimumDuration(0);
-            progress->setAutoClose(false);
-            progress->setAutoReset(false);
-            progress->setValue(0);
-            progress->setMinimumWidth(360);
+            auto *progress = makeTranslationProgress(this, tr("AI Translation"),
+                tr("Translating group \"%1\"…").arg(groupName), tr("Cancel"), total);
 
             auto cancelled = std::make_shared<bool>(false);
             connect(progress, &QProgressDialog::canceled, this, [cancelled]() {
@@ -2661,8 +2689,8 @@ void MainWindow::buildActions()
     m_actDec->setToolTip(tr("Display values as decimal"));
     m_actHex->setToolTip(tr("Display values as hexadecimal"));
     m_actBin->setToolTip(tr("Display values as binary"));
-    m_actPct->setToolTip(tr("Display values as percentage"));
-    m_actDec->setChecked(true);
+    m_actPct->setToolTip(tr("Show percentages in the Differences panel"));
+    m_actHex->setChecked(true);
     m_grpDisplayFmt = new QActionGroup(this);
     m_grpDisplayFmt->addAction(m_actDec);
     m_grpDisplayFmt->addAction(m_actHex);
@@ -2988,12 +3016,17 @@ void MainWindow::retranslateUi()
 {
     if (!m_menuProject) return;
 
+    // Keep menu labels concise while exposing the same contextual text
+    // through menu hover and the toolbar actions.
+    for (QMenu *menu : findChildren<QMenu *>())
+        menu->setToolTipsVisible(true);
     // ── Stored action tooltips/texts ──────────────────────────────────
     m_actProjectMgr->setText(tr("Project Manager…"));
     m_actNew->setText(tr("New Project…"));
     m_actOpen->setText(tr("Open Project…"));
     m_actSave->setText(tr("Save"));
     m_actSaveAs->setText(tr("Save As…"));
+    m_recoveryButton->setText(tr("Recovery Copies"));
     m_actClose->setText(tr("Close Project"));
     m_actHome->setText(tr("Home"));
     m_actImportA2L->setText(tr("Import A2L…"));
@@ -3075,7 +3108,7 @@ void MainWindow::retranslateUi()
     m_actDec->setToolTip(tr("Display values as decimal"));
     m_actHex->setToolTip(tr("Display values as hexadecimal"));
     m_actBin->setToolTip(tr("Display values as binary"));
-    m_actPct->setToolTip(tr("Display values as percentage"));
+    m_actPct->setToolTip(tr("Show percentages in the Differences panel"));
     m_actHeightColors->setToolTip(tr("Turn height colours on / off"));
 
     // ── PR3 feature actions ───────────────────────────────────────────
@@ -3130,6 +3163,21 @@ void MainWindow::retranslateUi()
     // switch — bare addToolBar("...") leaves them stuck in the source lang.
     if (m_projectToolbar) m_projectToolbar->setWindowTitle(tr("Project"));
     if (m_formatToolbar)  m_formatToolbar->setWindowTitle(tr("Format"));
+    const auto translateGroup = [this](const char *name, const QString &text) {
+        if (auto *label = findChild<QLabel *>(QLatin1String(name)))
+            label->setText(text);
+    };
+    translateGroup("projectToolsGroup", tr("Project"));
+    translateGroup("importToolsGroup", tr("Import"));
+    translateGroup("viewToolsGroup", tr("Views"));
+    translateGroup("widthToolsGroup", tr("Cell width"));
+    translateGroup("orderToolsGroup", tr("Byte order"));
+    translateGroup("signToolsGroup", tr("Number sign"));
+    translateGroup("displayToolsGroup", tr("Display"));
+    if (auto *fontSpin = findChild<QSpinBox *>(QStringLiteral("hexFontSize"))) {
+        fontSpin->setToolTip(tr("Hex editor font size"));
+        fontSpin->setAccessibleName(tr("Hex editor font size"));
+    }
 
     // ── Project menu ──────────────────────────────────────────────────
     m_menuProject->clear();
@@ -3140,6 +3188,7 @@ void MainWindow::retranslateUi()
     m_menuProject->addSeparator();
     m_menuProject->addAction(m_actSave);
     m_menuProject->addAction(m_actSaveAs);
+    m_menuProject->addAction(tr("Open Recovery Copy…"), this, &MainWindow::openRecoveryCopy);
     m_menuProject->addSeparator();
     m_menuProject->addAction(m_actImportA2L);
     m_menuProject->addAction(m_actImportOLS);   // "Import OLS…"
@@ -3314,9 +3363,8 @@ void MainWindow::retranslateUi()
         auto *v = activeView();
         if (!v) return;
         bool ok;
-        QString s = QInputDialog::getText(this, tr("Go to Address"),
-                                          tr("Address (hex or dec):"),
-                                          QLineEdit::Normal, {}, &ok);
+        QString s = UI::promptText(this, tr("Go to Address"), tr("Address (hex or dec):"),
+            tr("Enter a byte address. Use 0x before a hexadecimal value."), QString(), &ok);
         if (!ok || s.isEmpty()) return;
         uint32_t addr = s.startsWith("0x", Qt::CaseInsensitive)
                         ? s.toUInt(nullptr, 16) : s.toUInt(nullptr, 0);
@@ -3467,6 +3515,10 @@ void MainWindow::retranslateUi()
                 if (mode == "off" && m_autoSaveTimer)
                     m_autoSaveTimer->stop();
                 updateAutoSaveStatus();
+                if (m_autoSaveTimer) {
+                    for (auto *editor : mapEditorViews())
+                        editor->setAutoSaveMode(mode, m_autoSaveTimer->interval() / 1000);
+                }
             });
             *slot = a;
         };
@@ -3522,6 +3574,11 @@ void MainWindow::retranslateUi()
 
     // ── Help menu ─────────────────────────────────────────────────────
     m_menuHelp->clear();
+    m_menuHelp->addAction(UI::icon(UI::Glyph::Book, 16), tr("ECU Training"), this,
+                          &MainWindow::showTraining);
+    m_menuHelp->addAction(tr("Guide for the Current File"), this, &MainWindow::showTrainingGuide);
+    m_menuHelp->addAction(tr("Find a Map by Goal"), this, &MainWindow::showTrainingLocator);
+    m_menuHelp->addSeparator();
     m_menuHelp->addAction(tr("&About RX14"), this, [this]() {
         AboutDialog dlg(this);
         dlg.exec();
@@ -3558,17 +3615,43 @@ void MainWindow::retranslateUi()
 #endif
 
     // ── Left panel ────────────────────────────────────────────────────
-    if (m_leftPanelTitle)
+    if (m_leftPanelTitle) {
         m_leftPanelTitle->setText(tr("Map Selection"));
+        m_leftPanelTitle->setToolTip(
+            tr("A calibration map is a value, curve, or table used by the ECU."));
+    }
     if (m_filterEdit)
         m_filterEdit->setPlaceholderText(tr("Filter maps…"));
-    if (m_projectTree)
+    if (m_filterChangedBtn) {
+        UI::setFieldHelp(m_filterChangedBtn, tr("Show only modified maps"));
+        m_filterChangedBtn->setAccessibleName(m_filterChangedBtn->toolTip());
+    }
+    if (m_treeFontDecrease) {
+        UI::setFieldHelp(m_treeFontDecrease, tr("Decrease list font size"));
+        m_treeFontDecrease->setAccessibleName(m_treeFontDecrease->toolTip());
+    }
+    if (m_treeFontIncrease) {
+        UI::setFieldHelp(m_treeFontIncrease, tr("Increase list font size"));
+        m_treeFontIncrease->setAccessibleName(m_treeFontIncrease->toolTip());
+    }
+    if (m_recentMapsButton) {
+        m_recentMapsButton->setText(tr("History"));
+        UI::setFieldHelp(m_recentMapsButton, tr("Recent Maps"));
+    }
+    if (m_recentMapsEmpty)
+        m_recentMapsEmpty->setText(tr("No recent maps yet"));
+    if (m_mapNavigationHint)
+        m_mapNavigationHint->setText(tr("Click a map to locate it. Double-click to open."));
+    if (m_projectTree) {
         m_projectTree->setHeaderLabels({tr("Name"), tr("Address"), tr("ID"),
                                         tr("Type"), tr("Size")});
+        m_projectTree->setAccessibleDescription(
+            tr("A calibration map is a value, curve, or table used by the ECU."));
+    }
 
     // ── AI Translate button ───────────────────────────────────────────
     if (m_btnTranslateAll)
-        m_btnTranslateAll->setText(tr("✦ AI Translate"));
+        m_btnTranslateAll->setText(tr("✦ AI Translate").remove(QChar(0x2726)).trimmed());
 
     // ── Filter chips ──────────────────────────────────────────────────
     if (m_chipAll)      m_chipAll->setText(tr("All"));
@@ -3579,21 +3662,12 @@ void MainWindow::retranslateUi()
     if (m_chipCurve)    m_chipCurve->setText(tr("Curves"));
     if (m_chipMap)      m_chipMap->setText(tr("Maps"));
 
-    // ── Translatable toolbar icons ────────────────────────────────────
-    // These icon labels change with language (e.g. "V+" → "版本+" in Chinese)
-    {
-        const QColor cFile("" + AppConfig::instance().colors.uiText.name() + ""), cNav("" + AppConfig::instance().colors.uiAccent.lighter(140).name() + ""), cEnd("#d2a641");
-        //: Toolbar icon label for "New Project" (keep very short, 2-3 chars)
-        m_actNew->setIcon(makeIcon(tr("N+"), cFile));
-        //: Toolbar icon label for "Add Version" (keep very short, 2-3 chars)
-        m_actAddVersion->setIcon(makeIcon(tr("V+", "toolbar icon"), cNav));
-        //: Toolbar icon label for "Export ROM" (keep very short, 2-3 chars)
-        m_actExport->setIcon(makeIcon(tr("EXP", "toolbar icon"), cFile));
-        //: Toolbar icon label for "Little Endian" byte order (keep very short)
-        m_actLo->setIcon(makeIcon(tr("LE", "toolbar icon"), cEnd));
-        //: Toolbar icon label for "Big Endian" byte order (keep very short)
-        m_actHi->setIcon(makeIcon(tr("BE", "toolbar icon"), cEnd));
-    }
+    m_actNew->setStatusTip(tr("Start with a ROM file, then name the RX14 project."));
+    m_actOpen->setStatusTip(tr("Open a project that has already been saved as an .rx14proj file."));
+    m_actAddVersion->setStatusTip(tr("A version snapshot records the current state of the ROM so you can return to it later."));
+    m_actExport->setStatusTip(tr("Export the current ROM as a binary file outside the project."));
+
+    updateToolbarIcons();
 
     refreshProjectTree();
 
@@ -3632,58 +3706,79 @@ void MainWindow::retranslateUi()
 
 // ── Toolbars (icon-only, tooltip on hover) ─────────────────────────────────────
 
+void MainWindow::updateToolbarIcons()
+{
+    const auto &colors = AppConfig::instance().colors;
+    const QColor ink = colors.uiText;
+    const QColor muted = colors.uiTextDim;
+    const QColor accent = colors.uiPanel.lightness() > 128
+        ? colors.uiAccent : colors.uiAccent.lighter(175);
+
+    const auto tool = [](UI::Glyph glyph, const QColor &color) {
+        return UI::icon(glyph, color, s_iconSize);
+    };
+    m_actHome->setIcon(tool(UI::Glyph::Home, ink));
+    m_actNew->setIcon(tool(UI::Glyph::NewFile, ink));
+    m_actOpen->setIcon(tool(UI::Glyph::FolderOpen, ink));
+    m_actProjectMgr->setIcon(tool(UI::Glyph::Library, ink));
+    m_actSave->setIcon(tool(UI::Glyph::Save, ink));
+    m_actSaveAs->setIcon(tool(UI::Glyph::SaveAs, ink));
+    m_actClose->setIcon(tool(UI::Glyph::Close, ink));
+    m_actImportA2L->setIcon(makeLabelIcon("A2L", accent));
+    m_actImportOLS->setIcon(makeLabelIcon("OLS", accent));   // toolbar OLS button
+    m_actImportKP->setIcon(makeLabelIcon("KP", accent));
+    m_actImportXDF->setIcon(makeLabelIcon("XDF", accent));
+    m_actImportCsvList->setIcon(makeLabelIcon("CSV", accent));
+    m_actAddVersion->setIcon(tool(UI::Glyph::Snapshot, accent));
+    m_actExport->setIcon(tool(UI::Glyph::Export, ink));
+    m_actTile->setIcon(tool(UI::Glyph::Tile, ink));
+    m_actCascade->setIcon(tool(UI::Glyph::Cascade, ink));
+
+    m_actPrevMap->setIcon(tool(UI::Glyph::Previous, accent));
+    m_actNextMap->setIcon(tool(UI::Glyph::Next, accent));
+    m_actSyncCursors->setIcon(tool(UI::Glyph::Sync, accent));
+    m_actToggleAI->setIcon(tool(UI::Glyph::Assistant, accent));
+    m_actOptimize->setIcon(tool(UI::Glyph::Optimize, muted));
+    m_actDifference->setIcon(makeLabelIcon("Δ", muted));
+    m_actIgnore->setIcon(tool(UI::Glyph::Ignore, muted));
+    m_actFactor->setIcon(tool(UI::Glyph::Factor, muted));
+    m_actOrigFactor->setIcon(tool(UI::Glyph::ResetFactor, muted));
+    m_actHeightColors->setIcon(tool(UI::Glyph::Heatmap, accent));
+
+    m_act8bit->setIcon(makeLabelIcon("8", ink));
+    m_act16bit->setIcon(makeLabelIcon("16", ink));
+    m_act32bit->setIcon(makeLabelIcon("32", ink));
+    m_actFloat->setIcon(makeLabelIcon("F", ink));
+    m_actLo->setIcon(makeLabelIcon(tr("LE", "toolbar icon"), muted));
+    m_actHi->setIcon(makeLabelIcon(tr("BE", "toolbar icon"), muted));
+    m_actSigned->setIcon(makeLabelIcon("±", ink));
+    m_actUnsigned->setIcon(makeLabelIcon("+", ink));
+    m_actDec->setIcon(makeLabelIcon("10", ink));
+    m_actHex->setIcon(makeLabelIcon("0x", ink));
+    m_actBin->setIcon(makeLabelIcon("01", ink));
+    m_actPct->setIcon(makeLabelIcon("%", ink, 22));
+
+    // Qt keeps overflow mechanics and sets the available button extent.
+    const QString moreActions = tr("More toolbar actions");
+    const QIcon overflowIcon = UI::icon(UI::Glyph::More, ink, 16);
+    for (auto *toolbar : {m_projectToolbar, m_formatToolbar}) {
+        if (auto *overflow = toolbar->findChild<QToolButton *>(QStringLiteral("qt_toolbar_ext_button"))) {
+            overflow->setIcon(overflowIcon);
+            overflow->setIconSize(QSize(16, 16));
+            overflow->setAccessibleName(moreActions);
+            overflow->setToolTip(moreActions);
+        }
+    }
+}
+
 void MainWindow::buildToolBars()
 {
-    const QColor cFile ("" + AppConfig::instance().colors.uiText.name() + "");  // file ops — neutral
-    const QColor cNav  ("" + AppConfig::instance().colors.uiAccent.lighter(140).name() + "");  // navigation — blue
-    const QColor cSize ("#e3b341");  // data size   — amber
-    const QColor cEnd  ("#f0883e");  // endian      — orange
-    const QColor cSign ("#3fb950");  // sign        — green
-    const QColor cFmt  ("#79c0ff");  // display fmt — light blue
-    const QColor cOp   ("#f85149");  // operations  — red
-    const QColor cVis  ("#bc8cff");  // visual      — purple
-
-    // Assign icons — all use uniform 11pt, icon width adapts to text
-    m_actHome->setIcon(makeIcon("\u2302", cFile));   // ⌂ house glyph
-    m_actNew->setIcon(makeIcon("N+", cFile));
-    m_actOpen->setIcon(makeIcon("\u25B6", cFile));
-    m_actProjectMgr->setIcon(makeIcon("\u25A4", cFile));
-    m_actSave->setIcon(makeIcon("💾", cFile));
-    m_actSaveAs->setIcon(makeIcon("💾+", cFile));
-    m_actClose->setIcon(makeIcon("✕", cFile));
-    m_actImportA2L->setIcon(makeIcon("A2L", cNav));
-    m_actImportOLS->setIcon(makeIcon("OLS", cNav));   // toolbar OLS button
-    m_actImportKP->setIcon(makeIcon("KP", cNav));
-    m_actImportXDF->setIcon(makeIcon("XDF", cNav));
-    m_actImportCsvList->setIcon(makeIcon("CSV", cNav));
-    m_actAddVersion->setIcon(makeIcon("V+", cNav));
-    m_actExport->setIcon(makeIcon("EXP", cFile));
-    m_actTile->setIcon(makeIcon("⊞", cFile));
-    m_actCascade->setIcon(makeIcon("⧉", cFile));
-
-    m_actPrevMap->setIcon(makeNavIcon(true,  cNav));
-    m_actNextMap->setIcon(makeNavIcon(false, cNav));
-    m_actSyncCursors->setIcon(makeIcon("⇔", cNav));
-    m_actToggleAI->setIcon(makeIcon("AI", QColor("#a371f7")));
-    m_actOptimize->setIcon(makeIcon("↕", cOp));
-    m_actDifference->setIcon(makeIcon("Δ", cOp));
-    m_actIgnore->setIcon(makeIcon("IGN", cOp));
-    m_actFactor->setIcon(makeIcon("×K", cVis));
-    m_actOrigFactor->setIcon(makeIcon("×1", cVis));
-    m_actHeightColors->setIcon(makeGradientIcon());
-
-    m_act8bit->setIcon(makeIcon("8", cSize));
-    m_act16bit->setIcon(makeIcon("16", cSize));
-    m_act32bit->setIcon(makeIcon("32", cSize));
-    m_actFloat->setIcon(makeIcon("F", cSize));
-    m_actLo->setIcon(makeIcon("LE", cEnd));
-    m_actHi->setIcon(makeIcon("BE", cEnd));
-    m_actSigned->setIcon(makeIcon("±", cSign));
-    m_actUnsigned->setIcon(makeIcon("+", cSign));
-    m_actDec->setIcon(makeIcon("10", cFmt));
-    m_actHex->setIcon(makeIcon("0x", cFmt));
-    m_actBin->setIcon(makeIcon("01", cFmt));
-    m_actPct->setIcon(makeIcon("%", cFmt, 22));
+    const auto addGroup = [](QToolBar *toolbar, const char *name, const QString &title) {
+        auto *label = new QLabel(title, toolbar);
+        label->setObjectName(QLatin1String(name));
+        label->setProperty("toolbarRole", "group");
+        toolbar->addWidget(label);
+    };
 
     // ── Toolbar 1: File / Project + Navigation ─────────────────────────
     auto *tb1 = addToolBar(tr("Project"));
@@ -3691,14 +3786,16 @@ void MainWindow::buildToolBars()
     tb1->setObjectName("tb1");
     tb1->setMovable(false);
     tb1->setIconSize(QSize(s_iconSize, s_iconSize));
-    tb1->setIconSize(QSize(s_iconSize, s_iconSize));
 
+    addGroup(tb1, "projectToolsGroup", tr("Project"));
     tb1->addAction(m_actHome);
     tb1->addAction(m_actNew);
+    tb1->addAction(m_actOpen);
     tb1->addAction(m_actProjectMgr);
     tb1->addAction(m_actSave);
     tb1->addAction(m_actSaveAs);
     tb1->addSeparator();
+    addGroup(tb1, "importToolsGroup", tr("Import"));
     tb1->addAction(m_actImportA2L);
     tb1->addAction(m_actImportOLS);   // toolbar OLS button → unified import
     tb1->addAction(m_actImportKP);
@@ -3710,6 +3807,7 @@ void MainWindow::buildToolBars()
     tb1->addSeparator();
     tb1->addAction(m_actClose);
     tb1->addSeparator();
+    addGroup(tb1, "viewToolsGroup", tr("Views"));
     tb1->addAction(m_actTile);
     tb1->addAction(m_actCascade);
     tb1->addSeparator();
@@ -3729,9 +3827,9 @@ void MainWindow::buildToolBars()
     tb2->setObjectName("tb2");
     tb2->setMovable(false);
     tb2->setIconSize(QSize(s_iconSize, s_iconSize));
-    tb2->setIconSize(QSize(s_iconSize, s_iconSize));
 
     // Data size
+    addGroup(tb2, "widthToolsGroup", tr("Cell width"));
     tb2->addAction(m_act8bit);
     tb2->addAction(m_act16bit);
     tb2->addAction(m_act32bit);
@@ -3739,16 +3837,19 @@ void MainWindow::buildToolBars()
     tb2->addSeparator();
 
     // Byte order
+    addGroup(tb2, "orderToolsGroup", tr("Byte order"));
     tb2->addAction(m_actLo);
     tb2->addAction(m_actHi);
     tb2->addSeparator();
 
     // Sign
+    addGroup(tb2, "signToolsGroup", tr("Number sign"));
     tb2->addAction(m_actSigned);
     tb2->addAction(m_actUnsigned);
     tb2->addSeparator();
 
     // Display format
+    addGroup(tb2, "displayToolsGroup", tr("Display"));
     tb2->addAction(m_actDec);
     tb2->addAction(m_actHex);
     tb2->addAction(m_actBin);
@@ -3771,22 +3872,11 @@ void MainWindow::buildToolBars()
     fontSpin->setRange(7, 24);
     fontSpin->setValue(m_fontSize);
     fontSpin->setSuffix("pt");
-    fontSpin->setFixedWidth(54);
-    fontSpin->setFixedHeight(22);
+    fontSpin->setFixedWidth(62);
+    fontSpin->setMinimumHeight(24);
     fontSpin->setToolTip(tr("Hex editor font size"));
-    fontSpin->setStyleSheet(
-        "QSpinBox { background:" + AppConfig::instance().colors.uiPanel.name() + "; color:" + AppConfig::instance().colors.uiText.name() + ";"
-        " border:1px solid " + AppConfig::instance().colors.uiBorder.name() + "; border-radius:3px; font-size:8pt; padding-left:3px; }"
-        "QSpinBox:hover { border-color:" + AppConfig::instance().colors.uiAccent.lighter(140).name() + "; }"
-        "QSpinBox::up-button, QSpinBox::down-button {"
-        " width:14px; border:none; background:#1c2230; }"
-        "QSpinBox::up-button:hover, QSpinBox::down-button:hover { background:" + AppConfig::instance().colors.uiAccent.name() + "; }"
-        "QSpinBox::up-arrow   { image:none; width:0; height:0;"
-        " border-left:4px solid transparent; border-right:4px solid transparent;"
-        " border-bottom:5px solid " + AppConfig::instance().colors.uiText.name() + "; }"
-        "QSpinBox::down-arrow { image:none; width:0; height:0;"
-        " border-left:4px solid transparent; border-right:4px solid transparent;"
-        " border-top:5px solid " + AppConfig::instance().colors.uiText.name() + "; }");
+    fontSpin->setAccessibleName(tr("Hex editor font size"));
+    fontSpin->setObjectName("hexFontSize");
     tb2->addWidget(fontSpin);
 
     // Keep m_fontSizeLabel as a thin alias (zoom menu still uses it)
@@ -3826,9 +3916,12 @@ ads::CDockWidget *MainWindow::openProject(Project *project)
 
     auto *view = new ProjectView();
     view->loadProject(project);
+    const int hexFormat = m_displayFmt == 0 ? 1 : (m_displayFmt == 2 ? 2 : 0);
+    view->setDisplayParams(m_dataSize, m_byteOrder, hexFormat, m_signed);
     __step("loadProject");
 
-    auto *dock = new ads::CDockWidget(m_dockManager, project->fullTitle());
+    auto *dock = new ads::CDockWidget(m_dockManager, project->modified
+        ? project->fullTitle() + "  *" : project->fullTitle());
     dock->setObjectName(QStringLiteral("hex_%1").arg(workspaceProjectKey(project)));
     dock->setFeatures(ads::CDockWidget::DefaultDockWidgetFeatures
                       | ads::CDockWidget::DockWidgetDeleteOnClose
@@ -3857,7 +3950,7 @@ ads::CDockWidget *MainWindow::openProject(Project *project)
     connect(project, &Project::romUndoStateChanged, this, [this]() {
         updateRomUndoActions();
     });
-    connect(project, &QObject::destroyed, this, [this, project]() {
+    connect(project, &QObject::destroyed, &m_workspaceConnections, [this, project]() {
         m_projectsWithPendingRomPatch.remove(project);
     });
     connect(project, &Project::dataChanged, dock, [this, safeDock, safeProject]() {
@@ -3980,14 +4073,14 @@ ads::CDockWidget *MainWindow::openProject(Project *project)
     return dock;
 }
 
-void MainWindow::spawnLinkedRomSubwindowsFor(Project *parent)
+void MainWindow::spawnLinkedRomSubwindowsFor(Project *parent, int firstIndex)
 {
     if (!parent || parent->isLinkedRom) return;
 
     // For each persisted linked-ROM entry, build a child Project (mirroring
     // the construction in actLinkRom) and openProject() it — unless one is
     // already open for this parent at this index.
-    for (int i = 0; i < parent->linkedRoms.size(); ++i) {
+    for (int i = firstIndex; i < parent->linkedRoms.size(); ++i) {
         const LinkedRom &lr = parent->linkedRoms[i];
 
         // Skip if a child for this parent + index is already open.
@@ -4011,7 +4104,7 @@ void MainWindow::spawnLinkedRomSubwindowsFor(Project *parent)
         child->year              = parent->year;
         child->notes             = parent->notes;
         child->byteOrder         = parent->byteOrder;
-        child->baseAddress       = parent->baseAddress;
+        child->baseAddress       = lr.targetBaseAddress.value_or(parent->baseAddress);
         child->currentData       = lr.data;
         child->originalData      = lr.data;
         child->a2lContent        = parent->a2lContent;
@@ -4023,16 +4116,26 @@ void MainWindow::spawnLinkedRomSubwindowsFor(Project *parent)
         child->parentProject     = parent;
         child->parentLinkedIndex = i;
 
-        // Build per-map info using the saved offsets if present.
+        const auto offsets = adoptedLinkedOffsets(parent->maps, lr);
         for (const MapInfo &m : parent->maps) {
+            const auto linked = offsets.constFind(m.name);
+            if (linked == offsets.cend()) continue;
             MapInfo nm = m;
             nm.linkConfidence = lr.mapConfidence.value(m.name, 0);
-            if (lr.mapOffsets.contains(m.name)) {
-                const uint32_t linkedAddr = lr.mapOffsets[m.name];
-                const int64_t  delta = (int64_t)linkedAddr - (int64_t)m.address;
-                nm.address    = linkedAddr;
-                nm.rawAddress = (uint32_t)((int64_t)m.rawAddress + delta);
-            }
+            const qint64 delta = qint64(*linked) - m.address;
+            nm.address = *linked;
+            if (lr.targetBaseAddress || m.rawAddress)
+                nm.rawAddress = child->baseAddress + *linked;
+            const auto remapAxis = [&](AxisInfo &axis) {
+                if (!axis.hasPtsAddress) return;
+                const auto independent = lr.axisOffsets.constFind(axis.ptsAddress);
+                const qint64 target = independent == lr.axisOffsets.cend()
+                    ? qint64(axis.ptsAddress) + delta : qint64(*independent);
+                axis.hasPtsAddress = target >= 0 && target < lr.data.size();
+                if (axis.hasPtsAddress) axis.ptsAddress = static_cast<uint32_t>(target);
+            };
+            remapAxis(nm.xAxis);
+            remapAxis(nm.yAxis);
             child->maps.append(nm);
         }
         // child is freshly loaded from disk-snapshot — not modified.
@@ -4051,7 +4154,7 @@ void MainWindow::broadcastAvailableProjects()
         m_diffPanel->setProjects(m_projects);
 }
 
-void MainWindow::loadROMIntoProject(Project *project, const QString &romPath)
+bool MainWindow::loadROMIntoProject(Project *project, const QString &romPath)
 {
     const QString fileName = QFileInfo(romPath).fileName();
 
@@ -4101,8 +4204,8 @@ void MainWindow::loadROMIntoProject(Project *project, const QString &romPath)
     ParsedROM parsed = watcher.result();
     if (!parsed.ok) {
         QMessageBox::critical(this, tr("Error"),
-            tr("Cannot load ROM file:\n%1\n\n%2").arg(romPath).arg(parsed.error));
-        return;
+            tr("Cannot load ROM file:\n%1\n\n%2\n\nChoose another ROM file to continue.").arg(romPath, parsed.error));
+        return false;
     }
     project->currentData = parsed.data;
     // Snapshot original only on first ROM load (never overwrite if already set)
@@ -4195,6 +4298,7 @@ void MainWindow::loadROMIntoProject(Project *project, const QString &romPath)
     runMapAutoDetectOnImport(project);
 
     emit project->dataChanged();
+    return true;
 }
 
 // Cancel any in-flight async map scan for the given project. Used when
@@ -4232,6 +4336,8 @@ void MainWindow::runMapAutoDetectOnImport(Project *project)
         dlg.setMinimumWidth(440);
         auto *lay = new QVBoxLayout(&dlg);
         lay->setSpacing(12);
+        lay->addWidget(UI::makeDialogIntro(dlg.windowTitle(),
+            tr("Choose whether to look for candidate maps when opening a ROM.")));
         auto *body = new QLabel(
             tr("romHEX14 can automatically scan every ROM file you open and "
                "highlight the maps it finds in the 2D waveform view.\n\n"
@@ -4346,6 +4452,7 @@ void MainWindow::runMapAutoDetectOnImport(Project *project)
 
 void MainWindow::loadA2LIntoProject(Project *project, const QString &a2lPath)
 {
+    if (!project || m_parsingProject) return;
     QFile f(a2lPath);
     if (!f.open(QIODevice::ReadOnly | QIODevice::Text)) {
         QMessageBox::critical(this, tr("Error"), tr("Cannot open A2L file:\n") + a2lPath);
@@ -4379,15 +4486,6 @@ void MainWindow::loadA2LIntoProject(Project *project, const QString &a2lPath)
     }
 
     QString text = QString::fromUtf8(rawA2l);
-
-    // Any in-flight map auto-scan would produce results AFTER real A2L maps
-    // land on project->maps. The finished() handler already discards when
-    // maps is non-empty, but explicitly dropping the watcher here also frees
-    // us from waiting for the background future; the orphaned future runs
-    // to completion and its result is thrown away.
-    cancelMapScan(project);
-    // Auto-detected overlays become noise the moment we have real maps.
-    project->autoDetectedMaps.clear();
 
     m_parsingProject = project;
     m_actImportA2L->setEnabled(false);
@@ -4426,46 +4524,61 @@ void MainWindow::loadA2LIntoProject(Project *project, const QString &a2lPath)
     });
     a2lTimer->start();
 
-    int romSize = project->currentData.size();
-    // Don't pass existing base to A2L parser — let A2L detect its own base
-    // The existing base may come from a BIN/HEX parser guess that doesn't match the A2L
-    uint32_t knownBase = 0;
+    const int romSize = project->currentData.size();
+    const QString sourcePath = project->romPath;
+    const QByteArray originalRom = project->originalData;
 
     // Use QtConcurrent but with a custom thread pool that has a large stack
     auto *pool = new QThreadPool(this);
     pool->setMaxThreadCount(1);
     pool->setStackSize(64 * 1024 * 1024); // 64 MB stack for large A2L files
 
-    auto *watcher = new QFutureWatcher<void>(this);
+    struct A2LParseResult {
+        std::optional<uint32_t> sourceBase;
+        bool success = false;
+    };
+    auto *watcher = new QFutureWatcher<A2LParseResult>(this);
 
-    connect(watcher, &QFutureWatcher<void>::finished, this,
-            [this, project, a2lPath, rawA2l, watcher, progress, a2lTimer, pool]()
+    connect(watcher, &QFutureWatcher<A2LParseResult>::finished, this,
+            [this, p = QPointer<Project>(project), a2lPath, rawA2l, watcher, progress, a2lTimer, pool, romSize]()
     {
         a2lTimer->stop();
         progress->close();
         progress->deleteLater();
         pool->deleteLater();
 
-        m_actImportA2L->setEnabled(true);
-        m_parsingProject = nullptr;
+        const auto cleanup = qScopeGuard([this, watcher] {
+            m_actImportA2L->setEnabled(true);
+            m_parsingProject = nullptr;
+            watcher->deleteLater();
+        });
+        const auto parsed = watcher->result();
+        if (!p) return;
+        auto *project = p.data();
+        if (!parsed.success || m_parser->characteristics().isEmpty()) {
+            QMessageBox::warning(this, tr("Import A2L"), tr("This file does not contain any usable A2L characteristics."));
+            return;
+        }
+        auto selectedBase = parsed.sourceBase;
+        if (!selectedBase)
+            selectedBase = A2LImportDialog::confirmUnverifiedBase(*m_parser, romSize, project->baseAddress, this);
+        if (!selectedBase || !p) return;
+        const uint32_t base = *selectedBase;
 
         qDebug() << "A2L parse finished, building map list...";
         QVector<MapInfo> allMaps;
         try {
-            allMaps = m_parser->getMapList();
+            allMaps = m_parser->getMapList(base);
         } catch (...) {
             qWarning() << "Exception in getMapList()";
-            watcher->deleteLater();
             return;
         }
         qDebug() << QString("A2L: %1 maps found, base=0x%2")
-            .arg(allMaps.size()).arg(m_parser->baseAddress(), 0, 16);
+            .arg(allMaps.size()).arg(base, 0, 16);
 
-        A2LImportDialog dlg(allMaps, m_parser->groups(),
-                            m_parser->baseAddress(), this);
-        if (dlg.exec() != QDialog::Accepted) {
+        A2LImportDialog dlg(allMaps, m_parser->groups(), base, this, parsed.sourceBase.has_value());
+        if (dlg.exec() != QDialog::Accepted || !p) {
             statusBar()->showMessage(tr("A2L import cancelled."));
-            watcher->deleteLater();
             return;
         }
 
@@ -4474,19 +4587,25 @@ void MainWindow::loadA2LIntoProject(Project *project, const QString &a2lPath)
         // ── Validate maps against ROM ─────────────────────────────────
         QVector<MapInfo> selectedMaps = dlg.selectedMaps();
         const int romSize = project->currentData.size();
-        const uint32_t base = m_parser->baseAddress();
         const char *romData = project->currentData.constData();
         int outOfBounds = 0;
         int nMaps = 0, nCurves = 0, nValues = 0;
         QVector<MapInfo> validMaps;
         validMaps.reserve(selectedMaps.size());
+        const auto axisFits = [romSize](const AxisInfo &axis) {
+            return !axis.hasPtsAddress || (axis.ptsCount > 0 && axis.ptsDataSize > 0
+                && quint64(axis.ptsAddress) + quint64(axis.ptsCount) * axis.ptsDataSize <= quint64(romSize));
+        };
         for (auto &m : selectedMaps) {
             if (m.rawAddress < base) { outOfBounds++; continue; }
-            int64_t fileOffset = (int64_t)m.rawAddress - (int64_t)base;
-            int len = m.length > 0 ? m.length : m.dimensions.x * m.dimensions.y * m.dataSize;
-            if (len <= 0) len = m.dataSize;
-            if (fileOffset < 0 || (fileOffset + len) > romSize) { outOfBounds++; continue; }
-            m.address = (uint32_t)fileOffset;
+            const quint64 start = quint64(m.address) + m.mapDataOffset;
+            const quint64 width = qMax(1, m.dataSize);
+            const quint64 count = quint64(qMax(1, m.dimensions.x)) * qMax(1, m.dimensions.y);
+            if (start >= quint64(romSize) || count > (quint64(romSize) - start) / width
+                || !axisFits(m.xAxis) || !axisFits(m.yAxis)) {
+                ++outOfBounds;
+                continue;
+            }
             validMaps.append(m);
             if (m.type == "MAP") nMaps++;
             else if (m.type == "CURVE") nCurves++;
@@ -4496,6 +4615,7 @@ void MainWindow::loadA2LIntoProject(Project *project, const QString &a2lPath)
         // ── Multi-factor compatibility scoring ───────────────────────
         int scorePoints = 0;  // accumulated weighted points
         int scoreMax = 0;     // max possible points
+        bool identityConflict = false;
         QString scoreDetails;
 
         // Check 1: EPK (ECU Production Key) — weight: 40 points
@@ -4510,7 +4630,7 @@ void MainWindow::loadA2LIntoProject(Project *project, const QString &a2lPath)
                     scorePoints += 40;
                     scoreDetails += tr("EPK \"%1\" found in ROM").arg(epkM.captured(1)) + " \u2713\n";
                 } else {
-                    // EPK exists but doesn't match — strong negative signal
+                    identityConflict = true;
                     scoreDetails += tr("EPK \"%1\" NOT found in ROM").arg(epkM.captured(1)) + " \u2717\n";
                 }
             } else {
@@ -4555,19 +4675,20 @@ void MainWindow::loadA2LIntoProject(Project *project, const QString &a2lPath)
             scoreMax += 30;
             int smoothMaps = 0, sampledMaps = 0;
             for (const auto &m : validMaps) {
-                if (m.type != "MAP" || m.dimensions.x < 4 || m.dimensions.y < 4) continue;
+                if (m.type != "MAP" || m.dimensions.x < 4 || m.dimensions.y < 4
+                    || (m.dataSize != 1 && m.dataSize != 2 && m.dataSize != 4)
+                    || MapValueCodec::isFloatingPoint(m)) continue;
                 int off = (int)(m.address + m.mapDataOffset);
                 int cells = m.dimensions.x * m.dimensions.y;
                 int len = cells * m.dataSize;
                 if (off + len > romSize) continue;
                 // Check smoothness: count how many adjacent cell pairs have small differences
                 int smooth = 0, total = 0;
+                const auto order = cellByteOrder(m, m_parser->byteOrder());
+                const auto *data = reinterpret_cast<const uint8_t *>(romData);
                 for (int i = 0; i < cells - 1 && i < 64; i++) {
-                    int64_t v0 = 0, v1 = 0;
-                    for (int b = 0; b < m.dataSize; b++) {
-                        v0 |= ((uint8_t)romData[off + i * m.dataSize + b]) << (8 * b);
-                        v1 |= ((uint8_t)romData[off + (i+1) * m.dataSize + b]) << (8 * b);
-                    }
+                    const auto v0 = qint64(readRomValue(data, romSize, off + i * m.dataSize, m.dataSize, order));
+                    const auto v1 = qint64(readRomValue(data, romSize, off + (i + 1) * m.dataSize, m.dataSize, order));
                     int64_t diff = v1 - v0;
                     if (diff < 0) diff = -diff;
                     int64_t maxVal = (1LL << (m.dataSize * 8)) - 1;
@@ -4592,7 +4713,23 @@ void MainWindow::loadA2LIntoProject(Project *project, const QString &a2lPath)
 
         // Calculate overall score
         int matchScore = scoreMax > 0 ? (100 * scorePoints / scoreMax) : 0;
-        bool mismatch = matchScore < 50;
+        const bool mismatch = identityConflict || (scoreMax > 0 && matchScore < 50);
+        enum ImportMode { Append, Merge, Replace };
+        ImportMode mode = Append;
+        QHash<QPair<QString, uint32_t>, qsizetype> existing;
+        QSet<QString> existingNames;
+        for (qsizetype i = 0; i < project->maps.size(); ++i) {
+            const auto &map = project->maps.at(i);
+            if (!existing.contains({map.name, map.address}))
+                existing.insert({map.name, map.address}, i);
+            existingNames.insert(map.name);
+        }
+        int definitionsToUpdate = 0;
+        int sameNameDifferentOffset = 0;
+        for (const auto &map : validMaps) {
+            if (existing.contains({map.name, map.address})) ++definitionsToUpdate;
+            else if (existingNames.contains(map.name)) ++sameNameDifferentOffset;
+        }
 
         // ── Import results dialog ────────────────────────────────────────
         {
@@ -4603,35 +4740,28 @@ void MainWindow::loadA2LIntoProject(Project *project, const QString &a2lPath)
             // mismatch already computed from matchScore above
 
             QDialog resultDlg(this);
-            resultDlg.setWindowTitle(tr("A2L Import Results"));
-            resultDlg.setMinimumWidth(460);
+            resultDlg.setObjectName(QStringLiteral("a2lImportReview"));
+            resultDlg.setWindowTitle(tr("A2L import preview"));
+            resultDlg.setMinimumWidth(495);
             auto *rLay = new QVBoxLayout(&resultDlg);
+            rLay->setContentsMargins(16, 16, 16, 16);
             rLay->setSpacing(12);
 
-            // Icon + title
-            auto *iconLabel = new QLabel(mismatch
-                ? QString::fromUtf8("\u26A0")   // warning
-                : QString::fromUtf8("\u2705")); // checkmark
-            iconLabel->setStyleSheet(mismatch
-                ? "font-size:36pt; color:#ff7b72;"
-                : "font-size:36pt; color:#3fb950;");
-            iconLabel->setAlignment(Qt::AlignCenter);
-            rLay->addWidget(iconLabel);
-
-            auto *titleLabel = new QLabel(mismatch
-                ? tr("<b>A2L does not match this ROM</b>")
-                : tr("<b>A2L Import Complete</b>"));
-            titleLabel->setAlignment(Qt::AlignCenter);
-            titleLabel->setStyleSheet("font-size:14pt;");
-            rLay->addWidget(titleLabel);
+            const QString outcome = mismatch
+                ? tr("A2L identity or layout needs review")
+                : tr("Preview A2L import");
+            rLay->addWidget(UI::makeDialogIntro(outcome,
+                tr("Review the definitions before applying them. Import changes project metadata and preserves the ROM bytes.")));
 
             // Stats table
             QString stats;
             stats += "<table style='margin:8px auto; font-size:10pt;'>";
-            stats += tr("<tr><td style='padding:2px 12px;'>Total maps in A2L:</td><td><b>%1</b></td></tr>").arg(total);
+            stats += tr("<tr><td style='padding:2px 12px;'>Selected definitions:</td><td><b>%1</b></td></tr>").arg(total);
             stats += tr("<tr><td style='padding:2px 12px; color:#3fb950;'>Valid (in ROM):</td><td><b>%1</b> (%2%)</td></tr>").arg(valid).arg(okPct);
             stats += tr("<tr><td style='padding:2px 12px; color:#ff7b72;'>Out of bounds:</td><td><b>%1</b> (%2%)</td></tr>").arg(outOfBounds).arg(failPct);
             stats += "</table>";
+            stats.replace(QStringLiteral("#3fb950"), Theme::resolveStyleSheet(QStringLiteral("${uiSuccess}")));
+            stats.replace(QStringLiteral("#ff7b72"), Theme::resolveStyleSheet(QStringLiteral("${uiDanger}")));
             if (valid > 0) {
                 stats += "<table style='margin:4px auto; font-size:9pt; color:" + AppConfig::instance().colors.uiTextDim.name() + ";'>";
                 stats += tr("<tr><td style='padding:1px 8px;'>MAPs:</td><td>%1</td>"
@@ -4640,14 +4770,22 @@ void MainWindow::loadA2LIntoProject(Project *project, const QString &a2lPath)
                     .arg(nMaps).arg(nCurves).arg(nValues);
                 stats += "</table>";
             }
-            auto *statsLabel = new QLabel(stats);
-            statsLabel->setAlignment(Qt::AlignCenter);
-            rLay->addWidget(statsLabel);
+            auto *statsCard = UI::makeCard(&resultDlg);
+            auto *statsLayout = new QVBoxLayout(statsCard);
+            statsLayout->setContentsMargins(12, 8, 12, 8);
+            auto *statsLabel = new QLabel(stats, statsCard);
+            statsLayout->addWidget(statsLabel);
+            rLay->addWidget(statsCard);
 
             // Compatibility score
-            {
-                QString scoreColor = matchScore >= 75 ? "#3fb950" : matchScore >= 50 ? "#d29a22" : "#ff7b72";
-                QString scoreEmoji = matchScore >= 75 ? "\u2705" : matchScore >= 50 ? "\u26A0" : "\u274C";
+            if (scoreMax > 0) {
+                const QString scoreColor = Theme::resolveStyleSheet(matchScore >= 75
+                    ? QStringLiteral("${uiSuccess}") : matchScore >= 50
+                        ? QStringLiteral("${uiWarning}") : QStringLiteral("${uiDanger}"));
+                const QString scoreEmoji = matchScore >= 75 ? "\u2705" : matchScore >= 50 ? "\u26A0" : "\u274C";
+                auto *scoreCard = UI::makeCard(&resultDlg);
+                auto *scoreLayout = new QVBoxLayout(scoreCard);
+                scoreLayout->setContentsMargins(12, 10, 12, 10);
                 auto *scoreWidget = new QLabel(
                     tr("<div style='background:rgba(255,255,255,0.03); border:1px solid rgba(255,255,255,0.08); "
                        "border-radius:8px; padding:12px; margin:4px 0;'>"
@@ -4655,81 +4793,121 @@ void MainWindow::loadA2LIntoProject(Project *project, const QString &a2lPath)
                        "<pre style='color:%5; font-size:8pt; margin-top:6px;'>%4</pre>"
                        "</div>")
                     .arg(scoreEmoji)
-                    .arg(tr("Compatibility"))
+                    .arg(tr("Sampled layout evidence"))
                     .arg(QString("<span style='color:%1'>%2</span>").arg(scoreColor).arg(matchScore))
-                    .arg(scoreDetails.trimmed().toHtmlEscaped().replace("\n", "<br>")).arg(AppConfig::instance().colors.uiTextDim.name()));
+                    .arg(scoreDetails.trimmed().toHtmlEscaped().replace("\n", "<br>")).arg(AppConfig::instance().colors.uiTextDim.name()),
+                    scoreCard);
                 scoreWidget->setWordWrap(true);
-                rLay->addWidget(scoreWidget);
+                scoreLayout->addWidget(scoreWidget);
+                rLay->addWidget(scoreCard);
             }
 
-            // Mismatch recommendation
-            if (mismatch) {
-                auto *tipLabel = new QLabel(
-                    tr("<div style='background:rgba(255,123,114,0.1); border:1px solid rgba(255,123,114,0.3); "
-                       "border-radius:8px; padding:12px; margin:8px 0;'>"
-                       "<b>%1</b><br><br>"
-                       "%2<br><br>"
-                       "<b>%3</b> %4"
-                       "</div>")
-                    .arg(tr("This A2L file does not match the loaded ROM."))
-                    .arg(tr("Most map addresses point outside the ROM data, which means "
-                            "this A2L was created for a different firmware version."))
-                    .arg(tr("Recommendation:"))
-                    .arg(tr("Import the A2L into the <i>original</i> matching ROM file first, "
-                            "then use <b>Link ROM</b> to transfer the maps to this file.")));
-                tipLabel->setWordWrap(true);
-                rLay->addWidget(tipLabel);
+            if (mismatch || scoreMax == 0) {
+                rLay->addWidget(UI::makeHelpLabel(identityConflict
+                    ? tr("The A2L hardware/software identifier was not found in this ROM. Verify it with the original file before proceeding.")
+                    : mismatch
+                        ? tr("The sampled layout checks were weak. Verify the ECU version and a known map before proceeding.")
+                        : tr("There was not enough identity or layout evidence to verify this definition."), &resultDlg));
             }
 
-            // Buttons
+            auto *importMode = new QComboBox(&resultDlg);
+            importMode->setObjectName(QStringLiteral("a2lImportMode"));
+            importMode->addItem(tr("Append only · keep existing definitions"), Append);
+            importMode->addItem(tr("Merge · update matching name and address"), Merge);
+            importMode->addItem(tr("Replace · remove the project's current definitions"), Replace);
+            auto *modePreview = UI::makeHelpLabel({}, &resultDlg);
+            modePreview->setObjectName(QStringLiteral("a2lImportModePreview"));
+            importMode->setVisible(!project->maps.isEmpty());
+            rLay->addWidget(importMode);
+            rLay->addWidget(modePreview);
+            auto *acknowledge = new QCheckBox(&resultDlg);
+            acknowledge->setObjectName(QStringLiteral("a2lImportConfirm"));
+            rLay->addWidget(acknowledge);
+
             auto *btnRow = new QHBoxLayout();
             btnRow->addStretch();
-            if (mismatch && valid > 0) {
-                auto *btnForce = new QPushButton(tr("Import %1 valid maps anyway").arg(valid));
-                btnForce->setStyleSheet(
-                    "QPushButton{background:rgba(255,123,114,0.15);color:#ff7b72;border:1px solid rgba(255,123,114,0.3);"
-                    "border-radius:8px;padding:8px 20px;font-weight:600}"
-                    "QPushButton:hover{background:rgba(255,123,114,0.25)}");
-                connect(btnForce, &QPushButton::clicked, &resultDlg, &QDialog::accept);
-                btnRow->addWidget(btnForce);
-            }
-            if (mismatch) {
-                auto *btnCancel = new QPushButton(tr("Cancel import"));
-                btnCancel->setDefault(true);
-                btnCancel->setStyleSheet(
-                    "QPushButton{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #3a91d0,stop:1 #2563eb);"
-                    "color:white;border:none;border-radius:8px;padding:8px 24px;font-weight:700}"
-                    "QPushButton:hover{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #4da8e8,stop:1 #3b7bf5)}");
-                connect(btnCancel, &QPushButton::clicked, &resultDlg, &QDialog::reject);
-                btnRow->addWidget(btnCancel);
-            } else {
-                auto *btnOk = new QPushButton(tr("OK"));
-                btnOk->setDefault(true);
-                btnOk->setStyleSheet(
-                    "QPushButton{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #3a91d0,stop:1 #2563eb);"
-                    "color:white;border:none;border-radius:8px;padding:8px 32px;font-weight:700}"
-                    "QPushButton:hover{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #4da8e8,stop:1 #3b7bf5)}");
-                connect(btnOk, &QPushButton::clicked, &resultDlg, &QDialog::accept);
-                btnRow->addWidget(btnOk);
-            }
+            auto *btnCancel = UI::makeSecondaryButton(tr("Cancel import"));
+            btnCancel->setDefault(true);
+            connect(btnCancel, &QPushButton::clicked, &resultDlg, &QDialog::reject);
+            btnRow->addWidget(btnCancel);
+            auto *btnApply = UI::makePrimaryButton(tr("Apply definitions"));
+            btnApply->setObjectName(QStringLiteral("a2lImportApply"));
+            btnApply->setAutoDefault(false);
+            connect(btnApply, &QPushButton::clicked, &resultDlg, &QDialog::accept);
+            btnRow->addWidget(btnApply);
             rLay->addLayout(btnRow);
 
-            if (resultDlg.exec() != QDialog::Accepted) {
-                watcher->deleteLater();
-                return;
-            }
-
-            if (validMaps.isEmpty()) {
-                statusBar()->showMessage(tr("No valid maps to import."), 5000);
-                watcher->deleteLater();
-                return;
-            }
+            const auto applyAvailability = [&] {
+                const bool requiresConfirmation = mismatch || mode == Replace;
+                btnApply->setEnabled(valid > 0 && (!requiresConfirmation || acknowledge->isChecked()));
+            };
+            const qsizetype existingCount = project->maps.size();
+            const auto showPlan = [&] {
+                mode = ImportMode(importMode->currentData().toInt());
+                const int added = valid - definitionsToUpdate;
+                QString text;
+                if (mode == Replace)
+                    text = tr("Replace %1 existing definitions with %2 selected definitions.").arg(existingCount).arg(valid);
+                else if (mode == Merge)
+                    text = tr("Add %1 definitions and update %2 matches. Existing names, notes and folders stay intact.")
+                        .arg(added).arg(definitionsToUpdate);
+                else
+                    text = tr("Add %1 definitions. Leave %2 matches unchanged.").arg(added).arg(definitionsToUpdate);
+                if (sameNameDifferentOffset && mode != Replace)
+                    text += QStringLiteral("\n") + tr("%1 definitions share a name with an existing map at a different address. They will be kept separately.").arg(sameNameDifferentOffset);
+                modePreview->setText(text);
+                acknowledge->setText(mode == Replace
+                    ? tr("I reviewed the address mapping and want to remove the existing definitions.")
+                    : tr("I verified that this A2L matches the current ROM."));
+                acknowledge->setVisible(mismatch || mode == Replace);
+                acknowledge->setChecked(false);
+                applyAvailability();
+            };
+            connect(importMode, &QComboBox::currentIndexChanged, &resultDlg, showPlan);
+            connect(acknowledge, &QCheckBox::toggled, &resultDlg, applyAvailability);
+            showPlan();
+            if (resultDlg.exec() != QDialog::Accepted || !p) return;
         }
 
-        project->maps        = validMaps;
-        project->groups      = m_parser->groups();
-        project->byteOrder   = m_parser->byteOrder();
-        project->baseAddress = m_parser->baseAddress();
+        const bool updateBase = project->maps.isEmpty() || mode == Replace || parsed.sourceBase.has_value();
+        int applied = 0;
+        if (mode == Replace) {
+            project->maps = validMaps;
+            project->groups = m_parser->groups();
+            applied = validMaps.size();
+        } else {
+            for (auto &map : validMaps) {
+                const auto key = qMakePair(map.name, map.address);
+                const auto match = existing.constFind(key);
+                if (match == existing.constEnd()) {
+                    existing.insert(key, project->maps.size());
+                    project->maps.append(map);
+                    ++applied;
+                } else if (mode == Merge) {
+                    auto &previous = project->maps[*match];
+                    map.id = previous.id;
+                    map.folderPath = previous.folderPath;
+                    map.userNotes = previous.userNotes;
+                    previous = map;
+                    ++applied;
+                }
+            }
+            if (!applied) {
+                statusBar()->showMessage(tr("All selected definitions are already in the project."), 5000);
+                return;
+            }
+            QSet<QString> groups;
+            for (const auto &group : project->groups) groups.insert(group.name);
+            for (const auto &group : m_parser->groups()) {
+                if (!groups.contains(group.name)) {
+                    project->groups.append(group);
+                    groups.insert(group.name);
+                }
+            }
+        }
+        cancelMapScan(project);
+        project->autoDetectedMaps.clear();
+        if (updateBase) project->baseAddress = base;
         project->a2lPath     = a2lPath;
         project->a2lContent  = rawA2l;   // embed full A2L for portability
 
@@ -4738,11 +4916,6 @@ void MainWindow::loadA2LIntoProject(Project *project, const QString &a2lPath)
         // debounced tick, no eager-save needed.
         project->modified = true;
         emit project->dataChanged();
-
-        // Sync byte-order toolbar to imported setting
-        m_byteOrder = project->byteOrder;
-        m_actLo->setChecked(m_byteOrder == ByteOrder::LittleEndian);
-        m_actHi->setChecked(m_byteOrder == ByteOrder::BigEndian);
 
         qDebug() << "Loading maps into project view...";
         for (auto *pv : projectViews()) {
@@ -4782,20 +4955,27 @@ void MainWindow::loadA2LIntoProject(Project *project, const QString &a2lPath)
         }
 
         statusBar()->showMessage(
-            QString("A2L imported: %1 of %2 maps loaded.")
-                .arg(project->maps.size()).arg(allMaps.size()));
-
-        watcher->deleteLater();
+            tr("A2L import applied %1 definitions.").arg(applied), 6000);
     });
 
-    watcher->setFuture(QtConcurrent::run(pool, [this, text, romSize, knownBase]() {
+    watcher->setFuture(QtConcurrent::run(pool, [this, text, romSize, sourcePath, originalRom]() {
+        A2LParseResult result;
         try {
-            m_parser->parse(text, romSize, knownBase);
+            if (!sourcePath.isEmpty() && !originalRom.isEmpty()) {
+                const auto source = parseROMFile(sourcePath);
+                if (source.ok && source.data == originalRom
+                    && (source.format == QLatin1String("Intel HEX")
+                        || source.format == QLatin1String("Motorola S-record")))
+                    result.sourceBase = source.baseAddress;
+            }
+            m_parser->parse(text, romSize, result.sourceBase.value_or(0));
+            result.success = true;
         } catch (const std::exception &e) {
             qWarning("A2L parse exception: %s", e.what());
         } catch (...) {
             qWarning("A2L parse unknown exception");
         }
+        return result;
     }));
 }
 
@@ -5091,38 +5271,79 @@ static bool mapHasChanges(const Project *proj, const MapInfo &m)
                        proj->originalData.constData() + m.address, len) != 0;
 }
 
-// ─── Welcome page v3 — local helpers (file-scope statics) ──────────────────
 namespace {
 
-// Paint a soft radial glow at the top-center of the widget — depth without
-// weight. Also paints a thin bottom fade into bgRoot. The new welcome layout
-// keeps using this as its root widget so the ambient backdrop carries through.
-class WelcomeBackdrop : public QWidget {
+constexpr int kWelcomeGutter = 32;
+constexpr int kWelcomeWidth = 1064;
+constexpr int kWelcomeRailWidth = 232;
+constexpr int kWelcomeColumnGap = 18;
+constexpr int kWelcomeWideViewport = 820;
+
+class WelcomeBanner : public QWidget {
 public:
     using QWidget::QWidget;
+
 protected:
-    void paintEvent(QPaintEvent *) override {
-        QPainter p(this);
-        p.setRenderHint(QPainter::Antialiasing);
-        // Base fill
-        p.fillRect(rect(), QColor(Theme::bgRoot()));
-        // Radial glow just below the top bar
-        QRadialGradient g(QPointF(width() / 2.0, 120.0), 620.0);
-        g.setColorAt(0.0, QColor(31, 111, 235, 38));   // ~15% alpha
-        g.setColorAt(0.55, QColor(31, 111, 235, 10));
-        g.setColorAt(1.0, QColor(31, 111, 235, 0));
-        p.fillRect(rect(), g);
-        // Bottom fade into bgRoot for clean scroll edge
-        QLinearGradient fade(0, height() - 80, 0, height());
-        fade.setColorAt(0.0, QColor(13, 17, 23, 0));
-        fade.setColorAt(1.0, QColor(13, 17, 23, 230));
-        p.fillRect(QRect(0, height() - 80, width(), 80), fade);
+    void paintEvent(QPaintEvent *) override
+    {
+        QPainter painter(this);
+        painter.setRenderHints(QPainter::Antialiasing | QPainter::SmoothPixmapTransform);
+        const QRectF bounds = QRectF(rect()).adjusted(0.5, 0.5, -0.5, -0.5);
+        QPainterPath shape;
+        shape.addRoundedRect(bounds, 12, 12);
+        const QColor backdrop(QStringLiteral("#102126"));
+        painter.fillPath(shape, backdrop);
+
+        if (width() >= 600 && !m_art.isNull()) {
+            const qreal artLeft = qMax(bounds.width() * 0.52, width() - height() * 1.51);
+            const QRectF artRect(artLeft, 14, width() - artLeft - 14, height() - 28);
+            const QSizeF artSource = m_art.size();
+            const qreal zoom = qMax(artRect.width() / artSource.width(),
+                                    artRect.height() / artSource.height());
+            const QSizeF crop = artRect.size() / zoom;
+            QPainterPath frame;
+            frame.addRoundedRect(artRect, 8, 8);
+            painter.save();
+            painter.setClipPath(frame);
+            painter.drawPixmap(artRect, m_art,
+                QRectF(QPointF(artSource.width() - crop.width(),
+                               (artSource.height() - crop.height()) / 2), crop));
+            painter.restore();
+            painter.setPen(QColor(QStringLiteral("#304247")));
+            painter.drawPath(frame);
+        }
+
+        painter.setPen(QColor(QStringLiteral("#304247")));
+        painter.drawPath(shape);
     }
+
+private:
+    const QPixmap m_art{QStringLiteral(":/workbench-ecu.jpg")};
+};
+
+class RecentProjectLabel : public QLabel {
+public:
+    explicit RecentProjectLabel(const QString &label, QWidget *parent = nullptr)
+        : QLabel(parent), m_fullText(label)
+    {
+        setTextFormat(Qt::PlainText);
+        setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+        setAttribute(Qt::WA_TransparentForMouseEvents);
+    }
+
+protected:
+    void resizeEvent(QResizeEvent *event) override
+    {
+        QLabel::resizeEvent(event);
+        setText(fontMetrics().elidedText(m_fullText, Qt::ElideMiddle, width()));
+    }
+
+private:
+    const QString m_fullText;
 };
 
 // Click-to-trigger event filter for any widget. Mouse-release inside the
-// widget rect fires the callback. Used by the drop zone, recent-project
-// cards and the account chip.
+// widget rect fires the callback. Used by recent projects and maps.
 class WelcomeClickRelay : public QObject {
 public:
     std::function<void()> fn;
@@ -5165,72 +5386,501 @@ protected:
 
 } // namespace
 
+void MainWindow::showTraining()
+{
+    if (!m_trainingDialog) {
+        m_trainingDialog = new TrainingDialog(this);
+        connect(m_trainingDialog, &TrainingDialog::projectGuideRequested,
+                this, &MainWindow::showTrainingGuide);
+        connect(m_trainingDialog, &TrainingDialog::workspaceStepRequested,
+                this, &MainWindow::openTrainingTarget);
+    }
+    m_trainingDialog->show();
+    m_trainingDialog->raise();
+    m_trainingDialog->activateWindow();
+}
+
+void MainWindow::showTrainingGuide()
+{
+    openTrainingTarget(Training::Target::MapList);
+}
+
+void MainWindow::showTrainingPractice()
+{
+    clearTrainingInteraction();
+    m_trainingGuide->hide();
+    showTraining();
+    m_trainingDialog->openCalibrationPractice();
+}
+
+bool MainWindow::ensureTrainingProject(const QString &title)
+{
+    if (!m_projects.isEmpty())
+        return true;
+
+    QWidget *owner = m_trainingDialog && m_trainingDialog->isVisible()
+        ? static_cast<QWidget *>(m_trainingDialog) : this;
+    QMessageBox prompt(QMessageBox::Information, title,
+                       tr("Open an existing RX14 project, import a ROM into a new project, or start an offline exercise with sample data."),
+                       QMessageBox::NoButton, owner);
+    auto *open = prompt.addButton(tr("Open Project…"), QMessageBox::ActionRole);
+    auto *import = prompt.addButton(tr("Import ROM…"), QMessageBox::ActionRole);
+    auto *practice = prompt.addButton(tr("Open Sample Exercise"), QMessageBox::ActionRole);
+    prompt.addButton(QMessageBox::Cancel);
+    prompt.exec();
+
+    if (prompt.clickedButton() == open)
+        actOpenProject();
+    else if (prompt.clickedButton() == import)
+        actNewProject();
+    else if (prompt.clickedButton() == practice)
+        showTrainingPractice();
+    return !m_projects.isEmpty();
+}
+
+void MainWindow::openTrainingTarget(Training::Target target)
+{
+    using Target = Training::Target;
+    if (target >= Target::GoalBoost && target <= Target::GoalProtection) {
+        showTrainingLocatorForGoal(target);
+        return;
+    }
+    if (target == Target::HexCompare || (target >= Target::LogViewer && target <= Target::LogProtection)) {
+        clearTrainingInteraction();
+        m_trainingGuide->hide();
+        if (m_trainingDialog)
+            m_trainingDialog->hide();
+        if (target == Target::HexCompare)
+            showTrainingHexCompare();
+        else
+            showTrainingLogViewer(target);
+        return;
+    }
+
+    if (!ensureTrainingProject(tr("Guide for the Current File")))
+        return;
+    if (m_trainingDialog)
+        m_trainingDialog->hide();
+    updateCentralPage();
+    m_trainingGuide->show();
+    updateTrainingGuide();
+    raise();
+    activateWindow();
+
+    auto step = TrainingGuide::Locate;
+    if (target == Target::MapTable)
+        step = TrainingGuide::Table;
+    else if (target == Target::MapSimulation)
+        step = TrainingGuide::Simulate;
+    else if (target == Target::MapOriginal)
+        step = TrainingGuide::Original;
+    else if (target == Target::MapDifference)
+        step = TrainingGuide::Difference;
+    else if (target == Target::MapAdjust)
+        step = TrainingGuide::Adjust;
+
+    if (step == m_trainingGuide->currentStep())
+        startTrainingStep(step);
+    else
+        m_trainingGuide->goToStep(step);
+}
+
+void MainWindow::setTrainingCue(QWidget *target)
+{
+    if (m_trainingCue && m_trainingCue->parentWidget() == target)
+        return;
+    delete m_trainingCue.data();
+    m_trainingCue = Training::highlight(target);
+}
+
+void MainWindow::clearTrainingInteraction()
+{
+    setTrainingCue(nullptr);
+    delete m_trainingActivity;
+    m_trainingActivity = nullptr;
+    m_trainingMapKey.clear();
+}
+
+void MainWindow::startTrainingStep(TrainingGuide::Step step)
+{
+    clearTrainingInteraction();
+    if (m_trainingGuide->isHidden())
+        return;
+
+    const auto [project, map] = trainingMap();
+    m_trainingMapKey = project ? mapTreeKey(project, map) : QString();
+    if (step == TrainingGuide::Locate || !project) {
+        setTrainingCue(m_projectTree);
+        if (project) {
+            m_projectTree->scrollToItem(m_projectTree->currentItem());
+            m_trainingGuide->setTaskFeedback(QStringLiteral("已选中 %1。把鼠标停在名称或地址上，看参数说明，再点「下一步」。").arg(map.name), true);
+        } else {
+            m_trainingGuide->setTaskFeedback(QStringLiteral("先在黄框里的列表选一张图。若只看到文件夹，先点文件夹展开。"));
+        }
+        m_projectTree->setFocus();
+        return;
+    }
+
+    if ((step == TrainingGuide::Simulate && (map.dimensions.x <= 1 || map.dimensions.y <= 1))
+        || ((step == TrainingGuide::Original || step == TrainingGuide::Difference)
+             && project->originalData.isEmpty())) {
+        setTrainingCue(m_projectTree);
+        m_trainingGuide->setTaskFeedback(QStringLiteral("请选择另一张图，或用「下一步」跳过这一项。"));
+        return;
+    }
+    openMapViewer(project, map);
+    auto *dock = findMapEditorDock(project, map);
+    auto *editor = dock ? qobject_cast<MapEditorView *>(dock->widget()) : nullptr;
+    if (!editor) {
+        m_trainingGuide->setTaskFeedback(QStringLiteral("这张图无法打开。请核对地址或另选一张图。"));
+        return;
+    }
+
+    using View = MapEditorView::TrainingPreview;
+    if (!editor->showTrainingPreview(step == TrainingGuide::Simulate ? View::Simulation : View::Table)) {
+        m_trainingGuide->setTaskFeedback(tr("Finish the current cell edit before changing the preview."));
+        return;
+    }
+    m_trainingActivity = new QObject(m_trainingGuide);
+    const auto done = [this](const QString &message) {
+        setTrainingCue(nullptr);
+        m_trainingGuide->setTaskFeedback(message, true);
+    };
+
+    if (step == TrainingGuide::Table) {
+        auto *table = editor->findChild<QTableWidget *>(QStringLiteral("meGrid"));
+        if (!table || table->rowCount() == 0) {
+            m_trainingGuide->setTaskFeedback(QStringLiteral("这张图没有可查看的数据格。请另选一张图。"));
+            return;
+        }
+        setTrainingCue(table);
+        m_trainingGuide->setTaskFeedback(QStringLiteral("选择黄框中的任意数据格，核对行和列。可打开编辑器顶部的「参数说明」查看含义、单位和文件地址。"));
+        const auto selected = [table, done](int row, int column) {
+            if (const auto *cell = table->item(row, column);
+                cell && cell->flags().testFlag(Qt::ItemIsSelectable) && !cell->text().isEmpty()) {
+                done(QStringLiteral("已选中数值 %1。可以点「下一步」看同一张图的三维读数。").arg(cell->text()));
+            }
+        };
+        connect(table, &QTableWidget::cellClicked, m_trainingActivity, selected);
+        connect(table, &QTableWidget::currentCellChanged, m_trainingActivity,
+                [selected](int row, int column, int, int) { selected(row, column); });
+    } else if (step == TrainingGuide::Simulate) {
+        auto *simulation = editor->findChild<Map3DSimWidget *>();
+        if (!simulation)
+            return;
+        if (!simulation->hasSimulation()) {
+            m_trainingGuide->setTaskFeedback(simulation->unavailableReason()
+                + QStringLiteral(" 可点「返回表格」，或选另一张图继续跟练。"));
+            return;
+        }
+        auto *x = editor->findChild<QSlider *>(QStringLiteral("mapSimulationX"));
+        auto *y = editor->findChild<QSlider *>(QStringLiteral("mapSimulationY"));
+        if (!x || !y)
+            return;
+        setTrainingCue(x);
+        m_trainingGuide->setTaskFeedback(QStringLiteral("移动黄框里的 X 滑杆，直到下方的列号变动。"));
+        connect(simulation, &Map3DSimWidget::sliderReadoutChanged, m_trainingActivity,
+                [this, x, y, done](Qt::Orientation axis) {
+            if (!m_trainingCue)
+                return;
+            if (axis == Qt::Horizontal && m_trainingCue->parentWidget() == x) {
+                setTrainingCue(y);
+                m_trainingGuide->setTaskFeedback(QStringLiteral("列号已变化。现在移动 Y 滑杆，直到行号变动。"));
+            } else if (axis == Qt::Vertical && m_trainingCue->parentWidget() == y) {
+                done(QStringLiteral("行号和列号都已更新。点「下一步」查看原版数值。"));
+            }
+        });
+    } else if (step == TrainingGuide::Original) {
+        auto *control = editor->findChild<QToolButton *>(QStringLiteral("mapOriginalButton"));
+        setTrainingCue(control);
+        m_trainingGuide->setTaskFeedback(QStringLiteral("点黄框里的「原版 ROM」，观察表格进入只读。"));
+        if (control)
+            connect(control, &QToolButton::toggled, m_trainingActivity, [done](bool checked) {
+                if (checked)
+                    done(QStringLiteral("原版已显示。点「下一步」学习怎样看差值。"));
+            });
+    } else if (step == TrainingGuide::Difference) {
+        auto *control = editor->findChild<QComboBox *>(QStringLiteral("mapDisplayMode"));
+        setTrainingCue(control);
+        m_trainingGuide->setTaskFeedback(QStringLiteral("打开黄框里的「显示」下拉框，选择「与原版差值」。"));
+        if (control)
+            connect(control, &QComboBox::currentIndexChanged, m_trainingActivity, [control, done](int) {
+                if (control->currentData().toString() == QLatin1String("delta-original"))
+                    done(QStringLiteral("差值已显示。零表示相同，正数表示当前更高，负数表示当前更低。"));
+            });
+    } else if (step == TrainingGuide::Adjust) {
+        auto *table = editor->findChild<QTableWidget *>(QStringLiteral("meGrid"));
+        if (!table || table->rowCount() == 0) {
+            m_trainingGuide->setTaskFeedback(QStringLiteral("这张图没有可选择的数据格。请另选一张图。"));
+            return;
+        }
+        setTrainingCue(table);
+        m_trainingGuide->setTaskFeedback(QStringLiteral("先选一个数值格。此处只确认选区，实际修改请到离线练习。"));
+        const auto selected = [this, table, editor] {
+            const auto *cell = table->currentItem();
+            if (!cell || !cell->isSelected() || cell->text().isEmpty()
+                || !cell->flags().testFlag(Qt::ItemIsSelectable))
+                return;
+            setTrainingCue(editor->findChild<QWidget *>(QStringLiteral("meOperations")));
+            m_trainingGuide->setTaskFeedback(QStringLiteral("已选中数据格，黄框内是改值工具。点「完成并练习」在离线示例里试一次加值和撤销。"), true);
+        };
+        connect(table, &QTableWidget::itemSelectionChanged, m_trainingActivity, selected);
+        connect(table, &QTableWidget::cellClicked, m_trainingActivity, selected);
+        selected();
+    }
+}
+
+void MainWindow::showTrainingHexCompare()
+{
+    auto *baseline = new Project();
+    auto *changed = new Project();
+    baseline->name = QStringLiteral("练习 A · 原始数据");
+    changed->name = QStringLiteral("练习 B · 有变化");
+    baseline->currentData = QByteArray(1024, char(40));
+    changed->currentData = baseline->currentData;
+    changed->currentData.replace(0x100, 24, QByteArray(24, char(42)));
+
+    auto *dialog = new HexCompareDlg({baseline, changed}, baseline, this, changed);
+    baseline->setParent(dialog);
+    changed->setParent(dialog);
+    dialog->setAttribute(Qt::WA_DeleteOnClose);
+    dialog->setObjectName(QStringLiteral("trainingHexCompare"));
+    dialog->resize(850, 700);
+    dialog->enableTrainingGuide();
+    connect(dialog, &QDialog::finished, this, [this] { showTraining(); });
+    dialog->show();
+    dialog->raise();
+    dialog->activateWindow();
+}
+
+void MainWindow::showTrainingLogViewer(Training::Target target)
+{
+    using Training::Target;
+    using datalog::Signal;
+    QByteArray columns;
+    QVector<QByteArray> samples;
+    QVector<Signal> required;
+    Target mapGoal = Target::MapList;
+    QString title;
+    switch (target) {
+    case Target::LogTorque:
+        title = QStringLiteral("踏板与扭矩");
+        columns = "Accelerator pedal position (%),Engine torque setpoint (Nm),Engine torque (Nm)";
+        samples = {"15,75,73", "20,82,80", "30,101,96", "42,125,115", "50,144,127",
+                   "54,150,127", "59,152,126", "38,108,104", "18,76,74"};
+        required = {Signal::AcceleratorPedal, Signal::EngineTorqueSetpoint, Signal::EngineTorque};
+        mapGoal = Target::GoalTorque;
+        break;
+    case Target::LogFuel:
+        title = QStringLiteral("混合气与油轨压力");
+        columns = "Lambda target (lambda),Lambda (lambda),Fuel high pressure setpoint (bar),Fuel high pressure (bar)";
+        samples = {"1.00,1.00,90,90", "1.00,1.01,95,95", "0.99,1.00,100,100", "0.98,0.98,105,106",
+                   "0.98,1.01,105,99", "0.98,1.03,105,94", "0.98,1.04,105,92", "1.00,1.01,97,96", "1.00,1.00,92,92"};
+        required = {Signal::LambdaTarget, Signal::LambdaActual, Signal::RailPressureSetpoint, Signal::RailPressureActual};
+        mapGoal = Target::GoalFuel;
+        break;
+    case Target::LogIgnition:
+        title = QStringLiteral("点火角与爆震修正");
+        columns = "Ignition advance (deg),Ignition withdrawal timing Cylinder 1 (deg),Intake air temperature (deg C)";
+        samples = {"10,0,25", "12,0,25", "13,0,26", "14,0,27", "13,1,30",
+                   "11,3,32", "10,4,33", "12,1,31", "11,0,30"};
+        required = {Signal::IgnitionTimingOut, Signal::KnockRetardCyl, Signal::IntakeAirTemp};
+        mapGoal = Target::GoalIgnition;
+        break;
+    case Target::LogProtection:
+        title = QStringLiteral("温度和控制请求");
+        columns = "Intake air temperature (deg C),Engine temperature (deg C),Engine torque setpoint (Nm),"
+                  "Engine torque (Nm),Engine protection active (0/1)";
+        samples = {"26,82,81,80,0", "28,83,90,86,0", "30,84,115,111,0", "33,85,135,129,0",
+                   "38,86,142,140,0", "42,87,131,127,1", "45,89,116,114,1", "44,88,105,104,1", "43,87,81,80,0"};
+        required = {Signal::IntakeAirTemp, Signal::EngineTorqueSetpoint, Signal::EngineTorque, Signal::ProtectionActive};
+        mapGoal = Target::GoalProtection;
+        break;
+    default:
+        title = QStringLiteral("目标与实测增压");
+        columns = "Boost pressure setpoint (mbar),Boost pressure (mbar),Wastegate position (%),Throttle valve position (%)";
+        samples = {"1010,1010,14,6", "1015,1013,16,7", "1030,1020,19,9", "1050,1040,22,12",
+                   "1070,1065,25,14", "1075,1070,28,15", "1040,1050,22,13", "1020,1030,18,9", "1010,1017,15,8"};
+        required = target == Target::LogBoost
+            ? QVector<Signal>{Signal::BoostSetpoint, Signal::IntakeManifoldPressure, Signal::WastegatePos}
+            : QVector<Signal>{Signal::EngineRpm, Signal::RelativeLoad};
+        mapGoal = Target::GoalBoost;
+        break;
+    }
+    const QVector<QByteArray> conditions{
+        "950,22", "980,24", "1100,28", "1250,32", "1400,37", "1550,42", "1610,36", "1470,28", "1280,24"};
+    QByteArray csv = "timestamp (ms),Engine speed (rpm),Relative load (%)," + columns + '\n';
+    for (int i = 0; i < samples.size(); ++i)
+        csv += QByteArray::number(i * 500) + ',' + conditions.at(i) + ',' + samples.at(i) + '\n';
+
+    auto *viewer = new datalog::LogViewerWindow(this);
+    auto *sample = new QTemporaryFile(QDir::temp().filePath(QStringLiteral("rx14-training-log-XXXXXX.csv")), viewer);
+    QString error;
+    bool ready = sample->open() && sample->write(csv) == csv.size() && sample->flush();
+    if (ready) {
+        sample->close();
+        ready = viewer->openFile(sample->fileName(), &error);
+    }
+    if (!ready) {
+        delete viewer;
+        showTraining();
+        QMessageBox::information(m_trainingDialog, QStringLiteral("打开练习日志"),
+                                 QStringLiteral("示例日志没能打开。请稍后重试。"));
+        return;
+    }
+    const QString heading = QStringLiteral("日志跟练 · %1 · 模拟示例").arg(title);
+    viewer->setAttribute(Qt::WA_DeleteOnClose);
+    viewer->setObjectName(QStringLiteral("trainingLogViewer"));
+    viewer->setWindowTitle(heading);
+    viewer->setTrainingExampleName(QStringLiteral("%1 · 模拟示例").arg(title));
+    viewer->resize(850, 700);
+    viewer->enableTrainingGuide(required);
+    connect(viewer, &datalog::LogViewerWindow::trainingLogRequested, this, [this, viewer] {
+        const QString path = QFileDialog::getOpenFileName(viewer, QStringLiteral("打开要跟练的日志"), {},
+            tr("Datalog CSV — VehiCAL / Autotuner / VCDS (*.csv);;All files (*)"));
+        QString error;
+        if (!path.isEmpty() && !viewer->openFile(path, &error))
+            QMessageBox::warning(viewer, QStringLiteral("日志没能打开"), error);
+        else if (!path.isEmpty())
+            datalogPushRecent(path);
+    });
+    connect(viewer, &datalog::LogViewerWindow::trainingExampleRequested, this, [viewer, sample, heading, title] {
+        if (viewer->openFile(sample->fileName())) {
+            viewer->setWindowTitle(heading);
+            viewer->setTrainingExampleName(QStringLiteral("%1 · 模拟示例").arg(title));
+        }
+    });
+    connect(viewer, &datalog::LogViewerWindow::trainingCourseRequested, this, [this, viewer] {
+        viewer->close();
+        showTraining();
+    });
+    connect(viewer, &datalog::LogViewerWindow::trainingMapRequested, this, [this, viewer, mapGoal] {
+        if (m_projects.isEmpty()) {
+            QMessageBox::information(viewer, QStringLiteral("在当前项目定位标定图"),
+                                     QStringLiteral("先打开一个 RX14 项目或 ROM，再回到本课定位标定图。"));
+            return;
+        }
+        viewer->hide();
+        if (showTrainingLocatorForGoal(mapGoal))
+            viewer->close();
+        else
+            viewer->show();
+    });
+    viewer->show();
+    viewer->raise();
+    viewer->activateWindow();
+}
+
+void MainWindow::showTrainingLocator()
+{
+    showTrainingLocatorForGoal(Training::Target::GoalBoost);
+}
+
+bool MainWindow::showTrainingLocatorForGoal(Training::Target target)
+{
+    if (!ensureTrainingProject(tr("Find a Map by Goal")))
+        return false;
+    auto [selectedProject, currentMap] = trainingMap();
+    Q_UNUSED(currentMap);
+    Project *project = selectedProject ? selectedProject : activeProject();
+    if (!project && !m_projects.isEmpty())
+        project = m_projects.constFirst();
+    if (!project)
+        return false;
+
+    TrainingLocator locator(project->maps.isEmpty() && !project->hideAutoDetectedMaps
+                                ? project->autoDetectedMaps : project->maps, this);
+    const int goal = target == Training::Target::GoalProtection
+        ? 5 : int(target) - int(Training::Target::GoalBoost);
+    locator.selectGoal(goal);
+    locator.resize(740, 610);
+    if (locator.exec() != QDialog::Accepted || !m_projects.contains(project))
+        return false;
+    if (const auto map = locator.selectedMap()) {
+        onMapActivated(*map, project);
+        openTrainingTarget(Training::Target::MapTable);
+        return true;
+    }
+    return false;
+}
+
+QPair<Project *, MapInfo> MainWindow::trainingMap() const
+{
+    if (auto *item = m_projectTree->currentItem()) {
+        const QVariant data = item->data(0, Qt::UserRole + 2);
+        auto *project = static_cast<Project *>(item->data(0, Qt::UserRole + 1).value<void *>());
+        if (project && m_projects.contains(project) && data.canConvert<MapInfo>())
+            return {project, data.value<MapInfo>()};
+    }
+    return {};
+}
+
+void MainWindow::updateTrainingGuide()
+{
+    if (!m_trainingGuide || m_trainingGuide->isHidden())
+        return;
+    const auto [selectedProject, map] = trainingMap();
+    Project *project = selectedProject ? selectedProject : activeProject();
+    if (!project && !m_projects.isEmpty())
+        project = m_projects.constFirst();
+    if (!project) {
+        clearTrainingInteraction();
+        m_trainingGuide->hide();
+        return;
+    }
+    const bool hasMaps = !project->maps.isEmpty()
+        || (!project->hideAutoDetectedMaps && !project->autoDetectedMaps.isEmpty());
+    m_trainingGuide->setContext(project->displayName(), map.name, hasMaps,
+                                map.dimensions.x > 1 && map.dimensions.y > 1,
+                                !project->originalData.isEmpty());
+    const QString mapKey = selectedProject ? mapTreeKey(selectedProject, map) : QString();
+    if (mapKey != m_trainingMapKey) {
+        QTimer::singleShot(0, this, [this] {
+            if (m_trainingGuide->isHidden())
+                return;
+            const auto [project, current] = trainingMap();
+            const QString key = project ? mapTreeKey(project, current) : QString();
+            if (m_trainingMapKey != key)
+                startTrainingStep(m_trainingGuide->currentStep());
+        });
+    }
+}
+
 void MainWindow::buildWelcomePage()
 {
-    // WelcomeBackdrop paints a soft radial glow + bottom fade; root widget
-    // for the page so the ambient backdrop stays consistent with v2.
-    m_welcomePage = new WelcomeBackdrop();
-    m_welcomePage->setAutoFillBackground(false);
-    m_welcomePage->setStyleSheet(
-        QString("WelcomeBackdrop { background:%1; }").arg(Theme::bgRoot()));
+    m_welcomePage = new QWidget();
+    m_welcomePage->setObjectName("welcomePage");
+    m_welcomePage->setAttribute(Qt::WA_StyledBackground);
+    m_welcomePage->setStyleSheet(QString("QWidget#welcomePage { background:%1; }")
+                               .arg(Theme::bgRoot()));
 
     auto *root = new QVBoxLayout(m_welcomePage);
     root->setContentsMargins(0, 0, 0, 0);
     root->setSpacing(0);
 
-    // ── 0. Slim top bar (36px) — KEPT FROM v1 ──────────────────────────────
     auto *topBar = new QFrame();
-    topBar->setFixedHeight(36);
+    topBar->setObjectName("welcomeTopBar");
+    topBar->setFixedHeight(44);
     topBar->setStyleSheet(QString(
-        "QFrame {"
-        "  background:qlineargradient(x1:0,y1:0,x2:0,y2:1,"
-        "    stop:0 " + AppConfig::instance().colors.uiPanel.name() + ", stop:1 " + AppConfig::instance().colors.uiBg.name() + ");"
-        "  border:none; border-bottom:1px solid %1;"
-        "}").arg(Theme::borderSubtle()));
+        "QFrame#welcomeTopBar { background:%1; border-bottom:1px solid %2; }"
+        "QLabel { background:transparent; }").arg(Theme::bgCard(), Theme::border()));
     auto *topLay = new QHBoxLayout(topBar);
-    topLay->setContentsMargins(Theme::spaceM, 0, Theme::spaceS, 0);
-    topLay->setSpacing(Theme::spaceS);
+    topLay->setContentsMargins(20, 0, 14, 0);
+    topLay->setSpacing(9);
 
-    // Hex glow logo (24x24)
-    auto *hexTile = new QLabel(QStringLiteral("\u2B22"));
-    hexTile->setFixedSize(24, 24);
-    hexTile->setAlignment(Qt::AlignCenter);
-    hexTile->setStyleSheet(QString(
-        "QLabel { background:%1; color:white;"
-        "         border:1px solid rgba(88,166,255,0.6); border-radius:6px;"
-        "         font-size:11pt; font-weight:bold; }")
-        .arg(Theme::primary()));
-    {
-        auto *glow = new QGraphicsDropShadowEffect(hexTile);
-        glow->setBlurRadius(16);
-        glow->setColor(QColor(31, 111, 235, 160));
-        glow->setOffset(0, 0);
-        hexTile->setGraphicsEffect(glow);
-    }
-    topLay->addWidget(hexTile);
+    auto *brandIcon = new QLabel;
+    brandIcon->setPixmap(qApp->windowIcon().pixmap(QSize(24, 24),
+                            m_welcomePage->devicePixelRatioF()));
+    topLay->addWidget(brandIcon);
 
-    // Wordmark
     auto *wordmark = new QLabel(QStringLiteral("romHEX14"));
-    {
-        QFont f = wordmark->font();
-        f.setPointSize(11);
-        f.setWeight(QFont::DemiBold);
-        f.setLetterSpacing(QFont::AbsoluteSpacing, 0.2);
-        wordmark->setFont(f);
-    }
-    wordmark->setStyleSheet(
-        QString("color:%1; background:transparent;").arg(Theme::textBright()));
+    wordmark->setStyleSheet(QString("color:%1; font-size:11pt; font-weight:600;")
+                            .arg(Theme::textBright()));
     topLay->addWidget(wordmark);
 
-    // Version pill (neutral)
-    auto *versionPill = UI::makePill(QString("v") + qApp->applicationVersion(),
-                                     QStringLiteral("neutral"));
-    {
-        QFont f = versionPill->font();
-        f.setPointSize(9);
-        versionPill->setFont(f);
-    }
-    topLay->addWidget(versionPill);
+    auto *version = new QLabel(QStringLiteral("v") + qApp->applicationVersion());
+    version->setStyleSheet(QString("color:%1; font-size:9pt;").arg(Theme::textMuted()));
+    topLay->addWidget(version);
 
     topLay->addStretch(1);
 
@@ -5309,480 +5959,244 @@ void MainWindow::buildWelcomePage()
     }
 #endif // RX14_PRO_BUILD
 
-    // Top-bar icon buttons: small inline pushbuttons. We do NOT use
-    // makeFlatButton here because its #flat QSS adds 6×14px padding, which
-    // would leave a 28×28 button with 0px content room and the icon-glyph
-    // gets clipped to nothing. Inline style with no padding + larger size.
-    auto makeTopBarIconBtn = [this](const QString &glyph,
-                                    const QString &tip,
-                                    std::function<void()> action) -> QPushButton * {
-        auto *b = new QPushButton(glyph);
-        b->setCursor(Qt::PointingHandCursor);
-        b->setToolTip(tip);
-        b->setFixedSize(32, 32);
-        b->setFocusPolicy(Qt::NoFocus);  // no focus ring on welcome chrome
-        b->setStyleSheet(QString(
-            "QPushButton {"
-            "  background:transparent; color:%1; border:1px solid transparent;"
-            "  border-radius:6px; padding:0; font-size:14pt;"
-            "}"
-            "QPushButton:hover {"
-            "  background:rgba(31,111,235,0.18); color:%2;"
-            "  border:1px solid rgba(31,111,235,0.5);"
-            "}"
-            "QPushButton:pressed { background:rgba(31,111,235,0.30); }")
-            .arg(Theme::textBright(), Theme::accent()));
-        connect(b, &QPushButton::clicked, this, std::move(action));
-        return b;
+    const auto openDocumentation = []() {
+        QString lang = rx14::appSettings().value("language", "en").toString();
+        if (lang == QLatin1String("zh_CN") || lang == QLatin1String("zh"))
+            lang = QStringLiteral("zh");
+        QDesktopServices::openUrl(QUrl(
+            QStringLiteral("https://romhex14.com/docs/?lang=%1").arg(lang)));
     };
-
-    auto *prefsBtn = makeTopBarIconBtn(
-        QStringLiteral("\u2699"), tr("Preferences"), [this]() {
-            ConfigDialog dlg(this);
-            dlg.exec();
+    const auto preferences = [this]() {
+        ConfigDialog dlg(this);
+        dlg.exec();
         refreshProjectTree();
+    };
+    const auto buttonStyle = QString(
+        "QPushButton { background:%1; color:%2; border:1px solid %3;"
+        " border-radius:6px; padding:5px 12px; text-align:left; }"
+        "QPushButton:hover, QPushButton:focus { background:%4; border-color:%5; }"
+        "QPushButton:pressed { background:%3; }")
+        .arg(Theme::bgCard(), Theme::textBright(), Theme::border(),
+             Theme::bgHover(), Theme::primary());
+    auto makeButton = [this, &buttonStyle](const QString &label, const QString &hint,
+                                          const std::function<void()> &action) {
+        auto *button = new QPushButton(label);
+        button->setStyleSheet(buttonStyle);
+        button->setCursor(Qt::PointingHandCursor);
+        button->setToolTip(hint);
+        button->setAccessibleDescription(hint);
+        connect(button, &QPushButton::clicked, this, action);
+        return button;
+    };
+    auto *prefsBtn = makeButton(tr("Preferences"), tr("Preferences"), [this, preferences]() {
+        preferences();
         for (const auto &record : std::as_const(m_workspaceViews))
-                if (record.content) record.content->update();
-        });
+            if (record.content) record.content->update();
+    });
+    const auto setWelcomeIcon = [](QPushButton *button, UI::Glyph glyph) {
+        button->setIcon(UI::icon(glyph, QColor(Theme::textPrimary()), 17));
+        button->setIconSize(QSize(17, 17));
+    };
+    setWelcomeIcon(prefsBtn, UI::Glyph::Settings);
     topLay->addWidget(prefsBtn);
-
-    auto *helpBtn = makeTopBarIconBtn(
-        QStringLiteral("?"), tr("Help"), []() {
-            QString lang = rx14::appSettings().value("language", "en").toString();
-            if (lang == QLatin1String("zh_CN") || lang == QLatin1String("zh"))
-                lang = QStringLiteral("zh");
-            QDesktopServices::openUrl(QUrl(
-                QStringLiteral("https://romhex14.com/docs/?lang=%1").arg(lang)));
-        });
+    auto *trainingBtn = makeButton(tr("ECU Training"),
+                                  tr("Learn ECU calibration and rehearse flashing with a sample."),
+                                  [this]() { showTraining(); });
+    trainingBtn->setObjectName(QStringLiteral("welcomeTraining"));
+    setWelcomeIcon(trainingBtn, UI::Glyph::Book);
+    topLay->addWidget(trainingBtn);
+    auto *helpBtn = makeButton(tr("Help"), tr("Documentation"), openDocumentation);
+    setWelcomeIcon(helpBtn, UI::Glyph::Help);
     topLay->addWidget(helpBtn);
-
     root->addWidget(topBar);
 
-    // ── Scrollable single-column content host ──────────────────────────────
-    auto *scroll = new QScrollArea();
+    auto *scroll = new QScrollArea;
     scroll->setWidgetResizable(true);
     scroll->setFrameShape(QFrame::NoFrame);
     scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
-    scroll->setStyleSheet(
-        "QScrollArea { background:transparent; border:none; }"
-        "QScrollArea > QWidget > QWidget { background:transparent; }");
+    scroll->setStyleSheet("QScrollArea { background:transparent; border:none; }");
     scroll->viewport()->setAutoFillBackground(false);
 
-    auto *scrollHost = new QWidget();
-    scrollHost->setAttribute(Qt::WA_TranslucentBackground);
-    auto *hostLay = new QVBoxLayout(scrollHost);
-    hostLay->setContentsMargins(Theme::spaceXL, 0, Theme::spaceXL, Theme::spaceL);
+    auto *scrollHost = new QWidget;
+    auto *scrollLayout = new QHBoxLayout(scrollHost);
+    scrollLayout->setContentsMargins(kWelcomeGutter, 22, kWelcomeGutter, 18);
+    auto *body = new QWidget;
+    body->setMaximumWidth(kWelcomeWidth);
+    scrollLayout->addStretch(1);
+    scrollLayout->addWidget(body, 100);
+    scrollLayout->addStretch(1);
+
+    auto *hostLay = new QVBoxLayout(body);
+    hostLay->setContentsMargins(0, 0, 0, 0);
     hostLay->setSpacing(0);
 
-    // ── Helper: thin horizontal divider with breathing room above + below ──
-    auto addSectionDivider = [&hostLay](int spaceAbove = 16, int spaceBelow = 16) {
-        hostLay->addSpacing(spaceAbove);
-        auto *div = new QFrame();
-        div->setFrameShape(QFrame::NoFrame);
-        div->setFixedHeight(1);
-        div->setMaximumWidth(640);
-        div->setStyleSheet(QString("background:%1; border:none;")
-                           .arg(Theme::borderSubtle()));
-        auto *divWrap = new QHBoxLayout();
-        divWrap->setContentsMargins(0, 0, 0, 0);
-        divWrap->addStretch(1);
-        divWrap->addWidget(div);
-        divWrap->addStretch(1);
-        hostLay->addLayout(divWrap);
-        hostLay->addSpacing(spaceBelow);
+    auto addSectionDivider = [](QVBoxLayout *layout, int spaceAbove, int spaceBelow) {
+        layout->addSpacing(spaceAbove);
+        auto *divider = new QFrame;
+        divider->setFixedHeight(1);
+        divider->setStyleSheet(QString("background:%1; border:none;").arg(Theme::border()));
+        layout->addWidget(divider);
+        layout->addSpacing(spaceBelow);
     };
 
-    // ── 1. Hero block (logo + title + subtitle + drop zone) ────────────────
-    hostLay->addSpacing(56);
+    auto makeHeading = [](const QString &text) {
+        auto *label = new QLabel(text);
+        label->setStyleSheet(QString(
+            "color:%1; background:transparent; font-size:13pt; font-weight:600;")
+            .arg(Theme::textBright()));
+        return label;
+    };
 
-    auto *hexLogo = new QLabel(QStringLiteral("\u2B22"));
-    hexLogo->setAlignment(Qt::AlignCenter);
-    hexLogo->setAttribute(Qt::WA_TranslucentBackground);
-    {
-        QFont f = hexLogo->font();
-        f.setPointSize(56);
-        hexLogo->setFont(f);
-    }
-    hexLogo->setStyleSheet(
-        QString("color:%1; background:transparent;").arg(Theme::accent()));
-    {
-        // Soft brand-blue glow around the hero hex
-        auto *glow = new QGraphicsDropShadowEffect(hexLogo);
-        glow->setBlurRadius(24);
-        glow->setColor(QColor(88, 166, 255, 100));
-        glow->setOffset(0, 0);
-        hexLogo->setGraphicsEffect(glow);
-    }
-    hostLay->addWidget(hexLogo);
+    auto *banner = new WelcomeBanner;
+    banner->setMinimumHeight(252);
+    auto *bannerLayout = new QHBoxLayout(banner);
+    bannerLayout->setContentsMargins(26, 18, 22, 18);
+    auto *launchPane = new QWidget(banner);
+    launchPane->setMaximumWidth(386);
+    launchPane->setStyleSheet("background:transparent;");
+    bannerLayout->addWidget(launchPane, 1);
+    bannerLayout->addStretch(1);
 
-    hostLay->addSpacing(14);
+    auto *heroLayout = new QVBoxLayout(launchPane);
+    heroLayout->setContentsMargins(0, 0, 0, 0);
+    heroLayout->setSpacing(7);
+    heroLayout->setAlignment(Qt::AlignVCenter);
 
-    auto *titleLbl = new QLabel(tr("romHEX 14"));
-    titleLbl->setAlignment(Qt::AlignCenter);
-    titleLbl->setAttribute(Qt::WA_TranslucentBackground);
-    {
-        QFont f = titleLbl->font();
-        f.setPointSize(32);
-        f.setWeight(QFont::DemiBold);
-        titleLbl->setFont(f);
-    }
-    titleLbl->setStyleSheet(
-        QString("color:%1; background:transparent;").arg(Theme::textBright()));
-    hostLay->addWidget(titleLbl);
+    auto *title = new QLabel(tr("ECU Calibration"));
+    title->setStyleSheet("color:#eef7f5; background:transparent;");
+    title->setFont(UI::uiFont(28, QFont::DemiBold));
+    heroLayout->addWidget(title);
 
-    hostLay->addSpacing(4);
+    auto *subtitle = new QLabel(tr("Inspect ROM files, review calibration maps, and compare versions."));
+    subtitle->setWordWrap(true);
+    subtitle->setMaximumWidth(345);
+    subtitle->setStyleSheet("color:#b9cbca; background:transparent; font-size:11pt;");
+    heroLayout->addWidget(subtitle);
+    heroLayout->addSpacing(12);
 
-    auto *subtitleLbl = new QLabel(tr("AI-assisted ECU calibration"));
-    subtitleLbl->setAlignment(Qt::AlignCenter);
-    subtitleLbl->setAttribute(Qt::WA_TranslucentBackground);
-    {
-        QFont f = subtitleLbl->font();
-        f.setPointSize(13);
-        subtitleLbl->setFont(f);
-    }
-    subtitleLbl->setStyleSheet(
-        QString("color:%1; background:transparent;").arg(Theme::textMuted()));
-    hostLay->addWidget(subtitleLbl);
+    auto *heroActions = new QHBoxLayout;
+    heroActions->setSpacing(8);
+    const auto newProject = [this]() { actNewProject(); };
+    auto *newButton = makeButton(tr("New Project…"),
+        tr("Start a project from a ROM file read from the ECU."), newProject);
+    newButton->setStyleSheet(
+        "QPushButton { background:#7bd5c3; color:#10201f; border:1px solid #7bd5c3;"
+        " border-radius:6px; padding:8px 16px; font-size:10pt; font-weight:600; }"
+        "QPushButton:hover { background:#bceedd; }"
+        "QPushButton:focus { border-color:white; }"
+        "QPushButton:pressed { background:#72b9aa; }");
+    newButton->setMinimumHeight(38);
+    newButton->setIcon(UI::icon(UI::Glyph::NewFile, QColor("#10201f"), 17));
+    heroActions->addWidget(newButton, 1);
 
-    hostLay->addSpacing(28);
+    auto *openButton = makeButton(tr("Open Project…"),
+        tr("Continue working on a saved RX14 project."), [this]() { actOpenProject(); });
+    openButton->setStyleSheet(
+        "QPushButton { background:#19282b; color:#eef7f5; border:1px solid #607476;"
+        " border-radius:6px; padding:8px 16px; font-size:10pt; }"
+        "QPushButton:hover, QPushButton:focus { background:#2a4040; border-color:#98e1ce; }"
+        "QPushButton:pressed { background:#34494a; }");
+    openButton->setMinimumHeight(38);
+    openButton->setIcon(UI::icon(UI::Glyph::FolderOpen, QColor("#eef7f5"), 17));
+    heroActions->addWidget(openButton, 1);
+    heroLayout->addLayout(heroActions);
+    heroLayout->addSpacing(6);
 
-    // Drop zone — primary action. Tightened to 180px so Quick Actions sits
-    // visible above the fold on a 14" laptop.
-    auto *dropZone = new QFrame();
+    auto *dropZone = makeButton(tr("Drop a ROM or click to start importing"),
+        tr("ROM is the program and calibration data read from the ECU."), newProject);
     dropZone->setObjectName("welcomeDropZone");
-    dropZone->setCursor(Qt::PointingHandCursor);
-    dropZone->setFixedHeight(180);
-    dropZone->setMaximumWidth(640);
-    dropZone->setStyleSheet(QString(
-        "QFrame#welcomeDropZone {"
-        "  background: qlineargradient(x1:0,y1:0,x2:1,y2:1,"
-        "    stop:0 transparent, stop:1 rgba(31,111,235,0.05));"
-        "  border:2px dashed %1;"
-        "  border-radius:%2px;"
-        "}"
-        "QFrame#welcomeDropZone:hover {"
-        "  border:2px dashed %3;"
-        "  background: qlineargradient(x1:0,y1:0,x2:1,y2:1,"
-        "    stop:0 rgba(88,166,255,0.08), stop:1 rgba(31,111,235,0.16));"
-        "}")
-        .arg(Theme::accent())
-        .arg(Theme::radiusCard)
-        .arg(Theme::accentDim()));
+    dropZone->setIcon(UI::icon(UI::Glyph::Import, QColor("#e8f3f0"), 17));
+    dropZone->setMinimumHeight(46);
+    dropZone->setStyleSheet(
+        "QPushButton { background:#18282d; color:#e8f3f0; border:1px dashed #769193;"
+        " border-radius:7px; padding:7px 12px; text-align:left; font-weight:600; }"
+        "QPushButton:hover, QPushButton:focus { background:#20383b; border-color:#a4e3d3; }"
+        "QPushButton:pressed { background:#28484a; }");
+    heroLayout->addWidget(dropZone);
+    auto *formats = new QLabel(tr("Supported: .hex .bin .rom .ori .s19 .mpc"));
+    formats->setWordWrap(true);
+    formats->setStyleSheet("color:#b1c3c3; background:transparent; font-size:9pt;");
+    heroLayout->addWidget(formats);
+    hostLay->addWidget(banner);
+    hostLay->addSpacing(10);
 
-    auto *dzLay = new QVBoxLayout(dropZone);
-    dzLay->setContentsMargins(Theme::spaceL, Theme::spaceL,
-                              Theme::spaceL, Theme::spaceL);
-    dzLay->setSpacing(0);
-    dzLay->setAlignment(Qt::AlignCenter);
+    auto *startHint = new QLabel(tr("ECU is the vehicle’s electronic control unit. A ROM is the program and calibration data read from it."));
+    startHint->setWordWrap(true);
+    startHint->setStyleSheet(QString("color:%1; background:transparent; font-size:10pt;")
+                             .arg(Theme::textPrimary()));
+    hostLay->addWidget(startHint);
 
-    auto *dzIcon = new QLabel(QStringLiteral("\U0001F4E5"));
-    dzIcon->setAlignment(Qt::AlignCenter);
-    dzIcon->setAttribute(Qt::WA_TransparentForMouseEvents);
-    {
-        QFont f = dzIcon->font();
-        f.setPointSize(32);
-        dzIcon->setFont(f);
-    }
-    dzIcon->setStyleSheet(
-        QString("color:%1; background:transparent;").arg(Theme::accent()));
-    dzLay->addWidget(dzIcon);
+    hostLay->addSpacing(16);
+    auto *dashboard = new QBoxLayout(QBoxLayout::LeftToRight);
+    dashboard->setSpacing(kWelcomeColumnGap);
 
-    dzLay->addSpacing(8);
+    auto *activityPane = UI::makeCard();
+    auto *activityLayout = new QVBoxLayout(activityPane);
+    activityLayout->setContentsMargins(14, 12, 14, 14);
+    activityLayout->setSpacing(8);
+    dashboard->addWidget(activityPane, 1, Qt::AlignTop);
 
-    auto *dzTitle = new QLabel(tr("Drop a ROM file to start"));
-    dzTitle->setAlignment(Qt::AlignCenter);
-    dzTitle->setAttribute(Qt::WA_TransparentForMouseEvents);
-    {
-        QFont f = dzTitle->font();
-        f.setPointSize(15);
-        f.setWeight(QFont::DemiBold);
-        dzTitle->setFont(f);
-    }
-    dzTitle->setStyleSheet(
-        QString("color:%1; background:transparent;").arg(Theme::textBright()));
-    dzLay->addWidget(dzTitle);
+    auto *quickPane = UI::makeCard();
+    auto *quickLayout = new QVBoxLayout(quickPane);
+    quickLayout->setContentsMargins(14, 12, 14, 14);
+    quickLayout->setSpacing(8);
+    quickLayout->addWidget(makeHeading(tr("Quick Actions")));
+    auto *quickGrid = new QGridLayout;
+    quickGrid->setSpacing(6);
+    quickLayout->addLayout(quickGrid);
+    dashboard->addWidget(quickPane, 0, Qt::AlignTop);
+    hostLay->addLayout(dashboard);
 
-    auto *dzSub = new QLabel(tr("or click to browse"));
-    dzSub->setAlignment(Qt::AlignCenter);
-    dzSub->setAttribute(Qt::WA_TransparentForMouseEvents);
-    {
-        QFont f = dzSub->font();
-        f.setPointSize(11);
-        f.setItalic(true);
-        dzSub->setFont(f);
-    }
-    dzSub->setStyleSheet(
-        QString("color:%1; background:transparent;").arg(Theme::textMuted()));
-    dzLay->addWidget(dzSub);
-
-    dzLay->addSpacing(8);
-
-    auto *dzFmt = new QLabel(
-        tr("Supported: .hex .bin .rom .ori .s19 .mpc"));
-    dzFmt->setAlignment(Qt::AlignCenter);
-    dzFmt->setAttribute(Qt::WA_TransparentForMouseEvents);
-    {
-        QFont f = dzFmt->font();
-        f.setPointSize(10);
-        dzFmt->setFont(f);
-    }
-    dzFmt->setStyleSheet(
-        QString("color:%1; background:transparent; border:none;")
-            .arg(Theme::textDim()));
-    dzLay->addWidget(dzFmt);
-
-    dropZone->installEventFilter(new WelcomeClickRelay(dropZone, [this]() {
-        actNewProject();
-    }));
-
-    auto *dzOuter = new QHBoxLayout();
-    dzOuter->setContentsMargins(0, 0, 0, 0);
-    dzOuter->addStretch(1);
-    dzOuter->addWidget(dropZone);
-    dzOuter->addStretch(1);
-    hostLay->addLayout(dzOuter);
-
-    // ── Divider: Hero / QuickActions ───────────────────────────────────────
-    addSectionDivider(24, 24);
-
-    // ── 2. Quick Actions row (7 icon tiles) ────────────────────────────────
-    // Each tile is its own QFrame; we install hover/press paint via stylesheet
-    // and add a coloured drop-shadow on hover via QGraphicsDropShadowEffect.
-    struct QATile {
-        QString  glyph;
-        QString  label;
-        std::function<void()> action;
+    const QVector<QPushButton *> quickButtons{
+        makeButton(tr("Project Manager"), tr("Browse and manage your saved projects."),
+                   [this]() { actProjectManager(); }),
+        makeButton(tr("Find a Command"), tr("Search for a menu command or tool by name."),
+                   [this]() { actShowCommandPalette(); }),
+        makeButton(tr("About"), tr("About"), [this]() { AboutDialog dlg(this); dlg.exec(); })
     };
-    QVector<QATile> tiles;
-    tiles.reserve(7);
-    tiles.push_back({QStringLiteral("\U0001F4C2"), tr("Open"),
-                     [this]() { actOpenProject(); }});
-    tiles.push_back({QStringLiteral("\u2795"),     tr("New"),
-                     [this]() { actNewProject(); }});
-    tiles.push_back({QStringLiteral("\U0001F4CA"), tr("Manager"),
-                     [this]() { actProjectManager(); }});
-    tiles.push_back({QStringLiteral("\U0001F50D"), tr("Find"),
-                     [this]() { actShowCommandPalette(); }});
-    tiles.push_back({QStringLiteral("\u2699"),     tr("Preferences"),
-                     [this]() { ConfigDialog dlg(this); dlg.exec(); refreshProjectTree(); }});
-    tiles.push_back({QStringLiteral("\U0001F4DA"), tr("Documentation"),
-                     []() {
-                         QString lang = rx14::appSettings()
-                             .value("language", "en").toString();
-                         if (lang == QLatin1String("zh_CN")
-                             || lang == QLatin1String("zh"))
-                             lang = QStringLiteral("zh");
-                         QDesktopServices::openUrl(QUrl(QStringLiteral(
-                             "https://romhex14.com/docs/?lang=%1").arg(lang)));
-                     }});
-    tiles.push_back({QStringLiteral("\u2139"),     tr("About"),
-                     [this]() { AboutDialog dlg(this); dlg.exec(); }});
-
-    auto makeQuickActionTile = [this](const QATile &t) -> QFrame * {
-        auto *tile = new QFrame();
-        // ObjectName-scoped QSS — without this, the QFrame { ... } selector
-        // cascades to every QLabel inside (QLabel IS-A QFrame in Qt's class
-        // hierarchy) and each label gains the tile's border + background,
-        // rendering as a small box around the icon and another around the
-        // label text. Scoping to "#qaTile" stops the cascade dead.
-        tile->setObjectName("qaTile");
-        tile->setCursor(Qt::PointingHandCursor);
-        tile->setAttribute(Qt::WA_Hover, true);
-        tile->setFocusPolicy(Qt::NoFocus);   // welcome chrome — no focus ring
-        // 88×88 — large enough for the 24pt icon to read but tight enough
-        // that 7 tiles in a row fit comfortably within the 640px content
-        // column. (96×96 last pass was too chunky; 80×80 felt cramped.)
-        tile->setFixedSize(88, 88);
-        tile->setStyleSheet(QString(
-            "QFrame#qaTile {"
-            "  background:%1; border:1px solid %2; border-radius:12px;"
-            "}"
-            "QFrame#qaTile:hover {"
-            "  background:#1c2128; border:1px solid %3;"
-            "}").arg(Theme::bgCard(), Theme::borderSubtle(), Theme::accent()));
-
-        // Subtle resting shadow that intensifies on hover via Qt's hover state
-        // changes (the effect itself is constant — re-paint changes are driven
-        // by the QSS hover rule above; lift "feel" comes from the shadow).
-        {
-            auto *fx = new QGraphicsDropShadowEffect(tile);
-            fx->setBlurRadius(14);
-            fx->setColor(QColor(0, 0, 0, 90));
-            fx->setOffset(0, 4);
-            tile->setGraphicsEffect(fx);
+    const UI::Glyph quickIcons[]{UI::Glyph::Library, UI::Glyph::Search, UI::Glyph::Info};
+    for (qsizetype i = 0; i < quickButtons.size(); ++i) {
+        setWelcomeIcon(quickButtons[i], quickIcons[i]);
+        quickButtons[i]->setMinimumHeight(31);
+    }
+    auto reflowDashboard = [dashboard, banner, title, quickPane, quickButtons, quickGrid,
+                            wide = -1, compact = -1](int width) mutable {
+        const bool compactHero = width < 920;
+        if (compact != compactHero) {
+            compact = compactHero;
+            banner->setMinimumHeight(compactHero ? 244 : 268);
+            title->setFont(UI::uiFont(compactHero ? 27 : 31, QFont::DemiBold));
         }
-
-        auto *vl = new QVBoxLayout(tile);
-        // Tighter padding so icon+label fill the 88px tile without floating
-        // in dead space; centred so the visual mass sits just above the
-        // mathematical centre (icon-heavy stack reads more balanced that way).
-        vl->setContentsMargins(6, 8, 6, 8);
-        vl->setSpacing(4);
-        vl->setAlignment(Qt::AlignCenter);
-
-        auto *icon = new QLabel(t.glyph);
-        icon->setAlignment(Qt::AlignCenter);
-        icon->setAttribute(Qt::WA_TransparentForMouseEvents);
-        {
-            QFont f = icon->font();
-            f.setPointSize(24);    // 24pt: clear without dwarfing the label
-            icon->setFont(f);
-        }
-        icon->setStyleSheet(QString("color:%1; background:transparent;")
-                            .arg(Theme::accent()));
-        {
-            // Tiny coloured glow under the icon — soft, not garish
-            auto *glow = new QGraphicsDropShadowEffect(icon);
-            glow->setBlurRadius(8);
-            glow->setColor(QColor(88, 166, 255, 100));
-            glow->setOffset(0, 0);
-            icon->setGraphicsEffect(glow);
-        }
-        vl->addWidget(icon, 0, Qt::AlignHCenter);
-
-        auto *lbl = new QLabel(t.label);
-        lbl->setAlignment(Qt::AlignCenter);
-        lbl->setAttribute(Qt::WA_TransparentForMouseEvents);
-        {
-            QFont f = lbl->font();
-            f.setPointSize(9);
-            f.setWeight(QFont::DemiBold);
-            lbl->setFont(f);
-        }
-        lbl->setStyleSheet(QString("color:%1; background:transparent;")
-                           .arg(Theme::textBright()));
-        vl->addWidget(lbl, 0, Qt::AlignHCenter);
-
-        auto fn = t.action;
-        tile->installEventFilter(new WelcomeClickRelay(tile, std::move(fn)));
-        return tile;
+        const bool sideBySide = width >= kWelcomeWideViewport;
+        if (wide == sideBySide) return;
+        wide = sideBySide;
+        dashboard->setDirection(sideBySide ? QBoxLayout::LeftToRight : QBoxLayout::TopToBottom);
+        quickPane->setMinimumWidth(sideBySide ? kWelcomeRailWidth : 0);
+        quickPane->setMaximumWidth(sideBySide ? kWelcomeRailWidth : QWIDGETSIZE_MAX);
+        const int columns = sideBySide ? 1 : 2;
+        for (auto *button : quickButtons) quickGrid->removeWidget(button);
+        for (int index = 0; index < quickButtons.size(); ++index)
+            quickGrid->addWidget(quickButtons[index], index / columns, index % columns);
     };
-
-    QVector<QFrame *> qaTiles;
-    qaTiles.reserve(tiles.size());
-    for (const auto &t : tiles) qaTiles.push_back(makeQuickActionTile(t));
-
-    // Two HBox rows; reflow logic moves the trailing 3 between them based on
-    // viewport width. Wide → all in row1; narrow (<720) → 4 in row1, 3 in row2.
-    auto *qaHost = new QWidget();
-    qaHost->setAttribute(Qt::WA_TranslucentBackground);
-    // 7 tiles × 88px + 6 × 10px gutters = 676px, plus a 24px slack so
-    // QHBoxLayout's centered alignment can't clip the rightmost tile when
-    // the parent column shrinks slightly. Drop-zone above stays at 640.
-    qaHost->setMaximumWidth(720);
-    auto *qaCol = new QVBoxLayout(qaHost);
-    qaCol->setContentsMargins(0, 0, 0, 0);
-    qaCol->setSpacing(10);
-
-    auto *qaRow1 = new QHBoxLayout();
-    qaRow1->setContentsMargins(0, 0, 0, 0);
-    qaRow1->setSpacing(10);
-    qaRow1->setAlignment(Qt::AlignHCenter);
-    auto *qaRow2 = new QHBoxLayout();
-    qaRow2->setContentsMargins(0, 0, 0, 0);
-    qaRow2->setSpacing(10);
-    qaRow2->setAlignment(Qt::AlignHCenter);
-
-    auto *qaRow2Wrap = new QWidget();
-    qaRow2Wrap->setAttribute(Qt::WA_TranslucentBackground);
-    auto *qaRow2WrapLay = new QVBoxLayout(qaRow2Wrap);
-    qaRow2WrapLay->setContentsMargins(0, 0, 0, 0);
-    qaRow2WrapLay->setSpacing(0);
-    qaRow2WrapLay->addLayout(qaRow2);
-
-    qaCol->addLayout(qaRow1);
-    qaCol->addWidget(qaRow2Wrap);
-
-    auto qaReflow = [qaTiles, qaRow1, qaRow2, qaRow2Wrap](int viewportW) {
-        // Wrap to a 4+3 split when the viewport narrower than the
-        // single-row footprint (7 tiles + gutters + a little breathing
-        // room). Bumped 720→760 to match the new tile size.
-        const bool wrap = (viewportW < 760);
-        // Strip both rows of widgets without destroying the tiles.
-        auto strip = [](QHBoxLayout *row) {
-            while (row->count() > 0) {
-                QLayoutItem *it = row->takeAt(0);
-                if (!it) continue;
-                if (QWidget *w = it->widget()) w->setParent(nullptr);
-                delete it;
-            }
-        };
-        strip(qaRow1);
-        strip(qaRow2);
-
-        const int splitAt = wrap ? 4 : qaTiles.size();
-        for (int i = 0; i < qaTiles.size(); ++i) {
-            QHBoxLayout *target = (i < splitAt) ? qaRow1 : qaRow2;
-            target->addWidget(qaTiles[i]);
-        }
-        qaRow2Wrap->setVisible(wrap);
-    };
-    qaReflow(m_welcomePage->width());
-
-    auto *qaOuter = new QHBoxLayout();
-    qaOuter->setContentsMargins(0, 0, 0, 0);
-    qaOuter->addStretch(1);
-    qaOuter->addWidget(qaHost);
-    qaOuter->addStretch(1);
-    hostLay->addLayout(qaOuter);
-
-    // Resize filter for Quick Actions (separate from the grid one — they may
-    // wrap at different breakpoints).
-    m_welcomePage->installEventFilter(
-        new WelcomeResizeFilter(m_welcomePage, qaReflow));
-
-    // ── Divider: QuickActions / Recent Projects ────────────────────────────
-    addSectionDivider(24, 16);
+    reflowDashboard(scroll->viewport()->width());
+    scroll->viewport()->installEventFilter(
+        new WelcomeResizeFilter(scroll->viewport(), std::move(reflowDashboard)));
 
     // ── 3. Recent projects (always rendered; empty state if no entries) ────
     const auto entries = ProjectRegistry::instance().entries();
     if (!entries.isEmpty()) {
-        // Header row (640px max width matching drop zone)
         auto *recentHdrWrap = new QWidget();
         recentHdrWrap->setAttribute(Qt::WA_TranslucentBackground);
-        recentHdrWrap->setMaximumWidth(640);
         auto *hdrLay = new QHBoxLayout(recentHdrWrap);
         hdrLay->setContentsMargins(0, 0, 0, 0);
         hdrLay->setSpacing(0);
 
-        auto *recentTitle = new QLabel(tr("Recent projects"));
-        recentTitle->setAttribute(Qt::WA_TranslucentBackground);
-        {
-            QFont f = recentTitle->font();
-            f.setPointSize(14);
-            f.setWeight(QFont::DemiBold);
-            recentTitle->setFont(f);
-        }
-        recentTitle->setStyleSheet(
-            QString("color:%1; background:transparent;").arg(Theme::textBright()));
-        hdrLay->addWidget(recentTitle);
-
+        hdrLay->addWidget(makeHeading(tr("Recent projects")));
         hdrLay->addStretch(1);
-
-        auto *viewAll = new QLabel(tr("View all  \u2192"));
-        viewAll->setCursor(Qt::PointingHandCursor);
-        viewAll->setAttribute(Qt::WA_TranslucentBackground);
-        {
-            QFont f = viewAll->font();
-            f.setPointSize(11);
-            viewAll->setFont(f);
-        }
-        viewAll->setStyleSheet(QString(
-            "QLabel { color:%1; background:transparent; }"
-            "QLabel:hover { color:%2; }")
-            .arg(Theme::accent(), Theme::accentDim()));
-        viewAll->installEventFilter(
-            new WelcomeClickRelay(viewAll, [this]() { actProjectManager(); }));
-        hdrLay->addWidget(viewAll);
-
-        auto *hdrOuter = new QHBoxLayout();
-        hdrOuter->setContentsMargins(0, 0, 0, 0);
-        hdrOuter->addStretch(1);
-        hdrOuter->addWidget(recentHdrWrap);
-        hdrOuter->addStretch(1);
-        hostLay->addLayout(hdrOuter);
-
-        hostLay->addSpacing(12);
+        hdrLay->addWidget(makeButton(tr("View all  \u2192"), tr("Project Manager"),
+                                    [this]() { actProjectManager(); }));
+        activityLayout->addWidget(recentHdrWrap);
+        activityLayout->addSpacing(3);
 
         // Sort + cap to last 12
         QVector<ProjectEntry> sorted = entries;
@@ -5808,257 +6222,82 @@ void MainWindow::buildWelcomePage()
             return tr("%n months ago", "", m);
         };
 
-        // Card factory — 240x140 tile with brand logo
-        auto makeProjectCard = [this, &relativeTime](
-                                   const ProjectEntry &e) -> QFrame *
-        {
-            auto *card = new QFrame();
-            // Same scoping trick as quick-action tiles: prevent the QFrame
-            // border/background from cascading to every QLabel child (which
-            // would render visible boxes around the project name, ECU,
-            // brand-logo placeholder, and "today" footer).
-            card->setObjectName("recentCard");
-            card->setCursor(Qt::PointingHandCursor);
-            card->setAttribute(Qt::WA_Hover, true);
-            card->setFocusPolicy(Qt::NoFocus);   // welcome chrome — no focus ring
-            card->setFixedSize(260, 150);        // bumped 240×140→260×150 for bigger logo
-            card->setStyleSheet(QString(
-                "QFrame#recentCard {"
-                "  background:%1; border:1px solid %2; border-radius:12px;"
-                "}"
-                "QFrame#recentCard:hover {"
-                "  background:#1c2128; border:1px solid %3;"
-                "}").arg(Theme::bgCard(), Theme::borderSubtle(), Theme::accent()));
-
-            // Hover-lift drop shadow (3px feel via dy=5 + larger blur)
-            {
-                auto *fx = new QGraphicsDropShadowEffect(card);
-                fx->setBlurRadius(18);
-                fx->setColor(QColor(0, 0, 0, 100));
-                fx->setOffset(0, 5);
-                card->setGraphicsEffect(fx);
-            }
-
-            auto *cl = new QVBoxLayout(card);
-            cl->setContentsMargins(14, 14, 14, 14);
-            cl->setSpacing(0);
-
-            // Top row: brand logo (40x40) | name + subtitle stack
-            auto *topRow = new QHBoxLayout();
-            topRow->setContentsMargins(0, 0, 0, 0);
-            topRow->setSpacing(12);
-
-            // Brand logo placeholder — letter avatar fallback while async load
-            const QString brandKey = e.brand.trimmed();
-            const QString letter = brandKey.isEmpty()
-                ? QStringLiteral("?")
-                : brandKey.left(1).toUpper();
-
-            auto *logo = new QLabel(letter);
-            logo->setAttribute(Qt::WA_TransparentForMouseEvents);
-            logo->setFixedSize(56, 56);          // bumped 40→56 for legibility
-            logo->setAlignment(Qt::AlignCenter);
-            logo->setScaledContents(false);
-            {
-                QFont f = logo->font();
-                f.setPointSize(22);              // bumped 16→22 to match 56px size
-                f.setWeight(QFont::DemiBold);
-                logo->setFont(f);
-            }
-            // Soft circular placeholder — no harsh border. The accent letter
-            // sits centered on a slightly-lighter chip; once the real brand
-            // logo arrives via async fetch, the chip gets replaced.
-            logo->setStyleSheet(QString(
-                "QLabel { background:%1; color:%2; border:none; border-radius:8px; }")
-                .arg(Theme::bgRoot(), Theme::accent()));
-            topRow->addWidget(logo, 0, Qt::AlignTop);
-
-            // Async fetch real brand logo. Use a QPointer so the callback is
-            // safe if the welcome page is rebuilt before the fetch completes.
-            if (!brandKey.isEmpty()) {
-                QPointer<QLabel> safe = logo;
-                BrandLogo::instance().requestLogo(brandKey,
-                    [safe](const QPixmap &pm) {
-                        if (!safe || pm.isNull()) return;
-                        QPixmap scaled = pm.scaled(
-                            56, 56, Qt::KeepAspectRatio, Qt::SmoothTransformation);
-                        // Round corners 8px to match the placeholder
-                        QPixmap rounded(scaled.size());
-                        rounded.fill(Qt::transparent);
-                        QPainter p(&rounded);
-                        p.setRenderHint(QPainter::Antialiasing);
-                        QPainterPath pp;
-                        pp.addRoundedRect(QRectF(0, 0, scaled.width(),
-                                                 scaled.height()), 8, 8);
-                        p.setClipPath(pp);
-                        p.drawPixmap(0, 0, scaled);
-                        p.end();
-                        safe->setText(QString());
-                        safe->setPixmap(rounded);
-                        safe->setStyleSheet(
-                            "QLabel { background:transparent; border:none; }");
-                    });
-            }
-
-            auto *txt = new QVBoxLayout();
-            txt->setContentsMargins(0, 0, 0, 0);
-            txt->setSpacing(2);
-
-            const QString tail = QFileInfo(e.path).fileName();
-            const QString name = e.name.isEmpty() ? tail : e.name;
-            auto *nameLbl = new QLabel();
-            nameLbl->setAttribute(Qt::WA_TransparentForMouseEvents);
-            {
-                QFont f = nameLbl->font();
-                f.setPointSize(14);
-                f.setWeight(QFont::DemiBold);
-                nameLbl->setFont(f);
-            }
-            nameLbl->setStyleSheet(QString("color:%1; background:transparent;")
-                                   .arg(Theme::textBright()));
-            const int textW = 240 - 14 * 2 - 40 - 12;
-            nameLbl->setText(QFontMetrics(nameLbl->font()).elidedText(
-                                 name, Qt::ElideRight, textW));
-            txt->addWidget(nameLbl);
-
-            QString sub;
-            if (!e.brand.isEmpty() && !e.ecuType.isEmpty())
-                sub = e.brand + QStringLiteral(" \u00B7 ") + e.ecuType;
-            else if (!e.brand.isEmpty())
-                sub = e.brand;
-            else if (!e.ecuType.isEmpty())
-                sub = e.ecuType;
-            else
-                sub = tail;
-            auto *subLbl = new QLabel();
-            subLbl->setAttribute(Qt::WA_TransparentForMouseEvents);
-            {
-                QFont f = subLbl->font();
-                f.setPointSize(11);
-                subLbl->setFont(f);
-            }
-            subLbl->setStyleSheet(QString("color:%1; background:transparent;")
-                                  .arg(Theme::textMuted()));
-            subLbl->setText(QFontMetrics(subLbl->font()).elidedText(
-                                sub, Qt::ElideRight, textW));
-            txt->addWidget(subLbl);
-
-            topRow->addLayout(txt, 1);
-
-            cl->addLayout(topRow);
-            cl->addSpacing(8);
-            cl->addStretch(1);
-
-            // Footer: relative time
-            auto *timeLbl = new QLabel(relativeTime(e.changedAt));
-            timeLbl->setAttribute(Qt::WA_TransparentForMouseEvents);
-            {
-                QFont f = timeLbl->font();
-                f.setPointSize(10);
-                f.setItalic(true);
-                timeLbl->setFont(f);
-            }
-            timeLbl->setStyleSheet(QString("color:%1; background:transparent;")
-                                   .arg(Theme::textDim()));
-            cl->addWidget(timeLbl);
-
-            const QString path = e.path;
-            card->installEventFilter(
-                new WelcomeClickRelay(card, [this, path]() {
-                    if (path.isEmpty()) return;
-                    auto *project = Project::open(path, this);
-                    if (!project) {
-                        QMessageBox::critical(this, tr("Error"),
-                            tr("Failed to open project:\n%1").arg(path));
-                        return;
-                    }
-                    openProject(project);
-                }));
-            return card;
+        auto makeRow = [](const QString &name, const QString &vehicle, const QString &file,
+                          const QString &time, QWidget *parent) {
+            auto *layout = new QHBoxLayout(parent);
+            layout->setContentsMargins(10, 0, 10, 0);
+            layout->setSpacing(10);
+            auto *nameLabel = new RecentProjectLabel(name, parent);
+            nameLabel->setFont(UI::uiFont(10, QFont::DemiBold));
+            layout->addWidget(nameLabel, 6);
+            layout->addWidget(new RecentProjectLabel(vehicle, parent), 4);
+            auto *fileLabel = new RecentProjectLabel(file, parent);
+            fileLabel->setObjectName(QStringLiteral("welcomeRecentFile"));
+            layout->addWidget(fileLabel, 3);
+            auto *modified = new QLabel(time, parent);
+            modified->setAttribute(Qt::WA_TransparentForMouseEvents);
+            modified->setMinimumWidth(modified->fontMetrics().horizontalAdvance(time) + Theme::spaceS);
+            modified->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+            layout->addWidget(modified);
         };
 
-        // Adaptive grid host: rebuilt on resize via WelcomeResizeFilter.
-        auto *gridHost = new QWidget();
-        gridHost->setAttribute(Qt::WA_TranslucentBackground);
-        auto *gridLay = new QGridLayout(gridHost);
-        gridLay->setContentsMargins(0, 0, 0, 0);
-        gridLay->setHorizontalSpacing(20);
-        gridLay->setVerticalSpacing(20);
+        auto *tableHeader = new QWidget(activityPane);
+        tableHeader->setObjectName("recentProjectHeader");
+        tableHeader->setFixedHeight(28);
+        makeRow(tr("Project"), tr("Vehicle / ECU"), tr("File"), tr("Last modified"), tableHeader);
+        activityLayout->addWidget(tableHeader);
 
-        QVector<QFrame *> cards;
-        cards.reserve(sorted.size());
-        for (const auto &e : sorted)
-            cards.push_back(makeProjectCard(e));
+        for (const auto &entry : sorted) {
+            const QFileInfo fileInfo(entry.path);
+            const QString fileName = fileInfo.fileName();
+            const QString name = entry.name.isEmpty() ? fileName : entry.name;
+            auto *row = new QPushButton(activityPane);
+            row->setObjectName("recentProjectRow");
+            row->setCursor(Qt::PointingHandCursor);
+            row->setMinimumHeight(34);
+            row->setAccessibleName(name);
+            QStringList vehicleParts;
+            if (!entry.brand.isEmpty()) vehicleParts << entry.brand;
+            if (!entry.model.isEmpty()) vehicleParts << entry.model;
+            if (!entry.ecuType.isEmpty()) vehicleParts << entry.ecuType;
+            const QString vehicle = vehicleParts.join(QStringLiteral(" · "));
+            const QDateTime modified = entry.changedAt.isValid() ? entry.changedAt : fileInfo.lastModified();
+            QStringList rowDetails{name, entry.path};
+            if (!vehicle.isEmpty()) rowDetails.append(vehicle);
+            if (modified.isValid()) rowDetails.append(QLocale().toString(modified.toLocalTime(), QLocale::ShortFormat));
+            row->setToolTip(rowDetails.join(QLatin1Char('\n')));
+            row->setAccessibleDescription(rowDetails.mid(1).join(QStringLiteral(" · ")));
+            makeRow(name, vehicle, fileName, relativeTime(modified), row);
 
-        // Re-pack on resize. 260 = 240 card + 20 gutter.
-        auto reflow = [gridLay, cards](int viewportW) {
-            // Card is 260px wide + 20px gutter = 280px reserved per column.
-            // qBound(1, ..., 10) keeps grid usable on narrow + ultrawide displays.
-            const int cols = qBound(1, viewportW / 280, 10);
-            for (QFrame *c : cards) gridLay->removeWidget(c);
-            for (int i = 0; i < cards.size(); ++i)
-                gridLay->addWidget(cards[i], i / cols, i % cols);
-        };
-        reflow(m_welcomePage->width());
-
-        auto *gridOuter = new QHBoxLayout();
-        gridOuter->setContentsMargins(0, 0, 0, 0);
-        gridOuter->addStretch(1);
-        gridOuter->addWidget(gridHost, 0);
-        gridOuter->addStretch(1);
-        hostLay->addLayout(gridOuter);
-
-        m_welcomePage->installEventFilter(
-            new WelcomeResizeFilter(m_welcomePage, std::move(reflow)));
-    } else {
-        // Empty state: single muted italic line
-        auto *empty = new QLabel(
-            tr("No projects yet \u2014 drop a ROM above to begin."));
-        empty->setAlignment(Qt::AlignCenter);
-        empty->setAttribute(Qt::WA_TranslucentBackground);
-        {
-            QFont f = empty->font();
-            f.setPointSize(12);
-            f.setItalic(true);
-            empty->setFont(f);
+            connect(row, &QPushButton::clicked, this, [this, path = entry.path]() {
+                if (path.isEmpty()) return;
+                QString error;
+                if (!openProjectFile(path, &error)) reportProjectOpenFailure(path, error);
+            });
+            activityLayout->addWidget(row);
         }
+        const auto showFiles = [activityPane](int width) {
+            for (auto *file : activityPane->findChildren<QLabel *>(QStringLiteral("welcomeRecentFile")))
+                file->setVisible(width >= 660);
+        };
+        activityPane->installEventFilter(new WelcomeResizeFilter(activityPane, showFiles));
+        showFiles(activityPane->width());
+    } else {
+        activityLayout->addWidget(makeHeading(tr("Recent projects")));
+        activityLayout->addSpacing(8);
+        auto *empty = new QLabel(tr("No projects yet \u2014 drop a ROM above to begin."));
+        empty->setWordWrap(true);
         empty->setStyleSheet(QString("color:%1; background:transparent;")
                              .arg(Theme::textMuted()));
-        hostLay->addWidget(empty);
+        activityLayout->addWidget(empty);
     }
 
     // ── 4. Recent Maps chip strip (only when ≥1 entry) ─────────────────────
     if (!m_recentMaps.isEmpty()) {
-        addSectionDivider(24, 16);
+        addSectionDivider(activityLayout, 12, 8);
 
-        auto *mapsHdrWrap = new QWidget();
-        mapsHdrWrap->setAttribute(Qt::WA_TranslucentBackground);
-        mapsHdrWrap->setMaximumWidth(640);
-        auto *mhLay = new QHBoxLayout(mapsHdrWrap);
-        mhLay->setContentsMargins(0, 0, 0, 0);
-        mhLay->setSpacing(0);
-
-        auto *mapsTitle = new QLabel(tr("Recent maps"));
-        mapsTitle->setAttribute(Qt::WA_TranslucentBackground);
-        {
-            QFont f = mapsTitle->font();
-            f.setPointSize(14);
-            f.setWeight(QFont::DemiBold);
-            mapsTitle->setFont(f);
-        }
-        mapsTitle->setStyleSheet(QString("color:%1; background:transparent;")
-                                 .arg(Theme::textBright()));
-        mhLay->addWidget(mapsTitle);
-        mhLay->addStretch(1);
-
-        auto *mapsHdrOuter = new QHBoxLayout();
-        mapsHdrOuter->setContentsMargins(0, 0, 0, 0);
-        mapsHdrOuter->addStretch(1);
-        mapsHdrOuter->addWidget(mapsHdrWrap);
-        mapsHdrOuter->addStretch(1);
-        hostLay->addLayout(mapsHdrOuter);
-
-        hostLay->addSpacing(12);
+        activityLayout->addWidget(makeHeading(tr("Recent maps")));
+        activityLayout->addSpacing(8);
 
         auto *chipsHost = new QWidget();
         chipsHost->setAttribute(Qt::WA_TranslucentBackground);
@@ -6066,7 +6305,7 @@ void MainWindow::buildWelcomePage()
         auto *chipsLay = new QHBoxLayout(chipsHost);
         chipsLay->setContentsMargins(0, 0, 0, 0);
         chipsLay->setSpacing(8);
-        chipsLay->setAlignment(Qt::AlignHCenter);
+        chipsLay->setAlignment(Qt::AlignLeft);
 
         const int kMaxChips = 5;
         int added = 0;
@@ -6084,21 +6323,14 @@ void MainWindow::buildWelcomePage()
             chip->setCursor(Qt::PointingHandCursor);
             chip->setAttribute(Qt::WA_Hover, true);
             chip->setFixedHeight(32);
-            chip->setMinimumWidth(120);
+            chip->setMinimumWidth(104);
             chip->setStyleSheet(QString(
                 "QFrame {"
                 "  background:%1; border:1px solid %2; border-radius:16px;"
                 "}"
                 "QFrame:hover {"
-                "  background:#1c2128; border:1px solid %3;"
-                "}").arg(Theme::bgCard(), Theme::borderSubtle(), Theme::accent()));
-            {
-                auto *fx = new QGraphicsDropShadowEffect(chip);
-                fx->setBlurRadius(10);
-                fx->setColor(QColor(0, 0, 0, 70));
-                fx->setOffset(0, 2);
-                chip->setGraphicsEffect(fx);
-            }
+                "  background:%4; border:1px solid %3;"
+                "}").arg(Theme::bgCard(), Theme::border(), Theme::primary(), Theme::bgHover()));
             chip->setToolTip(name + QStringLiteral("  \u2014  ")
                              + proj->displayName());
 
@@ -6107,16 +6339,12 @@ void MainWindow::buildWelcomePage()
             cl->setSpacing(6);
             cl->setAlignment(Qt::AlignVCenter);
 
-            auto *gl = new QLabel(QStringLiteral("\u25A6"));
-            gl->setAttribute(Qt::WA_TransparentForMouseEvents);
-            {
-                QFont f = gl->font();
-                f.setPointSize(10);
-                gl->setFont(f);
-            }
-            gl->setStyleSheet(QString("color:%1; background:transparent;")
-                              .arg(Theme::accent()));
-            cl->addWidget(gl);
+            auto *mapIcon = new QLabel(chip);
+            mapIcon->setAttribute(Qt::WA_TransparentForMouseEvents);
+            mapIcon->setStyleSheet(QStringLiteral("background:transparent;border:none;"));
+            mapIcon->setPixmap(UI::icon(UI::Glyph::Table, QColor(Theme::accent()), 14)
+                .pixmap(QSize(14, 14), devicePixelRatioF()));
+            cl->addWidget(mapIcon);
 
             auto *tl = new QLabel(shown);
             tl->setAttribute(Qt::WA_TransparentForMouseEvents);
@@ -6152,17 +6380,14 @@ void MainWindow::buildWelcomePage()
         }
 
         if (added > 0) {
-            auto *chipsOuter = new QHBoxLayout();
-            chipsOuter->setContentsMargins(0, 0, 0, 0);
-            chipsOuter->addStretch(1);
-            chipsOuter->addWidget(chipsHost);
-            chipsOuter->addStretch(1);
-            hostLay->addLayout(chipsOuter);
+            activityLayout->addWidget(chipsHost);
         } else {
             // All recent-map entries pointed at unloaded projects; hide host
             chipsHost->deleteLater();
         }
     }
+
+    activityLayout->addStretch(1);
 
     // ── 5. Footer (single muted line, always shown) ────────────────────────
     hostLay->addSpacing(28);
@@ -6170,7 +6395,7 @@ void MainWindow::buildWelcomePage()
     hostLay->addSpacing(12);
     auto *footer = new QLabel(
         tr("CT14 Garage \u00B7 Bangkok, Thailand \u00B7 \u00A9 2026"));
-    footer->setAlignment(Qt::AlignCenter);
+    footer->setAlignment(Qt::AlignLeft);
     footer->setAttribute(Qt::WA_TranslucentBackground);
     {
         QFont f = footer->font();
@@ -6200,6 +6425,7 @@ void MainWindow::updateCentralPage()
     const bool hasProjects = !m_projects.isEmpty();
     m_centralStack->setCurrentIndex(hasProjects ? 1 : 0);
     if (m_formatToolbar) m_formatToolbar->setVisible(hasProjects);
+    updateTrainingGuide();
 }
 
 void MainWindow::refreshProjectTreeNow()
@@ -6266,19 +6492,18 @@ void MainWindow::refreshProjectTreeNow()
     const int headerSize = m_treeFontSize;
     const int leafSize   = m_treeFontSize;
 
-    m_projectTree->setFont(QFont("Segoe UI", leafSize));
-    QFont leafFont("Segoe UI", leafSize);
-    QFont boldFont("Segoe UI", headerSize);
-    boldFont.setBold(true);
-    QFont monoFont("Consolas", qMax(7, leafSize - 1));
-    monoFont.setStyleHint(QFont::Monospace);
+    const QFont leafFont = UI::uiFont(leafSize);
+    const QFont boldFont = UI::uiFont(headerSize, QFont::DemiBold);
+    const QFont monoFont = UI::fixedFont(qMax(7, leafSize - 1));
+    m_projectTree->setFont(leafFont);
 
-    static const QIcon iconMap   = makeIcon("\u25A6", QColor("" + AppConfig::instance().colors.uiAccent.lighter(120).name() + ""), 9);
-    static const QIcon iconCurve = makeIcon("\u223F", QColor("#bc8cff"), 10);
-    static const QIcon iconValue = makeIcon("\u25CF", QColor("#3fb950"), 9);
-    static const QIcon iconBlk   = makeIcon("\u25AA", QColor("#6e7681"), 9);
-    const QIcon iconFolderClosed = QApplication::style()->standardIcon(QStyle::SP_DirClosedIcon);
-    const QIcon iconFolderOpen   = QApplication::style()->standardIcon(QStyle::SP_DirOpenIcon);
+    QHash<int, QIcon> icons;
+    const auto setIcon = [&icons](QTreeWidgetItem *item, UI::Glyph glyph) {
+        setTreeGlyph(item, glyph, cachedTreeIcon(icons, glyph));
+    };
+    const auto setFolderIcon = [&setIcon](QTreeWidgetItem *item) {
+        setIcon(item, item->isExpanded() ? UI::Glyph::FolderOpen : UI::Glyph::Folder);
+    };
 
     // Render "My maps (N)" tree for any Project under the given tree item.
     // Shared by top-level projects AND sub-projects (multi-Version .ols
@@ -6299,10 +6524,10 @@ void MainWindow::refreshProjectTreeNow()
             const bool changed = mapHasChanges(p, m);
             const bool starred = isProjectMapStarred(*p, m);
             auto *mi = new QTreeWidgetItem(parentItem);
-            if      (m.type == "MAP")     mi->setIcon(0, iconMap);
-            else if (m.type == "CURVE")   mi->setIcon(0, iconCurve);
-            else if (m.type == "VAL_BLK") mi->setIcon(0, iconBlk);
-            else                          mi->setIcon(0, iconValue);
+            const auto glyph = m.type == "MAP" ? UI::Glyph::Table
+                             : m.type == "CURVE" ? UI::Glyph::Curve
+                             : m.type == "VAL_BLK" ? UI::Glyph::Block : UI::Glyph::Value;
+            setIcon(mi, glyph);
             const TranslationResult *tx = m_translations.contains(m.name)
                                           ? &m_translations[m.name] : nullptr;
             // Prefer the normalized technical ID when available. Until the parser
@@ -6349,15 +6574,6 @@ void MainWindow::refreshProjectTreeNow()
                 for (int column = 0; column < mi->columnCount(); ++column)
                     mi->setForeground(column, mapColor);
             }
-            if (!isLargeProject) {
-                QString tip = m.name;
-                if (tx)  tip += "\n" + tx->translation;
-                if (!m.description.isEmpty() && m.description != m.name)
-                    tip += "\n\n" + m.description;
-                if (!m.userNotes.isEmpty()) tip += "\n\n\u270e " + m.userNotes;
-                if (changed) tip += "\n\n\u26a0 " + tr("This map has unsaved edits");
-                mi->setToolTip(0, tip);
-            }
             mi->setData(0, Qt::UserRole + 3, changed);
             mi->setData(0, Qt::UserRole + 1,
                         QVariant::fromValue(static_cast<void *>(p)));
@@ -6381,7 +6597,7 @@ void MainWindow::refreshProjectTreeNow()
         myMaps->setFont(0, boldFont);
         myMaps->setForeground(0, QColor("" + AppConfig::instance().colors.uiText.name() + ""));
         myMaps->setExpanded(!isLargeProject);
-        myMaps->setIcon(0, myMaps->isExpanded() ? iconFolderOpen : iconFolderClosed);
+        setFolderIcon(myMaps);
         myMaps->setFlags(myMaps->flags() & ~Qt::ItemIsSelectable);
 
         // ── Auto-detected maps (overlay layer while no A2L is imported) ──
@@ -6397,7 +6613,7 @@ void MainWindow::refreshProjectTreeNow()
             autoGroup->setFont(0, boldFont);
             autoGroup->setForeground(0, QColor("#d29922"));   // amber
             autoGroup->setExpanded(!isLargeProject);
-            autoGroup->setIcon(0, autoGroup->isExpanded() ? iconFolderOpen : iconFolderClosed);
+            setFolderIcon(autoGroup);
             autoGroup->setFlags(autoGroup->flags() & ~Qt::ItemIsSelectable);
             for (const auto &m : p->autoDetectedMaps) addLeaf(autoGroup, m);
         }
@@ -6423,7 +6639,7 @@ void MainWindow::refreshProjectTreeNow()
                 node->setToolTip(0, tr("Folder — use the arrow to expand or collapse"));
                 node->setFont(0, boldFont);
                 node->setExpanded(forceExpandAll || !isLargeProject);
-                node->setIcon(0, node->isExpanded() ? iconFolderOpen : iconFolderClosed);
+                setFolderIcon(node);
                 node->setFlags(node->flags() & ~Qt::ItemIsSelectable);
                 folderNodes.insert(path, node);
                 return node;
@@ -6469,7 +6685,7 @@ void MainWindow::refreshProjectTreeNow()
                 gi->setData(0, kTreeFolderRole, true);
                 gi->setFont(0, boldFont);
                 gi->setExpanded(forceExpandAll || expandedGroups.contains(g.name));
-                gi->setIcon(0, gi->isExpanded() ? iconFolderOpen : iconFolderClosed);
+                setFolderIcon(gi);
                 gi->setFlags(gi->flags() & ~Qt::ItemIsSelectable);
                 QSet<int> rendered;
                 for (const auto &cn : g.characteristics) {
@@ -6491,31 +6707,26 @@ void MainWindow::refreshProjectTreeNow()
             // ── Status badge (color-blind safe: glyph + tooltip) ─────
             // Priority order: scanning > linked-reference > linked-child
             // > modified > saved.
-            QString badge;
-            QString badgeTip;
+            UI::Glyph badge = UI::Glyph::Check;
+            QString badgeTip = tr("Saved");
             if (m_mapScanWatchers.contains(project)) {
-                badge    = QStringLiteral("\u25D0 ");   // half-filled circle
+                badge = UI::Glyph::Search;
                 badgeTip = tr("Scanning\u2026");
             } else if (project->isLinkedRom && project->isLinkedReference) {
-                badge    = QStringLiteral("\u25C9 ");   // fisheye / target
+                badge = UI::Glyph::Target;
                 badgeTip = tr("Linked-ROM reference (ORI)");
             } else if (project->isLinkedRom) {
-                badge    = QStringLiteral("\u25CE ");   // bullseye / ring
+                badge = UI::Glyph::Link;
                 badgeTip = tr("Linked-ROM child");
             } else if (project->modified) {
-                badge    = QStringLiteral("\u25CF ");   // dot (amber via tooltip)
+                badge = UI::Glyph::Edit;
                 badgeTip = tr("Modified");
-            } else {
-                badge    = QStringLiteral("\u25CF ");   // dot (green via tooltip)
-                badgeTip = tr("Saved");
             }
+            setIcon(projItem, badge);
 
-            QString rootLabel = badge + project->listLabel()
-                              + "  " + fmtSize(project->currentData.size());
+            QString rootLabel = project->listLabel() + "  " + fmtSize(project->currentData.size());
             if (project->isLinkedRom && project->isLinkedReference)
-                rootLabel = badge + QStringLiteral("[") + tr("ORI")
-                          + QStringLiteral("]  ") + project->listLabel()
-                          + "  " + fmtSize(project->currentData.size());
+                rootLabel.prepend(QStringLiteral("[") + tr("ORI") + QStringLiteral("]  "));
             projItem->setText(0, rootLabel);
 
             // Full state line in tooltip — uses autosave state when relevant.
@@ -6556,6 +6767,7 @@ void MainWindow::refreshProjectTreeNow()
             QString ecuText = project->ecuType;
             if (project->year > 0) ecuText += "  " + QString::number(project->year);
             ecuItem->setText(0, ecuText);
+            setIcon(ecuItem, UI::Glyph::Chip);
             QFont ef("Segoe UI", qMax(7, headerSize - 2)); ef.setItalic(true);
             ecuItem->setFont(0, ef);
             ecuItem->setForeground(0, QColor("" + AppConfig::instance().colors.uiTextDim.name() + ""));
@@ -6566,9 +6778,9 @@ void MainWindow::refreshProjectTreeNow()
         {
             auto *hexItem = new QTreeWidgetItem(projItem);
             hexItem->setText(0, tr("Hexdump  ") + fmtSize(project->currentData.size()));
-            hexItem->setFont(0, QFont("Segoe UI", qMax(7, headerSize - 2)));
+            hexItem->setFont(0, UI::uiFont(qMax(7, headerSize - 2)));
             hexItem->setForeground(0, QColor("" + AppConfig::instance().colors.uiTextDim.name() + ""));
-            hexItem->setIcon(0, makeIcon("Hex", QColor("#6e7681"), 5));
+            setIcon(hexItem, UI::Glyph::Code);
             hexItem->setData(0, Qt::UserRole,
                              QVariant::fromValue(static_cast<void *>(project)));
         }
@@ -6578,6 +6790,7 @@ void MainWindow::refreshProjectTreeNow()
         if (!project->linkedRoms.isEmpty()) {
             auto *linksItem = new QTreeWidgetItem(projItem);
             linksItem->setText(0, tr("Linked ROMs  (%1)").arg(project->linkedRoms.size()));
+            setIcon(linksItem, UI::Glyph::Link);
             linksItem->setFont(0, boldFont);
             linksItem->setForeground(0, QColor("" + AppConfig::instance().colors.uiText.name() + ""));
             linksItem->setExpanded(expandedGroups.contains("__linkedroms__"));
@@ -6592,9 +6805,7 @@ void MainWindow::refreshProjectTreeNow()
                 lrItem->setForeground(0, lr.isReference
                     ? QColor("#3fb950")   // green for ORI
                     : QColor("" + AppConfig::instance().colors.uiText.name() + ""));
-                lrItem->setIcon(0, lr.isReference
-                    ? makeIcon("◉", QColor("#3fb950"), 9)
-                    : makeIcon("◎", QColor("#6e7681"), 9));
+                setIcon(lrItem, lr.isReference ? UI::Glyph::Target : UI::Glyph::Link);
                 lrItem->setFlags(lrItem->flags() & ~Qt::ItemIsSelectable);
             }
         }
@@ -6603,6 +6814,7 @@ void MainWindow::refreshProjectTreeNow()
         if (!project->versions.isEmpty()) {
             auto *versItem = new QTreeWidgetItem(projItem);
             versItem->setText(0, tr("Versions  (%1)").arg(project->versions.size()));
+            setIcon(versItem, UI::Glyph::Snapshot);
             versItem->setFont(0, boldFont);
             versItem->setForeground(0, QColor("" + AppConfig::instance().colors.uiText.name() + ""));
             versItem->setExpanded(expandedGroups.contains("__versions__"));
@@ -6614,7 +6826,7 @@ void MainWindow::refreshProjectTreeNow()
                     + v.created.toString("dd/MM/yy HH:mm"));
                 vItem->setFont(0, leafFont);
                 vItem->setForeground(0, QColor("" + AppConfig::instance().colors.uiTextDim.name() + ""));
-                vItem->setIcon(0, makeIcon("\u25F7", QColor("#6e7681"), 9));
+                setIcon(vItem, UI::Glyph::Clock);
                 // Clickable: Qt::UserRole carries the Project*, UserRole+4
                 // flags this as a ProjectVersion snapshot with its index
                 // so onTreeItemClicked can call restoreVersion().
@@ -6671,6 +6883,7 @@ void MainWindow::refreshProjectTreeNow()
     m_projectTree->doItemsLayout();                // recalc scroll range after bulk add
     updateMapTreeEditorAccents();
     applyTreeFilter();
+    updateTrainingGuide();
 
     // Consume the auto-expand intent — only expand on the FIRST rebuild after
     // openProject(); subsequent rebuilds preserve whatever the user has done.
@@ -6682,11 +6895,19 @@ void MainWindow::updateMapTreeEditorAccents()
 {
     if (!m_projectTree) return;
 
-    // Use opaque tints rather than translucent brushes: several platform
-    // styles discard an item's alpha channel under QTreeWidget's stylesheet,
-    // making the former marker effectively invisible.
-    const QColor openTint(QStringLiteral("#153a55"));
-    const QColor activeTint(QStringLiteral("#1f5f84"));
+    // Blend opaque tints so light and dark palettes keep readable name text.
+    const auto &colors = AppConfig::instance().colors;
+    const auto treeTint = [&colors](qreal amount) {
+        const auto blend = [amount](qreal base, qreal accent) {
+            return base + (accent - base) * amount;
+        };
+        return QColor::fromRgbF(
+            blend(colors.treeBg.redF(), colors.uiAccent.redF()),
+            blend(colors.treeBg.greenF(), colors.uiAccent.greenF()),
+            blend(colors.treeBg.blueF(), colors.uiAccent.blueF()));
+    };
+    const QColor openTint = treeTint(0.14);
+    const QColor activeTint = treeTint(0.32);
 
     for (auto it = m_mapTreeItems.cbegin(); it != m_mapTreeItems.cend(); ++it) {
         QTreeWidgetItem *item = it.value();
@@ -6716,9 +6937,10 @@ void MainWindow::updateMapTreeEditorAccents()
         for (int column = 0; column < item->columnCount(); ++column)
             item->setBackground(column, tint);
         const QString baseLabel = item->data(0, Qt::UserRole + 15).toString();
-        item->setText(0, isActive ? QStringLiteral("▶  ") + baseLabel
-                       : isOpen ? QStringLiteral("▸  ") + baseLabel
-                                : baseLabel);
+        item->setText(0, baseLabel);
+        item->setData(0, Qt::AccessibleDescriptionRole,
+                      isActive ? tr("Active calibration map")
+                               : isOpen ? tr("Open calibration map") : QString());
         QFont font = item->font(0);
         font.setBold(isActive);
         item->setFont(0, font);
@@ -6821,15 +7043,25 @@ void MainWindow::applyTreeFilter()
 
 void MainWindow::actProjectManager()
 {
+    showProjectManager();
+}
+
+void MainWindow::showProjectManager(const QString &selectedPath, const QString &error)
+{
     ProjectManagerDialog dlg(this);
+    dlg.selectProject(selectedPath);
+    if (!error.isEmpty()) dlg.showProjectError(selectedPath, error);
     connect(&dlg, &ProjectManagerDialog::openProjectRequested,
-            this, [this](const QString &path){
-        auto *project = Project::open(path, this);
-        if (!project) {
-            QMessageBox::critical(this, tr("Error"), tr("Failed to open project:\n") + path);
-            return;
-        }
-        openProject(project);
+            this, [this, &dlg](const QString &path) {
+        QString error;
+        if (openProjectFile(path, &error)) dlg.accept();
+        else dlg.showProjectError(path, error);
+    });
+    connect(&dlg, &ProjectManagerDialog::recoveryRequested,
+            this, [this, &dlg](const QString &path) {
+        const auto *previous = activeProject();
+        showRecoveryCopies(path);
+        if (activeProject() != previous) dlg.accept();
     });
     connect(&dlg, &ProjectManagerDialog::newProjectRequested,
             this, &MainWindow::actNewProject);
@@ -6871,19 +7103,32 @@ void MainWindow::actProjectManager()
 
 void MainWindow::actNewProject()
 {
-    // 1. Pick ROM file
-    QString romPath = QFileDialog::getOpenFileName(this, tr("Select ROM file"), {},
-        tr("ROM files (*.bin *.hex *.rom *.ori *.bbf *.mot *.s19 *.mpc);;All files (*)"));
-    if (romPath.isEmpty()) return;
+    QString directory;
+    for (;;) {
+        const QString path = QFileDialog::getOpenFileName(this, tr("Select ROM file"), directory,
+            tr("ROM files (*.bin *.hex *.rom *.ori *.bbf *.mot *.s19 *.mpc);;All files (*)"));
+        if (path.isEmpty()) return;
+        if (auto *project = readNewRomProject(path)) {
+            reviewRomImport(project);
+            return;
+        }
+        directory = QFileInfo(path).absolutePath();
+    }
+}
 
-    // 2. Create project and load ROM data
+Project *MainWindow::readNewRomProject(const QString &romPath)
+{
     auto *project = new Project(this);
     project->createdAt = QDateTime::currentDateTime();
     project->createdBy = qEnvironmentVariable("USERNAME",
                              qEnvironmentVariable("USER", "Unknown"));
-    loadROMIntoProject(project, romPath);
+    if (loadROMIntoProject(project, romPath)) return project;
+    delete project;
+    return nullptr;
+}
 
-    // 3. Show WinOLS-style project properties dialog (auto-fills ECU fields from ROM)
+void MainWindow::reviewRomImport(Project *project)
+{
     ProjectPropertiesDialog dlg(project, this);
     dlg.setWindowTitle(tr("New Project — Import"));
     if (dlg.exec() != QDialog::Accepted) {
@@ -6894,24 +7139,47 @@ void MainWindow::actNewProject()
         return;
     }
 
-    // 4. Auto-save to AppData projects folder; show Save As if name is still blank
-    QString name = project->displayName();
-    if (name.isEmpty()) name = QFileInfo(romPath).baseName();
-
-    QString dir = ProjectRegistry::defaultProjectDir();
-    QDir().mkpath(dir);
-    QString path = dir + "/" + name + ".rx14proj";
-
-    // Avoid overwriting an existing file without asking
-    if (QFileInfo::exists(path)) {
-        path = QFileDialog::getSaveFileName(this, tr("Save Project As"), path,
+    const QDir directory(ProjectRegistry::defaultProjectDir());
+    QDir().mkpath(directory.path());
+    QString path = directory.filePath(suggestedProjectBasename(project) + ".rx14proj");
+    const auto choosePath = [this](const QString &suggested) {
+        return QFileDialog::getSaveFileName(this, tr("Save Project As"), suggested,
             tr("RX14 Projects (*.rx14proj);;All Files (*)"));
+    };
+    if (QFileInfo::exists(path)) {
+        path = choosePath(path);
         if (path.isEmpty()) { cancelMapScan(project); delete project; return; }
     }
 
-    if (project->saveAs(path)) {
-        ProjectRegistry::instance().registerProject(path, project);
-        statusBar()->showMessage(tr("Project saved: ") + path);
+    for (;;) {
+        QString error;
+        if (project->saveAs(path, &error)) {
+            ProjectRegistry::instance().registerProject(path, project);
+            statusBar()->showMessage(tr("Project saved: ") + path);
+            break;
+        }
+        const QString failure = tr("Could not save %1.\n%2").arg(QDir::toNativeSeparators(path), error);
+        QMessageBox message(QMessageBox::Warning, tr("Save failed"), failure, QMessageBox::NoButton, this);
+        message.setTextFormat(Qt::PlainText);
+        message.setInformativeText(tr("The imported project is in memory. Retry, choose another location, or keep it open and save it later."));
+        auto *retry = message.addButton(tr("Retry"), QMessageBox::ActionRole);
+        auto *saveAs = message.addButton(tr("Save Project As"), QMessageBox::ActionRole);
+        auto *keep = message.addButton(tr("Keep Open Without Saving"), QMessageBox::RejectRole);
+        message.setDefaultButton(saveAs);
+        message.setEscapeButton(keep);
+        message.exec();
+        if (message.clickedButton() == retry) continue;
+        if (message.clickedButton() == saveAs) {
+            const QString chosen = choosePath(path);
+            if (!chosen.isEmpty()) {
+                path = chosen;
+                continue;
+            }
+        }
+        project->modified = true;
+        m_saveFailures.insert(project, failure);
+        m_promptedFirstSave.insert(project);
+        break;
     }
 
     openProject(project);
@@ -6922,67 +7190,354 @@ void MainWindow::actOpenProject()
     QString path = QFileDialog::getOpenFileName(this, tr("Open RX14 Project"), {},
         tr("RX14 Projects (*.rx14proj);;All Files (*)"));
     if (path.isEmpty()) return;
+    QString error;
+    if (!openProjectFile(path, &error, true)) reportProjectOpenFailure(path, error);
+}
 
-    auto *project = Project::open(path, this);
-    if (!project) {
-        QMessageBox::critical(this, tr("Error"), tr("Failed to open project:\n%1").arg(path));
+bool MainWindow::openProjectFile(const QString &path, QString *error, bool registerInList)
+{
+    const QString canonicalPath = QFileInfo(path).canonicalFilePath();
+    for (auto *project : m_projects) {
+        if (!project) continue;
+        if (project->filePath == path || (!canonicalPath.isEmpty()
+            && QFileInfo(project->filePath).canonicalFilePath() == canonicalPath)) {
+            openProject(project);
+            return true;
+        }
+    }
+    auto *project = Project::open(path, this, error);
+    if (!project) return false;
+    if (registerInList) ProjectRegistry::instance().registerProject(path, project);
+    openProject(project);
+    return true;
+}
+
+void MainWindow::reportProjectOpenFailure(const QString &path, const QString &error)
+{
+    const auto entries = ProjectRegistry::instance().entries();
+    if (std::any_of(entries.cbegin(), entries.cend(), [&path](const ProjectEntry &e) { return e.path == path; })) {
+        showProjectManager(path, error);
         return;
     }
-    ProjectRegistry::instance().registerProject(path, project);
-    openProject(project);
+    QMessageBox message(QMessageBox::Warning, tr("Open RX14 Project"), error, QMessageBox::Close, this);
+    message.setTextFormat(Qt::PlainText);
+    message.setInformativeText(QDir::toNativeSeparators(path));
+    auto *recovery = message.addButton(tr("Recovery Copies"), QMessageBox::ActionRole);
+    message.exec();
+    if (message.clickedButton() == recovery) showRecoveryCopies(path);
 }
 
 void MainWindow::actSaveProject()
 {
-    auto *proj = activeProject();
-    if (!proj) return;
-    if (proj->filePath.isEmpty()) { actSaveProjectAs(); return; }
-    if (proj->save()) {
-        statusBar()->showMessage(tr("Project saved: ") + proj->filePath);
-        ProjectRegistry::instance().registerProject(proj->filePath, proj);
-    } else {
-        QMessageBox::critical(this, tr("Error"), tr("Failed to save project."));
-    }
+    saveProject(activeProject());
 }
 
 void MainWindow::actSaveProjectAs()
 {
-    auto *proj = activeProject();
-    if (!proj) return;
-    // Suggest AppData projects folder as default directory
-    QString defaultDir = proj->filePath.isEmpty()
-        ? ProjectRegistry::defaultProjectDir()
-        : QFileInfo(proj->filePath).absolutePath();
-    QDir().mkpath(ProjectRegistry::defaultProjectDir());
+    saveProject(activeProject(), true);
+}
 
-    const QString prevPath = proj->filePath;
-
-    QString path = QFileDialog::getSaveFileName(this, tr("Save Project As"),
-        defaultDir + "/" + suggestedProjectBasename(proj) + ".rx14proj",
-        tr("RX14 Projects (*.rx14proj);;All Files (*)"));
-    if (path.isEmpty()) return;
-    if (proj->saveAs(path)) {
-        statusBar()->showMessage(tr("Project saved: ") + path);
-        ProjectRegistry::instance().registerProject(path, proj);
-
-        // Drop any orphaned autosave from the previous filePath (or from the
-        // unsaved-fallback location). Stale autosaves would otherwise show up
-        // in crash recovery and confuse the user.
-        if (!prevPath.isEmpty() && prevPath != path)
-            QFile::remove(prevPath + ".autosave");
-        const QString fallback = ProjectRegistry::defaultProjectDir()
-            + "/autosave/" + suggestedProjectBasename(proj) + ".rx14proj.autosave";
-        QFile::remove(fallback);
-
-        // Linked-ROM children point at the OLD parent path via
-        // linkedToProjectPath — refresh so future re-opens find the parent.
-        for (Project *p : m_projects) {
-            if (p->isLinkedRom && p->parentProject == proj)
-                p->linkedToProjectPath = path;
-        }
-    } else {
-        QMessageBox::critical(this, tr("Error"), tr("Failed to save project."));
+bool MainWindow::saveProject(Project *project, bool saveAs, bool automatic)
+{
+    if (!project)
+        return false;
+    const QString previousPath = project->filePath;
+    QString path = previousPath;
+    if (saveAs || path.isEmpty()) {
+        const QString defaultDir = previousPath.isEmpty()
+            ? ProjectRegistry::defaultProjectDir() : QFileInfo(previousPath).absolutePath();
+        QDir().mkpath(defaultDir);
+        path = QFileDialog::getSaveFileName(this,
+            automatic ? tr("Auto-save: choose a location for this project") : tr("Save Project As"),
+            QDir(defaultDir).filePath(suggestedProjectBasename(project) + ".rx14proj"),
+            tr("RX14 Projects (*.rx14proj);;All Files (*)"));
+        if (path.isEmpty())
+            return false;
     }
+    const auto protectedPaths = m_recoverySourcePaths.value(project);
+    if (!protectedPaths.isEmpty()) {
+        const auto fileIdentity = [](const QString &file) {
+            const QFileInfo info(file);
+            const QString canonical = info.canonicalFilePath();
+            return canonical.isEmpty() ? info.absoluteFilePath() : canonical;
+        };
+        const auto destination = fileIdentity(path);
+        for (const auto &protectedPath : protectedPaths) {
+            if (fileIdentity(protectedPath) == destination) {
+                QMessageBox::warning(this, tr("Save Recovered Project"),
+                    tr("Choose a different file name to preserve the original project and its recovery copy."));
+                return false;
+            }
+        }
+    }
+
+    QString backupWarning;
+    const QFileInfo destination(path);
+    if (destination.isFile()) {
+        const QString backupName = destination.completeBaseName().left(72) + QLatin1Char('-')
+            + projectRecoveryKey(path) + QStringLiteral("-previous.rx14proj");
+        const QDir recovery = projectRecoveryDirectory();
+        if (!QDir().mkpath(recovery.path())
+            || !Project::copyFileAtomically(path, recovery.filePath(backupName))) {
+            backupWarning = tr("The project was saved, but its previous version could not be copied to recovery.");
+        }
+    }
+
+    QString error;
+    if (!project->saveAs(path, &error)) {
+        bool recovered = false;
+        if (project->modified)
+            recovered = preservePendingProject(project);
+        QString failure = tr("Could not save %1.\n%2").arg(QDir::toNativeSeparators(path), error);
+        if (recovered)
+            failure += QLatin1Char('\n') + tr("A recovery copy is available from the Project menu.");
+        else if (project->modified)
+            failure += QLatin1Char('\n') + tr("A recovery copy could not be written. Keep this project open to retain the changes.");
+        m_saveFailures.insert(project, failure);
+        updateAutoSaveStatus();
+        if (!automatic) {
+            QMessageBox message(QMessageBox::Critical, tr("Save failed"), failure, QMessageBox::Ok, this);
+            message.setTextFormat(Qt::PlainText);
+            auto *open = recovered ? message.addButton(tr("Recovery Copies"), QMessageBox::ActionRole) : nullptr;
+            message.exec();
+            if (open && message.clickedButton() == open)
+                showRecoveryCopies(m_pendingRecoveryPaths.value(project));
+        }
+        return false;
+    }
+
+    if (path != previousPath) {
+        for (auto *child : m_projects)
+            if (child->isLinkedRom && child->parentProject == project)
+                child->linkedToProjectPath = path;
+        if (m_savepoints && m_savepoints->project() == project
+            && !m_savepoints->all().isEmpty() && !m_savepoints->save()) {
+            backupWarning = tr("The project was saved, but its tuning branches could not be copied to the new folder.");
+        }
+    }
+    forgetPendingProject(project);
+    if (auto *dock = projectDock(project))
+        dock->setWindowTitle(project->fullTitle());
+    ProjectRegistry::instance().registerProject(path, project);
+    m_lastAutoSaveTime = QDateTime::currentDateTime();
+    updateAutoSaveStatus();
+    if (!backupWarning.isEmpty())
+        statusBar()->showMessage(backupWarning, 8000);
+    else if (!automatic)
+        statusBar()->showMessage(tr("Project saved: ") + path);
+    return true;
+}
+
+bool MainWindow::preservePendingProject(Project *project)
+{
+    const QDir recovery = projectRecoveryDirectory();
+    if (!QDir().mkpath(recovery.path()))
+        return false;
+    QString path = m_pendingRecoveryPaths.value(project);
+    if (path.isEmpty()) {
+        QString fileName = suggestedProjectBasename(project).left(72);
+        if (!project->filePath.isEmpty())
+            fileName += QLatin1Char('-') + projectRecoveryKey(project->filePath);
+        fileName += QLatin1Char('-') + QUuid::createUuid().toString(QUuid::WithoutBraces)
+            + QStringLiteral("-unsaved.rx14proj");
+        path = recovery.filePath(fileName);
+    }
+    if (!project->writeCopy(path))
+        return false;
+    m_pendingRecoveryPaths.insert(project, path);
+    return true;
+}
+
+void MainWindow::forgetPendingProject(Project *project)
+{
+    const QString pending = m_pendingRecoveryPaths.take(project);
+    if (!pending.isEmpty())
+        QFile::remove(pending);
+    m_saveFailures.remove(project);
+    m_recoverySourcePaths.remove(project);
+}
+
+void MainWindow::openRecoveryCopy()
+{
+    showRecoveryCopies(m_pendingRecoveryPaths.value(activeProject()));
+}
+
+void MainWindow::showRecoveryCopies(const QString &preferredPath)
+{
+    QScopedValueRollback guard(m_pauseAutoSave, true);
+    const QDir recovery = projectRecoveryDirectory();
+    QHash<QString, ProjectEntry> projects;
+    for (const auto &entry : ProjectRegistry::instance().entries())
+        projects.insert(projectRecoveryKey(entry.path), entry);
+
+    struct Copy {
+        QFileInfo file;
+        QString name;
+        QString sourcePath;
+        QString kind;
+    };
+    QVector<Copy> copies;
+    const auto appendCopies = [&](const QString &filter, const QRegularExpression &pattern, const QString &kind) {
+        const auto files = recovery.entryInfoList({filter}, QDir::Files, QDir::Time);
+        for (const auto &file : files) {
+            const auto match = pattern.match(file.completeBaseName());
+            const auto project = projects.value(match.captured(2));
+            const auto fromName = match.hasMatch() ? match.captured(1) : file.completeBaseName();
+            copies.append({file, project.name.isEmpty() ? fromName : project.name, project.path, kind});
+        }
+    };
+    appendCopies(QStringLiteral("*-unsaved.rx14proj"),
+        QRegularExpression(QStringLiteral("\\A(.*?)(?:-([0-9a-f]{16}))?-[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}-unsaved\\z")),
+        tr("Unsaved changes"));
+    appendCopies(QStringLiteral("*-previous.rx14proj"),
+        QRegularExpression(QStringLiteral("\\A(.*)-([0-9a-f]{16})-previous\\z")),
+        tr("Previously saved version"));
+
+    QDialog dialog(this);
+    dialog.setObjectName(QStringLiteral("projectRecoveryDialog"));
+    dialog.setWindowTitle(tr("Recovery Copies"));
+    dialog.resize(740, 450);
+    auto *layout = new QVBoxLayout(&dialog);
+    layout->setContentsMargins(Theme::spaceL, Theme::spaceL, Theme::spaceL, Theme::spaceL);
+    layout->setSpacing(Theme::spaceM);
+    layout->addWidget(UI::makeDialogIntro(dialog.windowTitle(),
+        tr("Choose a copy to open as a new unsaved project. Use Save As to keep the recovered changes in a separate file."), &dialog));
+
+    auto *table = new QTableWidget(copies.size(), 3, &dialog);
+    table->setObjectName(QStringLiteral("projectRecoveryList"));
+    table->setAccessibleName(tr("Available recovery copies"));
+    table->setHorizontalHeaderLabels({tr("Project"), tr("Copy type"), tr("Copy time")});
+    table->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    table->setSelectionBehavior(QAbstractItemView::SelectRows);
+    table->setSelectionMode(QAbstractItemView::SingleSelection);
+    table->setAlternatingRowColors(true);
+    table->verticalHeader()->hide();
+    table->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Stretch);
+    table->horizontalHeader()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
+    table->horizontalHeader()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
+    int preferredRow = -1;
+    for (int row = 0; row < copies.size(); ++row) {
+        const auto &copy = copies.at(row);
+        auto *name = new QTableWidgetItem(copy.name);
+        name->setToolTip(copy.sourcePath.isEmpty() ? copy.file.fileName() : copy.sourcePath);
+        table->setItem(row, 0, name);
+        table->setItem(row, 1, new QTableWidgetItem(copy.kind));
+        table->setItem(row, 2, new QTableWidgetItem(QLocale().toString(copy.file.lastModified(), QLocale::ShortFormat)));
+        if (copy.file.absoluteFilePath() == preferredPath || (preferredRow < 0 && copy.sourcePath == preferredPath))
+            preferredRow = row;
+    }
+    if (copies.isEmpty()) {
+        table->hide();
+        layout->addWidget(UI::makeHelpLabel(tr("No recovery copies are listed. Browse for a copy saved elsewhere."), &dialog));
+        layout->addStretch();
+    } else {
+        layout->addWidget(table, 1);
+    }
+
+    auto *details = UI::makeHelpLabel({}, &dialog);
+    details->setObjectName(QStringLiteral("projectRecoveryDetails"));
+    details->setTextFormat(Qt::PlainText);
+    details->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    details->setVisible(!copies.isEmpty());
+    layout->addWidget(details);
+    auto *actions = new QHBoxLayout;
+    auto *browse = UI::makeSecondaryButton(tr("Browse for a Copy…"), &dialog);
+    browse->setObjectName(QStringLiteral("projectRecoveryBrowse"));
+    actions->addWidget(browse);
+    actions->addStretch();
+    auto *close = UI::makeSecondaryButton(tr("Close"), &dialog);
+    actions->addWidget(close);
+    auto *open = UI::makePrimaryButton(tr("Open as Separate Project"), &dialog);
+    open->setObjectName(QStringLiteral("projectRecoveryOpen"));
+    actions->addWidget(open);
+    layout->addLayout(actions);
+
+    Project *project = nullptr;
+    QStringList protectedPaths;
+    const auto load = [&](const QString &path, const QString &source) {
+        // Read the exact copy, without activating project migration or replacing a project on disk.
+        QFile file(path);
+        QString error;
+        project = file.open(QIODevice::ReadOnly) ? Project::loadFromStream(&file, this, &error) : nullptr;
+        if (!project) {
+            QMessageBox::warning(&dialog, dialog.windowTitle(),
+                tr("Could not read the recovery copy.\n%1").arg(error.isEmpty() ? file.errorString() : error));
+            return;
+        }
+        protectedPaths = {path};
+        if (!source.isEmpty())
+            protectedPaths.append(source);
+        dialog.accept();
+    };
+    const auto updateSelection = [&] {
+        const int row = table->currentRow();
+        open->setEnabled(row >= 0);
+        if (row < 0)
+            return;
+        const auto &copy = copies.at(row);
+        details->setText(copy.sourcePath.isEmpty()
+            ? tr("Recovery file: %1").arg(copy.file.fileName())
+            : tr("Original project: %1").arg(QDir::toNativeSeparators(copy.sourcePath)));
+    };
+    const auto openSelection = [&] {
+        const int row = table->currentRow();
+        if (row >= 0) {
+            const auto &copy = copies.at(row);
+            load(copy.file.absoluteFilePath(), copy.sourcePath);
+        }
+    };
+    connect(table, &QTableWidget::itemSelectionChanged, &dialog, updateSelection);
+    connect(table, &QTableWidget::itemDoubleClicked, &dialog, openSelection);
+    connect(open, &QPushButton::clicked, &dialog, openSelection);
+    connect(close, &QPushButton::clicked, &dialog, &QDialog::reject);
+    connect(browse, &QPushButton::clicked, &dialog, [&] {
+        const QString path = QFileDialog::getOpenFileName(&dialog, dialog.windowTitle(),
+            recovery.exists() ? recovery.path() : ProjectRegistry::defaultProjectDir(),
+            tr("Recovery projects (*.rx14proj *.autosave *.tmp);;All Files (*)"));
+        if (path.isEmpty())
+            return;
+        for (const auto &copy : std::as_const(copies)) {
+            if (copy.file.absoluteFilePath() == QFileInfo(path).absoluteFilePath()) {
+                load(path, copy.sourcePath);
+                return;
+            }
+        }
+        load(path, {});
+    });
+    if (!copies.isEmpty())
+        table->setCurrentCell(qMax(0, preferredRow), 0);
+    updateSelection();
+    if (dialog.exec() != QDialog::Accepted || !project)
+        return;
+
+    project->name = tr("%1 (recovered)").arg(project->displayName());
+    project->isLinkedRom = false;
+    project->linkedToProjectPath.clear();
+    m_recoverySourcePaths.insert(project, protectedPaths);
+    m_promptedFirstSave.insert(project);
+    openProject(project);
+    project->modified = true;
+    updateAutoSaveStatus();
+    statusBar()->showMessage(tr("Recovery copy opened. Save it as a separate project to keep the recovered changes."), 10000);
+}
+
+bool MainWindow::confirmProjectClose(Project *project)
+{
+    if (!project->modified)
+        return true;
+
+    QMessageBox message(this);
+    message.setWindowTitle(tr("Close Project"));
+    message.setIcon(QMessageBox::Warning);
+    message.setText(QStringLiteral("<b>%1</b>").arg(project->fullTitle().toHtmlEscaped()));
+    message.setInformativeText(tr("This project has unsaved changes."));
+    auto *save = message.addButton(tr("Save && Close"), QMessageBox::AcceptRole);
+    auto *discard = message.addButton(tr("Close without saving"), QMessageBox::DestructiveRole);
+    message.addButton(QMessageBox::Cancel);
+    message.setDefaultButton(save);
+    message.exec();
+    return message.clickedButton() == discard
+        || (message.clickedButton() == save && saveProject(project));
 }
 
 void MainWindow::actGoHome()
@@ -6990,38 +7545,11 @@ void MainWindow::actGoHome()
     // Close every open project (prompting to save modified ones), then
     // return to the welcome page. If the user cancels any save prompt,
     // abort the whole operation.
-    QVector<Project *> projects = m_projects;   // iterate a copy — we modify m_projects
-    for (Project *proj : projects) {
-        if (proj->modified) {
-            QMessageBox mb(this);
-            mb.setWindowTitle(tr("Close Project"));
-            mb.setIcon(QMessageBox::Warning);
-            mb.setText(QString("<b>%1</b>").arg(proj->fullTitle()));
-            mb.setInformativeText(tr("This project has unsaved changes."));
-            auto *btnSave    = mb.addButton(tr("Save && Close"),         QMessageBox::AcceptRole);
-            auto *btnDiscard = mb.addButton(tr("Close without saving"),  QMessageBox::DestructiveRole);
-            mb.addButton(QMessageBox::Cancel);
-            mb.setDefaultButton(btnSave);
-            mb.exec();
-            const auto *clicked = mb.clickedButton();
-            if (clicked != btnSave && clicked != btnDiscard) return;   // Cancel — abort
-            if (clicked == btnSave) {
-                if (proj->filePath.isEmpty()) {
-                    // Never been saved — ask for path
-                    QString path = QFileDialog::getSaveFileName(
-                        this, tr("Save Project As"),
-                        ProjectRegistry::defaultProjectDir() + "/" + suggestedProjectBasename(proj) + ".rx14proj",
-                        tr("RX14 Projects (*.rx14proj);;All Files (*)"));
-                    if (path.isEmpty()) return;   // user cancelled save-as → abort
-                    proj->saveAs(path);
-                    ProjectRegistry::instance().registerProject(path, proj);
-                } else {
-                    proj->save();
-                    ProjectRegistry::instance().registerProject(proj->filePath, proj);
-                }
-            }
-        }
-    }
+    QScopedValueRollback guard(m_pauseAutoSave, true);
+    const QVector<Project *> projects = m_projects;
+    for (Project *proj : projects)
+        if (!confirmProjectClose(proj))
+            return;
 
     // All prompts answered — close everything.
     // The prompts above already made the save/discard decision. Suppress the
@@ -7038,8 +7566,11 @@ void MainWindow::actGoHome()
         if (record.dock) record.dock->closeDockWidget();
 
     // 3. Clean up project objects
-    for (Project *proj : projects)
+    for (Project *proj : projects) {
+        forgetPendingProject(proj);
+        m_promptedFirstSave.remove(proj);
         proj->deleteLater();
+    }
     m_projects.clear();
     m_forceProjectClose.clear();
     m_recentMaps.clear();
@@ -7057,21 +7588,12 @@ void MainWindow::actCloseProject()
     auto *proj = activeProject();
     if (!proj) return;
 
-    if (proj && proj->modified) {
-        QMessageBox mb(this);
-        mb.setWindowTitle(tr("Close Project"));
-        mb.setIcon(QMessageBox::Warning);
-        mb.setText(QString("<b>%1</b>").arg(proj->fullTitle()));
-        mb.setInformativeText(tr("This project has unsaved changes."));
-        auto *btnSave    = mb.addButton(tr("Save && Close"),         QMessageBox::AcceptRole);
-        auto *btnDiscard = mb.addButton(tr("Close without saving"),  QMessageBox::DestructiveRole);
-        mb.addButton(QMessageBox::Cancel);
-        mb.setDefaultButton(btnSave);
-        mb.exec();
-
-        if (mb.clickedButton() != btnSave && mb.clickedButton() != btnDiscard) return; // Cancel
-        if (mb.clickedButton() == btnSave) actSaveProject();
-    }
+    QScopedValueRollback guard(m_pauseAutoSave, true);
+    if (!confirmProjectClose(proj))
+        return;
+    for (auto *child : std::as_const(m_projects))
+        if (child->parentProject == proj && !confirmProjectClose(child))
+            return;
 
     // File → Close Project is the explicit document-close command. Unlike
     // closing a Hex view, it tears down every dependent map editor too.
@@ -7100,9 +7622,95 @@ void MainWindow::actAddVersion()
     if (view) view->onAddVersion();
 }
 
+namespace {
+
+struct RomChecksumCheck {
+    ChecksumDllInfo algorithm;
+    ChecksumResult status = ChecksumResult::Unsupported;
+    QString detail;
+};
+
+RomChecksumCheck checkRomChecksum(const QByteArray &data, const QString &ecuType)
+{
+    if (data.isEmpty()) return {};
+    auto *manager = ChecksumManager::instance();
+    RomChecksumCheck check;
+    check.algorithm = manager->autoDetect(data, ecuType);
+    if (check.algorithm.devNum != 0)
+        check.status = manager->verify(data, check.algorithm, check.detail);
+    return check;
+}
+
+QString checksumSummary(const RomChecksumCheck &check)
+{
+    if (check.algorithm.devNum == 0)
+        return MainWindow::tr("Not verified — no checksum algorithm identified.");
+    switch (check.status) {
+    case ChecksumResult::OK:
+        return MainWindow::tr("Verified — checksum passed.");
+    case ChecksumResult::Mismatch:
+        return MainWindow::tr("Mismatch — checksum did not pass.");
+    case ChecksumResult::Unsupported:
+        return MainWindow::tr("Not verified — this checksum is unsupported on this platform.");
+    case ChecksumResult::Error:
+        return MainWindow::tr("Verification failed — the checksum could not be read.");
+    }
+    return {};
+}
+
+QString checksumDescription(const RomChecksumCheck &check)
+{
+    QString state = checksumSummary(check);
+    if (!check.algorithm.description.isEmpty())
+        state += QStringLiteral("\n") + check.algorithm.description;
+    if (check.status != ChecksumResult::OK && !check.detail.isEmpty())
+        state += QStringLiteral("\n") + check.detail;
+    return state;
+}
+
+QString romSha256(const QByteArray &data)
+{
+    return data.isEmpty() ? QString()
+         : QString::fromLatin1(QCryptographicHash::hash(data, QCryptographicHash::Sha256).toHex());
+}
+
+bool writeAtomicFile(const QString &path, const QByteArray &data, QString &error)
+{
+    QSaveFile output(path);
+    if (!output.open(QIODevice::WriteOnly) || output.write(data) != data.size()
+        || !output.commit()) {
+        error = output.errorString();
+        return false;
+    }
+    return true;
+}
+
+tunereport::Options tuneReportOptions(const Project &project, const QByteArray &baseline,
+                                    const QByteArray &tuned)
+{
+    tunereport::Options opt;
+    opt.projectName = project.displayName();
+    opt.vehicle = QStringList{project.brand, project.model, project.vehicleModel}
+                      .join(QLatin1Char(' ')).simplified();
+    opt.ecuName = QStringList{project.ecuProducer, project.ecuType}
+                      .join(QLatin1Char(' ')).simplified();
+    opt.hardwareNumber = project.ecuNrEcu;
+    opt.softwareVersion = QStringList{project.ecuSwNumber, project.ecuSwVersion}
+                              .join(QLatin1Char(' ')).simplified();
+    opt.author = project.clientName;
+    opt.generatedAt = QDateTime::currentDateTime().toString(Qt::ISODate);
+    opt.stockSha256 = romSha256(baseline);
+    opt.tunedSha256 = romSha256(tuned);
+    opt.tunedSize = tuned.size();
+    opt.logEvidence = project.logEvidenceSummary(tuned);
+    return opt;
+}
+
+} // namespace
+
 void MainWindow::actExportROM()
 {
-    auto *proj = activeProject();
+    QPointer<Project> proj = activeProject();
     if (!proj || proj->currentData.isEmpty()) return;
 
     // --- Let the user choose which ROM version to export -----------------------
@@ -7112,67 +7720,346 @@ void MainWindow::actExportROM()
     if (!proj->versions.isEmpty()) {
         QDialog dlg(this);
         dlg.setWindowTitle(tr("Export ROM"));
-
+        dlg.setMinimumWidth(400);
         auto *layout = new QVBoxLayout(&dlg);
-        layout->addWidget(new QLabel(tr("Select ROM version to export:")));
+        layout->setContentsMargins(16, 16, 16, 16);
+        layout->setSpacing(10);
+        layout->addWidget(UI::makeDialogIntro(dlg.windowTitle(),
+            tr("Choose the current working ROM or a saved version before selecting the output file.")));
 
+        auto *label = new QLabel(tr("Select ROM version to export:"));
         auto *combo = new QComboBox;
+        label->setBuddy(combo);
         combo->addItem(tr("Current ROM (working)"));
         for (const auto &ver : proj->versions)
             combo->addItem(ver.name);
+        layout->addWidget(label);
         layout->addWidget(combo);
 
         auto *bb = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
+        bb->button(QDialogButtonBox::Ok)->setText(tr("Export"));
         connect(bb, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
         connect(bb, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
         layout->addWidget(bb);
 
-        if (dlg.exec() != QDialog::Accepted)
+        if (dlg.exec() != QDialog::Accepted || !proj)
             return;
 
         // combo index 0 = current ROM, 1..N = versions[0..N-1]
         selectedIdx = combo->currentIndex() - 1;
     }
 
-    // --- Resolve the data to export -------------------------------------------
-    QByteArray data;
-    if (selectedIdx >= 0) {
-        data = proj->versions[selectedIdx].data;
-    } else {
-        auto *view = activeView();
-        data = (view && view->findChild<HexWidget *>())
-            ? view->findChild<HexWidget *>()->exportBinary()
-            : proj->currentData;
-    }
-
-    // --- Checksum guard: verify (and optionally correct) before writing -------
-    // A ROM with a stale checksum can be rejected by the ECU on flash, so we
-    // never write one silently. This may correct `data` in place.
-    if (!confirmChecksumBeforeExport(proj, data))
+    QByteArray data = selectedIdx >= 0 ? proj->versions[selectedIdx].data : proj->currentData;
+    if (data.isEmpty()) {
+        QMessageBox::warning(this, tr("Export ROM"), tr("This version contains no ROM data."));
         return;
-
-    // --- Build the default file name ------------------------------------------
-    QString baseName = proj->romPath.isEmpty()
-        ? proj->displayName()
-        : QFileInfo(proj->romPath).completeBaseName();
-
-    if (selectedIdx >= 0)
-        baseName += QStringLiteral(" [%1]").arg(proj->versions[selectedIdx].name);
-
-    QString defaultName = baseName + QStringLiteral(".bin");
-
-    // --- File-save dialog -----------------------------------------------------
-    QString path = QFileDialog::getSaveFileName(this, tr("Export ROM"), defaultName,
-        tr("ROM Files (*.bin *.rom);;All Files (*)"));
-    if (path.isEmpty()) return;
-
-    QFile f(path);
-    if (f.open(QIODevice::WriteOnly)) {
-        f.write(data);
-        statusBar()->showMessage(tr("Exported ROM to: ") + path);
-    } else {
-        QMessageBox::critical(this, tr("Error"), tr("Could not write file."));
     }
+    const QString version = selectedIdx >= 0 ? proj->versions[selectedIdx].name : tr("Current ROM (working)");
+    const QByteArray baseline = proj->originalData;
+    const bool haveBaseline = !baseline.isEmpty() && baseline.size() == data.size();
+    const auto maps = proj->maps;
+    const auto byteOrder = proj->byteOrder;
+    auto options = tuneReportOptions(*proj, baseline, data);
+    options.tunedLabel = version;
+    const QString ecuType = proj->ecuType;
+    const QString sourcePath = proj->romPath;
+    const QString projectPath = proj->filePath;
+    auto checksum = checkRomChecksum(data, ecuType);
+
+    QDialog review(this);
+    review.setObjectName(QStringLiteral("romExportReview"));
+    review.setWindowTitle(tr("ROM export review"));
+    review.resize(740, 610);
+    auto *layout = new QVBoxLayout(&review);
+    layout->setContentsMargins(Theme::spaceL, Theme::spaceL, Theme::spaceL, Theme::spaceL);
+    layout->setSpacing(Theme::spaceS);
+    layout->addWidget(UI::makeDialogIntro(review.windowTitle(),
+        tr("Save a ROM copy for later review or prepare a delivery folder with the exact BIN and its report."), &review));
+
+    auto *checksumCard = UI::makeCard(&review);
+    auto *checksumLayout = new QVBoxLayout(checksumCard);
+    checksumLayout->setContentsMargins(Theme::spaceM, Theme::spaceS, Theme::spaceM, Theme::spaceS);
+    checksumLayout->setSpacing(Theme::spaceXS);
+    auto *checksumTop = new QHBoxLayout();
+    checksumTop->addWidget(UI::makeSectionHeader(tr("Checksum"), checksumCard));
+    auto *checksumPill = UI::makePill({}, QStringLiteral("neutral"), checksumCard);
+    checksumPill->setObjectName(QStringLiteral("romExportChecksumState"));
+    checksumTop->addWidget(checksumPill);
+    checksumTop->addStretch(1);
+    auto *correct = UI::makeSecondaryButton(tr("Correct and verify the export copy"), checksumCard);
+    correct->setObjectName(QStringLiteral("romExportCorrect"));
+    checksumTop->addWidget(correct);
+    checksumLayout->addLayout(checksumTop);
+    auto *status = UI::makeHelpLabel({}, checksumCard);
+    status->setObjectName(QStringLiteral("romExportChecksum"));
+    checksumLayout->addWidget(status);
+    layout->addWidget(checksumCard);
+
+    auto *scroll = new QScrollArea(&review);
+    scroll->setWidgetResizable(true);
+    scroll->setHorizontalScrollBarPolicy(Qt::ScrollBarAlwaysOff);
+    auto *panel = new QWidget(scroll);
+    auto *details = new QVBoxLayout(panel);
+    details->setContentsMargins(Theme::spaceS, Theme::spaceXS, Theme::spaceS, Theme::spaceS);
+    details->setSpacing(Theme::spaceM);
+    auto detailRow = [](QVBoxLayout *section, const QString &title, const QString &name) {
+        section->addWidget(UI::makeSectionHeader(title));
+        auto *label = UI::makeHelpLabel({});
+        label->setObjectName(name);
+        label->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Minimum);
+        label->setTextInteractionFlags(Qt::TextSelectableByMouse);
+        section->addWidget(label);
+        return label;
+    };
+    auto *facts = new QHBoxLayout();
+    facts->setSpacing(Theme::spaceM);
+    auto *identitySection = new QVBoxLayout();
+    auto *changesSection = new QVBoxLayout();
+    identitySection->setSpacing(Theme::spaceXS);
+    changesSection->setSpacing(Theme::spaceXS);
+    facts->addLayout(identitySection, 1);
+    facts->addLayout(changesSection, 1);
+    details->addLayout(facts);
+    auto *identity = detailRow(identitySection, tr("Version and controller"), QStringLiteral("romExportIdentity"));
+    identity->setText(tr("Version: %1\nHardware: %2\nSoftware: %3")
+        .arg(version, options.hardwareNumber.isEmpty() ? tr("Unknown") : options.hardwareNumber,
+             options.softwareVersion.isEmpty() ? tr("Unknown") : options.softwareVersion));
+    identitySection->addStretch();
+    auto *difference = detailRow(changesSection, tr("Changes versus baseline"), QStringLiteral("romExportDiff"));
+    changesSection->addStretch();
+
+    auto *hashCard = UI::makeCard(panel);
+    auto *hashes = new QGridLayout(hashCard);
+    hashes->setContentsMargins(Theme::spaceM, Theme::spaceS, Theme::spaceM, Theme::spaceS);
+    hashes->setHorizontalSpacing(Theme::spaceM);
+    hashes->setVerticalSpacing(Theme::spaceXS);
+    auto *files = UI::makeHelpLabel({}, hashCard);
+    files->setObjectName(QStringLiteral("romExportHashes"));
+    files->setWordWrap(false);
+    files->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+    hashes->addWidget(UI::makeSectionHeader(tr("File fingerprints"), hashCard), 0, 0);
+    hashes->addWidget(files, 0, 1);
+    auto newHash = [&](int row, const QString &name, const QString &objectName) {
+        auto *entry = new QLineEdit(hashCard);
+        entry->setObjectName(objectName);
+        entry->setReadOnly(true);
+        entry->setFont(UI::fixedFont());
+        entry->setMinimumWidth(0);
+        auto *label = new QLabel(name, hashCard);
+        label->setBuddy(entry);
+        entry->setAccessibleName(name);
+        hashes->addWidget(label, row, 0);
+        hashes->addWidget(entry, row, 1);
+        return entry;
+    };
+    auto *outputHash = newHash(1, tr("Output"), QStringLiteral("romExportOutputHash"));
+    auto *baselineHash = newHash(2, tr("Rollback baseline"), QStringLiteral("romExportBaselineHash"));
+    baselineHash->setPlaceholderText(tr("No comparable rollback baseline."));
+    details->addWidget(hashCard);
+
+    auto *evidence = detailRow(details, tr("Log evidence for this version"), QStringLiteral("romExportLogEvidence"));
+    auto *algorithmDetail = UI::makeHelpLabel({}, panel);
+    algorithmDetail->setObjectName(QStringLiteral("romExportChecksumDetails"));
+    algorithmDetail->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    details->addWidget(algorithmDetail);
+    auto *target = new QLineEdit(panel);
+    target->setObjectName(QStringLiteral("romExportCalId"));
+    target->setAccessibleName(tr("Target calibration ID"));
+    target->setPlaceholderText(tr("Target calibration ID from the supported flashing tool"));
+    details->addWidget(UI::makeFormField(tr("Target calibration ID"), target,
+        tr("Use the identifier shown by the compatible reader/writer."), false, panel));
+    auto *confirmed = new QCheckBox(tr("I verified the target hardware, software and calibration ID, "
+                                      "and identified the rollback file."), panel);
+    confirmed->setObjectName(QStringLiteral("romExportConfirmed"));
+    details->addWidget(confirmed);
+    auto *reviewed = new QCheckBox(tr("I reviewed the file differences and the available log evidence."), panel);
+    reviewed->setObjectName(QStringLiteral("romExportEvidenceReviewed"));
+    details->addWidget(reviewed);
+    details->addStretch();
+    scroll->setWidget(panel);
+    layout->addWidget(scroll, 1);
+
+    auto *gate = UI::makeHelpLabel({}, &review);
+    gate->setObjectName(QStringLiteral("romExportDeliveryReason"));
+    layout->addWidget(gate);
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Cancel, &review);
+    auto *copy = buttons->addButton(tr("Save ROM copy…"), QDialogButtonBox::ActionRole);
+    copy->setObjectName(QStringLiteral("romExportCopy"));
+    auto *release = buttons->addButton(tr("Save delivery folder…"), QDialogButtonBox::ActionRole);
+    release->setObjectName(QStringLiteral("romExportRelease"));
+    Theme::setLocalStyleSheet(release, QStringLiteral(
+        "QPushButton#romExportRelease:enabled { background:${uiAccent}; color:${uiOnAccent}; border-color:${uiAccent}; font-weight:600; }"
+        "QPushButton#romExportRelease:enabled:hover, QPushButton#romExportRelease:enabled:focus { border-color:${uiOnAccent}; }"));
+    layout->addWidget(buttons);
+
+    auto updateRelease = [&] {
+        QString reason;
+        if (checksum.status == ChecksumResult::Mismatch)
+            reason = tr("Correct and verify the copy to unlock delivery.");
+        else if (checksum.status != ChecksumResult::OK)
+            reason = tr("Delivery requires a passing checksum. You can still save a ROM copy.");
+        else if (!haveBaseline)
+            reason = tr("Delivery requires a rollback baseline of the same size.");
+        else if (options.hardwareNumber.trimmed().isEmpty() || options.softwareVersion.trimmed().isEmpty())
+            reason = tr("Add the controller hardware and software IDs in Project Properties.");
+        else if (target->text().trimmed().isEmpty())
+            reason = tr("Enter the target calibration ID to continue.");
+        else if (!confirmed->isChecked() || !reviewed->isChecked())
+            reason = tr("Confirm the controller, rollback file and reviewed evidence to continue.");
+        release->setEnabled(reason.isEmpty());
+        gate->setText(reason.isEmpty()
+            ? tr("Ready to save the BIN and its matching report.") : reason);
+        release->setAccessibleDescription(gate->text());
+    };
+    auto updateReview = [&] {
+        options.tunedSha256 = romSha256(data);
+        options.tunedSize = data.size();
+        options.checksumNote = checksumDescription(checksum);
+        options.logEvidence = proj ? proj->logEvidenceSummary(data) : QStringList{};
+        options.rollbackSource = haveBaseline ? tr("Original ROM snapshot embedded in this project") : QString();
+        files->setText(tr("%1 bytes · SHA-256").arg(QLocale().toString(data.size())));
+        outputHash->setText(options.tunedSha256);
+        outputHash->setCursorPosition(0);
+        baselineHash->setText(haveBaseline ? options.stockSha256 : QString());
+        baselineHash->setCursorPosition(0);
+        status->setText(checksumSummary(checksum));
+        QString pillText;
+        QString pillKind;
+        switch (checksum.status) {
+        case ChecksumResult::OK:
+            pillText = tr("Passed");
+            pillKind = QStringLiteral("success");
+            break;
+        case ChecksumResult::Mismatch:
+            pillText = tr("Mismatch");
+            pillKind = QStringLiteral("warning");
+            break;
+        case ChecksumResult::Unsupported:
+            pillText = tr("Unverified");
+            pillKind = QStringLiteral("neutral");
+            break;
+        case ChecksumResult::Error:
+            pillText = tr("Verification error");
+            pillKind = QStringLiteral("danger");
+            break;
+        }
+        checksumPill->setText(pillText);
+        checksumPill->setProperty("kind", pillKind);
+        checksumPill->style()->unpolish(checksumPill);
+        checksumPill->style()->polish(checksumPill);
+        correct->setVisible(checksum.status == ChecksumResult::Mismatch);
+        QString detail = checksum.algorithm.description.isEmpty() ? QString()
+            : tr("Algorithm: %1").arg(checksum.algorithm.description);
+        if (checksum.status != ChecksumResult::OK && !checksum.detail.isEmpty()) {
+            if (!detail.isEmpty()) detail += QLatin1Char('\n');
+            detail += checksum.detail;
+        }
+        algorithmDetail->setText(detail);
+        algorithmDetail->setVisible(!detail.isEmpty());
+        evidence->setText(options.logEvidence.isEmpty() ? tr("No log evidence is linked to these exact ROM bytes.")
+            : options.logEvidence.join(QLatin1Char('\n')));
+        const auto bytes = haveBaseline ? tunereport::analyzeBytes(maps, baseline, data) : tunereport::ByteChanges{};
+        if (haveBaseline) {
+            QString summary = tr("%1 changed bytes · %2 outside known map cells")
+                .arg(bytes.changed).arg(bytes.outsideMapCells);
+            if (!bytes.outsideRanges.isEmpty()) {
+                const auto first = bytes.outsideRanges.first();
+                summary += QStringLiteral("\n") + tr("First outside range: 0x%1–0x%2")
+                    .arg(first.first, 0, 16).arg(first.second, 0, 16);
+            }
+            difference->setText(summary);
+        } else {
+            difference->setText(tr("Changes cannot be checked without a baseline of the same size."));
+        }
+        reviewed->setChecked(false);
+        updateRelease();
+    };
+    connect(confirmed, &QCheckBox::toggled, &review, updateRelease);
+    connect(reviewed, &QCheckBox::toggled, &review, updateRelease);
+    connect(target, &QLineEdit::textChanged, &review, [&] {
+        confirmed->setChecked(false);
+        updateRelease();
+    });
+    connect(correct, &QPushButton::clicked, &review, [&] {
+        QByteArray candidate = data;
+        QString error;
+        auto *manager = ChecksumManager::instance();
+        if (manager->correct(candidate, checksum.algorithm, error) != ChecksumResult::OK) {
+            QMessageBox::warning(&review, tr("Checksum"), tr("Correction failed: %1").arg(error));
+            return;
+        }
+        if (candidate.size() != data.size()) {
+            QMessageBox::warning(&review, tr("Checksum"),
+                tr("Correction returned a different file size. The existing export copy is still selected."));
+            return;
+        }
+        const auto verified = manager->verify(candidate, checksum.algorithm, error);
+        if (verified != ChecksumResult::OK) {
+            QMessageBox::warning(&review, tr("Checksum"), tr("The corrected copy did not pass verification: %1").arg(error));
+            return;
+        }
+        data = std::move(candidate);
+        checksum.status = verified;
+        checksum.detail.clear();
+        confirmed->setChecked(false);
+        updateReview();
+    });
+    QString baseName = sourcePath.isEmpty() ? options.projectName : QFileInfo(sourcePath).completeBaseName();
+    if (selectedIdx >= 0) baseName += QStringLiteral(" [%1]").arg(version);
+    baseName.replace(QLatin1Char('/'), QLatin1Char('_'));
+    baseName.replace(QLatin1Char('\\'), QLatin1Char('_'));
+    connect(buttons, &QDialogButtonBox::rejected, &review, &QDialog::reject);
+    connect(release, &QPushButton::clicked, &review, [&] {
+        updateRelease();
+        if (!release->isEnabled()) return;
+        QString path = QFileDialog::getSaveFileName(&review, tr("Choose a new delivery folder name"),
+            baseName + QStringLiteral(".rx14-delivery"), tr("Delivery folder (*.rx14-delivery)"));
+        if (path.isEmpty()) return;
+        if (!path.endsWith(QStringLiteral(".rx14-delivery"), Qt::CaseInsensitive))
+            path += QStringLiteral(".rx14-delivery");
+        const QFileInfo destination(path);
+        if (destination.exists()) {
+            QMessageBox::warning(&review, tr("Export ROM"), tr("The delivery destination already exists. Choose a new name."));
+            return;
+        }
+        options.calibrationId = target->text().trimmed();
+        const auto changes = tunereport::analyze(maps, baseline, data, byteOrder);
+        const auto bytes = tunereport::analyzeBytes(maps, baseline, data);
+        const auto html = tunereport::renderHtml(changes, bytes, options).toUtf8();
+        QTemporaryDir staging(destination.dir().filePath(QStringLiteral(".rx14-delivery-XXXXXX")));
+        QString error;
+        if (!staging.isValid()
+            || !writeAtomicFile(QDir(staging.path()).filePath(QStringLiteral("calibration.bin")), data, error)
+            || !writeAtomicFile(QDir(staging.path()).filePath(QStringLiteral("report.html")), html, error)
+            || !QDir().rename(staging.path(), destination.absoluteFilePath())) {
+            QMessageBox::critical(&review, tr("Export ROM"), tr("Could not create the delivery folder. %1").arg(error));
+            return;
+        }
+        statusBar()->showMessage(tr("Delivery files saved to %1").arg(path), 8000);
+        review.accept();
+    });
+
+    connect(copy, &QPushButton::clicked, &review, [&] {
+        const QString path = QFileDialog::getSaveFileName(&review, tr("Export ROM"), baseName + QStringLiteral(".bin"),
+            tr("ROM Files (*.bin *.rom);;All Files (*)"));
+        if (path.isEmpty()) return;
+        const QString canonical = QFileInfo(path).canonicalFilePath();
+        if (!canonical.isEmpty() && (canonical == QFileInfo(sourcePath).canonicalFilePath()
+                                     || canonical == QFileInfo(projectPath).canonicalFilePath())) {
+            QMessageBox::warning(&review, tr("Export ROM"),
+                tr("Choose a new file to keep the source ROM and project intact."));
+            return;
+        }
+        QString error;
+        if (!writeAtomicFile(path, data, error)) {
+            QMessageBox::critical(&review, tr("Export ROM"), tr("Could not write %1.\n%2").arg(path, error));
+            return;
+        }
+        statusBar()->showMessage(tr("Exported ROM to: ") + path);
+        review.accept();
+    });
+    updateReview();
+    review.exec();
 }
 
 // ── WinOLS export ─────────────────────────────────────────────────────────────
@@ -7282,8 +8169,8 @@ void MainWindow::actCascadeWindows()
 void MainWindow::actSaveWorkspacePerspective()
 {
     if (!m_dockManager) return;
-    const QString name = QInputDialog::getText(this, tr("Save Workspace Layout"),
-                                               tr("Layout name:"));
+    const QString name = UI::promptText(this, tr("Save Workspace Layout"), tr("Layout name:"),
+        tr("Give the current arrangement of panels and document tabs a name."));
     if (name.trimmed().isEmpty()) return;
     saveWorkspacePerspective(name.trimmed());
 }
@@ -7334,9 +8221,8 @@ void MainWindow::actLoadWorkspacePerspective()
         return;
     }
     bool accepted = false;
-    const QString name = QInputDialog::getItem(this, tr("Load Workspace Layout"),
-                                                tr("Layout:"), names, 0, false,
-                                                &accepted);
+    const QString name = UI::promptItem(this, tr("Load Workspace Layout"), tr("Layout:"),
+        tr("Choose a saved arrangement of panels and document tabs."), names, &accepted);
     if (accepted) restoreWorkspacePerspective(name);
 }
 
@@ -7658,6 +8544,8 @@ void MainWindow::onDisplayFmtChanged()
     else if (m_actBin->isChecked()) m_displayFmt = 2;
     else if (m_actPct->isChecked()) m_displayFmt = 3;
     applyDisplayFormat();
+    if (m_displayFmt == 3)
+        statusBar()->showMessage(tr("Percentages are shown in the Differences panel. The ROM table displays hexadecimal bytes."), 6000);
 }
 
 void MainWindow::onByteOrderChanged()
@@ -7675,10 +8563,10 @@ void MainWindow::onSignChanged()
 
 void MainWindow::applyDisplayFormat()
 {
-    // Hex editor always shows hex — only cell grouping and byte order apply to it.
-    // Dec/Hex/Bin/Signed format buttons are for the map overlay only.
+    // The Differences panel has its own format enumeration and percentage mode.
+    const int hexFormat = m_displayFmt == 0 ? 1 : (m_displayFmt == 2 ? 2 : 0);
     for (auto *pv : projectViews())
-        pv->setDisplayParams(m_dataSize, m_byteOrder, 0 /* hex */, false);
+        pv->setDisplayParams(m_dataSize, m_byteOrder, hexFormat, m_signed);
 
     // Push full format params to open overlays
     for (auto *editor : mapEditorViews())
@@ -7693,6 +8581,7 @@ void MainWindow::applyDisplayFormat()
 
 void MainWindow::onWorkspaceDockActivated()
 {
+    updateTrainingGuide();
     updateRomUndoActions();
     // Auto-save mode: onFocusChange — fire when the active dock changes.
     if (rx14::appSettings().value("autoSaveMode", "afterDelay")
@@ -7799,6 +8688,8 @@ void MainWindow::openMapEditor(const QByteArray &romData, const MapInfo &map,
     // MapEditorView owns only editor content. ADS owns the document frame,
     // drag targets, floating container and re-docking behaviour.
     auto *ov = new MapEditorView(this);
+    ov->setAutoSaveMode(rx14::appSettings().value("autoSaveMode", "afterDelay").toString(),
+                        m_autoSaveTimer->interval() / 1000);
     connect(ov, &MapEditorView::activated, this, [this](MapEditorView *overlay) {
         if (auto *dock = mapEditorDock(overlay))
             m_activeWorkspaceDock = dock;
@@ -7870,6 +8761,13 @@ void MainWindow::openMapEditor(const QByteArray &romData, const MapInfo &map,
         if (!tx.description.isEmpty() && displayMap.description != tx.description)
             displayMap.description += "  —  " + tx.description;
     }
+    ov->setParameterHelpProvider([this, originalDescription = map.description,
+                                   initialDescription = displayMap.description](const MapInfo &info) {
+        MapInfo source = info;
+        if (source.description == initialDescription)
+            source.description = originalDescription;
+        return mapParameterHelp(source, false);
+    });
     ov->showMap(romData, displayMap, byteOrder,
                 project ? project->originalData : QByteArray{});
 
@@ -8042,6 +8940,7 @@ void MainWindow::onMapActivated(const MapInfo &map, Project *project)
             m_projectTree->scrollToItem(item);
         }
     }
+    updateTrainingGuide();
 }
 
 void MainWindow::openMapViewer(Project *project, const MapInfo &map)
@@ -8061,67 +8960,37 @@ void MainWindow::openMapViewer(Project *project, const MapInfo &map)
     openMapEditor(project->currentData, map, project->byteOrder, project);
 }
 
-// Rebuild the "Recent Maps" chip strip above the project tree from
-// m_recentMaps (newest first). Up to 5 chips are shown; clicking a chip
-// re-opens the matching map via onMapActivated(). When the list is empty
-// a small italic "no recent maps yet" placeholder is shown instead.
+// Keep the most recent map one click away and the full history in the menu.
 void MainWindow::refreshRecentMapsStrip()
 {
-    if (!m_recentMapsRow || !m_recentMapsStrip) return;
+    if (!m_recentMapsButton) return;
+    auto *menu = m_recentMapsButton->menu();
+    menu->clear();
 
-    // Tear down everything except the persistent empty-state label
-    while (m_recentMapsRow->count() > 0) {
-        QLayoutItem *item = m_recentMapsRow->takeAt(0);
-        if (!item) continue;
-        if (QWidget *w = item->widget()) {
-            if (w == m_recentMapsEmpty) {
-                w->hide();
-            } else {
-                w->setParent(nullptr);
-                w->deleteLater();
-            }
-        }
-        delete item;
-    }
-
-    if (m_recentMaps.isEmpty()) {
-        if (m_recentMapsEmpty) {
-            m_recentMapsRow->addWidget(m_recentMapsEmpty);
-            m_recentMapsEmpty->show();
-        }
-        m_recentMapsRow->addStretch();
-        return;
-    }
-
-    const QString chipSS = QString(
-        "QPushButton { background:#1c2330; color:" + AppConfig::instance().colors.uiText.name() + ";"
-        " border:1px solid " + AppConfig::instance().colors.uiBorder.name() + "; border-radius:11px;"
-        " font-size:8pt; padding:0 8px; }"
-        "QPushButton:hover { border-color:" + AppConfig::instance().colors.uiAccent.lighter(140).name() + "; color:#ffffff;"
-        " background:#1f2a3d; }"
-        "QPushButton:pressed { background:" + AppConfig::instance().colors.uiAccent.name() + "; color:#ffffff; }");
-
-    const int kMax = 5;
+    constexpr int maxRecentMaps = 5;
+    const auto recentGlyph = mapSidebarIcon(UI::Glyph::Table, 13);
     int count = 0;
     for (const auto &entry : m_recentMaps) {
-        if (count >= kMax) break;
+        if (count >= maxRecentMaps) break;
         Project *proj = entry.first;
         const QString &name = entry.second;
-        if (!proj) continue;
-        // Validate that the project is still tracked
-        if (!m_projects.contains(proj)) continue;
+        if (!proj || !m_projects.contains(proj)) continue;
 
-        QString shown = name;
-        if (shown.size() > 14)
-            shown = shown.left(13) + QStringLiteral("\u2026");
+        const QString description = name + QStringLiteral("  \u2014  ") + proj->displayName();
+        QString menuName = name;
+        auto *action = menu->addAction(recentGlyph, menuName.replace(QLatin1Char('&'), QStringLiteral("&&")));
+        action->setToolTip(description);
+        if (count == 0) {
+            const QString visible = m_recentMapLatest->fontMetrics().elidedText(name, Qt::ElideRight, 128);
+            QString buttonText = visible;
+            m_recentMapLatest->setText(buttonText.replace(QLatin1Char('&'), QStringLiteral("&&")));
+            m_recentMapLatest->setAccessibleName(name);
+            m_recentMapLatest->setToolTip(description);
+        }
 
-        auto *chip = new QPushButton(shown);
-        chip->setCursor(Qt::PointingHandCursor);
-        chip->setFixedHeight(24);
-        chip->setStyleSheet(chipSS);
-        chip->setToolTip(name + QStringLiteral("  \u2014  ") + proj->displayName());
-
-        connect(chip, &QPushButton::clicked, this, [this, proj, name]() {
+        // Activating a map rebuilds the history, so let the menu finish
+        // dispatching the action before replacing its entries.
+        connect(action, &QAction::triggered, this, [this, proj, name]() {
             if (!m_projects.contains(proj)) return;
             for (const auto &m : proj->maps) {
                 if (m.name == name) {
@@ -8136,11 +9005,12 @@ void MainWindow::refreshRecentMapsStrip()
                     return;
                 }
             }
-        });
-        m_recentMapsRow->addWidget(chip);
+        }, Qt::QueuedConnection);
         ++count;
     }
-    m_recentMapsRow->addStretch();
+    m_recentMapsButton->setEnabled(count > 0);
+    m_recentMapLatest->setVisible(count > 0);
+    m_recentMapsEmpty->setVisible(count == 0);
 }
 
 void MainWindow::onStatusMessage(const QString &msg)
@@ -8582,17 +9452,20 @@ void MainWindow::actAutoDetectMaps()
     dlg.resize(900, 600);
 
     auto *layout = new QVBoxLayout(&dlg);
-    auto *info = new QLabel(tr("Found %1 candidate map(s). Select rows and click "
-                               "“Add selected” to create them in the active project.")
-                                .arg(candidates.size()), &dlg);
-    info->setWordWrap(true);
+    layout->addWidget(UI::makeDialogIntro(tr("Candidate maps"),
+        tr("These locations were inferred from the ROM. Check the address and dimensions before adding them.")));
+    auto *info = UI::makeHelpLabel(tr("Found %1 candidate map(s). Select rows and click "
+        "“Add selected” to create them in the active project.").arg(candidates.size()), &dlg);
     layout->addWidget(info);
 
     auto *table = new QTableWidget(candidates.size(), 6, &dlg);
     table->setHorizontalHeaderLabels(
         QStringList() << tr("Name") << tr("Address") << tr("W × H")
                       << tr("Bits") << tr("Score") << tr("Reason"));
+    table->horizontalHeaderItem(2)->setToolTip(tr("Number of columns × rows in the proposed table."));
+    table->horizontalHeaderItem(4)->setToolTip(tr("The score reflects how strongly the byte pattern resembles a calibration map."));
     table->setSelectionBehavior(QAbstractItemView::SelectRows);
+    table->setAlternatingRowColors(true);
     table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     table->setSortingEnabled(false);    // populate first, then enable
     table->verticalHeader()->setVisible(false);
@@ -8815,17 +9688,17 @@ void MainWindow::registerWorkspaceDock(Project *project, ads::CDockWidget *dock,
     if (kind == WorkspaceViewRecord::Kind::HexView)
         m_projectDocks.insert(project, dock);
 
-    connect(dock, &ads::CDockWidget::viewToggled, this,
+    connect(dock, &ads::CDockWidget::viewToggled, &m_workspaceConnections,
             [this, dock](bool open) {
         if (!open) return;
         m_activeWorkspaceDock = dock;
         onWorkspaceDockActivated();
         updateMapTreeEditorAccents();
     });
-    connect(dock, &ads::CDockWidget::closeRequested, this, [this, dock]() {
+    connect(dock, &ads::CDockWidget::closeRequested, &m_workspaceConnections, [this, dock]() {
         closeWorkspaceDock(dock);
     });
-    connect(dock, &QObject::destroyed, this, [this, project, dock, kind]() {
+    connect(dock, &QObject::destroyed, &m_workspaceConnections, [this, project, dock, kind]() {
         unregisterWorkspaceDock(dock);
         if (kind == WorkspaceViewRecord::Kind::HexView
             && m_projectDocks.value(project) == dock) {
@@ -8908,43 +9781,13 @@ bool MainWindow::closeWorkspaceDock(ads::CDockWidget *dock)
             ++liveViewCount;
 
     const bool forceDocumentClose = m_forceProjectClose.contains(project);
-    if (!forceDocumentClose && liveViewCount <= 1 && project->modified
-        && qgetenv("RX14_LUA_TEST") != "1") {
-        QMessageBox messageBox(this);
-        messageBox.setWindowTitle(tr("Close Project"));
-        messageBox.setText(QString("<b>%1</b>").arg(project->fullTitle()));
-        messageBox.setInformativeText(tr("This project has unsaved changes."));
-        auto *save = messageBox.addButton(tr("Save & Close"), QMessageBox::AcceptRole);
-        auto *discard = messageBox.addButton(tr("Close without saving"),
-                                             QMessageBox::DestructiveRole);
-        auto *cancel = messageBox.addButton(QMessageBox::Cancel);
-        messageBox.exec();
-
-        if (messageBox.clickedButton() == cancel)
+    if (!forceDocumentClose && liveViewCount <= 1 && qgetenv("RX14_LUA_TEST") != "1") {
+        QScopedValueRollback guard(m_pauseAutoSave, true);
+        if (!confirmProjectClose(project))
             return false;
-        if (messageBox.clickedButton() == save) {
-            bool saved = false;
-            if (project->filePath.isEmpty()) {
-                const QString path = QFileDialog::getSaveFileName(
-                    this, tr("Save Project As"),
-                    ProjectRegistry::defaultProjectDir() + "/"
-                        + suggestedProjectBasename(project) + ".rx14proj",
-                    tr("RX14 Projects (*.rx14proj);;All Files (*)"));
-                if (!path.isEmpty()) {
-                    saved = project->saveAs(path);
-                    if (saved)
-                        ProjectRegistry::instance().registerProject(path, project);
-                }
-            } else {
-                saved = project->save();
-                if (saved)
-                    ProjectRegistry::instance().registerProject(project->filePath, project);
-            }
-            if (!saved)
+        for (auto *child : std::as_const(m_projects))
+            if (child->parentProject == project && !confirmProjectClose(child))
                 return false;
-        } else if (messageBox.clickedButton() != discard) {
-            return false;
-        }
     }
 
     // Force-close bypasses ADS's CustomCloseHandling guard after the above
@@ -8975,6 +9818,8 @@ void MainWindow::finalizeClosedProject(Project *p)
     if (!p) return;
     m_finalizationScheduled.remove(p);
     m_forceProjectClose.remove(p);
+    forgetPendingProject(p);
+    m_promptedFirstSave.remove(p);
     qCInfo(catFind) << "finalizeClosedProject:" << p->name;
     cancelMapScan(p);
     luaClearLastCreatedMap(p);
@@ -8999,6 +9844,8 @@ void MainWindow::finalizeClosedProject(Project *p)
         }
         for (Project *c : children) {
             cancelMapScan(c);
+            forgetPendingProject(c);
+            m_promptedFirstSave.remove(c);
             if (m_savepoints && m_savepoints->project() == c)
                 m_savepoints->attachTo(nullptr);
             m_projects.removeAll(c);
@@ -9015,8 +9862,139 @@ void MainWindow::finalizeClosedProject(Project *p)
     broadcastAvailableProjects();
 }
 
+QString MainWindow::mapParameterHelp(const MapInfo &map, bool changed) const
+{
+    const QString description = map.description.trimmed() == map.name.trimmed()
+        ? QString() : map.description.trimmed();
+    // Match both identifiers and source descriptions. Imported identifiers can
+    // be reused, so the name alone cannot establish a parameter's meaning.
+    static constexpr struct {
+        const char *name;
+        const char *description;
+        const char *explanation;
+    } glossary[] = {
+        {"BOOST_REQUEST", "Boost pressure target",
+         QT_TR_NOOP("Target boost pressure. The ECU uses engine speed and load to look up the boost pressure it is aiming for. The table shows a target, which can differ from measured pressure.")},
+        {"DIAGNOSTIC_THRESHOLD", "Diagnostic threshold",
+         QT_TR_NOOP("Diagnostic threshold. The diagnostic logic compares a reading with this limit. The source definition identifies the reading.")},
+        {"DRIVER_WISH_PEDAL", "Driver wish pedal position",
+         QT_TR_NOOP("Accelerator pedal demand. This shows the driving request the ECU reads from the pedal input.")},
+        {"EGR_RATE", "AGR EGR rate reference",
+         QT_TR_NOOP("Exhaust gas recirculation reference. This describes how much exhaust is routed back to the engine intake.")},
+        {"IDLE_SPEED_REQUEST", "Idle speed",
+         QT_TR_NOOP("Idle speed target. This is the speed the ECU aims to maintain when the engine is idling.")},
+        {"IGNITION_ADVANCE", "Ignition spark angle example",
+         QT_TR_NOOP("Ignition timing example. This shows when the spark plug fires in the engine cycle.")},
+        {"INJECTION_QUANTITY", "Injection duration example",
+         QT_TR_NOOP("Injection duration example. This demo shows how long a fuel injection lasts.")},
+        {"LAMBDA_TARGET", "Lambda air-fuel target",
+         QT_TR_NOOP("Target lambda. This is the desired air-to-fuel ratio relative to the theoretical ratio. A value of 1 is the theoretical ratio.")},
+        {"NOX_MODEL", "NOx model (fictional)",
+         QT_TR_NOOP("Nitrogen oxides model. This is a fictional example of values used by an emissions model.")},
+        {"RAIL_PRESSURE_REQUEST", "Rail pressure request",
+         QT_TR_NOOP("Fuel rail pressure target. This is the pressure the common-rail fuel system aims to reach.")},
+        {"SMOKE_LIMITER", "Smoke limiter",
+         QT_TR_NOOP("Smoke limit. This table limits fueling to reduce excessive black smoke.")},
+        {"THERMAL_PROTECTION", "Temperature protection",
+         QT_TR_NOOP("Temperature protection. These values are used by temperature protection logic.")},
+        {"TORQUE_MAX", "Torque limiter",
+         QT_TR_NOOP("Torque limit. This shows the maximum requested torque allowed for the listed conditions.")},
+        {"WASTEGATE_REQUEST", "Wastegate turbo control",
+         QT_TR_NOOP("Turbo wastegate request. This is a request for the valve that lets exhaust bypass the turbine.")},
+    };
+    const bool chineseUi = AppConfig::languageDefaultsToLongNames();
+    static const QRegularExpression han(QStringLiteral("\\p{Han}"));
+    const auto inUiLanguage = [chineseUi](const QString &s) {
+        return !s.isEmpty() && (!chineseUi || s.contains(han));
+    };
+
+    QString explanation;
+    const auto *known = std::find_if(std::begin(glossary), std::end(glossary), [&](const auto &entry) {
+        return map.name == QLatin1String(entry.name)
+            && description.compare(QLatin1String(entry.description), Qt::CaseInsensitive) == 0;
+    });
+    if (known != std::end(glossary))
+        explanation = tr(known->explanation);
+    else if (inUiLanguage(description))
+        explanation = description;
+
+    QString translatedName;
+    const auto translation = m_translations.constFind(map.name);
+    if (translation != m_translations.cend()) {
+        const QString translatedDescription = translation->description.trimmed();
+        if (explanation.isEmpty() && inUiLanguage(translatedDescription))
+            explanation = translatedDescription;
+        const QString name = translation->translation.trimmed();
+        if (inUiLanguage(name) && name != map.name && name != explanation)
+            translatedName = name;
+    }
+
+    const auto html = [](const QString &plain) {
+        return plain.toHtmlEscaped().replace(QLatin1Char('\n'), QStringLiteral("<br>"));
+    };
+    QStringList sections;
+    sections << QStringLiteral("<b>%1</b>").arg(html(map.name));
+    if (!translatedName.isEmpty())
+        sections << html(translatedName);
+    if (explanation.isEmpty()) {
+        explanation = chineseUi
+            ? tr("No confirmed Chinese explanation is available for this parameter. Refer to the source definition.")
+            : tr("No description is available for this parameter.");
+    }
+    sections << html(explanation);
+
+    QString shape;
+    if (map.type == QLatin1String("MAP"))
+        shape = tr("Calibration table · %1 columns × %2 rows").arg(map.dimensions.x).arg(map.dimensions.y);
+    else if (map.type == QLatin1String("CURVE"))
+        shape = tr("Calibration curve · %1 points").arg(qMax(map.dimensions.x, map.dimensions.y));
+    else if (map.type == QLatin1String("VALUE"))
+        shape = tr("Single calibration value");
+    else if (map.type == QLatin1String("VAL_BLK"))
+        shape = tr("Calibration value block");
+
+    const auto address = [](quint64 value) {
+        return QStringLiteral("0x%1").arg(QString::number(value, 16).toUpper().rightJustified(8, QLatin1Char('0')));
+    };
+    QStringList locations;
+    if (!shape.isEmpty())
+        locations << html(shape);
+    if (map.mapDataOffset > 0)
+        locations << html(tr("Definition starts at ROM offset %1").arg(address(map.address)));
+    locations << html(tr("First data cell starts at ROM offset %1")
+                          .arg(address(quint64(map.address) + map.mapDataOffset)));
+    const QString unit = map.scaling.unit.trimmed();
+    const QString unitHint = html(unit.isEmpty() ? tr("Parameter unit is not defined.")
+                                                 : tr("Parameter unit: %1").arg(unit));
+    locations << unitHint;
+    sections << locations.join(QStringLiteral("<br>"));
+    if (!description.isEmpty() && description != explanation)
+        sections << QStringLiteral("<b>%1</b><br>%2").arg(html(tr("Original description")), html(description));
+    if (!map.userNotes.trimmed().isEmpty())
+        sections << QStringLiteral("<b>%1</b><br>%2").arg(html(tr("Project note")), html(map.userNotes.trimmed()));
+    if (changed)
+        sections << html(tr("Map values differ from the original ROM."));
+    return sections.join(QStringLiteral("<br>"));
+}
+
 bool MainWindow::eventFilter(QObject *obj, QEvent *ev)
 {
+    if (ev->type() == QEvent::ToolTip && m_projectTree && obj == m_projectTree->viewport()) {
+        const auto *help = static_cast<QHelpEvent *>(ev);
+        if (const auto *item = m_projectTree->itemAt(help->pos())) {
+            const QVariant data = item->data(0, Qt::UserRole + 2);
+            if (data.canConvert<MapInfo>()) {
+                QWidget *viewport = m_projectTree->viewport();
+                const QRect row = m_projectTree->visualItemRect(item);
+                const auto tip = QStringLiteral("<table width='306' cellspacing='0' cellpadding='0'><tr><td>%1</td></tr></table>")
+                                     .arg(mapParameterHelp(data.value<MapInfo>(), item->data(0, Qt::UserRole + 3).toBool()));
+                QToolTip::showText(help->globalPos(), tip,
+                                   viewport, QRect(0, row.top(), viewport->width(), row.height()));
+                return true;
+            }
+        }
+    }
+
     ads::CDockWidget *dock = qobject_cast<ads::CDockWidget *>(obj);
     if (!dock && obj) dock = qobject_cast<ads::CDockWidget *>(obj->parent());
 
@@ -9095,8 +10073,8 @@ void MainWindow::dropEvent(QDropEvent *e)
         // active project; a project file opens; everything else is a ROM.
         const QString ext = QFileInfo(path).suffix().toLower();
         if (ext == QLatin1String("rx14proj")) {
-            auto *proj = Project::open(path, this);
-            if (proj) openProject(proj);
+            QString error;
+            if (!openProjectFile(path, &error)) reportProjectOpenFailure(path, error);
         } else if (ext == QLatin1String("a2l") || ext == QLatin1String("dam")
                    || ext == QLatin1String("damos")) {
             actImportA2L(path);
@@ -9113,35 +10091,7 @@ void MainWindow::dropEvent(QDropEvent *e)
                 QMessageBox::information(this, tr("Import Map List"),
                     tr("Open a project with ROM data first to import a map list."));
         } else {
-            // Everything else (.bin, .mpc, .ori, .hex, .srec, …) → ROM:
-            // create project, load ROM, show properties dialog
-            auto *project = new Project(this);
-            project->createdAt = QDateTime::currentDateTime();
-            project->createdBy = qEnvironmentVariable("USERNAME",
-                                     qEnvironmentVariable("USER", "Unknown"));
-            loadROMIntoProject(project, path);
-
-            ProjectPropertiesDialog dlg(project, this);
-            dlg.setWindowTitle(tr("New Project — Import"));
-            if (dlg.exec() != QDialog::Accepted) {
-                cancelMapScan(project);
-                delete project;
-                continue;  // use continue instead of return since we're in a for loop
-            }
-
-            QString name = project->displayName();
-            if (name.isEmpty()) name = QFileInfo(path).baseName();
-            QString dir = ProjectRegistry::defaultProjectDir();
-            QDir().mkpath(dir);
-            QString savePath = dir + "/" + name + ".rx14proj";
-            if (QFileInfo::exists(savePath)) {
-                savePath = QFileDialog::getSaveFileName(this, tr("Save Project As"), savePath,
-                    tr("RX14 Projects (*.rx14proj);;All Files (*)"));
-                if (savePath.isEmpty()) { cancelMapScan(project); delete project; continue; }
-            }
-            if (project->saveAs(savePath))
-                ProjectRegistry::instance().registerProject(savePath, project);
-            openProject(project);
+            if (auto *project = readNewRomProject(path)) reviewRomImport(project);
         }
     }
 }
@@ -9150,28 +10100,40 @@ void MainWindow::applyUiTheme()
 {
     const AppColors &c = AppConfig::instance().colors;
 
-    // Load the QSS template and substitute color placeholders
-    QFile qssFile(":/style.qss");
-    QString qss;
-    if (qssFile.open(QIODevice::ReadOnly | QIODevice::Text)) {
-        qss = QString::fromUtf8(qssFile.readAll());
-        qss.replace("${uiBg}",          c.uiBg.name());
-        qss.replace("${uiPanel}",       c.uiPanel.name());
-        qss.replace("${buttonBg}",      c.buttonBg.name());
-        qss.replace("${uiBorder}",      c.uiBorder.name());
-        qss.replace("${uiAccent}",      c.uiAccent.name());
-        qss.replace("${uiAccentHover}", c.uiAccent.lighter(120).name());
-        qss.replace("${uiAccentLight}", c.uiAccent.lighter(140).name());
-        qss.replace("${uiTextDim}",     c.uiTextDim.name());
-        qss.replace("${uiText}",        c.uiText.name());
-    }
-    qApp->setStyleSheet(qss);
+    qApp->setStyleSheet(Theme::applicationStyleSheet());
+    Theme::refreshLocalStyleSheets();
+    updateToolbarIcons();
 
     // Dock chrome follows the theme too (rebuilds ADS's sheet from scratch,
     // so repeated re-themes never stack overrides).
     applyDockManagerTheme();
 
     // Left panel & tree
+    m_treeFontDecrease->setIcon(UI::icon(UI::Glyph::Minus, c.uiText, 14));
+    m_treeFontIncrease->setIcon(UI::icon(UI::Glyph::Plus, c.uiText, 14));
+    m_filterChangedBtn->setIcon(modifiedFilterIcon(m_filterChangedBtn->isChecked()));
+    for (const auto &[button, glyph] : {
+         std::pair{m_chipAll, UI::Glyph::Library},
+         std::pair{m_chipModified, UI::Glyph::Edit},
+         std::pair{m_chipStarred, UI::Glyph::Star},
+         std::pair{m_chipRecent, UI::Glyph::History},
+         std::pair{m_chipValue, UI::Glyph::Value},
+         std::pair{m_chipCurve, UI::Glyph::Curve},
+         std::pair{m_chipMap, UI::Glyph::Table}}) {
+        button->setIcon(mapSidebarIcon(glyph, 16));
+    }
+    m_btnTranslateAll->setIcon(mapSidebarIcon(UI::Glyph::Assistant, 12));
+    m_recentMapsButton->setIcon(mapSidebarIcon(UI::Glyph::History, 13));
+    m_recentMapLatest->setIcon(mapSidebarIcon(UI::Glyph::Table, 13));
+    for (auto *action : m_recentMapsButton->menu()->actions())
+        action->setIcon(m_recentMapLatest->icon());
+    QHash<int, QIcon> treeIcons;
+    for (QTreeWidgetItemIterator it(m_projectTree); *it; ++it) {
+        const auto glyph = (*it)->data(0, kTreeGlyphRole);
+        if (glyph.isValid())
+            (*it)->setIcon(0, cachedTreeIcon(treeIcons, static_cast<UI::Glyph>(glyph.toInt())));
+    }
+
     auto hex = [](const QColor &col) { return col.name(); };
     auto rgba = [](const QColor &col) {
         return QString("rgba(%1,%2,%3,%4)")
@@ -9179,20 +10141,23 @@ void MainWindow::applyUiTheme()
             .arg(QString::number(col.alphaF(), 'f', 2));
     };
     m_projectTree->setStyleSheet(QString(
-        "QTreeWidget { font-size:7pt; background:%1; color:%2;"
-        "  border:none; alternate-background-color:%3; }"
-        "QTreeWidget::item { padding-top:0px; padding-bottom:0px; min-height:14px; }"
-        "QTreeWidget::item:selected { background:%4; color:#ffffff; }"
+        "QTreeWidget { background:%1; color:%2;"
+        "  border:1px solid transparent; alternate-background-color:%3; }"
+        "QTreeWidget:focus { border-color:%8; }"
+        "QTreeWidget::item { padding-top:0; padding-bottom:0; min-height:18px; }"
+        "QTreeWidget::item:selected { background:%4; color:%2; }"
         "QTreeWidget::branch { background:%1; }"
-        "QHeaderView::section { background:%5; color:%6; font-size:7pt;"
-        "  border:none; border-bottom:1px solid %7; padding:2px 4px; }")
+        "QHeaderView::section { background:%5; color:%6; font-size:8pt; font-weight:600;"
+        "  border:none; border-bottom:1px solid %7; padding:4px 6px; }")
         .arg(hex(c.treeBg))
         .arg(hex(c.uiText))
         .arg(hex(c.uiPanel))
         .arg(rgba(c.treeSelected))
         .arg(hex(c.uiPanel))
         .arg(hex(c.uiTextDim))
-        .arg(hex(c.uiBorder)));
+        .arg(hex(c.uiBorder))
+        .arg(c.uiAccent.lighter(140).name()));
+    updateMapTreeEditorAccents();
 
     // Update bar
     if (m_updateBar) {
@@ -9203,6 +10168,8 @@ void MainWindow::applyUiTheme()
             .arg(QString("%1,%2,%3").arg(c.uiAccent.red()).arg(c.uiAccent.green()).arg(c.uiAccent.blue())));
         if (m_updateLabel)
             m_updateLabel->setStyleSheet("color:" + c.uiText.name() + ";font-size:9pt;font-weight:500");
+        if (auto *close = m_updateBar->findChild<QPushButton *>(QStringLiteral("updateBarClose")))
+            close->setIcon(UI::icon(UI::Glyph::Close, c.uiTextDim, 15));
     }
 
     // Force full repaint on all open views — schedule a deferred
@@ -9341,14 +10308,22 @@ void MainWindow::actAutoDetectEcu()
                      .arg(snippet.toHtmlEscaped());
     }
 
-    QMessageBox box(this);
-    box.setWindowTitle(tr("Auto-detect ECU — %1").arg(sourceLabel));
-    box.setIcon(QMessageBox::Information);
-    box.setTextFormat(Qt::RichText);
-    box.setText(tr("<h3>%1</h3>").arg(res.family.toHtmlEscaped()));
-    box.setInformativeText(lines.join("<br>"));
-    box.setStandardButtons(QMessageBox::Ok);
-    box.exec();
+    QDialog dialog(this);
+    dialog.setWindowTitle(tr("Auto-detect ECU — %1").arg(sourceLabel));
+    dialog.resize(560, 400);
+    auto *layout = new QVBoxLayout(&dialog);
+    layout->setContentsMargins(16, 16, 16, 16);
+    layout->setSpacing(10);
+    layout->addWidget(UI::makeDialogIntro(res.family,
+        tr("Review the identifiers found in the selected ROM.")));
+    auto *details = new QTextBrowser(&dialog);
+    details->setOpenLinks(false);
+    details->setHtml(lines.join("<br>"));
+    layout->addWidget(details, 1);
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok, &dialog);
+    connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+    layout->addWidget(buttons);
+    dialog.exec();
 }
 
 // ── ROM linking / compare slots ───────────────────────────────────────────────
@@ -9382,8 +10357,7 @@ void MainWindow::actLinkRom()
     RomLinkDialog dlg(proj, this);
     if (dlg.exec() != QDialog::Accepted) return;
 
-    LinkedRom              lr      = dlg.result();
-    const RomLinkSession  &session = dlg.session();
+    LinkedRom lr = dlg.result();
 
     // ── Store link result on the reference project ─────────────────────
     lr.sourceProjectPath = proj->filePath;  // Track where this linked ROM comes from
@@ -9392,65 +10366,12 @@ void MainWindow::actLinkRom()
     proj->modified = true;
     emit proj->linkedRomsChanged();
 
-    // ── Create a new project with the linked ROM data + remapped maps ───
-    auto *newProj = new Project(this);
-    newProj->name         = lr.label;
-    newProj->brand        = proj->brand;
-    newProj->model        = proj->model;
-    newProj->ecuType      = proj->ecuType;
-    newProj->displacement = proj->displacement;
-    newProj->year         = proj->year;
-    newProj->notes        = proj->notes;
-    newProj->byteOrder    = proj->byteOrder;
-    newProj->baseAddress  = proj->baseAddress;
-    newProj->currentData  = lr.data;
-    newProj->originalData = lr.data;
-    newProj->a2lContent   = proj->a2lContent;
-    newProj->groups       = proj->groups;
-    newProj->isLinkedRom  = true;
-    newProj->isLinkedReference = lr.isReference;
-    newProj->linkedToProjectPath = proj->filePath;  // Store the factory project path
-    newProj->linkedFromData = proj->currentData;  // Store factory project's data for comparison
-    newProj->parentProject     = proj;            // live-sync back to parent.linkedRoms[idx].data
-    newProj->parentLinkedIndex = linkedIndex;
-
-    // Copy every map, adjusting addresses to where the linker found them.
-    // Axis data is remapped using its own independently-found offset (Phase 5),
-    // falling back to the map delta only when the axis wasn't located directly.
-    for (const MapInfo &m : proj->maps) {
-        MapInfo nm = m;
-        // Set confidence from linker results (0 if map was not processed by linker)
-        nm.linkConfidence = lr.mapConfidence.value(m.name, 0);
-
-        if (lr.mapOffsets.contains(m.name)) {
-            uint32_t linked = lr.mapOffsets[m.name];
-            int64_t  delta  = (int64_t)linked - (int64_t)m.address;
-            nm.address    = linked;
-            nm.rawAddress = (uint32_t)((int64_t)m.rawAddress + delta);
-
-            // Per-axis remapping — each axis address is looked up from the
-            // independent Phase 5 search; fall back to map delta if not found.
-            auto remapAxis = [&](AxisInfo &ax) {
-                if (!ax.hasPtsAddress) return;
-                if (session.axisOffsets.contains(ax.ptsAddress))
-                    ax.ptsAddress = session.axisOffsets[ax.ptsAddress];
-                else
-                    ax.ptsAddress = (uint32_t)((int64_t)ax.ptsAddress + delta);
-            };
-            remapAxis(nm.xAxis);
-            remapAxis(nm.yAxis);
-        }
-        newProj->maps.append(nm);
-    }
-
-    newProj->modified = true;
-    m_projects.append(newProj);
-    openProject(newProj);
-    // openProject() wires the parent-sync connection via wireLinkedRomSync()
-    // — see MainWindow::openProject().
+    spawnLinkedRomSubwindowsFor(proj, linkedIndex);
 
     // Reset visible documents to the standard dock arrangement.
-    QTimer::singleShot(0, this, [this, proj]() {
+    QTimer::singleShot(0, this, [this, project = QPointer<Project>(proj)]() {
+        if (!project || !m_projects.contains(project)) return;
+        auto *proj = project.data();
         retileWindows();
 
         // Auto-enable sync cursors for linked ROMs
@@ -9554,9 +10475,9 @@ void MainWindow::actImportLinkedVersion()
     f.close();
 
     bool ok;
-    QString name = QInputDialog::getText(this, tr("Version Label"),
+    QString name = UI::promptText(this, tr("Version Label"),
         tr("Enter a name for this ROM version:"),
-        QLineEdit::Normal,
+        tr("The label identifies this imported ROM in the version list."),
         QFileInfo(path).baseName(), &ok);
     if (!ok || name.trimmed().isEmpty()) return;
 
@@ -9601,7 +10522,7 @@ void MainWindow::actCompareRoms()
     for (const auto &lr : proj->linkedRoms) {
         labels << tr("[Linked] %1").arg(lr.label);
         roms   << lr.data;
-        offsetMaps << lr.mapOffsets;
+        offsetMaps << adoptedLinkedOffsets(proj->maps, lr);
     }
     for (const auto &v : proj->versions) {
         labels << tr("[Version] %1  (%2)").arg(v.name)
@@ -9618,15 +10539,16 @@ void MainWindow::actCompareRoms()
     }
 
     bool ok;
-    QString chosen = QInputDialog::getItem(this, tr("Compare ROM"),
+    QString chosen = UI::promptItem(this, tr("Compare ROM"),
         tr("Select a ROM to compare against the current data:"),
-        labels, 0, false, &ok);
+        tr("Choose a linked ROM or a saved version as the comparison source."), labels, &ok);
     if (!ok || chosen.isEmpty()) return;
 
     int idx = labels.indexOf(chosen);
     if (idx < 0) return;
 
-    auto *dlg = new RomCompareDlg(proj, roms[idx], chosen, offsetMaps[idx], this);
+    auto *dlg = new RomCompareDlg(proj, roms[idx], chosen, offsetMaps[idx], this,
+                                 idx < proj->linkedRoms.size());
     dlg->setAttribute(Qt::WA_DeleteOnClose);
     dlg->show();
 }
@@ -9657,64 +10579,33 @@ void MainWindow::scheduleAutoSave()
     // off / onFocusChange / onWindowDeactivate handled elsewhere
 }
 
-// VSCode-style auto-save: write to the REAL .rx14proj atomically (no
-// sidecar), clear the modified flag on success, update the status-bar
-// indicator. Project::save() already does atomic-rename + sets
-// modified=false on success, so we just call it directly.
-//
-// For brand-new projects (no filePath yet), we DO NOT silently fall back
-// to an autosave directory — that just creates orphan files the user
-// never sees. Instead, first auto-save attempt prompts Save As exactly
-// once, then subsequent autosaves go to the chosen path. Set
-// m_promptedFirstSave to suppress repeated prompts within one session
-// for projects that the user explicitly cancelled.
 void MainWindow::autoSaveAll()
 {
-    int saved = 0;
-    int needSavePrompt = 0;
+    const QString mode = rx14::appSettings().value("autoSaveMode", "afterDelay").toString();
+    if (mode == QStringLiteral("off"))
+        return;
+    if (m_pauseAutoSave) {
+        if (mode == QStringLiteral("afterDelay"))
+            m_autoSaveTimer->start();
+        return;
+    }
+
     Project *firstNeedsPrompt = nullptr;
-    for (Project *proj : m_projects) {
-        if (!proj->modified) continue;
-        if (proj->filePath.isEmpty()) {
-            ++needSavePrompt;
-            if (!firstNeedsPrompt && !m_promptedFirstSave.contains(proj))
-                firstNeedsPrompt = proj;
+    for (auto *project : std::as_const(m_projects)) {
+        if (!project->modified)
+            continue;
+        if (!project->filePath.isEmpty()) {
+            saveProject(project, false, true);
             continue;
         }
-        if (proj->save()) {   // atomic save, clears modified on success
-            ++saved;
-            ProjectRegistry::instance().registerProject(proj->filePath, proj);
-        } else {
-            qWarning() << "Auto-save failed for" << proj->filePath;
-        }
+        preservePendingProject(project);
+        if (!firstNeedsPrompt && !m_promptedFirstSave.contains(project))
+            firstNeedsPrompt = project;
     }
-    if (saved > 0) {
-        m_lastAutoSaveTime = QDateTime::currentDateTime();
-        updateAutoSaveStatus();
-        // Refresh every Hex dock title so the dirty indicator is removed.
-        for (auto *pv : projectViews())
-            if (pv->project() && !pv->project()->modified)
-                if (auto *dock = projectDock(pv->project()))
-                    dock->setWindowTitle(pv->project()->fullTitle());
-    }
-    // First-time-only Save As prompt for unsaved projects. Once the user
-    // either saves or cancels, this won't be re-triggered for that
-    // project until they manually do something.
+
     if (firstNeedsPrompt) {
         m_promptedFirstSave.insert(firstNeedsPrompt);
-        const QString defaultDir = ProjectRegistry::defaultProjectDir();
-        QDir().mkpath(defaultDir);
-        const QString suggested = defaultDir + "/"
-            + suggestedProjectBasename(firstNeedsPrompt) + ".rx14proj";
-        const QString path = QFileDialog::getSaveFileName(
-            this, tr("Auto-save: choose a location for this project"),
-            suggested,
-            tr("RX14 Projects (*.rx14proj);;All Files (*)"));
-        if (!path.isEmpty() && firstNeedsPrompt->saveAs(path)) {
-            ProjectRegistry::instance().registerProject(path, firstNeedsPrompt);
-            m_lastAutoSaveTime = QDateTime::currentDateTime();
-            updateAutoSaveStatus();
-        }
+        saveProject(firstNeedsPrompt, true, true);
     }
 }
 
@@ -9724,15 +10615,30 @@ void MainWindow::autoSaveAll()
 void MainWindow::updateAutoSaveStatus()
 {
     if (!m_saveStatusLabel) return;
+    m_recoveryButton->setVisible(m_hasEarlierRecovery || !m_saveFailures.isEmpty() || !m_pendingRecoveryPaths.isEmpty());
+    auto setStatus = [this](UI::Glyph glyph, const QColor &tone, const QString &text) {
+        const auto icon = UI::icon(glyph, tone, 13);
+        m_saveStatusIcon->setPixmap(icon.pixmap(QSize(13, 13), m_saveStatusIcon->devicePixelRatioF()));
+        m_saveStatusIcon->show();
+        m_saveStatusLabel->setText(text.trimmed());
+        m_saveStatusLabel->setStyleSheet(QStringLiteral("color:%1;").arg(tone.name()));
+    };
+    if (!m_saveFailures.isEmpty()) {
+        setStatus(UI::Glyph::Edit, QColor(Theme::resolveStyleSheet("${uiDanger}")), tr("Save failed"));
+        m_saveStatusLabel->setToolTip(m_saveFailures.values().join(QStringLiteral("\n\n")));
+        return;
+    }
+    m_saveStatusLabel->setToolTip({});
     bool anyModified = false;
     for (Project *p : m_projects) if (p->modified) { anyModified = true; break; }
     if (anyModified) {
-        m_saveStatusLabel->setText(tr("\u25CF  Modified"));
-        m_saveStatusLabel->setStyleSheet("color:#d29922;font-weight:bold");
+        setStatus(UI::Glyph::Edit, QColor(Theme::resolveStyleSheet("${uiWarning}")),
+                  tr("\u25CF  Modified").remove(QChar(0x25CF)));
         return;
     }
     if (!m_lastAutoSaveTime.isValid()) {
         m_saveStatusLabel->clear();
+        m_saveStatusIcon->hide();
         return;
     }
     const qint64 secs = m_lastAutoSaveTime.secsTo(QDateTime::currentDateTime());
@@ -9741,68 +10647,49 @@ void MainWindow::updateAutoSaveStatus()
     else if (secs < 60)   text = tr("\u2713  Saved %1s ago").arg(secs);
     else if (secs < 3600) text = tr("\u2713  Saved %1m ago").arg(secs / 60);
     else                  text = tr("\u2713  Saved %1h ago").arg(secs / 3600);
-    m_saveStatusLabel->setText(text);
-    m_saveStatusLabel->setStyleSheet("color:#3fb950;");
+    setStatus(UI::Glyph::Check, QColor(Theme::resolveStyleSheet("${uiSuccess}")),
+              text.remove(QChar(0x2713)));
 }
 
 void MainWindow::closeEvent(QCloseEvent *e)
 {
-    // Collect all modified, non-linked projects
+    QScopedValueRollback guard(m_pauseAutoSave, true);
     QVector<Project *> unsaved;
-    for (auto *proj : m_projects) {
-        qWarning() << "closeEvent project:" << proj->displayName()
-                   << "modified:" << proj->modified
-                   << "isLinkedRom:" << proj->isLinkedRom
-                   << "filePath:" << proj->filePath;
-        if (proj->modified && !proj->isLinkedRom)
-            unsaved.append(proj);
+    QString names;
+    for (auto *project : std::as_const(m_projects)) {
+        if (!project->modified)
+            continue;
+        unsaved.append(project);
+        names += QStringLiteral("<li><b>%1</b></li>").arg(project->listLabel().toHtmlEscaped());
     }
-    qWarning() << "Total projects:" << m_projects.size() << "unsaved:" << unsaved.size();
 
     if (!unsaved.isEmpty()) {
-        QString names;
-        for (auto *proj : unsaved)
-            names += QString("<li><b>%1</b></li>").arg(proj->listLabel());
-
         QMessageBox box(this);
         box.setWindowTitle(tr("Unsaved Changes"));
         box.setIcon(QMessageBox::Warning);
         box.setText(tr("The following projects have unsaved changes:"));
-        box.setInformativeText(QString("<ul>%1</ul>").arg(names));
+        box.setInformativeText(QStringLiteral("<ul>%1</ul>").arg(names));
         auto *saveAll = box.addButton(tr("Save All && Exit"), QMessageBox::AcceptRole);
         auto *discard = box.addButton(tr("Exit Without Saving"), QMessageBox::DestructiveRole);
-        auto *cancel  = box.addButton(tr("Cancel"),            QMessageBox::RejectRole);
+        box.addButton(QMessageBox::Cancel);
         box.setDefaultButton(saveAll);
         box.exec();
 
-        if (box.clickedButton() == cancel) { e->ignore(); return; }
         if (box.clickedButton() == saveAll) {
-            for (auto *proj : unsaved) {
-                if (proj->filePath.isEmpty()) {
-                    QString dir = ProjectRegistry::defaultProjectDir();
-                    QDir().mkpath(dir);
-                    QString path = QFileDialog::getSaveFileName(this, tr("Save Project As"),
-                        dir + "/" + suggestedProjectBasename(proj) + ".rx14proj",
-                        tr("RX14 Projects (*.rx14proj);;All Files (*)"));
-                    if (path.isEmpty()) { e->ignore(); return; }
-                    proj->saveAs(path);
-                    ProjectRegistry::instance().registerProject(path, proj);
-                } else {
-                    proj->save();
-                    ProjectRegistry::instance().registerProject(proj->filePath, proj);
+            for (auto *project : std::as_const(unsaved)) {
+                if (!saveProject(project)) {
+                    e->ignore();
+                    return;
                 }
             }
+        } else if (box.clickedButton() != discard) {
+            e->ignore();
+            return;
         }
-        // discard — fall through and close
     }
 
-    // Clean up autosave files on normal exit
-    for (Project *proj : m_projects) {
-        if (!proj->filePath.isEmpty())
-            QFile::remove(proj->filePath + ".autosave");
-    }
-    QString autoSaveDir = ProjectRegistry::defaultProjectDir() + "/autosave";
-    QDir(autoSaveDir).removeRecursively();
+    for (auto *project : std::as_const(m_projects))
+        forgetPendingProject(project);
 
     // Remember which screen we lived on so the next launch can pick the
     // right auto UI scale for it (see UiScale::startupScale).
@@ -9855,13 +10742,22 @@ void MainWindow::applyDockManagerTheme()
     QFile f(cssFile);
     if (f.open(QIODevice::ReadOnly))
         base = QString::fromUtf8(f.readAll());
+    // ADS's bundled icon properties otherwise override its public provider.
+    static const QRegularExpression bundledIcon(QStringLiteral("\\bqproperty-icon\\s*:[^;}]+;?"));
+    base.remove(bundledIcon);
+    QHash<QString, QIcon> dockIcons;
+    for (const auto &binding : kDockButtonGlyphs) {
+        const QIcon icon = UI::icon(binding.glyph, c.uiText, 16);
+        ads::CDockManager::iconProvider().registerCustomIcon(binding.role, icon);
+        dockIcons.insert(QLatin1String(binding.objectName), icon);
+    }
 
     // ADS's bundled css paints tab chrome from QPalette gradients; this app
     // themes via stylesheet so the palette is meaningless. Flatten the dock
     // chrome with the theme's own colors instead of hardcoded dark ones.
-    m_dockManager->setStyleSheet(base + QString(
-        "\nads--CDockWidgetTab { background:%1; border-right:1px solid %2; }"
-        "\nads--CDockWidgetTab[activeTab=\"true\"] { background:%3; }"
+    const QString dockStyle = base + QString(
+        "\nads--CDockWidgetTab { background:%1; border-right:1px solid %2; border-top:2px solid transparent; }"
+        "\nads--CDockWidgetTab[activeTab=\"true\"] { background:%3; border-top-color:%6; }"
         "\nads--CDockWidgetTab QLabel { color:%4; }"
         "\nads--CDockWidgetTab[activeTab=\"true\"] QLabel { color:%5; }"
         "\nads--CDockAreaTitleBar { background:%1; border-bottom:1px solid %2; }"
@@ -9869,7 +10765,18 @@ void MainWindow::applyDockManagerTheme()
         "\nads--CDockContainerWidget { background:%1; }"
         "\nads--CDockAreaWidget { background:%1; }")
         .arg(c.uiBg.name(), c.uiBorder.name(), c.uiPanel.name(),
-             c.uiTextDim.name(), c.uiText.name()));
+             c.uiTextDim.name(), c.uiText.name(), c.uiAccent.lighter(140).name());
+    const auto applyDockStyle = [&dockIcons, &dockStyle](QWidget *host) {
+        host->setStyleSheet(dockStyle);
+        for (auto *button : host->findChildren<QAbstractButton *>()) {
+            const auto icon = dockIcons.constFind(button->objectName());
+            if (icon != dockIcons.cend())
+                button->setIcon(icon.value());
+        }
+    };
+    applyDockStyle(m_dockManager);
+    for (auto *floating : m_dockManager->floatingWidgets())
+        applyDockStyle(floating);
 }
 
 void MainWindow::onScreenChanged(QScreen *scr)
@@ -9988,7 +10895,7 @@ void MainWindow::actCorrectChecksum()
     if (dll.devNum == 0) return;
 
     if (QMessageBox::question(this, tr("Correct Checksum"),
-            tr("Recalculate and write checksum for:\n\nECU: %1\nAlgorithm: %2\n\nThis modifies ROM data in memory (not saved until export).").arg(proj->ecuType, dll.description),
+            tr("Recalculate and write checksum for:\n\nECU: %1\nAlgorithm: %2\n\nThis changes the working ROM and can be undone. With autosave on, RX14 will also save the project.").arg(proj->ecuType, dll.description),
             QMessageBox::Yes | QMessageBox::Cancel) != QMessageBox::Yes) return;
 
     QByteArray romCopy = proj->currentData;
@@ -9996,15 +10903,36 @@ void MainWindow::actCorrectChecksum()
     const ChecksumResult result = ChecksumManager::instance()->correct(romCopy, dll, errorMsg);
 
     switch (result) {
-    case ChecksumResult::OK:
-        proj->currentData = romCopy;
-        proj->modified = true;
-        emit proj->dataChanged();
-        // Status-bar feedback only — the "Correct Checksum" prompt already
-        // confirmed user intent; no need for a follow-up "OK done" modal.
+    case ChecksumResult::OK: {
+        if (romCopy.size() != proj->currentData.size()) {
+            QMessageBox::critical(this, tr("Correct Checksum"), tr("Checksum correction changed the ROM size."));
+            break;
+        }
+        QString verifyError;
+        if (ChecksumManager::instance()->verify(romCopy, dll, verifyError) != ChecksumResult::OK) {
+            QMessageBox::critical(this, tr("Correct Checksum"),
+                tr("The corrected copy did not pass verification: %1").arg(verifyError));
+            break;
+        }
+        QVector<QPair<int, QByteArray>> patches;
+        for (int offset = 0; offset < romCopy.size();) {
+            if (romCopy.at(offset) == proj->currentData.at(offset)) {
+                ++offset;
+                continue;
+            }
+            const int start = offset++;
+            while (offset < romCopy.size() && romCopy.at(offset) != proj->currentData.at(offset))
+                ++offset;
+            patches.append({start, romCopy.mid(start, offset - start)});
+        }
+        if (!patches.isEmpty() && !proj->applyRomPatches(patches, tr("Correct Checksum"))) {
+            QMessageBox::critical(this, tr("Correct Checksum"), tr("Could not apply the corrected checksum to the project."));
+            break;
+        }
         statusBar()->showMessage(
             tr("Checksum corrected — %1 (%2)").arg(proj->ecuType, dll.description), 5000);
         break;
+    }
     case ChecksumResult::Unsupported:
         QMessageBox::information(this, tr("Correct Checksum"),
 #ifdef Q_OS_WIN
@@ -10073,76 +11001,14 @@ void MainWindow::actOBDUnlock()
             .arg(rep.messages.join(QLatin1Char('\n'))));
 }
 
-bool MainWindow::confirmChecksumBeforeExport(Project *proj, QByteArray &data)
-{
-    if (!proj || data.isEmpty())
-        return true;
-
-    // Detect the algorithm from the bytes actually being exported.
-    ChecksumManager *cm = ChecksumManager::instance();
-    const ChecksumDllInfo dll = cm->autoDetect(data, proj->ecuType);
-    if (dll.devNum == 0)
-        return true;   // no algorithm known for this ROM — nothing to check
-
-    QString err;
-    const ChecksumResult vr = cm->verify(data, dll, err);
-
-    // Only a confirmed mismatch is worth interrupting the export for.
-    // OK → checksum already valid; Unsupported → cannot verify on this
-    // platform (e.g. DLL-only ECU on macOS/Linux); Error → verification
-    // failed. In all three cases we let the export proceed rather than nag.
-    if (vr != ChecksumResult::Mismatch) {
-        if (vr == ChecksumResult::Error)
-            qWarning() << "Export checksum verify error" << dll.description << err;
-        return true;
-    }
-
-    const QString ecuName = proj->ecuType.isEmpty() ? tr("Unknown") : proj->ecuType;
-
-    QMessageBox box(this);
-    box.setIcon(QMessageBox::Warning);
-    box.setWindowTitle(tr("Checksum"));
-    box.setText(tr("This ROM has an invalid checksum."));
-    box.setInformativeText(
-        tr("ECU: %1\nAlgorithm: %2\n\n"
-           "Correct the checksum before exporting? Flashing a ROM with an "
-           "invalid checksum can be rejected by the ECU.").arg(ecuName, dll.description));
-    QPushButton *correctBtn = box.addButton(tr("Correct && Export"), QMessageBox::AcceptRole);
-    QPushButton *anywayBtn  = box.addButton(tr("Export Anyway"),     QMessageBox::DestructiveRole);
-    box.addButton(QMessageBox::Cancel);
-    box.setDefaultButton(correctBtn);
-    box.exec();
-
-    QAbstractButton *clicked = box.clickedButton();
-    if (clicked == anywayBtn)
-        return true;                 // user accepts the risk
-    if (clicked != correctBtn)
-        return false;                // Cancel / dialog closed → abort export
-
-    // Correct & Export — fix the bytes we're about to write.
-    QString cerr;
-    const ChecksumResult cr = cm->correct(data, dll, cerr);
-    if (cr == ChecksumResult::OK) {
-        statusBar()->showMessage(
-            tr("Checksum corrected — %1 (%2)").arg(ecuName, dll.description), 5000);
-        return true;
-    }
-
-    QMessageBox::critical(this, tr("Checksum"),
-        tr("Checksum correction failed: %1\n\nExport cancelled.")
-            .arg(cerr.isEmpty() ? tr("unknown error") : cerr));
-    return false;
-}
-
 // ── Command palette (Cmd/Ctrl+K) ──────────────────────────────────────────────
 //
 // Builds a fresh PaletteEntry list every invocation so the palette never
-// shows stale projects/maps after the user closes a project. Order matters
-// for tie-breaking on identical fuzzy scores: open maps first, then open
-// projects, then registry projects, then settings, then menu actions.
+// shows stale projects/maps after the user closes a project.
 void MainWindow::actShowCommandPalette()
 {
     QVector<PaletteEntry> entries;
+    const bool chineseUi = AppConfig::languageDefaultsToLongNames();
 
     // ── 1. Maps (across every open project) ───────────────────────────
     QSet<QString> openProjectPaths;
@@ -10155,15 +11021,29 @@ void MainWindow::actShowCommandPalette()
         for (const MapInfo &m : proj->maps) {
             PaletteEntry e;
             e.kind     = PaletteEntry::Kind::Map;
-            e.name     = m.name;
-            QStringList sub;
+            e.name     = m.name.isEmpty() ? m.id : m.name;
+            e.project  = proj;
+            e.mapName  = m.name;
+            e.mapId    = m.id;
+            e.mapOffset = m.cellDataStart();
+            const QString hexOffset = QString::number(e.mapOffset, 16).toUpper();
+            const QString address = QStringLiteral("0x") + hexOffset;
+            const QStringList topics = TrainingLocator::searchAliases(m);
+            QStringList sub{tr("File offset %1").arg(address)};
+            if (chineseUi && !topics.isEmpty()) sub << topics.first();
             if (!projDisp.isEmpty()) sub << projDisp;
+            if (!m.folderPath.isEmpty()) sub << m.folderPath;
             if (!m.type.isEmpty())   sub << m.type;
             if (m.dimensions.x > 1 || m.dimensions.y > 1)
                 sub << QString("%1×%2").arg(m.dimensions.x).arg(m.dimensions.y);
             e.subtitle = sub.join(QStringLiteral(" · "));
-            e.project  = proj;
-            e.mapName  = m.name;
+            QStringList aliases{m.id, m.description, m.userNotes,
+                QStringLiteral("0x") + hexOffset.rightJustified(8, QLatin1Char('0'))};
+            aliases.append(topics);
+            const auto translation = m_translations.constFind(m.name);
+            if (translation != m_translations.cend())
+                aliases << translation->translation << translation->description;
+            e.searchAliases = aliases.join(QLatin1Char('\n'));
             entries.push_back(std::move(e));
         }
     }
@@ -10175,6 +11055,7 @@ void MainWindow::actShowCommandPalette()
         const QString fname = QFileInfo(pe.path).fileName();
         e.name = fname.isEmpty() ? pe.name : fname;
         QStringList sub;
+        if (pe.customName) sub << pe.name;
         if (!pe.brand.isEmpty())   sub << pe.brand;
         if (!pe.model.isEmpty())   sub << pe.model;
         if (!pe.ecuType.isEmpty()) sub << pe.ecuType;
@@ -10197,8 +11078,17 @@ void MainWindow::actShowCommandPalette()
     };
     addSetting(QStringLiteral("language"),  tr("Language"),
                tr("Change UI language"));
+    const QVector<QAction *> autoSaveModes{m_actAutoSaveOff, m_actAutoSaveDelay,
+        m_actAutoSaveFocus, m_actAutoSaveDeact};
+    QString autoSaveMode;
+    for (auto *mode : autoSaveModes) {
+        if (mode && mode->isChecked()) {
+            autoSaveMode = mode->text();
+            break;
+        }
+    }
     addSetting(QStringLiteral("autosave"),  tr("Auto Save Mode"),
-               tr("Off / After Delay / On Focus Change / On Window Deactivate"));
+               tr("Current mode: %1. Open to choose when edits are saved.").arg(autoSaveMode));
     addSetting(QStringLiteral("byteOrder"), tr("Byte Order"),
                tr("Little Endian / Big Endian"));
     addSetting(QStringLiteral("theme"),     tr("Theme & Colors"),
@@ -10211,6 +11101,7 @@ void MainWindow::actShowCommandPalette()
     const QList<QAction *> all = findChildren<QAction *>();
     for (QAction *a : all) {
         if (!a || a == m_actCmdPalette) continue;
+        if (autoSaveModes.contains(a)) continue;
         if (seen.contains(a)) continue;
         if (!a->isVisible() || !a->isEnabled()) continue;
         if (a->isSeparator()) continue;
@@ -10236,34 +11127,27 @@ void MainWindow::actShowCommandPalette()
                 this, [this](const PaletteEntry &chosen) {
             switch (chosen.kind) {
                 case PaletteEntry::Kind::Project: {
-                    // Re-show if already open; otherwise load from disk.
-                    for (Project *p : m_projects) {
-                        if (p && p->filePath == chosen.projectPath) {
-                            openProject(p);
-                            return;
-                        }
-                    }
                     if (chosen.projectPath.isEmpty()) return;
-                    auto *project = Project::open(chosen.projectPath, this);
-                    if (!project) {
-                        QMessageBox::critical(this, tr("Error"),
-                            tr("Failed to open project:\n") + chosen.projectPath);
-                        return;
-                    }
-                    openProject(project);
+                    QString error;
+                    if (!openProjectFile(chosen.projectPath, &error))
+                        reportProjectOpenFailure(chosen.projectPath, error);
                     break;
                 }
                 case PaletteEntry::Kind::Map: {
                     Project *proj = chosen.project;
                     if (!proj) return;
-                    openProject(proj);   // ensure window exists & is active
-                    for (const MapInfo &m : proj->maps) {
-                        if (m.name == chosen.mapName) {
-                            openMapEditor(proj->currentData, m,
-                                          proj->byteOrder, proj);
-                            break;
-                        }
+                    const auto selected = std::find_if(proj->maps.cbegin(), proj->maps.cend(),
+                        [&chosen](const MapInfo &m) {
+                            return m.cellDataStart() == chosen.mapOffset
+                                && m.id == chosen.mapId && m.name == chosen.mapName;
+                        });
+                    if (selected == proj->maps.cend()) {
+                        statusBar()->showMessage(tr("This calibration map has changed. Search again to open it."), 6000);
+                        return;
                     }
+                    const MapInfo map = *selected;
+                    openProject(proj);
+                    openMapEditor(proj->currentData, map, proj->byteOrder, proj);
                     break;
                 }
                 case PaletteEntry::Kind::Action: {
@@ -10276,15 +11160,22 @@ void MainWindow::actShowCommandPalette()
                         if (m_menuLang)
                             m_menuLang->exec(QCursor::pos());
                     } else if (id == QStringLiteral("autosave")) {
-                        // Cycle: Off → AfterDelay → OnFocusChange → OnWindowDeactivate
-                        const QString cur = rx14::appSettings()
-                            .value("autoSaveMode", "afterDelay").toString();
-                        QAction *next = m_actAutoSaveDelay;
-                        if      (cur == "off")                next = m_actAutoSaveDelay;
-                        else if (cur == "afterDelay")         next = m_actAutoSaveFocus;
-                        else if (cur == "onFocusChange")      next = m_actAutoSaveDeact;
-                        else if (cur == "onWindowDeactivate") next = m_actAutoSaveOff;
-                        if (next) next->setChecked(true);
+                        const QVector<QAction *> modes{m_actAutoSaveOff, m_actAutoSaveDelay,
+                            m_actAutoSaveFocus, m_actAutoSaveDeact};
+                        QStringList labels;
+                        int current = 0;
+                        for (auto *mode : modes) {
+                            if (!mode) return;
+                            if (mode->isChecked()) current = labels.size();
+                            labels << QStringLiteral("%1 — %2").arg(mode->text(), mode->toolTip());
+                        }
+                        bool confirmed = false;
+                        const QString choice = QInputDialog::getItem(this, tr("Auto Save Mode"),
+                            tr("Choose when RX14 writes changes to the project. Cancel keeps the current mode."),
+                            labels, current, false, &confirmed);
+                        const int index = labels.indexOf(choice);
+                        if (confirmed && index >= 0 && index != current)
+                            modes.at(index)->trigger();
                     } else if (id == QStringLiteral("byteOrder")) {
                         // Toggle between LE and BE
                         if (m_actLo && m_actHi) {
@@ -10526,14 +11417,14 @@ void MainWindow::exportMapListJson()
 void MainWindow::exportTuningReport()
 {
     auto *p = activeProject();
-    if (!p || p->maps.isEmpty()) {
+    if (!p || p->currentData.isEmpty()) {
         QMessageBox::information(this, tr("Tuning Report"),
-            tr("Open a project with at least one map first. The report "
-               "compares the current ROM against its original snapshot."));
+            tr("Open a project with ROM data first. The report compares the current ROM to a baseline."));
         return;
     }
 
     const QByteArray tuned = p->currentData;
+    QString baselineLabel = tr("Original ROM snapshot embedded in this project");
     // Prefer the project's original snapshot; if it's missing or a different
     // size, ask the user to point at the baseline ROM to diff against.
     QByteArray stock = p->originalData;
@@ -10542,14 +11433,14 @@ void MainWindow::exportTuningReport()
             tr("Select the original (baseline) ROM to compare against"),
             QDir::homePath(), tr("ROM files (*.bin *.rom *.ori *.hex);;All files (*)"));
         if (basePath.isEmpty()) return;
-        QFile bf(basePath);
-        if (!bf.open(QIODevice::ReadOnly)) {
+        const ParsedROM baseline = parseROMFile(basePath);
+        if (!baseline.ok) {
             QMessageBox::warning(this, tr("Tuning Report"),
-                tr("Could not open %1").arg(basePath));
+                tr("Could not open %1.\n%2").arg(basePath, baseline.error));
             return;
         }
-        stock = bf.readAll();
-        bf.close();
+        stock = baseline.data;
+        baselineLabel = QFileInfo(basePath).fileName();
         if (stock.size() != tuned.size()) {
             QMessageBox::warning(this, tr("Tuning Report"),
                 tr("The baseline ROM (%1 bytes) is a different size from the "
@@ -10559,41 +11450,34 @@ void MainWindow::exportTuningReport()
         }
     }
 
-    tunereport::Options opt;
-    opt.projectName = p->displayName();
-    opt.vehicle = QStringList{ p->brand, p->model, p->vehicleModel }
-                      .join(QLatin1Char(' ')).simplified();
-    opt.ecuName = QStringList{ p->ecuProducer, p->ecuType }
-                      .join(QLatin1Char(' ')).simplified();
-    opt.softwareVersion = p->ecuSwVersion.isEmpty() ? p->ecuNrProd : p->ecuSwVersion;
-    opt.author = p->clientName;
-    opt.generatedAt = QDateTime::currentDateTime().toString(QStringLiteral("yyyy-MM-dd HH:mm"));
+    auto opt = tuneReportOptions(*p, stock, tuned);
+    opt.rollbackSource = baselineLabel;
+    opt.checksumNote = checksumDescription(checkRomChecksum(tuned, p->ecuType));
 
-    const auto changes = tunereport::analyze(p->maps, stock, tuned);
+    const auto changes = tunereport::analyze(p->maps, stock, tuned, p->byteOrder);
+    const auto bytes = tunereport::analyzeBytes(p->maps, stock, tuned);
     int changedMaps = 0;
     for (const auto &c : changes) if (c.changed) changedMaps++;
-    if (changedMaps == 0) {
+    if (bytes.changed == 0) {
         QMessageBox::information(this, tr("Tuning Report"),
             tr("No differences found between the current ROM and the baseline — "
                "nothing to report."));
         return;
     }
 
-    const QString html = tunereport::renderHtml(changes, opt);
+    const QString html = tunereport::renderHtml(changes, bytes, opt);
     const QString suggested = QDir::homePath() + "/" + p->displayName()
                               + tr("-tuning-report") + ".html";
     const QString path = QFileDialog::getSaveFileName(this,
         tr("Save Tuning Report"), suggested, tr("HTML report (*.html)"));
     if (path.isEmpty()) return;
 
-    QFile out(path);
-    if (!out.open(QIODevice::WriteOnly | QIODevice::Text)) {
+    QString error;
+    if (!writeAtomicFile(path, html.toUtf8(), error)) {
         QMessageBox::warning(this, tr("Tuning Report"),
-            tr("Could not write %1").arg(path));
+            tr("Could not write %1.\n%2").arg(path, error));
         return;
     }
-    out.write(html.toUtf8());
-    out.close();
 
     statusBar()->showMessage(
         tr("Tuning report: %1 changed maps written to %2").arg(changedMaps).arg(path), 8000);
@@ -10668,8 +11552,7 @@ void MainWindow::openExtractedRom(const QByteArray &romBytes, const QString &sug
     project->createdAt = QDateTime::currentDateTime();
     project->createdBy = qEnvironmentVariable("USERNAME",
                              qEnvironmentVariable("USER", "Unknown"));
-    loadROMIntoProject(project, tmp);
-    if (project->currentData.isEmpty()) { delete project; return; }
+    if (!loadROMIntoProject(project, tmp)) { delete project; return; }
 
     project->name = suggestedName;
     project->romPath.clear();   // temp file — force an explicit Save As later
@@ -10740,6 +11623,7 @@ void MainWindow::actImportXdf(const QString &droppedPath)
     QString msg = tr("Imported %1 maps from XDF").arg(added);
     if (skipped)     msg += tr(", %1 already present").arg(skipped);
     if (outOfBounds) msg += tr(", %1 outside ROM").arg(outOfBounds);
+    msg += tr(" · ROM data unchanged.");
     statusBar()->showMessage(msg, 8000);
 }
 
@@ -11078,12 +11962,32 @@ void MainWindow::runBulkEdit(const QVector<MapInfo> &maps)
         tr("Restore original"),
     };
     bool ok = false;
-    QString chosen = QInputDialog::getItem(
-        this, tr("Bulk edit %1 maps").arg(maps.size()),
-        tr("Operation:"), opNames, 0, false, &ok);
+    const QString chosen = UI::promptItem(
+        this, tr("Bulk edit %1 maps").arg(maps.size()), tr("Operation:"),
+        tr("Select an operation for the chosen calibration maps."), opNames, &ok);
     if (!ok) return;
     int opIdx = opNames.indexOf(chosen);
     if (opIdx < 0) return;
+
+    auto readParameter = [this](const QString &label, QInputDialog::InputMode mode,
+                                const auto &setup, bool &accepted) {
+        QInputDialog dialog(this);
+        dialog.setWindowTitle(tr("Bulk edit"));
+        dialog.setInputMode(mode);
+        dialog.setLabelText(label);
+        setup(dialog);
+        UI::styleInputPrompt(dialog, tr("Enter the value for the chosen operation."));
+        accepted = dialog.exec() == QDialog::Accepted;
+        return mode == QInputDialog::IntInput
+            ? static_cast<double>(dialog.intValue()) : dialog.doubleValue();
+    };
+    auto readDecimal = [&](const QString &label, double value, double min, double max, int decimals) {
+        return readParameter(label, QInputDialog::DoubleInput, [&](QInputDialog &dialog) {
+            dialog.setDoubleDecimals(decimals);
+            dialog.setDoubleRange(min, max);
+            dialog.setDoubleValue(value);
+        }, ok);
+    };
 
     EditParams p;
     EditOp op = EditOp::Original;
@@ -11092,41 +11996,36 @@ void MainWindow::runBulkEdit(const QVector<MapInfo> &maps)
     case 1: op = EditOp::ValueMinus1; break;
     case 2: {
         op = EditOp::Absolute;
-        p.value = QInputDialog::getDouble(
-            this, tr("Bulk edit"), tr("Absolute value:"),
-            0.0, -1e9, 1e9, 3, &ok);
+        p.value = readDecimal(tr("Absolute value:"), 0.0, -1e9, 1e9, 3);
         if (!ok) return;
         break;
     }
     case 3: {
         op = EditOp::Relative;
-        p.delta = QInputDialog::getDouble(
-            this, tr("Bulk edit"), tr("Add delta (raw):"),
-            0.0, -1e9, 1e9, 3, &ok);
+        p.delta = readDecimal(tr("Add delta (raw):"), 0.0, -1e9, 1e9, 3);
         if (!ok) return;
         p.isScale = false;
         break;
     }
     case 4: {
         op = EditOp::Relative;
-        p.scaleVal = QInputDialog::getDouble(
-            this, tr("Bulk edit"), tr("Scale factor (1.05 = +5%):"),
-            1.0, -1e3, 1e3, 4, &ok);
+        p.scaleVal = readDecimal(tr("Scale factor (1.05 = +5%):"), 1.0, -1e3, 1e3, 4);
         if (!ok) return;
         p.isScale = true;
         break;
     }
     case 5: {
         op = EditOp::RoundLimit;
-        p.multiple = QInputDialog::getInt(
-            this, tr("Bulk edit"), tr("Round to multiple of:"),
-            1, 1, 1000000, 1, &ok);
+        p.multiple = static_cast<int>(readParameter(tr("Round to multiple of:"),
+            QInputDialog::IntInput, [](QInputDialog &dialog) {
+                dialog.setIntRange(1, 1000000);
+                dialog.setIntStep(1);
+                dialog.setIntValue(1);
+            }, ok));
         if (!ok) return;
-        p.minVal = QInputDialog::getDouble(
-            this, tr("Bulk edit"), tr("Min:"), 0.0, -1e9, 1e9, 3, &ok);
+        p.minVal = readDecimal(tr("Min:"), 0.0, -1e9, 1e9, 3);
         if (!ok) return;
-        p.maxVal = QInputDialog::getDouble(
-            this, tr("Bulk edit"), tr("Max:"), 65535.0, -1e9, 1e9, 3, &ok);
+        p.maxVal = readDecimal(tr("Max:"), 65535.0, -1e9, 1e9, 3);
         if (!ok) return;
         break;
     }
@@ -11281,7 +12180,6 @@ void MainWindow::luaClearLastCreatedMap(Project *project)
 
 // ── Datalog menu wiring ─────────────────────────────────────────────────────
 
-#include "datalog/LogViewerWindow.h"
 #include "datalog/CompareLogsDialog.h"
 #include "lua/LuaEngine.h"
 
@@ -11323,6 +12221,7 @@ void MainWindow::openDatalog()
 void MainWindow::compareDatalogs()
 {
     auto *dlg = new datalog::CompareLogsDialog(this);
+    dlg->setProject(activeProject());
     dlg->setAttribute(Qt::WA_DeleteOnClose);
     dlg->show();
 }
@@ -11379,6 +12278,14 @@ void MainWindow::rebuildDatalogMenu()
             QMessageBox dlg(this);
             dlg.setIcon(QMessageBox::Warning);
             dlg.setWindowTitle(tr("Run Lua Script — consent required"));
+            dlg.setObjectName("scriptConsent");
+            Theme::setLocalStyleSheet(&dlg,
+                "QMessageBox#scriptConsent { background:${uiBg}; }"
+                "QMessageBox#scriptConsent QLabel#qt_msgbox_label {"
+                "  background:${uiPanel}; border:1px solid ${uiBorder}; border-radius:6px;"
+                "  color:${uiText}; padding:8px 10px; }"
+                "QMessageBox#scriptConsent QLabel#qt_msgbox_informativelabel {"
+                "  color:${uiText}; }");
             dlg.setText(tr("<b>About to execute:</b><br><code>%1</code>")
                             .arg(path.toHtmlEscaped()));
             dlg.setInformativeText(tr(
@@ -11678,9 +12585,7 @@ bool MainWindow::debugLoadRom(const QString &romPath, QString *outErr)
     project->createdAt = QDateTime::currentDateTime();
     project->createdBy = qEnvironmentVariable("USERNAME",
                              qEnvironmentVariable("USER", "Unknown"));
-    loadROMIntoProject(project, romPath);
-
-    if (project->currentData.isEmpty()) {
+    if (!loadROMIntoProject(project, romPath)) {
         if (outErr) *outErr = QStringLiteral("ROM parse produced no data");
         delete project;
         return false;

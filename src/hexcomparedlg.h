@@ -3,7 +3,7 @@
  * Copyright (C) 2026 Cristian Tabuyo <contact@romhex14.com>
  * SPDX-License-Identifier: GPL-3.0-or-later
  *
- * HexCompareDlg — side-by-side hex viewer for two open projects.
+ * HexCompareDlg — paired hex viewer for two open projects.
  *
  * Each pane is a HexWidget bound to one project's bytes; differences are
  * highlighted automatically via setComparisonData() against the opposite
@@ -25,6 +25,8 @@ class HexWidget;
 class Project;
 class QComboBox;
 class QLabel;
+class QPushButton;
+class QSplitter;
 
 class HexCompareDlg : public QDialog {
     Q_OBJECT
@@ -33,6 +35,7 @@ public:
                   Project *initialLeft,
                   QWidget *parent = nullptr,
                   Project *initialRight = nullptr);
+    void enableTrainingGuide();
 
 private slots:
     void onLeftPicked(int index);
@@ -45,12 +48,15 @@ private slots:
 
 protected:
     void showEvent(QShowEvent *e) override;
+    void resizeEvent(QResizeEvent *e) override;
 
 private:
     void buildUi();
     void rebindPanes();
     void updateDiffCount();
-    void recomputeClusters();   // contiguous-diff regions, sorted by size
+    void recomputeClusters();   // nearby differences grouped in address order
+    void updateClusterControls();
+    void resetTrainingPrompt();
 
     struct DiffCluster {
         int start;
@@ -58,8 +64,6 @@ private:
         int diffBytes;          // actual differing bytes inside [start..start+length)
         double density() const  // 0..1, share of bytes that actually differ
         { return length > 0 ? double(diffBytes) / double(length) : 0.0; }
-        double score() const    // ranking signal — small + dense wins over big + sparse
-        { return double(diffBytes) * density(); }
     };
 
     QList<QPointer<Project>> m_projects;
@@ -70,8 +74,15 @@ private:
     QComboBox *m_cboRight  = nullptr;
     HexWidget *m_hexLeft   = nullptr;
     HexWidget *m_hexRight  = nullptr;
+    QSplitter *m_viewSplit = nullptr;
     QLabel    *m_status    = nullptr;
     QLabel    *m_clusterLbl = nullptr;
+    QPushButton *m_firstButton = nullptr;
+    QPushButton *m_prevButton = nullptr;
+    QPushButton *m_nextButton = nullptr;
+    QPushButton *m_lastButton = nullptr;
+    QLabel *m_trainingFeedback = nullptr;
+    QPointer<QWidget> m_trainingCue;
     bool       m_syncGuard = false;
 
     QVector<DiffCluster> m_clusters;

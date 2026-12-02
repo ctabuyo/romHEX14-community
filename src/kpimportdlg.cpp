@@ -5,6 +5,7 @@
  */
 
 #include "kpimportdlg.h"
+#include "uiwidgets.h"
 #include "appconstants.h"
 #include <QTableWidget>
 #include <QHeaderView>
@@ -15,8 +16,8 @@
 #include <QLabel>
 #include <QCheckBox>
 #include <QLineEdit>
-#include <QGroupBox>
-#include <QDialogButtonBox>
+#include <QTabWidget>
+#include <QSignalBlocker>
 #include <QPainter>
 #include <QMouseEvent>
 #include <QToolTip>
@@ -39,7 +40,7 @@ RomOverviewBar::RomOverviewBar(int romSize, const QVector<MapInfo> &maps,
     setCursor(Qt::SizeAllCursor);
     setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Fixed);
     setFixedHeight(46);
-    setToolTip(tr("ROM overview — Drag top bar left or right to shift map pack offset over the target ROM"));
+    UI::setFieldHelp(this, tr("ROM overview — Drag top bar left or right to shift map pack offset over the target ROM"));
 }
 
 void RomOverviewBar::setOffsets(int32_t offset1, int32_t offset2)
@@ -56,6 +57,7 @@ void RomOverviewBar::paintEvent(QPaintEvent *)
     QPainter p(this);
     p.setRenderHint(QPainter::Antialiasing);
 
+    const auto &colors = AppConfig::instance().colors;
     const int w = width();
     const int h = height();
     const double romSize = (m_romSize > 0) ? (double)m_romSize : 1.0;
@@ -68,30 +70,29 @@ void RomOverviewBar::paintEvent(QPaintEvent *)
     const int botY = topY + trackH + 2;
 
     // Background
-    p.fillRect(rect(), QColor(0x0d, 0x11, 0x17));
+    p.fillRect(rect(), colors.uiBg);
 
     // Top track background (Imported Map Pack - Movable)
-    p.fillRect(0, topY, w, trackH, QColor(0x16, 0x1b, 0x22));
-    p.setPen(QColor(0x30, 0x36, 0x3d));
+    p.fillRect(0, topY, w, trackH, colors.uiPanel);
+    p.setPen(colors.uiBorder);
     p.drawRect(0, topY, w - 1, trackH - 1);
 
     // Bottom track background (Target ROM - Fixed Baseline)
-    p.fillRect(0, botY, w, trackH, QColor(0x0d, 0x11, 0x17));
-    p.setPen(QColor(0x21, 0x26, 0x2d));
+    p.fillRect(0, botY, w, trackH, colors.uiBg);
+    p.setPen(colors.uiBorder);
     p.drawRect(0, botY, w - 1, trackH - 1);
 
     // Track Labels
-    QFont labelFont = p.font();
-    labelFont.setPixelSize(8);
-    labelFont.setBold(true);
+    const QFont labelFont = UI::uiFont(Theme::captionPt, QFont::DemiBold);
     p.setFont(labelFont);
 
     int32_t netOffset = m_offset1 - m_offset2;
 
-    p.setPen(QColor(0x8b, 0x94, 0x9e));
+    p.setPen(colors.uiTextDim);
     p.drawText(4, topY + 12, tr("IMPORTED MAP PACK (MOVABLE)"));
 
-    QString romEndStr = QString("TARGET ROM (0x0 .. 0x%1)").arg(m_romSize, 0, 16).toUpper();
+    const QString romEndStr = tr("Target ROM (0x0 to 0x%1)")
+        .arg(QString::number(m_romSize, 16).toUpper());
     p.drawText(4, botY + 12, romEndStr);
 
     if (m_maps.isEmpty() || m_romSize <= 0) return;
@@ -234,25 +235,6 @@ void RomOverviewBar::mouseReleaseEvent(QMouseEvent *event)
 //  KPImportDlg
 // ═══════════════════════════════════════════════════════════════════════════════
 
-static const char *kDialogStyle =
-    "QDialog { background: #0d1117; color: #c9d1d9; }"
-    "QLabel { color: #c9d1d9; }"
-    "QGroupBox { color: #c9d1d9; border: 1px solid #21262d; border-radius: 4px;"
-    "  margin-top: 8px; padding-top: 14px; font-weight: bold; }"
-    "QGroupBox::title { subcontrol-origin: margin; left: 10px; padding: 0 4px; }"
-    "QCheckBox { color: #c9d1d9; spacing: 6px; }"
-    "QCheckBox::indicator { width: 14px; height: 14px; }"
-    "QLineEdit { background: #161b22; color: #c9d1d9; border: 1px solid #30363d;"
-    "  border-radius: 3px; padding: 3px 6px; }"
-    "QPushButton { background: #21262d; color: #c9d1d9; border: 1px solid #30363d;"
-    "  border-radius: 4px; padding: 4px 12px; }"
-    "QPushButton:hover { background: #30363d; }"
-    "QPushButton:pressed { background: #161b22; }"
-    "QTableWidget { background: #0d1117; color: #c9d1d9; gridline-color: #21262d;"
-    "  font-size: 8pt; }"
-    "QTableWidget::item:selected { background: #1f6feb; }"
-    "QHeaderView::section { background: #161b22; color: #8b949e; border: none; padding: 4px; }";
-
 KPImportDlg::KPImportDlg(const KPVehicleInfo &info,
                            const QVector<MapInfo> &maps,
                            int romSize,
@@ -265,12 +247,11 @@ KPImportDlg::KPImportDlg(const KPVehicleInfo &info,
         return a.address < b.address;
     });
 
-    buildUi(info, m_maps);
     setWindowTitle(tr("Import Map Pack"));
+    buildUi(info, m_maps);
     setSizeGripEnabled(true);      // draggable resize grip in the corner
     setMinimumSize(560, 480);      // never collapse the map table too small
-    resize(820, 780);              // roomier default so more rows are visible
-    setStyleSheet(kDialogStyle);
+    resize(850, 680);
 
     restoreGeometry(rx14::appSettings()
                     .value("dialogGeometry/KPImportDlg").toByteArray());
@@ -286,19 +267,15 @@ void KPImportDlg::closeEvent(QCloseEvent *event)
 void KPImportDlg::buildUi(const KPVehicleInfo &info, const QVector<MapInfo> &maps)
 {
     auto *root = new QVBoxLayout(this);
-    root->setContentsMargins(10, 10, 10, 10);
-    root->setSpacing(6);
+    root->setContentsMargins(Theme::spaceL, Theme::spaceL, Theme::spaceL, Theme::spaceL);
+    root->setSpacing(Theme::spaceS);
+    root->addWidget(UI::makeDialogIntro(windowTitle(),
+        tr("Review which maps to import and where they sit in the current ROM.")));
 
     // ── 1. Header info ───────────────────────────────────────────────────────
-    m_headerLabel = new QLabel(this);
-    m_headerLabel->setWordWrap(true);
-    m_headerLabel->setStyleSheet(QStringLiteral("font-size: 9pt;"));
-
-    m_addrLabel = new QLabel(this);
-    m_addrLabel->setStyleSheet(QStringLiteral("color: #8b949e; font-size: 8pt;"));
-
-    m_matchLabel = new QLabel(this);
-    m_matchLabel->setStyleSheet(QStringLiteral("color: #8b949e; font-size: 8pt;"));
+    m_addrLabel = UI::makeHelpLabel({}, this);
+    m_addrLabel->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    m_matchLabel = UI::makeHelpLabel({}, this);
 
     // Compute address range
     uint32_t minAddr = 0xFFFFFFFF, maxAddr = 0;
@@ -309,25 +286,10 @@ void KPImportDlg::buildUi(const KPVehicleInfo &info, const QVector<MapInfo> &map
     }
     if (minAddr == 0xFFFFFFFF) minAddr = 0;
 
-    QString sampleNames;
-    int showCount = qMin(3, maps.size());
-    for (int i = 0; i < showCount; ++i) {
-        if (i > 0) sampleNames += QStringLiteral(", ");
-        sampleNames += maps[i].name;
-    }
-    if (maps.size() > showCount)
-        sampleNames += QStringLiteral(", ...");
-
-    m_headerLabel->setText(
-        tr("You are about to import <b>%1</b> map(s) like <i>%2</i>")
-            .arg(maps.size()).arg(sampleNames));
-
-    m_addrLabel->setText(
-        tr("Address range: 0x%1 .. 0x%2  |  ECU: %3 %4  |  ROM in file: %5 bytes")
-            .arg(minAddr, 6, 16, QChar('0')).toUpper()
-            .arg(maxAddr, 6, 16, QChar('0')).toUpper()
-            .arg(info.ecuBrand, info.partNumber)
-            .arg(info.romByteSize));
+    m_addrLabel->setText(tr("Address range: 0x%1–0x%2 · ROM in file: %3 bytes")
+        .arg(QString::number(minAddr, 16).rightJustified(6, QLatin1Char('0')).toUpper(),
+             QString::number(maxAddr, 16).rightJustified(6, QLatin1Char('0')).toUpper(),
+             QString::number(info.romByteSize)));
 
     // Compute match percentage — how many map addresses fall within ROM bounds
     int inRange = 0;
@@ -342,19 +304,36 @@ void KPImportDlg::buildUi(const KPVehicleInfo &info, const QVector<MapInfo> &map
             .arg(inRange).arg(maps.size())
             .arg(m_romSize));
 
-    root->addWidget(m_headerLabel);
-    root->addWidget(m_addrLabel);
-    root->addWidget(m_matchLabel);
-    root->addSpacing(4);
-
-    // ── 2. ROM overview bar ──────────────────────────────────────────────────
-    auto *barLabel = new QLabel(tr("ROM overview:"), this);
-    barLabel->setStyleSheet(QStringLiteral("color: #8b949e; font-size: 8pt;"));
-    root->addWidget(barLabel);
+    auto *summaryPanel = UI::makeCard();
+    auto *summary = new QVBoxLayout(summaryPanel);
+    summary->setContentsMargins(Theme::spaceS, Theme::spaceS, Theme::spaceS, Theme::spaceS);
+    summary->setSpacing(Theme::spaceXS);
+    const QString ecu = (info.ecuBrand + QLatin1Char(' ') + info.partNumber).simplified();
+    if (ecu.isEmpty()) {
+        summary->addWidget(m_addrLabel);
+    } else {
+        auto *metadata = new QHBoxLayout;
+        auto *ecuLabel = UI::makeHelpLabel(tr("ECU"), summaryPanel);
+        auto *ecuValue = new QLineEdit(ecu, summaryPanel);
+        ecuValue->setReadOnly(true);
+        ecuValue->setCursorPosition(0);
+        ecuValue->setMaximumWidth(275);
+        ecuLabel->setBuddy(ecuValue);
+        ecuValue->setToolTip(ecu);
+        metadata->addWidget(m_addrLabel, 1);
+        metadata->addWidget(ecuLabel);
+        metadata->addWidget(ecuValue, 1);
+        summary->addLayout(metadata);
+    }
+    // The address-match summary and overview caption form one metadata row.
+    auto *overviewRow = new QHBoxLayout();
+    overviewRow->addWidget(m_matchLabel, 1);
+    overviewRow->addWidget(UI::makeSectionHeader(tr("ROM overview:")));
+    summary->addLayout(overviewRow);
 
     m_overviewBar = new RomOverviewBar(m_romSize, m_maps, this);
-    root->addWidget(m_overviewBar);
-    root->addSpacing(4);
+    summary->addWidget(m_overviewBar);
+    root->addWidget(summaryPanel);
 
     // Connect bar click to table scroll and drag to offset update
     connect(m_overviewBar, &RomOverviewBar::mapClicked, this, [this](int idx) {
@@ -373,46 +352,56 @@ void KPImportDlg::buildUi(const KPVehicleInfo &info, const QVector<MapInfo> &map
         }
     });
 
+    auto *settings = new QTabWidget(this);
+    settings->setObjectName(QStringLiteral("kpReviewSettings"));
+    settings->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Maximum);
+
     // ── 3. Offset configuration ─────────────────────────────────────────────
-    auto *offsetGroup = new QGroupBox(tr("Offset"), this);
+    auto *offsetGroup = new QWidget(settings);
     auto *offsetGrid = new QGridLayout(offsetGroup);
-    offsetGrid->setContentsMargins(8, 4, 8, 8);
-    offsetGrid->setSpacing(4);
+    offsetGrid->setContentsMargins(Theme::spaceS, Theme::spaceS, Theme::spaceS, Theme::spaceS);
+    offsetGrid->setSpacing(Theme::spaceS);
 
-    offsetGrid->addWidget(new QLabel(tr("Offset 1 (+):"), this), 0, 0);
+    auto *addLabel = new QLabel(tr("Offset 1 (+):"), offsetGroup);
+    offsetGrid->addWidget(addLabel, 0, 0);
     m_offset1Edit = new QLineEdit(QStringLiteral("0"), this);
-    m_offset1Edit->setMaximumWidth(120);
+    m_offset1Edit->setMaximumWidth(105);
+    m_offset1Edit->setFont(UI::fixedFont());
     m_offset1Edit->setToolTip(tr("Positive hex offset added to all map addresses (e.g. 1A0000)"));
+    addLabel->setBuddy(m_offset1Edit);
     offsetGrid->addWidget(m_offset1Edit, 0, 1);
-    offsetGrid->addWidget(new QLabel(tr("hex"), this), 0, 2);
 
-    offsetGrid->addWidget(new QLabel(tr("Offset 2 (-):"), this), 1, 0);
+    auto *subtractLabel = new QLabel(tr("Offset 2 (-):"), offsetGroup);
+    offsetGrid->addWidget(subtractLabel, 0, 2);
     m_offset2Edit = new QLineEdit(QStringLiteral("0"), this);
-    m_offset2Edit->setMaximumWidth(120);
+    m_offset2Edit->setMaximumWidth(105);
+    m_offset2Edit->setFont(UI::fixedFont());
     m_offset2Edit->setToolTip(tr("Negative hex offset subtracted from all map addresses (e.g. 800000)"));
-    offsetGrid->addWidget(m_offset2Edit, 1, 1);
-    offsetGrid->addWidget(new QLabel(tr("hex"), this), 1, 2);
+    subtractLabel->setBuddy(m_offset2Edit);
+    offsetGrid->addWidget(m_offset2Edit, 0, 3);
 
     auto *autoBtn = new QPushButton(tr("Automatically"), this);
     autoBtn->setToolTip(tr("Try to determine the correct offset automatically"));
-    offsetGrid->addWidget(autoBtn, 0, 3, 2, 1);
-
-    offsetGrid->setColumnStretch(4, 1);
+    offsetGrid->addWidget(autoBtn, 0, 4);
+    offsetGrid->addWidget(UI::makeHelpLabel(tr("Enter hexadecimal offsets."), offsetGroup), 1, 0, 1, 5);
+    offsetGrid->setColumnStretch(5, 1);
+    offsetGrid->setRowStretch(2, 1);
 
     connect(m_offset1Edit, &QLineEdit::textChanged, this, &KPImportDlg::onOffsetChanged);
     connect(m_offset2Edit, &QLineEdit::textChanged, this, &KPImportDlg::onOffsetChanged);
     connect(autoBtn, &QPushButton::clicked, this, &KPImportDlg::onAutoOffset);
 
-    root->addWidget(offsetGroup);
+    settings->addTab(offsetGroup, tr("Offset"));
 
     // ── 4. Duplicates section ────────────────────────────────────────────────
-    auto *dupeGroup = new QGroupBox(tr("Duplicates"), this);
+    auto *dupeGroup = new QWidget(settings);
     auto *dupeLayout = new QVBoxLayout(dupeGroup);
     dupeLayout->setContentsMargins(8, 4, 8, 8);
     dupeLayout->setSpacing(2);
 
     m_chkAvoidDupes = new QCheckBox(tr("Avoid duplicates"), this);
     m_chkAvoidDupes->setChecked(false); // Default: unchecked
+    UI::setFieldHelp(m_chkAvoidDupes, tr("Skip definitions that match maps already in the project."));
     dupeLayout->addWidget(m_chkAvoidDupes);
 
     auto *dupeSubLayout = new QHBoxLayout();
@@ -440,62 +429,63 @@ void KPImportDlg::buildUi(const KPVehicleInfo &info, const QVector<MapInfo> &map
         m_chkIgnoreTexts->setEnabled(on);
     });
 
-    root->addWidget(dupeGroup);
+    settings->addTab(dupeGroup, tr("Duplicates"));
 
     // ── 5. Import options ────────────────────────────────────────────────────
-    auto *optGroup = new QGroupBox(tr("Import options"), this);
-    auto *optLayout = new QVBoxLayout(optGroup);
-    optLayout->setContentsMargins(8, 4, 8, 8);
-    optLayout->setSpacing(2);
+    auto *optGroup = new QWidget(settings);
+    auto *optLayout = new QGridLayout(optGroup);
+    optLayout->setContentsMargins(Theme::spaceS, Theme::spaceS, Theme::spaceS, Theme::spaceS);
+    optLayout->setHorizontalSpacing(Theme::spaceM);
+    optLayout->setVerticalSpacing(Theme::spaceXS);
 
     m_chkMapValues = new QCheckBox(tr("Map values"), this);
     m_chkMapValues->setChecked(false); // Default: unchecked
-    optLayout->addWidget(m_chkMapValues);
+    UI::setFieldHelp(m_chkMapValues, tr("Include calibration values supplied by the map pack."));
+    optLayout->addWidget(m_chkMapValues, 0, 1);
 
     m_chkMapStruct = new QCheckBox(tr("Map structure"), this);
     m_chkMapStruct->setChecked(true); // Default: checked
-    optLayout->addWidget(m_chkMapStruct);
+    UI::setFieldHelp(m_chkMapStruct, tr("Include map definitions such as names, dimensions, addresses, and axes."));
+    optLayout->addWidget(m_chkMapStruct, 0, 0);
 
-    auto *structSubLayout = new QVBoxLayout();
-    structSubLayout->setContentsMargins(20, 0, 0, 0);
-    structSubLayout->setSpacing(2);
-    m_chkNoHexdump = new QCheckBox(tr("Also maps for which no hexdump is available"), this);
+    m_chkNoHexdump = new QCheckBox(tr("Include maps without a byte dump"), this);
     m_chkNoHexdump->setChecked(false); // Default: unchecked
     m_chkEmptyFolders = new QCheckBox(tr("Also import empty folders"), this);
     m_chkEmptyFolders->setChecked(true); // Default: checked
-    structSubLayout->addWidget(m_chkNoHexdump);
-    structSubLayout->addWidget(m_chkEmptyFolders);
-    optLayout->addLayout(structSubLayout);
+    optLayout->addWidget(m_chkNoHexdump, 1, 0);
+    optLayout->addWidget(m_chkEmptyFolders, 1, 1);
+    optLayout->setColumnStretch(2, 1);
+    optLayout->setRowStretch(2, 1);
 
     connect(m_chkMapStruct, &QCheckBox::toggled, this, [this](bool on) {
         m_chkNoHexdump->setEnabled(on);
         m_chkEmptyFolders->setEnabled(on);
     });
 
-    root->addWidget(optGroup);
+    settings->addTab(optGroup, tr("Import options"));
 
     // ── 6. Mark imported maps ────────────────────────────────────────────────
-    auto *markGroup = new QGroupBox(tr("Mark imported maps"), this);
+    auto *markGroup = new QWidget(settings);
     auto *markGrid = new QGridLayout(markGroup);
     markGrid->setContentsMargins(8, 4, 8, 8);
     markGrid->setSpacing(4);
 
-    markGrid->addWidget(new QLabel(tr("Icon map:"), this), 0, 0);
-    m_iconMapEdit = new QLineEdit(this);
-    m_iconMapEdit->setPlaceholderText(tr("(none)"));
-    markGrid->addWidget(m_iconMapEdit, 0, 1);
-
-    markGrid->addWidget(new QLabel(tr("Prefix map name:"), this), 1, 0);
-    m_prefixEdit = new QLineEdit(this);
-    m_prefixEdit->setPlaceholderText(tr("e.g. KP_"));
-    markGrid->addWidget(m_prefixEdit, 1, 1);
-
-    markGrid->addWidget(new QLabel(tr("Parent folder:"), this), 2, 0);
-    m_folderEdit = new QLineEdit(this);
-    m_folderEdit->setPlaceholderText(tr("e.g. KP Import"));
-    markGrid->addWidget(m_folderEdit, 2, 1);
-
-    root->addWidget(markGroup);
+    const auto addMarkerField = [&](int column, const QString &name, const QString &placeholder) {
+        auto *label = new QLabel(name, markGroup);
+        auto *field = new QLineEdit(markGroup);
+        field->setPlaceholderText(placeholder);
+        label->setBuddy(field);
+        markGrid->addWidget(label, 0, column);
+        markGrid->addWidget(field, 1, column);
+        markGrid->setColumnStretch(column, 1);
+        return field;
+    };
+    m_iconMapEdit = addMarkerField(0, tr("Icon map:"), tr("(none)"));
+    m_prefixEdit = addMarkerField(1, tr("Prefix map name:"), tr("e.g. KP_"));
+    m_folderEdit = addMarkerField(2, tr("Parent folder:"), tr("e.g. KP Import"));
+    markGrid->setRowStretch(2, 1);
+    settings->addTab(markGroup, tr("Mark imported maps"));
+    root->addWidget(settings);
 
     // ── 7. Map table ─────────────────────────────────────────────────────────
     m_table = new QTableWidget(maps.size(), 8, this);
@@ -505,9 +495,9 @@ void KPImportDlg::buildUi(const KPVehicleInfo &info, const QVector<MapInfo> &map
     m_table->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Fixed);
     m_table->setColumnWidth(0, 28);
     m_table->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Interactive);
-    m_table->setColumnWidth(1, 180);
+    m_table->setColumnWidth(1, 218);
     m_table->horizontalHeader()->setSectionResizeMode(2, QHeaderView::Fixed);
-    m_table->setColumnWidth(2, 45);
+    m_table->setColumnWidth(2, 68);
     m_table->horizontalHeader()->setSectionResizeMode(3, QHeaderView::Fixed);
     m_table->setColumnWidth(3, 90);
     m_table->horizontalHeader()->setSectionResizeMode(4, QHeaderView::Fixed);
@@ -518,10 +508,11 @@ void KPImportDlg::buildUi(const KPVehicleInfo &info, const QVector<MapInfo> &map
     m_table->setColumnWidth(6, 110);
     m_table->horizontalHeader()->setSectionResizeMode(7, QHeaderView::Stretch);
     m_table->verticalHeader()->setVisible(false);
+    m_table->verticalHeader()->setDefaultSectionSize(26);
     m_table->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     m_table->setAlternatingRowColors(false);
-    m_table->setMinimumHeight(260);   // keep plenty of rows visible even when small
+    m_table->setMinimumHeight(130);
     m_table->setSizePolicy(QSizePolicy::Expanding, QSizePolicy::Expanding);
 
     const QColor colVal  (Qt::transparent);
@@ -535,18 +526,23 @@ void KPImportDlg::buildUi(const KPVehicleInfo &info, const QVector<MapInfo> &map
         QString typeLabel;
         if (m.type == QStringLiteral("CURVE")) {
             bg = colCurve;
-            typeLabel = QStringLiteral("C");
+            typeLabel = tr("Curve");
         } else if (m.type == QStringLiteral("MAP")) {
             bg = colMap;
-            typeLabel = QStringLiteral("M");
+            typeLabel = tr("Table");
         } else {
             bg = colVal;
-            typeLabel = QStringLiteral("V");
+            typeLabel = tr("Value");
         }
 
         // Column 0: checkbox
         auto *chk = new QCheckBox(this);
         chk->setChecked(true);
+        chk->setAccessibleName(m.name);
+        connect(chk, &QCheckBox::toggled, this, [this](bool checked) {
+            m_checkedCount += checked ? 1 : -1;
+            updateSelection();
+        });
         auto *chkWidget = new QWidget(this);
         auto *chkLayout = new QHBoxLayout(chkWidget);
         chkLayout->addWidget(chk);
@@ -556,12 +552,13 @@ void KPImportDlg::buildUi(const KPVehicleInfo &info, const QVector<MapInfo> &map
 
         auto makeItem = [&](const QString &text) {
             auto *item = new QTableWidgetItem(text);
+            item->setToolTip(text);
             if (bg.alpha() > 0)
                 item->setBackground(bg);
             return item;
         };
 
-        QString sizeText = QString("%1x%2").arg(m.dimensions.x).arg(m.dimensions.y);
+        QString sizeText = QStringLiteral("%1×%2").arg(m.dimensions.x).arg(m.dimensions.y);
         int totalBytes = m.length > 0 ? m.length : (m.dimensions.x * m.dimensions.y * m.dataSize);
         QString sizeToolTip = tr("%1x%2 elements (%3 bytes, %4-bit %5)")
             .arg(m.dimensions.x)
@@ -572,51 +569,62 @@ void KPImportDlg::buildUi(const KPVehicleInfo &info, const QVector<MapInfo> &map
 
         auto *sizeItem = makeItem(sizeText);
         sizeItem->setToolTip(sizeToolTip);
+        sizeItem->setFont(UI::fixedFont(9));
+        sizeItem->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
 
-        m_table->setItem(row, 1, makeItem(m.name));
-        m_table->setItem(row, 2, makeItem(typeLabel));
-        m_table->setItem(row, 3, makeItem(
-            QString("0x%1").arg(m.address, 6, 16, QChar('0')).toUpper()));
+        auto *nameItem = makeItem(m.name);
+        nameItem->setToolTip(m.name);
+        m_table->setItem(row, 1, nameItem);
+        auto *typeItem = makeItem(typeLabel);
+        typeItem->setToolTip(m.type == QStringLiteral("MAP")
+            ? tr("Map: a table with rows and columns.")
+            : m.type == QStringLiteral("CURVE")
+                ? tr("Curve: values arranged along one axis.")
+                : tr("Value: a single calibration value."));
+        m_table->setItem(row, 2, typeItem);
+        auto *addressItem = makeItem(
+            QString("0x%1").arg(m.address, 6, 16, QChar('0')).toUpper());
+        addressItem->setFont(UI::fixedFont(9));
+        addressItem->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
+        m_table->setItem(row, 3, addressItem);
         m_table->setItem(row, 4, sizeItem);
         m_table->setItem(row, 5, makeItem(m.scaling.unit));
         m_table->setItem(row, 6, makeItem(m.folderPath));
         m_table->setItem(row, 7, makeItem(m.description));
     }
 
-    root->addWidget(m_table, 1);
-
-    // ── Select all / none ────────────────────────────────────────────────────
+    // Selection and its controls sit together above the review table.
     auto *selLayout = new QHBoxLayout;
     auto *btnAll  = new QPushButton(tr("Select all"),  this);
     auto *btnNone = new QPushButton(tr("Select none"), this);
-    btnAll->setFixedWidth(88);
-    btnNone->setFixedWidth(88);
     connect(btnAll,  &QPushButton::clicked, this, &KPImportDlg::onSelectAll);
     connect(btnNone, &QPushButton::clicked, this, &KPImportDlg::onSelectNone);
+    selLayout->addWidget(UI::makeSectionHeader(tr("Maps to import")));
+    m_selectionCount = UI::makeHelpLabel({}, this);
+    selLayout->addWidget(m_selectionCount);
+    selLayout->addStretch(1);
     selLayout->addWidget(btnAll);
     selLayout->addWidget(btnNone);
-    selLayout->addStretch();
     root->addLayout(selLayout);
+    root->addWidget(m_table, 1);
 
     // ── 8. OK / Cancel buttons ───────────────────────────────────────────────
     auto *btnLayout = new QHBoxLayout;
     btnLayout->addStretch();
 
-    m_okBtn = new QPushButton(tr("OK"), this);
+    m_okBtn = UI::makePrimaryButton(tr("Import Selected"), this);
     m_okBtn->setDefault(true);
-    m_okBtn->setStyleSheet(
-        QStringLiteral("QPushButton { background: #238636; color: #fff; border-radius: 4px; padding: 4px 16px; }"
-                       "QPushButton:hover { background: #2ea043; }"));
 
     auto *cancelBtn = new QPushButton(tr("Cancel"), this);
-    cancelBtn->setFixedWidth(72);
 
     connect(m_okBtn,    &QPushButton::clicked, this, &QDialog::accept);
     connect(cancelBtn,  &QPushButton::clicked, this, &QDialog::reject);
 
-    btnLayout->addWidget(m_okBtn);
     btnLayout->addWidget(cancelBtn);
+    btnLayout->addWidget(m_okBtn);
     root->addLayout(btnLayout);
+    m_checkedCount = m_table->rowCount();
+    updateSelection();
 }
 
 // ── Offset helpers ───────────────────────────────────────────────────────────
@@ -717,18 +725,34 @@ void KPImportDlg::onSelectAll()
 {
     for (int row = 0; row < m_table->rowCount(); ++row) {
         auto *w = m_table->cellWidget(row, 0);
-        if (auto *chk = w ? w->findChild<QCheckBox *>() : nullptr)
+        if (auto *chk = w ? w->findChild<QCheckBox *>() : nullptr) {
+            const QSignalBlocker block(chk);
             chk->setChecked(true);
+        }
     }
+    m_checkedCount = m_table->rowCount();
+    updateSelection();
 }
 
 void KPImportDlg::onSelectNone()
 {
     for (int row = 0; row < m_table->rowCount(); ++row) {
         auto *w = m_table->cellWidget(row, 0);
-        if (auto *chk = w ? w->findChild<QCheckBox *>() : nullptr)
+        if (auto *chk = w ? w->findChild<QCheckBox *>() : nullptr) {
+            const QSignalBlocker block(chk);
             chk->setChecked(false);
+        }
     }
+    m_checkedCount = 0;
+    updateSelection();
+}
+
+void KPImportDlg::updateSelection()
+{
+    m_selectionCount->setText(m_checkedCount == 0
+        ? tr("Select at least one map to continue.")
+        : tr("%1 of %2 checked").arg(m_checkedCount).arg(m_table->rowCount()));
+    m_okBtn->setEnabled(m_checkedCount != 0);
 }
 
 // ── selectedMaps — returns maps with offset applied ──────────────────────────

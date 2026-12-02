@@ -54,6 +54,7 @@ private:
     const Project *m_project = nullptr;
     MapInfo        m_reference;
     QVector<Match> m_matches;        // sorted descending by score
+    QString m_referenceSummary;
 
     QTableWidget *m_table       = nullptr;
     QLabel       *m_summary     = nullptr;

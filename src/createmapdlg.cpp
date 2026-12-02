@@ -5,8 +5,10 @@
  */
 
 #include "createmapdlg.h"
+#include "uiwidgets.h"
 #include "appconstants.h"
 #include <QVBoxLayout>
+#include <QFrame>
 #include <QHBoxLayout>
 #include <QGridLayout>
 #include <QLabel>
@@ -23,16 +25,25 @@ CreateMapDlg::CreateMapDlg(uint32_t startAddress, int selectionLength,
     , m_selectionLength(selectionLength)
 {
     setWindowTitle(tr("Create Map"));
-    setMinimumSize(480, 520);
+    setMinimumSize(540, 420);
+    resize(680, 480);
 
     auto *lay = new QVBoxLayout(this);
-    lay->setSpacing(12);
+    lay->setContentsMargins(Theme::spaceL, Theme::spaceL, Theme::spaceL, Theme::spaceL);
+    lay->setSpacing(Theme::spaceM);
+    lay->addWidget(UI::makeDialogIntro(windowTitle(),
+        tr("A calibration map gives a block of ROM data a name and a table shape. Use a template to fill its dimensions.")));
+    auto *content = new QHBoxLayout();
+    content->setSpacing(Theme::spaceS);
 
     // ── Preset templates ────────────────────────────────────────────
     auto *presetGroup = new QGroupBox(tr("Map templates"));
     auto *presetLay = new QVBoxLayout(presetGroup);
+    presetLay->setContentsMargins(Theme::spaceS, Theme::spaceS, Theme::spaceS, Theme::spaceS);
     auto *presetList = new QListWidget();
-    presetList->setMaximumHeight(110);
+    presetList->setMinimumWidth(132);
+    Theme::setLocalStyleSheet(presetList,
+        "QListWidget::item { min-height:25px; padding:2px 6px; }");
 
     struct Preset { QString label; int cols; int rows; };
     QVector<Preset> presets = {
@@ -47,32 +58,39 @@ CreateMapDlg::CreateMapDlg(uint32_t startAddress, int selectionLength,
         presetList->addItem(p.label);
 
     presetLay->addWidget(presetList);
-    lay->addWidget(presetGroup);
+    content->addWidget(presetGroup, 1);
 
     // ── Map properties ──────────────────────────────────────────────
-    auto *grid = new QGridLayout();
-    grid->setVerticalSpacing(8);
-    grid->setHorizontalSpacing(12);
+    auto *fields = new QGroupBox(tr("Map layout"));
+    auto *grid = new QGridLayout(fields);
+    grid->setContentsMargins(Theme::spaceM, Theme::spaceS, Theme::spaceM, Theme::spaceS);
+    grid->setVerticalSpacing(Theme::spaceS);
+    grid->setHorizontalSpacing(Theme::spaceM);
+    grid->setColumnStretch(1, 1);
     int row = 0;
+    const auto fieldLabel = [](const QString &name, QWidget *field) {
+        auto *label = new QLabel(name);
+        label->setBuddy(field);
+        return label;
+    };
 
     // Name
-    grid->addWidget(new QLabel(tr("Name:")), row, 0);
     m_nameEdit = new QLineEdit();
     m_nameEdit->setPlaceholderText(tr("e.g. KFMIOP_Torque_Request"));
-    grid->addWidget(m_nameEdit, row, 1, 1, 3);
+    UI::setFieldHelp(m_nameEdit, tr("Use a name you can find later. Leaving it empty uses the starting address in the name."));
+    grid->addWidget(fieldLabel(tr("Name:"), m_nameEdit), row, 0);
+    grid->addWidget(m_nameEdit, row, 1);
     row++;
 
     // Start address
-    grid->addWidget(new QLabel(tr("Start address:")), row, 0);
     m_addrEdit = new QLineEdit(QString("%1").arg(startAddress, 0, 16).toUpper());
-    m_addrEdit->setMaximumWidth(120);
-    QFont mono("Consolas", 10);
-    m_addrEdit->setFont(mono);
+    m_addrEdit->setFont(UI::fixedFont());
+    UI::setFieldHelp(m_addrEdit, tr("Hexadecimal position of the first value in the ROM file."));
+    grid->addWidget(fieldLabel(tr("Start address:"), m_addrEdit), row, 0);
     grid->addWidget(m_addrEdit, row, 1);
     row++;
 
     // Columns x Rows
-    grid->addWidget(new QLabel(tr("Columns × Rows:")), row, 0);
     auto *dimRow = new QHBoxLayout();
     m_colsSpin = new QSpinBox();
     m_colsSpin->setRange(1, 9999);
@@ -80,53 +98,58 @@ CreateMapDlg::CreateMapDlg(uint32_t startAddress, int selectionLength,
     m_rowsSpin = new QSpinBox();
     m_rowsSpin->setRange(1, 9999);
     m_rowsSpin->setValue(qMax(1, selectionLength / (16 * cellSize)));
-    dimRow->addWidget(m_colsSpin);
+    m_colsSpin->setAccessibleName(tr("Columns"));
+    m_rowsSpin->setAccessibleName(tr("Rows"));
+    m_colsSpin->setFont(UI::fixedFont());
+    m_rowsSpin->setFont(UI::fixedFont());
+    dimRow->addWidget(m_colsSpin, 1);
     dimRow->addWidget(new QLabel("×"));
-    dimRow->addWidget(m_rowsSpin);
-    dimRow->addStretch();
-    grid->addLayout(dimRow, row, 1, 1, 3);
+    dimRow->addWidget(m_rowsSpin, 1);
+    grid->addWidget(fieldLabel(tr("Columns × Rows:"), m_colsSpin), row, 0);
+    grid->addLayout(dimRow, row, 1);
     row++;
 
     // Cell size
-    grid->addWidget(new QLabel(tr("Cell size:")), row, 0);
     m_cellSizeCombo = new QComboBox();
-    m_cellSizeCombo->addItem("8-bit (1 byte)", 1);
-    m_cellSizeCombo->addItem("16-bit (2 bytes)", 2);
-    m_cellSizeCombo->addItem("32-bit (4 bytes)", 4);
+    m_cellSizeCombo->addItem(tr("8-bit (1 byte)"), 1);
+    m_cellSizeCombo->addItem(tr("16-bit (2 bytes)"), 2);
+    m_cellSizeCombo->addItem(tr("32-bit (4 bytes)"), 4);
     m_cellSizeCombo->setCurrentIndex(cellSize == 1 ? 0 : cellSize == 4 ? 2 : 1);
-    grid->addWidget(m_cellSizeCombo, row, 1, 1, 2);
+    UI::setFieldHelp(m_cellSizeCombo, tr("Choose how many bytes make up a single value."));
+    grid->addWidget(fieldLabel(tr("Cell size:"), m_cellSizeCombo), row, 0);
+    grid->addWidget(m_cellSizeCombo, row, 1);
     row++;
 
     // Data type
-    grid->addWidget(new QLabel(tr("Data type:")), row, 0);
     m_dataTypeCombo = new QComboBox();
     m_dataTypeCombo->addItem(tr("Unsigned"));
     m_dataTypeCombo->addItem(tr("Signed"));
-    grid->addWidget(m_dataTypeCombo, row, 1, 1, 2);
+    UI::setFieldHelp(m_dataTypeCombo, tr("Signed values can be negative. Unsigned values start at zero."));
+    grid->addWidget(fieldLabel(tr("Data type:"), m_dataTypeCombo), row, 0);
+    grid->addWidget(m_dataTypeCombo, row, 1);
     row++;
 
-    lay->addLayout(grid);
+
 
     // ── Preview ─────────────────────────────────────────────────────
-    m_previewLabel = new QLabel();
-    m_previewLabel->setStyleSheet("color:#6b7a96; font-size:9pt; padding:8px;");
-    lay->addWidget(m_previewLabel);
+    grid->setRowStretch(row, 1);
+    content->addWidget(fields, 2);
+    lay->addLayout(content, 1);
 
-    lay->addStretch();
+    auto *preview = UI::makeCard();
+    auto *previewLayout = new QVBoxLayout(preview);
+    previewLayout->setContentsMargins(Theme::spaceS, Theme::spaceS, Theme::spaceS, Theme::spaceS);
+    m_previewLabel = new QLabel();
+    m_previewLabel->setProperty("dialogRole", "help");
+    m_previewLabel->setWordWrap(true);
+    previewLayout->addWidget(m_previewLabel);
+    lay->addWidget(preview);
 
     // ── Buttons ─────────────────────────────────────────────────────
     auto *btnRow = new QHBoxLayout();
-    auto *okBtn = new QPushButton(tr("Create Map"));
+    auto *okBtn = UI::makePrimaryButton(tr("Create Map"));
     okBtn->setDefault(true);
-    okBtn->setStyleSheet(
-        "QPushButton{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #3a91d0,stop:1 #2563eb);"
-        "color:white;border:none;border-radius:8px;padding:10px 32px;font-weight:700}"
-        "QPushButton:hover{background:qlineargradient(x1:0,y1:0,x2:1,y2:1,stop:0 #4da8e8,stop:1 #3b7bf5)}");
     auto *cancelBtn = new QPushButton(tr("Cancel"));
-    cancelBtn->setStyleSheet(
-        "QPushButton{background:rgba(15,22,41,0.6);border:1px solid rgba(231,238,252,0.1);"
-        "color:#a9b6d3;border-radius:8px;padding:10px 24px}"
-        "QPushButton:hover{border-color:#3a91d0;color:#e7eefc}");
     btnRow->addStretch();
     btnRow->addWidget(cancelBtn);
     btnRow->addWidget(okBtn);

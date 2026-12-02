@@ -1,3 +1,4 @@
+#include "uiwidgets.h"
 #include "ChannelTreeWidget.h"
 #include "LogTable.h"
 #include "EcuFamily.h"
@@ -9,9 +10,16 @@
 #include <QHBoxLayout>
 #include <QVBoxLayout>
 #include <QLineEdit>
+#include <QLabel>
 #include <QPushButton>
+#include <algorithm>
 
 namespace datalog {
+
+namespace {
+constexpr int OriginalColumnRole = Qt::UserRole + 1;
+constexpr int StandardEnglishNameRole = Qt::UserRole + 2;
+}
 
 ChannelTreeWidget::ChannelTreeWidget(QWidget *parent)
     : QWidget(parent)
@@ -27,27 +35,35 @@ ChannelTreeWidget::ChannelTreeWidget(QWidget *parent)
 
     m_search = new QLineEdit(this);
     m_search->setPlaceholderText(tr("Search channels…"));
+    m_search->setAccessibleName(m_search->placeholderText());
     m_search->setClearButtonEnabled(true);
     topRow->addWidget(m_search, 1);
 
-    m_deselectBtn = new QPushButton(tr("Clear"), this);
+    m_deselectBtn = new QPushButton(tr("Uncheck all"), this);
     m_deselectBtn->setToolTip(tr("Deselect all channels"));
-    m_deselectBtn->setFixedWidth(50);
+    const QString channelHelp = tr("A channel is a measured signal stored in the log, such as engine speed or pressure. Check it to show its curve.");
+    UI::setFieldHelp(m_search, channelHelp);
     topRow->addWidget(m_deselectBtn);
 
     root->addLayout(topRow);
+    auto *hint = UI::makeHelpLabel(channelHelp, this);
+    hint->setContentsMargins(8, 3, 8, 5);
+    root->addWidget(hint);
 
     // Tree
     m_tree = new QTreeWidget(this);
     m_tree->setHeaderLabels({tr("Channel"), tr("Unit")});
+    m_tree->header()->setStretchLastSection(false);
     m_tree->header()->setSectionResizeMode(0, QHeaderView::Stretch);
-    m_tree->header()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
+    m_tree->header()->setSectionResizeMode(1, QHeaderView::Interactive);
+    m_tree->header()->resizeSection(1, 58);
+    m_tree->setIndentation(12);
     m_tree->setRootIsDecorated(true);
     m_tree->setUniformRowHeights(true);
     m_tree->setSelectionMode(QAbstractItemView::NoSelection);
     root->addWidget(m_tree, 1);
 
-    setMinimumWidth(260);
+    setMinimumWidth(220);
 
     // Connections
     connect(m_tree, &QTreeWidget::itemChanged, this, [this](QTreeWidgetItem *, int){
@@ -100,13 +116,16 @@ void ChannelTreeWidget::applyFilter(const QString &text)
                 ++visibleChildren;
             } else {
                 bool match = ch->text(0).contains(filter, Qt::CaseInsensitive)
-                          || ch->text(1).contains(filter, Qt::CaseInsensitive);
+                          || ch->text(1).contains(filter, Qt::CaseInsensitive)
+                          || ch->data(0, OriginalColumnRole).toString().contains(filter, Qt::CaseInsensitive)
+                          || ch->data(0, StandardEnglishNameRole).toString().contains(filter, Qt::CaseInsensitive);
                 ch->setHidden(!match);
                 if (match) ++visibleChildren;
             }
         }
         // Hide group if all children are hidden; also match on group name
-        bool groupMatch = grp->text(0).contains(filter, Qt::CaseInsensitive);
+        bool groupMatch = grp->text(0).contains(filter, Qt::CaseInsensitive)
+                       || grp->data(0, StandardEnglishNameRole).toString().contains(filter, Qt::CaseInsensitive);
         grp->setHidden(visibleChildren == 0 && !groupMatch);
         if (groupMatch && !filter.isEmpty()) {
             // If group name matches, show all its children
@@ -145,7 +164,7 @@ void ChannelTreeWidget::rebuild()
         if (m.signal == Signal::Unknown)
             catKey = QStringLiteral("_other");
         else
-            catKey = signalCategory(m.signal);
+            catKey = QString::fromLatin1(signalCategorySource(m.signal));
         entries.append({i, m, catKey});
     }
 
@@ -154,10 +173,10 @@ void ChannelTreeWidget::rebuild()
     QVector<CatDef> orderedCats;
 
     auto addCat = [&](Signal representative) {
-        QString cat = signalCategory(representative);
+        const QString cat = QString::fromLatin1(signalCategorySource(representative));
         for (const auto &c : orderedCats)
             if (c.key == cat) return;
-        orderedCats.append({cat, cat});
+        orderedCats.append({cat, signalCategory(representative)});
     };
     addCat(Signal::EngineRpm);
     addCat(Signal::IntakeManifoldPressure);
@@ -170,12 +189,9 @@ void ChannelTreeWidget::rebuild()
     orderedCats.append({QStringLiteral("_other"), otherName});
 
     for (const auto &e : entries) {
-        if (e.categoryKey == QStringLiteral("_other")) continue;
-        bool found = false;
-        for (const auto &c : orderedCats)
-            if (c.key == e.categoryKey) { found = true; break; }
-        if (!found)
-            orderedCats.append({e.categoryKey, e.categoryKey});
+        const auto matchesKey = [&e](const CatDef &category) { return category.key == e.categoryKey; };
+        if (std::none_of(orderedCats.cbegin(), orderedCats.cend(), matchesKey))
+            orderedCats.append({e.categoryKey, signalCategory(e.match.signal)});
     }
 
     QHash<QString, QTreeWidgetItem *> groupMap;
@@ -188,6 +204,8 @@ void ChannelTreeWidget::rebuild()
 
         auto *grp = new QTreeWidgetItem(m_tree);
         grp->setText(0, cat.displayName);
+        grp->setData(0, StandardEnglishNameRole, cat.key == QStringLiteral("_other")
+                           ? QStringLiteral("Other (raw)") : cat.key);
         grp->setFirstColumnSpanned(true);
         QFont f = grp->font(0); f.setBold(true); grp->setFont(0, f);
         grp->setExpanded(true);
@@ -201,18 +219,27 @@ void ChannelTreeWidget::rebuild()
         const LogColumn &c = m_t->columns[e.colIdx];
         auto *item = new QTreeWidgetItem(grp);
         QString label = c.name;
+        QString extra;
         if (e.match.signal != Signal::Unknown) {
             label = signalName(e.match.signal);
-            if (e.match.signal == Signal::KnockRetardCyl && e.match.cylIndex > 0)
-                label += QStringLiteral(" cyl %1").arg(e.match.cylIndex);
-            label += QStringLiteral("  (%1)").arg(c.name);
+            QString standard = QString::fromLatin1(signalNameSource(e.match.signal));
+            if (e.match.signal == Signal::KnockRetardCyl && e.match.cylIndex > 0) {
+                label += QStringLiteral(" · ") + tr("Cylinder %1").arg(e.match.cylIndex);
+                standard += QStringLiteral(" cyl %1").arg(e.match.cylIndex);
+            }
+            item->setData(0, StandardEnglishNameRole, standard);
+            extra = QStringLiteral("\n") + tr("Original CSV column: %1").arg(c.name);
         }
         item->setText(0, label);
         item->setText(1, c.unitRaw);
         item->setData(0, Qt::UserRole, e.colIdx);
+        item->setData(0, OriginalColumnRole, c.name);
         item->setFlags(item->flags() | Qt::ItemIsUserCheckable);
         item->setCheckState(0, Qt::Unchecked);
-        if (!c.description.isEmpty()) item->setToolTip(0, c.description);
+        if (!c.description.isEmpty())
+            extra += QStringLiteral("\n") + c.description;
+        item->setToolTip(0, label + extra);
+        item->setToolTip(1, item->text(1));
     }
 }
 

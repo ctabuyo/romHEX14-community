@@ -13,7 +13,6 @@
 #include <QSharedMemory>
 #include <QElapsedTimer>
 #include <QThread>
-#include <QRegularExpression>
 #include <atomic>
 #include <csignal>
 #include <cstdio>
@@ -403,75 +402,8 @@ int main(int argc, char *argv[])
              .arg(app.applicationVersion())
              .arg(QDateTime::currentDateTime().toString(Qt::ISODate)));
 
-    // ── Stylesheet ─────────────────────────────────────────────────────────
-    QFile qss(":/style.qss");
-    if (qss.open(QFile::ReadOnly | QFile::Text)) {
-        QString styleSheet = QString::fromUtf8(qss.readAll());
-        qss.close();
-#ifdef Q_OS_MAC
-        // On macOS, strip the custom QComboBox dark-theme styles so that
-        // native Aqua rendering is used instead.  The markers in the QSS
-        // delimit the block to remove.
-        static const QRegularExpression comboRe(
-            QStringLiteral("/\\* BEGIN_COMBOBOX_STYLE.*?END_COMBOBOX_STYLE \\*/"),
-            QRegularExpression::DotMatchesEverythingOption);
-        styleSheet.remove(comboRe);
-
-        // ── macOS ergonomics pass ───────────────────────────────────────────
-        // Qt's default metrics are tuned for Windows, where form controls
-        // sit at ~20px tall. On macOS HiDPI that renders tiny, squished
-        // inputs next to native chrome. This supplement is appended AFTER
-        // the base sheet so it wins the cascade, and only applies on macOS.
-        styleSheet += QStringLiteral(R"(
-            QLineEdit {
-                min-height: 26px;
-                padding: 6px 10px;
-                font-size: 11pt;
-            }
-            QPlainTextEdit, QTextEdit, QTextBrowser {
-                padding: 6px 10px;
-                font-size: 11pt;
-            }
-            QSpinBox, QDoubleSpinBox, QDateEdit, QDateTimeEdit, QTimeEdit {
-                min-height: 26px;
-                padding: 4px 8px;
-                font-size: 11pt;
-            }
-            QComboBox {
-                min-height: 24px;
-                font-size: 11pt;
-            }
-            QCheckBox, QRadioButton {
-                spacing: 8px;
-                font-size: 11pt;
-            }
-            QCheckBox::indicator, QRadioButton::indicator {
-                width: 18px;
-                height: 18px;
-            }
-            QLabel { font-size: 11pt; }
-            QDialog QLabel { padding: 2px 0; }
-            QDialog QFormLayout { spacing: 10px; }
-        )");
-#endif
-        // Substitute color placeholders with defaults before setting stylesheet
-        {
-            AppColors c;
-            AppConfig::applyDefaults(c);
-            styleSheet.replace("${uiBg}",          c.uiBg.name());
-            styleSheet.replace("${uiPanel}",       c.uiPanel.name());
-            styleSheet.replace("${buttonBg}",      c.buttonBg.name());
-            styleSheet.replace("${uiBorder}",      c.uiBorder.name());
-            styleSheet.replace("${uiAccent}",      c.uiAccent.name());
-            styleSheet.replace("${uiAccentHover}", c.uiAccent.lighter(120).name());
-            styleSheet.replace("${uiAccentLight}", c.uiAccent.lighter(140).name());
-            styleSheet.replace("${uiTextDim}",     c.uiTextDim.name());
-            styleSheet.replace("${uiText}",        c.uiText.name());
-        }
-        // Append the design-system object styles
-        styleSheet += Theme::objectStyles();
-        app.setStyleSheet(styleSheet);
-    }
+    app.setFont(UI::applicationFont());
+    app.setStyleSheet(Theme::applicationStyleSheet());
 
     app.setWindowIcon(QIcon(":/icon.png"));
 

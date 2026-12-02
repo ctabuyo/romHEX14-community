@@ -5,6 +5,7 @@
  */
 
 #include "mappropertiesdlg.h"
+#include "uiwidgets.h"
 #include "appconstants.h"
 #include <QVBoxLayout>
 #include <QHBoxLayout>
@@ -14,6 +15,7 @@
 #include <QDialogButtonBox>
 #include <QPushButton>
 #include <QFont>
+#include <QScrollArea>
 #include <QSettings>
 #include <QCloseEvent>
 
@@ -21,39 +23,14 @@
 // Helpers
 // ─────────────────────────────────────────────────────────────────────────────
 
-static const QString kStyle =
-    "QDialog          { background:#1c2128; color:#e6edf3; }"
-    "QTabWidget::pane { border:1px solid #30363d; background:#1c2128; }"
-    "QTabBar::tab     { background:#161b22; color:#8b949e; padding:5px 14px; "
-    "                   border:1px solid #30363d; border-bottom:none; }"
-    "QTabBar::tab:selected { background:#1c2128; color:#e6edf3; }"
-    "QLineEdit, QPlainTextEdit, QComboBox, QSpinBox, QDoubleSpinBox {"
-    "  background:#0d1117; color:#e6edf3; border:1px solid #30363d; "
-    "  border-radius:4px; padding:2px 4px; }"
-    "QComboBox::drop-down { border:none; }"
-    "QLabel  { color:#8b949e; }"
-    "QLabel[class='id'] { color:#58a6ff; font-family:Consolas; }"
-    "QGroupBox { border:1px solid #30363d; border-radius:4px; "
-    "            margin-top:8px; color:#8b949e; }"
-    "QGroupBox::title { subcontrol-origin:margin; left:8px; padding:0 4px; }"
-    "QCheckBox { color:#e6edf3; spacing:6px; }"
-    "QCheckBox::indicator { width:14px; height:14px; border:1px solid #30363d; "
-    "  border-radius:3px; background:#0d1117; }"
-    "QCheckBox::indicator:checked { background:#388bfd; border-color:#388bfd; }"
-    "QPushButton { background:#21262d; color:#e6edf3; border:1px solid #30363d; "
-    "              border-radius:4px; padding:4px 12px; }"
-    "QPushButton:hover { background:#2d333b; }"
-    "QPushButton:pressed { background:#161b22; }"
-    "QPushButton[default='true'] { border-color:#388bfd; }";
-
 static QComboBox *dataOrgCombo()
 {
     auto *c = new QComboBox();
-    c->addItem("8 Bit",              8);
-    c->addItem("16 Bit (LoHi)",     16);
-    c->addItem("16 Bit (HiLo)",    -16);
-    c->addItem("32 Bit (LoHi)",     32);
-    c->addItem("32 Bit (HiLo)",    -32);
+    c->addItem(MapPropertiesDialog::tr("8-bit (1 byte)"), 8);
+    c->addItem(MapPropertiesDialog::tr("16-bit, little endian"), 16);
+    c->addItem(MapPropertiesDialog::tr("16-bit, big endian"), -16);
+    c->addItem(MapPropertiesDialog::tr("32-bit, little endian"), 32);
+    c->addItem(MapPropertiesDialog::tr("32-bit, big endian"), -32);
     return c;
 }
 
@@ -82,7 +59,8 @@ QWidget *MapPropertiesDialog::makeSeparator()
 {
     auto *f = new QFrame();
     f->setFrameShape(QFrame::HLine);
-    f->setStyleSheet("color:#30363d;");
+    f->setFixedHeight(1);
+    f->setStyleSheet(QStringLiteral("background:%1; border:none;").arg(Theme::border()));
     return f;
 }
 
@@ -120,24 +98,34 @@ MapPropertiesDialog::MapPropertiesDialog(const MapInfo &map, ByteOrder byteOrder
 {
     setWindowTitle(tr("Properties of…  %1").arg(map.name));
     setMinimumSize(520, 580);
-    setStyleSheet(kStyle);
+    resize(640, 700);
 
     auto *root = new QVBoxLayout(this);
-    root->setContentsMargins(10, 10, 10, 10);
-    root->setSpacing(8);
+    root->setContentsMargins(Theme::spaceL, Theme::spaceL, Theme::spaceL, Theme::spaceL);
+    root->setSpacing(Theme::spaceS);
+    root->addWidget(UI::makeDialogIntro(tr("Map properties"),
+        tr("Choose how RX14 reads and displays this map. Changes are previewed in the editor. Choose OK to apply the properties.")));
 
     auto *tabs = new QTabWidget();
-    tabs->addTab(buildMapTab(),     tr("Map"));
-    tabs->addTab(buildAxisTab(true),  tr("X-Axis"));
-    tabs->addTab(buildAxisTab(false), tr("Y-Axis"));
+    auto addFormTab = [tabs](QWidget *form, const QString &title) {
+        auto *scroll = new QScrollArea(tabs);
+        scroll->setFrameShape(QFrame::NoFrame);
+        scroll->setWidgetResizable(true);
+        scroll->setWidget(form);
+        form->ensurePolished();
+        form->setMinimumHeight(form->sizeHint().height());
+        tabs->addTab(scroll, title);
+    };
+    addFormTab(buildMapTab(), tr("Map"));
+    addFormTab(buildAxisTab(true), tr("X-Axis"));
+    addFormTab(buildAxisTab(false), tr("Y-Axis"));
     tabs->addTab(buildCommentTab(), tr("Comment"));
     tabs->addTab(buildToolsTab(),   tr("Tools"));
     root->addWidget(tabs, 1);
 
-    auto *bb = new QDialogButtonBox(QDialogButtonBox::Ok |
-                                    QDialogButtonBox::Cancel |
-                                    QDialogButtonBox::Help);
+    auto *bb = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
     bb->button(QDialogButtonBox::Ok)->setDefault(true);
+    bb->button(QDialogButtonBox::Ok)->setObjectName("primary");
     root->addWidget(bb);
 
     connect(bb, &QDialogButtonBox::accepted, this, &MapPropertiesDialog::apply);
@@ -169,12 +157,8 @@ MapPropertiesDialog::MapPropertiesDialog(const MapInfo &map, ByteOrder byteOrder
     connect(m_dataOrgCombo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [notify](int) { notify(); });
     connect(m_skipBytesSpin, QOverload<int>::of(&QSpinBox::valueChanged), this, [notify](int) { notify(); });
     if (m_lineSkipSpin) connect(m_lineSkipSpin, QOverload<int>::of(&QSpinBox::valueChanged), this, [notify](int) { notify(); });
-    connect(m_numFmtCombo, QOverload<int>::of(&QComboBox::currentIndexChanged), this, [notify](int) { notify(); });
     connect(m_signCheck, &QCheckBox::toggled, this, [notify](bool) { notify(); });
     if (m_recipCheck) connect(m_recipCheck, &QCheckBox::toggled, this, [notify](bool) { notify(); });
-    connect(m_diffCheck, &QCheckBox::toggled, this, [notify](bool) { notify(); });
-    connect(m_oriCheck, &QCheckBox::toggled, this, [notify](bool) { notify(); });
-    connect(m_pctCheck, &QCheckBox::toggled, this, [notify](bool) { notify(); });
     connect(m_factorSpin, QOverload<double>::of(&QDoubleSpinBox::valueChanged), this, [notify](double) { notify(); });
     connect(m_offsetSpin, QOverload<double>::of(&QDoubleSpinBox::valueChanged), this, [notify](double) { notify(); });
     connect(m_precSpin, QOverload<int>::of(&QSpinBox::valueChanged), this, [notify](int) { notify(); });
@@ -231,161 +215,123 @@ QWidget *MapPropertiesDialog::buildMapTab()
     auto *w  = new QWidget();
     auto *fl = new QFormLayout(w);
     fl->setLabelAlignment(Qt::AlignRight);
-    fl->setSpacing(6);
-    fl->setContentsMargins(12, 12, 12, 12);
+    fl->setRowWrapPolicy(QFormLayout::WrapLongRows);
+    fl->setHorizontalSpacing(Theme::spaceM);
+    fl->setVerticalSpacing(Theme::spaceS);
+    fl->setContentsMargins(Theme::spaceM, Theme::spaceM, Theme::spaceM, Theme::spaceM);
 
-    // Name row with ">" button
-    auto *nameRow = new QHBoxLayout();
+    fl->addRow(UI::makeSectionHeader(tr("Map identity")));
+
     m_nameEdit = new QLineEdit();
-    auto *nameFwd = new QPushButton(">");
-    nameFwd->setFixedWidth(26); nameFwd->setToolTip(tr("Copy to all linked maps"));
-    nameRow->addWidget(m_nameEdit);
-    nameRow->addWidget(nameFwd);
-    fl->addRow(tr("Name:"), nameRow);
+    fl->addRow(tr("Name:"), m_nameEdit);
 
-    // Description
-    auto *descRow = new QHBoxLayout();
     m_descEdit = new QLineEdit();
-    auto *descFwd = new QPushButton(">");
-    descFwd->setFixedWidth(26);
-    descRow->addWidget(m_descEdit);
-    descRow->addWidget(descFwd);
-    fl->addRow(tr("Description:"), descRow);
+    fl->addRow(tr("Description:"), m_descEdit);
 
     // Folder
     m_folderCombo = new QComboBox();
     m_folderCombo->setEditable(true);
+    UI::setFieldHelp(m_folderCombo, tr("The folder where this map appears in the project tree."));
     fl->addRow(tr("Folder:"), m_folderCombo);
 
-    // Unit + Id on same row
-    auto *unitIdRow = new QHBoxLayout();
     m_unitEdit = new QLineEdit(); m_unitEdit->setFixedWidth(80);
-    auto *unitFwd = new QPushButton(">"); unitFwd->setFixedWidth(26);
-    auto *idLbl   = new QLabel(tr("Id:"));
-    idLbl->setStyleSheet("color:#8b949e;");
-    m_idLabel = new QLabel();
-    m_idLabel->setStyleSheet("color:#58a6ff; font-family:Consolas;");
-    auto *idFwd = new QPushButton(">"); idFwd->setFixedWidth(26);
-    unitIdRow->addWidget(m_unitEdit);
-    unitIdRow->addWidget(unitFwd);
-    unitIdRow->addSpacing(8);
-    unitIdRow->addWidget(idLbl);
-    unitIdRow->addWidget(m_idLabel, 1);
-    unitIdRow->addWidget(idFwd);
-    fl->addRow(tr("Unit:"), unitIdRow);
+    fl->addRow(tr("Unit:"), m_unitEdit);
+    m_idField = new QLineEdit();
+    m_idField->setObjectName(QStringLiteral("mapPropertiesIdentifier"));
+    m_idField->setReadOnly(true);
+    m_idField->setFont(UI::fixedFont());
+    fl->addRow(tr("Identifier:"), m_idField);
 
-    fl->addRow(makeSeparator());
+    fl->addRow(UI::makeSectionHeader(tr("Storage and dimensions")));
 
-    // Start address
-    auto *addrRow = new QHBoxLayout();
     m_addrEdit = new QLineEdit();
     m_addrEdit->setFixedWidth(120);
-    m_addrEdit->setFont(QFont("Consolas", 9));
-    auto *addrFwd = new QPushButton(tr("From hexdump cursor"));
-    addrRow->addWidget(m_addrEdit);
-    addrRow->addWidget(addrFwd);
-    addrRow->addStretch();
-    fl->addRow(tr("Start address:"), addrRow);
+    m_addrEdit->setFont(UI::fixedFont());
+    UI::setFieldHelp(m_addrEdit, tr("Hexadecimal file offset where this map stores its first value."));
+    fl->addRow(tr("Start address:"), m_addrEdit);
 
     // Type
     m_typeCombo = new QComboBox();
-    m_typeCombo->addItems({"MAP", "CURVE", "VALUE", "VAL_BLK",
-                           "2D Inverse", "3D", "3D Inverse"});
+    m_typeCombo->addItem(tr("Table (MAP)"), QStringLiteral("MAP"));
+    m_typeCombo->addItem(tr("Curve (CURVE)"), QStringLiteral("CURVE"));
+    m_typeCombo->addItem(tr("Single value (VALUE)"), QStringLiteral("VALUE"));
+    m_typeCombo->addItem(tr("Value block (VAL_BLK)"), QStringLiteral("VAL_BLK"));
+    m_typeCombo->addItem(tr("2D Inverse"), QStringLiteral("2D Inverse"));
+    m_typeCombo->addItem(tr("3D"), QStringLiteral("3D"));
+    m_typeCombo->addItem(tr("3D Inverse"), QStringLiteral("3D Inverse"));
+    UI::setFieldHelp(m_typeCombo, tr("A table has rows and columns, a curve uses one axis, and a single value stores one number."));
     fl->addRow(tr("Type:"), m_typeCombo);
 
     // Columns × rows
     auto *dimRow = new QHBoxLayout();
     m_colsSpin = new QSpinBox(); m_colsSpin->setRange(1, 256); m_colsSpin->setFixedWidth(70);
     m_rowsSpin = new QSpinBox(); m_rowsSpin->setRange(1, 256); m_rowsSpin->setFixedWidth(70);
-    auto *xLbl = new QLabel("x"); xLbl->setStyleSheet("color:#e6edf3;");
+    m_colsSpin->setFont(UI::fixedFont());
+    m_rowsSpin->setFont(UI::fixedFont());
+    m_colsSpin->setAccessibleName(tr("Number of columns (X axis)"));
+    m_rowsSpin->setAccessibleName(tr("Number of rows (Y axis)"));
+    auto *xLbl = new QLabel(QStringLiteral("×"));
     dimRow->addWidget(m_colsSpin);
     dimRow->addWidget(xLbl);
     dimRow->addWidget(m_rowsSpin);
     dimRow->addStretch();
     fl->addRow(tr("Columns × rows:"), dimRow);
 
-    // Data organization + skip bytes + line skip bytes
-    auto *dataOrgRow = new QHBoxLayout();
+    // Data organization and padding
+    auto *paddingRow = new QHBoxLayout();
     m_dataOrgCombo  = dataOrgCombo(); m_dataOrgCombo->setMinimumWidth(140);
+    UI::setFieldHelp(m_dataOrgCombo, tr("Sets the value width and byte order. LoHi puts the low byte first. HiLo puts the high byte first."));
     auto *skipLbl   = new QLabel(tr("Skip bytes:"));
-    skipLbl->setStyleSheet("color:#8b949e;");
-    m_skipBytesSpin = new QSpinBox(); m_skipBytesSpin->setRange(0, 1024); m_skipBytesSpin->setFixedWidth(55);
+    m_skipBytesSpin = new QSpinBox(); m_skipBytesSpin->setRange(0, 1024); m_skipBytesSpin->setFixedWidth(66);
     auto *lineSkipLbl = new QLabel(tr("Line skip:"));
-    lineSkipLbl->setStyleSheet("color:#8b949e;");
-    m_lineSkipSpin = new QSpinBox(); m_lineSkipSpin->setRange(0, 1024); m_lineSkipSpin->setFixedWidth(55);
-    dataOrgRow->addWidget(m_dataOrgCombo);
-    dataOrgRow->addSpacing(4);
-    dataOrgRow->addWidget(skipLbl);
-    dataOrgRow->addWidget(m_skipBytesSpin);
-    dataOrgRow->addSpacing(4);
-    dataOrgRow->addWidget(lineSkipLbl);
-    dataOrgRow->addWidget(m_lineSkipSpin);
-    dataOrgRow->addStretch();
-    fl->addRow(tr("Data organization:"), dataOrgRow);
+    m_lineSkipSpin = new QSpinBox(); m_lineSkipSpin->setRange(0, 1024); m_lineSkipSpin->setFixedWidth(66);
+    m_skipBytesSpin->setFont(UI::fixedFont());
+    m_lineSkipSpin->setFont(UI::fixedFont());
+    fl->addRow(tr("Data organization:"), m_dataOrgCombo);
+    skipLbl->setBuddy(m_skipBytesSpin);
+    UI::setFieldHelp(m_skipBytesSpin, tr("Bytes to skip before the first stored value of this map."));
+    lineSkipLbl->setBuddy(m_lineSkipSpin);
+    UI::setFieldHelp(m_lineSkipSpin, tr("Number of bytes to skip between rows of map values."));
+    paddingRow->addWidget(skipLbl);
+    paddingRow->addWidget(m_skipBytesSpin);
+    paddingRow->addSpacing(Theme::spaceS);
+    paddingRow->addWidget(lineSkipLbl);
+    paddingRow->addWidget(m_lineSkipSpin);
+    paddingRow->addStretch();
+    fl->addRow(QString(), paddingRow);
 
-    // Number format
-    m_numFmtCombo = new QComboBox();
-    m_numFmtCombo->addItem(tr("Decimal   (Base 10 System)"), 0);
-    m_numFmtCombo->addItem(tr("Hex       (Base 16 System)"), 1);
-    m_numFmtCombo->addItem(tr("Binary    (Base 2 System)"),  2);
-    fl->addRow(tr("Number format:"), m_numFmtCombo);
+    fl->addRow(UI::makeSectionHeader(tr("Value display")));
+    fl->addRow(UI::makeHelpLabel(tr("Use Display in the map editor to switch between raw, converted, and difference values.")));
 
-    fl->addRow(makeSeparator());
-
-    // Checkboxes row
     auto *chkRow = new QHBoxLayout();
     m_signCheck  = new QCheckBox(tr("Sign"));
     m_recipCheck = new QCheckBox(tr("Reciprocal (1/x)"));
-    m_diffCheck  = new QCheckBox(tr("Difference"));
-    m_oriCheck   = new QCheckBox(tr("Original values"));
-    m_pctCheck   = new QCheckBox(tr("Percent"));
+    UI::setFieldHelp(m_signCheck, tr("Read integer values as signed, so stored values can represent negative numbers."));
     chkRow->addWidget(m_signCheck);
     chkRow->addSpacing(12);
     chkRow->addWidget(m_recipCheck);
-    chkRow->addSpacing(12);
-    chkRow->addWidget(m_diffCheck);
     chkRow->addStretch();
     fl->addRow(QString(), chkRow);
-    auto *chkRow2 = new QHBoxLayout();
-    chkRow2->addWidget(m_oriCheck);
-    chkRow2->addSpacing(16);
-    chkRow2->addWidget(m_pctCheck);
-    chkRow2->addStretch();
-    fl->addRow(QString(), chkRow2);
-
-    fl->addRow(makeSeparator());
 
     // Factor / offset group
     auto *fctGroup = new QGroupBox(tr("Factor, offset"));
-    fctGroup->setCheckable(true);
-    auto *fgl = new QVBoxLayout(fctGroup);
-    fgl->setSpacing(4);
+    auto *fgl = new QFormLayout(fctGroup);
+    fgl->setSpacing(Theme::spaceXS);
+    fgl->addRow(UI::makeHelpLabel(tr("Displayed value = raw value × factor + offset")));
 
-    auto *fctRow = new QHBoxLayout();
     m_factorSpin = new QDoubleSpinBox();
     m_factorSpin->setRange(-1e9, 1e9); m_factorSpin->setDecimals(12);
     m_factorSpin->setSingleStep(0.001); m_factorSpin->setFixedWidth(140);
-    auto *mulLbl = new QLabel("× EPROM");
-    mulLbl->setStyleSheet("color:#8b949e;");
-    fctRow->addWidget(m_factorSpin);
-    fctRow->addWidget(mulLbl);
-    fctRow->addStretch();
-    fgl->addLayout(fctRow);
+    m_factorSpin->setFont(UI::fixedFont());
+    UI::setFieldHelp(m_factorSpin, tr("Convert a stored value to its displayed value: raw value × factor + offset."));
+    fgl->addRow(tr("Factor:"), m_factorSpin);
 
-    auto *offRow = new QHBoxLayout();
-    auto *valLbl = new QLabel(tr("Value ="));
-    valLbl->setStyleSheet("color:#8b949e;");
     m_offsetSpin = new QDoubleSpinBox();
     m_offsetSpin->setRange(-1e9, 1e9); m_offsetSpin->setDecimals(12);
     m_offsetSpin->setSingleStep(0.001); m_offsetSpin->setFixedWidth(140);
-    auto *plusLbl = new QLabel("+");
-    plusLbl->setStyleSheet("color:#8b949e;");
-    offRow->addWidget(valLbl);
-    offRow->addSpacing(8);
-    offRow->addWidget(plusLbl);
-    offRow->addWidget(m_offsetSpin);
-    offRow->addStretch();
-    fgl->addLayout(offRow);
+    m_offsetSpin->setFont(UI::fixedFont());
+    UI::setFieldHelp(m_offsetSpin, tr("Convert a stored value to its displayed value: raw value × factor + offset."));
+    fgl->addRow(tr("Offset:"), m_offsetSpin);
     fl->addRow(fctGroup);
 
     fl->addRow(makeSeparator());
@@ -406,12 +352,14 @@ QWidget *MapPropertiesDialog::buildAxisTab(bool isX)
     auto *w  = new QWidget();
     auto *fl = new QFormLayout(w);
     fl->setLabelAlignment(Qt::AlignRight);
-    fl->setSpacing(6);
-    fl->setContentsMargins(12, 12, 12, 12);
+    fl->setRowWrapPolicy(QFormLayout::WrapLongRows);
+    fl->setHorizontalSpacing(Theme::spaceM);
+    fl->setVerticalSpacing(Theme::spaceS);
+    fl->setContentsMargins(Theme::spaceM, Theme::spaceM, Theme::spaceM, Theme::spaceM);
 
     QLineEdit       *&descEdit     = isX ? m_xDescEdit     : m_yDescEdit;
     QLineEdit       *&unitEdit     = isX ? m_xUnitEdit     : m_yUnitEdit;
-    QLabel          *&idLabel      = isX ? m_xIdLabel      : m_yIdLabel;
+    QLineEdit       *&idField      = isX ? m_xIdField      : m_yIdField;
     QComboBox       *&dataSrcCb    = isX ? m_xDataSrcCombo : m_yDataSrcCombo;
     QLineEdit       *&addrEdit     = isX ? m_xAddrEdit     : m_yAddrEdit;
     QComboBox       *&dataOrgCb    = isX ? m_xDataOrgCombo : m_yDataOrgCombo;
@@ -424,72 +372,51 @@ QWidget *MapPropertiesDialog::buildAxisTab(bool isX)
     QDoubleSpinBox  *&offsetSpin   = isX ? m_xOffsetSpin   : m_yOffsetSpin;
     QSpinBox        *&precSpin     = isX ? m_xPrecSpin     : m_yPrecSpin;
 
-    // Description
-    auto *descRow = new QHBoxLayout();
-    descEdit = new QLineEdit();
-    descRow->addWidget(descEdit);
-    descRow->addWidget(new QPushButton(">"));
-    fl->addRow(tr("Description:"), descRow);
+    fl->addRow(UI::makeSectionHeader(tr("Axis identity")));
+    fl->addRow(UI::makeHelpLabel(isX
+        ? tr("The X axis labels the columns across the top, for example engine speed (RPM).")
+        : tr("The Y axis labels the rows down the left side, for example engine load (LOAD).")));
 
-    // Unit + Id
-    auto *unitIdRow = new QHBoxLayout();
+    descEdit = new QLineEdit();
+    fl->addRow(tr("Description:"), descEdit);
+
     unitEdit = new QLineEdit(); unitEdit->setFixedWidth(80);
-    idLabel  = new QLabel();
-    idLabel->setStyleSheet("color:#58a6ff; font-family:Consolas;");
-    unitIdRow->addWidget(unitEdit);
-    unitIdRow->addWidget(new QPushButton(">"));
-    unitIdRow->addSpacing(8);
-    unitIdRow->addWidget(new QLabel(tr("Id:")));
-    unitIdRow->addWidget(idLabel, 1);
-    unitIdRow->addWidget(new QPushButton(">"));
-    fl->addRow(tr("Unit:"), unitIdRow);
+    fl->addRow(tr("Unit:"), unitEdit);
+    idField = new QLineEdit();
+    idField->setReadOnly(true);
+    idField->setFont(UI::fixedFont());
+    fl->addRow(tr("Identifier:"), idField);
 
     // Data source
-    auto *srcRow = new QHBoxLayout();
     dataSrcCb = new QComboBox();
-    dataSrcCb->addItems({"Data Address", "Header-based", "Graphic", "EEPROM", "Fixed / Index"});
+    dataSrcCb->addItem(tr("ROM address"), QStringLiteral("Data Address"));
+    dataSrcCb->addItem(tr("From the header"), QStringLiteral("Header-based"));
+    dataSrcCb->addItem(tr("Graphic"), QStringLiteral("Graphic"));
+    dataSrcCb->addItem(QStringLiteral("EEPROM"), QStringLiteral("EEPROM"));
+    dataSrcCb->addItem(tr("Fixed / index"), QStringLiteral("Fixed / Index"));
     dataSrcCb->setMinimumWidth(140);
-    srcRow->addWidget(dataSrcCb);
-    srcRow->addWidget(new QPushButton("…"));
-    srcRow->addStretch();
-    fl->addRow(tr("Data source:"), srcRow);
+    UI::setFieldHelp(dataSrcCb, tr("Select where the axis gets its values. Fixed / Index uses the index positions."));
+    fl->addRow(tr("Data source:"), dataSrcCb);
 
-    fl->addRow(makeSeparator());
+    fl->addRow(UI::makeSectionHeader(tr("Axis storage")));
 
     // Start address
-    auto *addrRow = new QHBoxLayout();
     addrEdit = new QLineEdit(); addrEdit->setFixedWidth(120);
-    addrEdit->setFont(QFont("Consolas", 9));
-    addrRow->addWidget(addrEdit);
-    addrRow->addWidget(new QPushButton(tr("From hexdump cursor")));
-    addrRow->addStretch();
-    fl->addRow(tr("Start address:"), addrRow);
+    addrEdit->setFont(UI::fixedFont());
+    UI::setFieldHelp(addrEdit, tr("Hexadecimal file offset for axis values stored in the ROM."));
+    fl->addRow(tr("Start address:"), addrEdit);
 
-    // Skip bytes & Signature Byte
-    auto *extraRow = new QHBoxLayout();
-    skipBytesSpin = new QSpinBox(); skipBytesSpin->setRange(0, 1024); skipBytesSpin->setFixedWidth(55);
-    sigByteEdit = new QLineEdit(); sigByteEdit->setFixedWidth(55); sigByteEdit->setFont(QFont("Consolas", 9));
-    extraRow->addWidget(new QLabel(tr("Skip bytes:")));
-    extraRow->addWidget(skipBytesSpin);
-    extraRow->addSpacing(12);
-    extraRow->addWidget(new QLabel(tr("Sig byte (hex):")));
-    extraRow->addWidget(sigByteEdit);
-    extraRow->addStretch();
-    fl->addRow(QString(), extraRow);
-
-    // Mirror map + search axis
-    auto *mirrorRow = new QHBoxLayout();
-    auto *mirrorCheck = new QCheckBox(tr("Mirror map"));
-    auto *searchBtn   = new QPushButton(tr("Search axis…"));
-    mirrorRow->addWidget(mirrorCheck);
-    mirrorRow->addStretch();
-    mirrorRow->addWidget(searchBtn);
-    fl->addRow(QString(), mirrorRow);
-
-    fl->addRow(makeSeparator());
+    // Padding and signature get their own fields at the same alignment.
+    skipBytesSpin = new QSpinBox(); skipBytesSpin->setRange(0, 1024); skipBytesSpin->setFixedWidth(66);
+    skipBytesSpin->setFont(UI::fixedFont());
+    sigByteEdit = new QLineEdit(); sigByteEdit->setFixedWidth(66); sigByteEdit->setFont(UI::fixedFont());
+    UI::setFieldHelp(sigByteEdit, tr("An optional identifying byte recorded with this axis. Enter it in hexadecimal, for example 0xA5."));
+    fl->addRow(tr("Skip bytes:"), skipBytesSpin);
+    fl->addRow(tr("Sig byte (hex):"), sigByteEdit);
 
     // Data organization
     dataOrgCb = dataOrgCombo();
+    UI::setFieldHelp(dataOrgCb, tr("Sets the value width and byte order. LoHi puts the low byte first. HiLo puts the high byte first."));
     fl->addRow(tr("Data organization:"), dataOrgCb);
 
     // Checkboxes row
@@ -505,32 +432,27 @@ QWidget *MapPropertiesDialog::buildAxisTab(bool isX)
     chkRow->addStretch();
     fl->addRow(QString(), chkRow);
 
-    fl->addRow(makeSeparator());
+    fl->addRow(UI::makeSectionHeader(tr("Axis display")));
 
     // Factor / offset
     auto *fctGroup = new QGroupBox(tr("Factor, offset"));
-    auto *fgl = new QVBoxLayout(fctGroup);
-    fgl->setSpacing(4);
+    auto *fgl = new QFormLayout(fctGroup);
+    fgl->setSpacing(Theme::spaceXS);
+    fgl->addRow(UI::makeHelpLabel(tr("Displayed value = raw value × factor + offset")));
 
-    auto *fctRow = new QHBoxLayout();
     factorSpin = new QDoubleSpinBox();
     factorSpin->setRange(-1e9, 1e9); factorSpin->setDecimals(12);
     factorSpin->setSingleStep(0.001); factorSpin->setFixedWidth(140);
-    fctRow->addWidget(factorSpin);
-    fctRow->addWidget(new QLabel("× EPROM"));
-    fctRow->addStretch();
-    fgl->addLayout(fctRow);
+    factorSpin->setFont(UI::fixedFont());
+    UI::setFieldHelp(factorSpin, tr("Convert a stored value to its displayed value: raw value × factor + offset."));
+    fgl->addRow(tr("Factor:"), factorSpin);
 
-    auto *offRow = new QHBoxLayout();
     offsetSpin = new QDoubleSpinBox();
     offsetSpin->setRange(-1e9, 1e9); offsetSpin->setDecimals(12);
     offsetSpin->setSingleStep(0.001); offsetSpin->setFixedWidth(140);
-    offRow->addWidget(new QLabel(tr("Value =")));
-    offRow->addSpacing(8);
-    offRow->addWidget(new QLabel("+"));
-    offRow->addWidget(offsetSpin);
-    offRow->addStretch();
-    fgl->addLayout(offRow);
+    offsetSpin->setFont(UI::fixedFont());
+    UI::setFieldHelp(offsetSpin, tr("Convert a stored value to its displayed value: raw value × factor + offset."));
+    fgl->addRow(tr("Offset:"), offsetSpin);
     fl->addRow(fctGroup);
 
     // Precision
@@ -547,14 +469,17 @@ QWidget *MapPropertiesDialog::buildCommentTab()
 {
     auto *w  = new QWidget();
     auto *vl = new QVBoxLayout(w);
-    vl->setContentsMargins(12, 12, 12, 12);
-    vl->setSpacing(6);
+    vl->setContentsMargins(Theme::spaceM, Theme::spaceM, Theme::spaceM, Theme::spaceM);
+    vl->setSpacing(Theme::spaceS);
 
-    auto *lbl = new QLabel(tr("User notes / comments:"));
-    lbl->setStyleSheet("color:#8b949e;");
+    auto *lbl = UI::makeSectionHeader(tr("User notes / comments:"));
     m_commentEdit = new QPlainTextEdit();
-    m_commentEdit->setFont(QFont("Segoe UI", 9));
+    const QString notesHelp = tr("Record what the map does or how its values were verified.");
+    UI::setFieldHelp(m_commentEdit, notesHelp);
+    m_commentEdit->setAccessibleName(lbl->text());
+    lbl->setBuddy(m_commentEdit);
     vl->addWidget(lbl);
+    vl->addWidget(UI::makeHelpLabel(notesHelp));
     vl->addWidget(m_commentEdit, 1);
     return w;
 }
@@ -563,16 +488,35 @@ QWidget *MapPropertiesDialog::buildToolsTab()
 {
     auto *w  = new QWidget();
     auto *vl = new QVBoxLayout(w);
-    vl->setContentsMargins(12, 12, 12, 12);
-    vl->setSpacing(6);
+    vl->setContentsMargins(Theme::spaceM, Theme::spaceM, Theme::spaceM, Theme::spaceM);
+    vl->setSpacing(Theme::spaceM);
 
     auto *exportBtn = new QPushButton(tr("Export map data to CSV…"));
     auto *copyBtn   = new QPushButton(tr("Copy raw values to clipboard"));
     auto *findBtn   = new QPushButton(tr("Search axis in ROM…"));
 
-    vl->addWidget(exportBtn);
-    vl->addWidget(copyBtn);
-    vl->addWidget(findBtn);
+    auto *exportCard = UI::makeCard();
+    auto *exportLayout = new QVBoxLayout(exportCard);
+    exportLayout->setContentsMargins(Theme::spaceM, Theme::spaceS, Theme::spaceM, Theme::spaceS);
+    exportLayout->setSpacing(Theme::spaceS);
+    exportLayout->addWidget(UI::makeSectionHeader(tr("Export map data")));
+    exportLayout->addWidget(UI::makeHelpLabel(
+        tr("CSV files open in a spreadsheet. Raw values are the numbers stored in the ROM.")));
+    auto *exportRow = new QHBoxLayout();
+    exportRow->addWidget(exportBtn);
+    exportRow->addWidget(copyBtn);
+    exportRow->addStretch(1);
+    exportLayout->addLayout(exportRow);
+    vl->addWidget(exportCard);
+
+    auto *findCard = UI::makeCard();
+    auto *findLayout = new QVBoxLayout(findCard);
+    findLayout->setContentsMargins(Theme::spaceM, Theme::spaceS, Theme::spaceM, Theme::spaceS);
+    findLayout->setSpacing(Theme::spaceS);
+    findLayout->addWidget(UI::makeSectionHeader(tr("Locate axis values")));
+    findLayout->addWidget(UI::makeHelpLabel(tr("Axis values are the numbers shown along the column and row headers.")));
+    findLayout->addWidget(findBtn, 0, Qt::AlignLeft);
+    vl->addWidget(findCard);
     vl->addStretch();
     return w;
 }
@@ -592,13 +536,15 @@ void MapPropertiesDialog::populateMap()
             m_folderCombo->addItem(m.folderPath);
         m_folderCombo->setCurrentText(m.folderPath);
     }
-    m_idLabel->setText(m.id.isEmpty() ? m.name : m.id);
+    m_idField->setText(m.id.isEmpty() ? m.name : m.id);
+    m_idField->setCursorPosition(0);
+    UI::setFieldHelp(m_idField, m_idField->text());
 
     // OLS convention: show file offset of where map DATA starts
     m_addrEdit->setText(QString("%1").arg(m.address + m.mapDataOffset, 0, 16).toUpper());
 
     // Type combo
-    int typeIdx = m_typeCombo->findText(m.type);
+    int typeIdx = m_typeCombo->findData(m.type);
     m_typeCombo->setCurrentIndex(typeIdx >= 0 ? typeIdx : 0);
 
     m_colsSpin->setValue(m.dimensions.x);
@@ -622,7 +568,7 @@ void MapPropertiesDialog::populateAxis(bool isX)
 
     QLineEdit      *descEdit   = isX ? m_xDescEdit   : m_yDescEdit;
     QLineEdit      *unitEdit   = isX ? m_xUnitEdit   : m_yUnitEdit;
-    QLabel         *idLabel    = isX ? m_xIdLabel    : m_yIdLabel;
+    QLineEdit      *idField    = isX ? m_xIdField    : m_yIdField;
     QComboBox      *dataSrcCb  = isX ? m_xDataSrcCombo : m_yDataSrcCombo;
     QLineEdit      *addrEdit   = isX ? m_xAddrEdit   : m_yAddrEdit;
     QComboBox      *dataOrgCb  = isX ? m_xDataOrgCombo : m_yDataOrgCombo;
@@ -637,10 +583,14 @@ void MapPropertiesDialog::populateAxis(bool isX)
 
     descEdit->setText(ax.inputName);
     unitEdit->setText(ax.scaling.unit);
-    idLabel->setText(ax.inputName);
+    const bool hasIdentifier = !ax.inputName.trimmed().isEmpty();
+    idField->setText(hasIdentifier ? ax.inputName : QString());
+    idField->setPlaceholderText(tr("No identifier is defined for this axis."));
+    idField->setCursorPosition(0);
+    UI::setFieldHelp(idField, hasIdentifier ? ax.inputName : idField->placeholderText());
     if (dataSrcCb) {
         QString srcStr = m_result.getSideProp(isX ? "StuetzX.DataSrc" : "StuetzY.DataSrc").toString();
-        int idx = dataSrcCb->findText(srcStr);
+        int idx = dataSrcCb->findData(srcStr);
         dataSrcCb->setCurrentIndex(idx >= 0 ? idx : 0);
     }
     addrEdit->setText(ax.hasPtsAddress
@@ -689,7 +639,7 @@ void MapPropertiesDialog::collectMap()
     }
 
     // Type
-    const QString t = m_typeCombo->currentText();
+    const QString t = m_typeCombo->currentData().toString();
     if (t == "MAP" || t == "CURVE" || t == "VALUE" || t == "VAL_BLK")
         m_result.type = t;
 
@@ -737,7 +687,7 @@ void MapPropertiesDialog::collectAxis(bool isX)
 
     ax.inputName     = descEdit->text().trimmed();
     ax.scaling.unit  = unitEdit->text().trimmed();
-    if (dataSrcCb) m_result.setSideProp(isX ? "StuetzX.DataSrc" : "StuetzY.DataSrc", dataSrcCb->currentText());
+    if (dataSrcCb) m_result.setSideProp(isX ? "StuetzX.DataSrc" : "StuetzY.DataSrc", dataSrcCb->currentData());
 
     bool ok;
     uint32_t addr = addrEdit->text().trimmed().toUInt(&ok, 16);

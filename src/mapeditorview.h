@@ -18,16 +18,20 @@
 #include <QStackedWidget>
 #include <QSpinBox>
 #include <QVector>
+#include <functional>
 #include "romdata.h"
 #include "map3dwidget.h"
 #include "map3dsimwidget.h"
 
 class Project;
+class QTextBrowser;
 
 struct CellEdit {
     uint32_t offset = 0;
     QByteArray oldBytes;
     QByteArray newBytes;
+    int row = 0;
+    int column = 0;
 };
 using EditBatch = QVector<CellEdit>;
 
@@ -53,6 +57,9 @@ public:
     // Called by the ADS workspace host after selecting this editor tab.
     void focusEditor();
 
+    enum class TrainingPreview { Table, Simulation, Original, Difference };
+    bool showTrainingPreview(TrainingPreview preview);
+
     // Entry point for the application's Edit menu. It uses the grid selection
     // and the same WinOLS-compatible quantisation path as a +/- key press.
     // Returning true prevents a selected but saturated cell from falling
@@ -65,6 +72,8 @@ public:
     // Bind to the project-owned ROM document. Passing nullptr reverts to the
     // dialog-local data/undo stack (standalone use).
     void setProject(Project *project);
+    void setAutoSaveMode(const QString &mode, int delaySeconds);
+    void setParameterHelpProvider(std::function<QString(const MapInfo &)> provider);
 
 signals:
     void activated(MapEditorView *editor);
@@ -98,11 +107,12 @@ private:
     enum class DisplayMode { Values = 0, RawHex = 1, RawDec = 2,
                              DeltaAbs = 3, DeltaPct = 4 };
 
-    CellEdit writeCell(int row, int col, double newPhys);
-    CellEdit writeCellBytes(int row, int col, const QByteArray &newBytes);
-    // Write an already quantized storage value.  This is used by keyboard
+    CellEdit makeCellEdit(int row, int col, double newPhys) const;
+    CellEdit makeCellEdit(int row, int col, const QByteArray &newBytes) const;
+    // Stage an already quantized storage value. This is used by keyboard
     // stepping after it has selected the correct neighbouring raw count.
-    CellEdit writeRawCell(int row, int col, uint32_t newRaw);
+    CellEdit makeRawCellEdit(int row, int col, uint32_t newRaw) const;
+    bool confirmBatchEdit(const EditBatch &batch, const QString &title, int skipped, int clamped);
     // Commit a batch of cell edits as ONE undo step — routed to the shared
     // project document when one is set, otherwise to the dialog-local stack.
     void commitBatch(const EditBatch &batch);
@@ -118,6 +128,14 @@ private:
     void pushUndo(const EditBatch &batch);
     void updateUndoRedoButtons();
     void updateStatusBar();
+    void updateMapTitle();
+    void updateParameterHelp();
+    void updateAutoSaveGuide();
+    void updateViewButtonLayout();
+    void updateViewGuide();
+    void updateSurfaceGuide();
+    void refreshSurface();
+    const QByteArray &displayedRom() const;
 
     // ── Inline editor ──────────────────────────────────────────────────────
     void openInlineEditor(const QString &prefill = {});
@@ -167,13 +185,22 @@ private:
 
     // ── Widgets ─────────────────────────────────────────────────────────────
     // Toolbar
+    QString      m_autoSaveMode;
+    int          m_autoSaveDelaySeconds = 0;
+    QLabel      *m_autoSaveGuide   = nullptr;
+    QLabel      *m_mapTitle        = nullptr;
     QLabel      *m_statsLabel     = nullptr;
+    QToolButton *m_btnParameterHelp = nullptr;
+    QTextBrowser *m_parameterDetails = nullptr;
+    std::function<QString(const MapInfo &)> m_parameterHelpProvider;
+    QLabel      *m_viewGuide      = nullptr;
     QComboBox   *m_cellSizeCombo  = nullptr;
     QComboBox   *m_byteOrderCombo = nullptr;
     QToolButton *m_btnUndo        = nullptr;
     QToolButton *m_btnRedo        = nullptr;
     QToolButton *m_btnOri         = nullptr;
     QToolButton *m_btnHeat        = nullptr;
+    QToolButton *m_btnTable       = nullptr;
     QToolButton *m_btn3D          = nullptr;
     QToolButton *m_btn3DSim       = nullptr;
     QPushButton *m_btnTranslate   = nullptr;
@@ -189,6 +216,7 @@ private:
     QToolButton *m_btnSetVal   = nullptr;
     QToolButton *m_btnInterp   = nullptr;
     QLabel      *m_opHint      = nullptr;
+    QLabel      *m_editGuide   = nullptr;
 
     // Difference-view selector (Values / Δ vs original / % vs original)
     QComboBox   *m_diffCombo   = nullptr;
@@ -196,8 +224,11 @@ private:
     // Toolbar extras (for hiding on small maps)
     QLabel      *m_cellLabel   = nullptr;
     QLabel      *m_orderLabel  = nullptr;
+    QLabel      *m_columnsLabel = nullptr;
+    QLabel      *m_displayLabel = nullptr;
 
     // Axis info bar
+    QLabel *m_surfaceGuide = nullptr;
     QLabel *m_axisBar = nullptr;
 
     // AI explain cache: map name → response text

@@ -5,6 +5,7 @@
  */
 
 #include "dtcdialog.h"
+#include "uiicons.h"
 #include "project.h"
 #include "uiwidgets.h"
 #include <QVBoxLayout>
@@ -20,23 +21,6 @@ DtcDialog::DtcDialog(Project *project, QWidget *parent)
     setWindowTitle(tr("DTC Manager"));
     setMinimumSize(750, 500);
     resize(850, 600);
-    setStyleSheet(
-        "QDialog { background:#0d1117; }"
-        "QLabel  { color:#c9d1d9; background:transparent; }"
-        "QLineEdit { background:#161b22; color:#c9d1d9; border:1px solid #30363d;"
-        "  border-radius:4px; padding:6px 10px; font-size:10pt; }"
-        "QLineEdit:focus { border-color:#1f6feb; }"
-        "QTableWidget { background:#0d1117; color:#c9d1d9; border:1px solid #21262d;"
-        "  gridline-color:#21262d; font-size:9pt; }"
-        "QTableWidget::item { padding:4px 8px; }"
-        "QTableWidget::item:selected { background:#1f6feb; }"
-        "QHeaderView::section { background:#161b22; color:#8b949e; border:none;"
-        "  border-bottom:1px solid #30363d; padding:6px 8px; font-weight:bold; font-size:8pt; }"
-        "QPushButton { background:#21262d; color:#c9d1d9; border:1px solid #30363d;"
-        "  border-radius:5px; padding:6px 16px; font-size:9pt; }"
-        "QPushButton:hover { border-color:#58a6ff; color:#58a6ff; }"
-        "QPushButton:disabled { color:#484f58; border-color:#21262d; }"
-    );
 
     buildUi();
     loadDtcEntries();
@@ -49,11 +33,8 @@ void DtcDialog::buildUi()
     root->setSpacing(10);
     root->setContentsMargins(14, 14, 14, 14);
 
-    // Header
-    auto *hdr = new QLabel(
-        QString::fromUtf8("\xe2\x9a\xa0 ") + tr("DTC Manager — Diagnostic Trouble Codes"), this);
-    hdr->setStyleSheet("color:#f0883e; font-size:13pt; font-weight:bold;");
-    root->addWidget(hdr);
+    root->addWidget(UI::makeDialogIntro(tr("DTC Manager — Diagnostic Trouble Codes"),
+        tr("DTC means Diagnostic Trouble Code. The list links fault codes to labels and descriptions for the open project.")));
 
     // Bosch notice
     auto *notice = new QLabel(
@@ -61,22 +42,27 @@ void DtcDialog::buildUi()
         tr("Alpha — currently supports Bosch ECUs only (MED17, ME17, EDC17). "
            "Requires A2L import with all VALUE maps selected."), this);
     notice->setWordWrap(true);
-    notice->setStyleSheet("color:#8b949e; font-size:8pt; padding:2px 4px;"
-                          "background:rgba(255,255,255,0.03); border:1px solid #21262d;"
-                          "border-radius:4px;");
+    notice->setProperty("dialogRole", "warning");
     root->addWidget(notice);
 
     // Search bar
+    auto *filterRow = new QHBoxLayout();
+    auto *filterLabel = new QLabel(tr("Filter codes"), this);
+    filterRow->addWidget(filterLabel);
     m_search = new QLineEdit(this);
+    filterLabel->setBuddy(m_search);
+    m_search->setClearButtonEnabled(true);
     m_search->setPlaceholderText(tr("Search by DFC name, P-code, or description... (e.g. P0420, Lambda, Catalyst)"));
-    root->addWidget(m_search);
+    filterRow->addWidget(m_search, 1);
+    root->addLayout(filterRow);
     connect(m_search, &QLineEdit::textChanged, this, [this](const QString &t) {
         populateTable(t);
     });
 
     // Stats
     m_stats = new QLabel(this);
-    m_stats->setStyleSheet("color:#8b949e; font-size:8pt;");
+    m_stats->setProperty("dialogRole", "help");
+    m_stats->setWordWrap(true);
     root->addWidget(m_stats);
 
     // Table
@@ -85,6 +71,8 @@ void DtcDialog::buildUi()
     m_table->setHorizontalHeaderLabels({
         tr("Status"), tr("DTC Code"), tr("DFC Name"), tr("Control Mask"), tr("Description")
     });
+    m_table->horizontalHeaderItem(2)->setToolTip(tr("DFC is the name used by the ECU for this fault."));
+    m_table->horizontalHeaderItem(3)->setToolTip(tr("The control mask is the stored value used to determine whether the fault check is enabled."));
     m_table->horizontalHeader()->setStretchLastSection(true);
     m_table->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Fixed);
     m_table->horizontalHeader()->setSectionResizeMode(1, QHeaderView::Fixed);
@@ -100,7 +88,21 @@ void DtcDialog::buildUi()
     m_table->verticalHeader()->setVisible(false);
     m_table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     m_table->setSortingEnabled(true);
+    m_table->setAlternatingRowColors(true);
     root->addWidget(m_table, 1);
+
+    auto *emptyLayout = new QVBoxLayout(m_table->viewport());
+    emptyLayout->setContentsMargins(24, 12, 24, 12);
+    emptyLayout->setSpacing(5);
+    emptyLayout->addStretch();
+    m_emptyTitle = UI::makeSectionHeader(QString(), m_table->viewport());
+    m_emptyHelp = UI::makeHelpLabel(QString(), m_table->viewport());
+    for (auto *label : {m_emptyTitle, m_emptyHelp}) {
+        label->setAlignment(Qt::AlignCenter);
+        label->setAttribute(Qt::WA_TransparentForMouseEvents);
+        emptyLayout->addWidget(label);
+    }
+    emptyLayout->addStretch();
 
     connect(m_table, &QTableWidget::cellDoubleClicked, this, [this](int row, int) {
         toggleEntry(row);
@@ -111,16 +113,10 @@ void DtcDialog::buildUi()
     btnRow->setSpacing(8);
 
     m_btnToggle = new QPushButton(tr("Toggle Selected"), this);
-    m_btnToggle->setStyleSheet(
-        "QPushButton { background:#1f3a5f; color:#58a6ff; border-color:#1f6feb; }"
-        "QPushButton:hover { background:#1f6feb; color:white; }");
     connect(m_btnToggle, &QPushButton::clicked, this, &DtcDialog::toggleSelected);
     btnRow->addWidget(m_btnToggle);
 
-    m_btnAllOff = new QPushButton(tr("All OFF"), this);
-    m_btnAllOff->setStyleSheet(
-        "QPushButton { background:#3d1f1f; color:#ff7b72; border-color:#da3633; }"
-        "QPushButton:hover { background:#da3633; color:white; }");
+    m_btnAllOff = UI::makeDestructiveButton(tr("All OFF"), this);
     connect(m_btnAllOff, &QPushButton::clicked, this, [this]() {
         for (auto &e : m_entries) {
             if (e.hasCtlMsk) e.ctlMskCurrent = 0;
@@ -140,10 +136,7 @@ void DtcDialog::buildUi()
 
     btnRow->addStretch();
 
-    m_btnApply = new QPushButton(tr("Apply Changes"), this);
-    m_btnApply->setStyleSheet(
-        "QPushButton { background:#238636; color:white; border-color:#2ea043; font-weight:bold; }"
-        "QPushButton:hover { background:#2ea043; }");
+    m_btnApply = UI::makePrimaryButton(tr("Apply Changes"), this);
     connect(m_btnApply, &QPushButton::clicked, this, &DtcDialog::applyChanges);
     btnRow->addWidget(m_btnApply);
 
@@ -282,6 +275,14 @@ void DtcDialog::populateTable(const QString &filter)
 
     QString f = filter.trimmed().toLower();
     int total = 0, enabled = 0, disabled = 0, modified = 0;
+    const bool light = QColor(Theme::bgRoot()).lightness() > 128;
+    const QColor codeColor(light ? "#07588f" : "#79c0ff");
+    const QColor changedColor(light ? "#91430f" : "#f0883e");
+    const QColor enabledColor(light ? "#1a6637" : "#3fb950");
+    const QColor disabledColor(light ? "#983a34" : "#ff7b72");
+    const QColor secondaryText(Theme::textMuted());
+    const QIcon enabledIcon = UI::icon(UI::Glyph::CheckCircle, enabledColor, 14);
+    const QIcon disabledIcon = UI::icon(UI::Glyph::Stop, disabledColor, 14);
 
     for (int i = 0; i < m_entries.size(); ++i) {
         const auto &e = m_entries[i];
@@ -320,32 +321,31 @@ void DtcDialog::populateTable(const QString &filter)
         int row = m_table->rowCount();
         m_table->insertRow(row);
 
-        // Status icon
-        auto *statusItem = new QTableWidgetItem(e.isEnabled()
-            ? QString::fromUtf8("\xe2\x9c\x85")    // ✅
-            : QString::fromUtf8("\xe2\x9b\x94"));  // ⛔
+        // Short labels preserve readable status and status-column sorting.
+        auto *statusItem = new QTableWidgetItem(e.isEnabled() ? enabledIcon : disabledIcon,
+                                               e.isEnabled() ? tr("On") : tr("Off"));
         statusItem->setTextAlignment(Qt::AlignCenter);
+        statusItem->setToolTip(e.isEnabled() ? tr("Fault check enabled") : tr("Fault check disabled"));
         statusItem->setData(Qt::UserRole, i); // store index
         m_table->setItem(row, 0, statusItem);
 
         // P-code
         auto *codeItem = new QTableWidgetItem(e.pCode.isEmpty() ? "—" : e.pCode);
-        codeItem->setForeground(e.pCode.isEmpty() ? QColor("#484f58") : QColor("#79c0ff"));
+        codeItem->setForeground(e.pCode.isEmpty() ? secondaryText : codeColor);
         m_table->setItem(row, 1, codeItem);
 
         // DFC name
         auto *nameItem = new QTableWidgetItem(e.dfcName);
-        nameItem->setForeground(QColor("#c9d1d9"));
         m_table->setItem(row, 2, nameItem);
 
         // Control mask value
         auto *valItem = new QTableWidgetItem(
             QString("0x%1").arg(e.ctlMskCurrent, 2, 16, QChar('0')).toUpper());
         if (e.ctlMskCurrent != e.ctlMskOriginal) {
-            valItem->setForeground(QColor("#f0883e"));
+            valItem->setForeground(changedColor);
             valItem->setToolTip(tr("Original: 0x%1").arg(e.ctlMskOriginal, 2, 16, QChar('0')).toUpper());
         } else {
-            valItem->setForeground(e.isEnabled() ? QColor("#3fb950") : QColor("#ff7b72"));
+            valItem->setForeground(e.isEnabled() ? enabledColor : disabledColor);
         }
         valItem->setTextAlignment(Qt::AlignCenter);
         m_table->setItem(row, 3, valItem);
@@ -401,14 +401,26 @@ void DtcDialog::populateTable(const QString &filter)
             desc.replace("_", " ");
         }
         auto *descItem = new QTableWidgetItem(desc);
-        descItem->setForeground(QColor("#8b949e"));
+        descItem->setForeground(secondaryText);
         m_table->setItem(row, 4, descItem);
     }
 
     m_table->setSortingEnabled(true);
 
-    m_stats->setText(tr("%1 DTCs total  |  %2 enabled  |  %3 disabled  |  %4 modified")
-        .arg(total).arg(enabled).arg(disabled).arg(modified));
+    const bool empty = m_table->rowCount() == 0;
+    m_emptyTitle->setVisible(empty);
+    m_emptyHelp->setVisible(empty);
+    m_stats->setVisible(!empty);
+    if (empty) {
+        m_emptyTitle->setText(m_entries.isEmpty() ? tr("No supported fault codes found")
+                                                : tr("No codes match the search"));
+        m_emptyHelp->setText(m_entries.isEmpty()
+            ? tr("For a supported ECU, check that its A2L file and value maps have been imported.")
+            : tr("Clear the search box to see the full list."));
+    } else {
+        m_stats->setText(tr("%1 DTCs total  |  %2 enabled  |  %3 disabled  |  %4 modified")
+            .arg(total).arg(enabled).arg(disabled).arg(modified));
+    }
 }
 
 void DtcDialog::toggleEntry(int row)

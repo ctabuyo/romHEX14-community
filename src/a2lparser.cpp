@@ -393,6 +393,19 @@ static bool datatypeIsSigned(const QString &dt)
         || u.startsWith("FLOAT");
 }
 
+static uint32_t storageType(const QString &datatype, ByteOrder order)
+{
+    const bool little = order == ByteOrder::LittleEndian;
+    switch (datatypeToSize(datatype)) {
+    case 1: return 1;
+    case 2: return little ? 3 : 2;
+    case 4: return datatype.contains(QLatin1String("FLOAT"), Qt::CaseInsensitive)
+            ? (little ? 7 : 6) : (little ? 5 : 4);
+    case 8: return little ? 13 : 12;
+    default: return 0;
+    }
+}
+
 void A2LParser::parseRecordLayouts(const QString &text)
 {
     m_recordLayoutColMajor.clear();
@@ -402,6 +415,9 @@ void A2LParser::parseRecordLayouts(const QString &text)
     m_recordLayoutAxisSkipY.clear();
     m_recordLayoutAxisSize.clear();
     m_recordLayoutAxisSizeY.clear();
+    m_recordLayoutStorage.clear();
+    m_recordLayoutAxisStorage.clear();
+    m_recordLayoutAxisStorageY.clear();
     auto rlBlocks = extractBlocks(text, "RECORD_LAYOUT");
     for (const auto &blockView : rlBlocks) {
         QString block = blockView.trimmed().toString();
@@ -416,6 +432,7 @@ void A2LParser::parseRecordLayouts(const QString &text)
             if (sz > 0) {
                 m_recordLayoutDataSize[name] = sz;
                 m_recordLayoutSigned[name] = datatypeIsSigned(fm.captured(1));
+                m_recordLayoutStorage[name] = storageType(fm.captured(1), m_byteOrder);
             }
         }
         // NO_AXIS_PTS_X/Y → count header sizes
@@ -436,13 +453,19 @@ void A2LParser::parseRecordLayouts(const QString &text)
         auto apxm = apxRe.match(block);
         if (apxm.hasMatch()) {
             int sz = datatypeToSize(apxm.captured(1));
-            if (sz > 0) m_recordLayoutAxisSize[name] = sz;
+            if (sz > 0) {
+                m_recordLayoutAxisSize[name] = sz;
+                m_recordLayoutAxisStorage[name] = storageType(apxm.captured(1), m_byteOrder);
+            }
         }
         QRegularExpression apyRe(R"((?<![A-Z_])AXIS_PTS_Y\s+\d+\s+(\S+))");
         auto apym = apyRe.match(block);
         if (apym.hasMatch()) {
             int sz = datatypeToSize(apym.captured(1));
-            if (sz > 0) m_recordLayoutAxisSizeY[name] = sz;
+            if (sz > 0) {
+                m_recordLayoutAxisSizeY[name] = sz;
+                m_recordLayoutAxisStorageY[name] = storageType(apym.captured(1), m_byteOrder);
+            }
         }
     }
 }
@@ -463,20 +486,15 @@ int A2LParser::estimateLength(const A2LCharacteristic &ch) const
     return elemSize;
 }
 
-uint32_t A2LParser::detectBaseAddress(int romSize)
+QVector<uint32_t> A2LParser::baseCandidates(int romSize) const
 {
-    if (m_characteristics.isEmpty()) return 0;
+    if (m_characteristics.isEmpty()) return {};
 
-    QVector<uint32_t> addrs;
+    uint32_t minAddr = std::numeric_limits<uint32_t>::max();
+    uint32_t maxAddr = 0;
     for (const auto &c : m_characteristics) {
-        if (c.rawAddress > 0) addrs.append(c.rawAddress);
-    }
-    if (addrs.isEmpty()) return 0;
-
-    uint32_t minAddr = addrs[0], maxAddr = addrs[0];
-    for (auto a : addrs) {
-        if (a < minAddr) minAddr = a;
-        if (a > maxAddr) maxAddr = a;
+        minAddr = qMin(minAddr, c.rawAddress);
+        maxAddr = qMax(maxAddr, c.rawAddress);
     }
 
     // Common ECU base addresses (24-bit and 32-bit)
@@ -503,31 +521,25 @@ uint32_t A2LParser::detectBaseAddress(int romSize)
         0x060000, 0x070000,
     };
 
-    for (auto base : candidates) {
-        if (minAddr >= base && (maxAddr - base) < (uint32_t)romSize) {
-            m_baseAddress = base;
-            return base;
-        }
-    }
+    QVector<uint32_t> result;
+    const auto appendIfFits = [&](uint32_t base) {
+        if (romSize > 0 && minAddr >= base && maxAddr - base < uint32_t(romSize)
+            && !result.contains(base)) result.append(base);
+    };
+    for (auto base : candidates) appendIfFits(base);
 
     // Try aligning to progressively coarser boundaries
     const uint32_t masks[] = {
         0xFFFF0000, 0xFFF00000, 0xFF000000, 0xF0000000
     };
-    for (uint32_t mask : masks) {
-        uint32_t guessBase = minAddr & mask;
-        if ((maxAddr - guessBase) < (uint32_t)romSize) {
-            m_baseAddress = guessBase;
-            return guessBase;
-        }
-    }
+    for (uint32_t mask : masks) appendIfFits(minAddr & mask);
+    if (result.isEmpty()) result.append(minAddr & 0xFFFF0000);
+    return result;
+}
 
-    if (maxAddr < (uint32_t)romSize) {
-        m_baseAddress = 0;
-        return 0;
-    }
-
-    m_baseAddress = minAddr & 0xFFFF0000;
+uint32_t A2LParser::detectBaseAddress(int romSize)
+{
+    m_baseAddress = baseCandidates(romSize).value(0);
     return m_baseAddress;
 }
 
@@ -565,7 +577,10 @@ static AxisInfo buildAxisInfo(const A2LAxisDesc &ad,
             if (axisSizeMap.contains(ap.recordLayoutRef))
                 axisValSize = axisSizeMap[ap.recordLayoutRef];
         }
-        ai.ptsAddress   = (ap.rawAddress - baseAddress) + skip;
+        ai.ptsAddress = ap.rawAddress < baseAddress
+            || quint64(ap.rawAddress - baseAddress) + skip > std::numeric_limits<uint32_t>::max()
+            ? std::numeric_limits<uint32_t>::max()
+            : ap.rawAddress - baseAddress + skip;
         ai.ptsCount     = ap.maxCount;
         ai.ptsDataSize  = axisValSize;
         ai.hasPtsAddress = true;
@@ -580,6 +595,11 @@ static AxisInfo buildAxisInfo(const A2LAxisDesc &ad,
 }
 
 QVector<MapInfo> A2LParser::getMapList() const
+{
+    return getMapList(m_baseAddress);
+}
+
+QVector<MapInfo> A2LParser::getMapList(uint32_t baseAddress) const
 {
     // Build characteristic-name -> folder-path map from the GROUP hierarchy so
     // imported maps land in the same tree the A2L author intended. Root groups
@@ -625,11 +645,18 @@ QVector<MapInfo> A2LParser::getMapList() const
         m.description = c.description;
         m.type = c.type;
         m.rawAddress = c.rawAddress;
-        m.address = (c.rawAddress >= m_baseAddress) ? (c.rawAddress - m_baseAddress) : 0;
+        m.address = c.rawAddress >= baseAddress ? c.rawAddress - baseAddress : 0;
         m.length = c.dataLength;
         m.dimensions = c.dimensions;
         m.dataSize = c.dataSize > 0 ? c.dataSize : 2;
         m.dataSigned = c.dataSigned;
+        m.cellDataType = m_recordLayoutStorage.value(c.recordLayoutRef);
+        m.cellBigEndian = m_byteOrder == ByteOrder::BigEndian;
+        if (m.cellDataType == 0) {
+            const QString fallback = m.dataSize == 1 ? QStringLiteral("UBYTE")
+                : m.dataSize == 4 ? QStringLiteral("ULONG") : QStringLiteral("UWORD");
+            m.cellDataType = storageType(fallback, m_byteOrder);
+        }
         if (!c.compuMethodRef.isEmpty() && m_compuMethods.contains(c.compuMethodRef)) {
             m.scaling = m_compuMethods[c.compuMethodRef];
             m.hasScaling = true;
@@ -639,8 +666,13 @@ QVector<MapInfo> A2LParser::getMapList() const
             m.columnMajor = m_recordLayoutColMajor.value(c.recordLayoutRef, false);
 
         // Axis info
-        m.xAxis = buildAxisInfo(c.xAxisDesc, m_compuMethods, m_axisPts, m_recordLayoutAxisSkip, m_recordLayoutAxisSize, m_baseAddress);
-        m.yAxis = buildAxisInfo(c.yAxisDesc, m_compuMethods, m_axisPts, m_recordLayoutAxisSkip, m_recordLayoutAxisSize, m_baseAddress);
+        m.xAxis = buildAxisInfo(c.xAxisDesc, m_compuMethods, m_axisPts, m_recordLayoutAxisSkip, m_recordLayoutAxisSize, baseAddress);
+        m.yAxis = buildAxisInfo(c.yAxisDesc, m_compuMethods, m_axisPts, m_recordLayoutAxisSkip, m_recordLayoutAxisSize, baseAddress);
+        if (m.xAxis.hasPtsAddress)
+            m.xAxis.ptsDataType = m_recordLayoutAxisStorage.value(m_axisPts.value(c.xAxisDesc.axisPtsRef).recordLayoutRef);
+        if (m.yAxis.hasPtsAddress)
+            m.yAxis.ptsDataType = m_recordLayoutAxisStorage.value(m_axisPts.value(c.yAxisDesc.axisPtsRef).recordLayoutRef);
+        m.xAxis.ptsBigEndian = m.yAxis.ptsBigEndian = m.cellBigEndian;
 
         // STD_AXIS: axis values stored inline in ROM at the characteristic address.
         // Layout: [count_x][count_y (MAP)][x-axis values][y-axis values (MAP)][map data]
@@ -664,27 +696,34 @@ QVector<MapInfo> A2LParser::getMapList() const
                 m.xAxis.ptsAddress   = m.address + (uint32_t)headerSz;
                 m.xAxis.ptsCount     = nx;
                 m.xAxis.ptsDataSize  = axXSz;
+                m.xAxis.ptsDataType  = m_recordLayoutAxisStorage.value(rl);
                 m.xAxis.hasPtsAddress = true;
                 m.mapDataOffset = (uint32_t)(headerSz + nx * axXSz);
 
             } else if (m.type == "MAP") {
-                int headerSz = cntXSz + cntYSz;
+                const int headerSz = (xStd ? cntXSz : 0) + (yStd ? cntYSz : 0);
+                const int inlineX = xStd ? nx * axXSz : 0;
                 if (xStd) {
                     m.xAxis.ptsAddress   = m.address + (uint32_t)headerSz;
                     m.xAxis.ptsCount     = nx;
                     m.xAxis.ptsDataSize  = axXSz;
+                    m.xAxis.ptsDataType  = m_recordLayoutAxisStorage.value(rl);
                     m.xAxis.hasPtsAddress = true;
                 }
                 if (yStd) {
-                    m.yAxis.ptsAddress   = m.address + (uint32_t)(headerSz + nx * axXSz);
+                    m.yAxis.ptsAddress   = m.address + (uint32_t)(headerSz + inlineX);
                     m.yAxis.ptsCount     = ny;
                     m.yAxis.ptsDataSize  = axYSz;
+                    m.yAxis.ptsDataType  = m_recordLayoutAxisStorageY.value(rl);
                     m.yAxis.hasPtsAddress = true;
                 }
-                m.mapDataOffset = (uint32_t)(headerSz + nx * axXSz + ny * axYSz);
+                m.mapDataOffset = (uint32_t)(headerSz + inlineX + (yStd ? ny * axYSz : 0));
             }
         }
 
+        const quint64 recordLength = quint64(qMax(0, m.length)) + m.mapDataOffset;
+        if (recordLength <= quint64(std::numeric_limits<int>::max()))
+            m.length = int(recordLength);
         m.folderPath = charFolder.value(c.name);
 
         result.append(m);

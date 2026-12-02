@@ -5,6 +5,7 @@
  */
 
 #include "rompatch.h"
+#include <QCoreApplication>
 #include <QDateTime>
 #include <QFile>
 #include <QJsonArray>
@@ -333,18 +334,18 @@ PatchApplyResult RomPatch::apply(QByteArray &rom,
             uint32_t expectedBase = mp.sourceAddress > (uint32_t)dataOff
                                     ? mp.sourceAddress - (uint32_t)dataOff : 0;
             if (mp.sourceAddress > 0 && base != expectedBase) {
-                notes << QStringLiteral("address mismatch (project: 0x%1, patch: 0x%2) — using project address")
+                notes << QCoreApplication::translate("RomPatch", "address mismatch (project: 0x%1, patch: 0x%2) — using project address")
                             .arg(base, 0, 16).arg(expectedBase, 0, 16);
             }
         } else if (mp.sourceAddress > 0) {
             base              = 0;
             dataOff           = (int)mp.sourceAddress;
             useAddressFallback = true;
-            notes << QStringLiteral("map not found by name, applying by stored address 0x%1")
+            notes << QCoreApplication::translate("RomPatch", "map not found by name, applying by stored address 0x%1")
                         .arg(mp.sourceAddress, 0, 16);
         } else {
             mr.status = MapApplyResult::Failed;
-            mr.detail = QStringLiteral("map not found in project and no source address stored");
+            mr.detail = QCoreApplication::translate("RomPatch", "map not found in project and no source address stored");
             result.maps.append(mr);
             continue;
         }
@@ -352,7 +353,7 @@ PatchApplyResult RomPatch::apply(QByteArray &rom,
         // ── Bounds check ──────────────────────────────────────────────────────
         if ((int)(base + dataOff + dataLen) > romLen) {
             mr.status = MapApplyResult::Failed;
-            mr.detail = QStringLiteral("out of ROM bounds (base=0x%1 off=%2 len=%3 romLen=%4)")
+            mr.detail = QCoreApplication::translate("RomPatch", "out of ROM bounds (base=0x%1 off=%2 len=%3 romLen=%4)")
                         .arg(base, 0, 16).arg(dataOff).arg(dataLen).arg(romLen);
             result.maps.append(mr);
             continue;
@@ -367,7 +368,7 @@ PatchApplyResult RomPatch::apply(QByteArray &rom,
         if (mp.dataCrc32 != 0) {
             uint32_t actualCrc = crc32(dp, dataLen);
             if (actualCrc != mp.dataCrc32)
-                notes << QStringLiteral("CRC mismatch — ROM region differs from source (applied anyway)");
+                notes << QCoreApplication::translate("RomPatch", "CRC mismatch — ROM region differs from source (applied anyway)");
         }
 
         // ── Apply cells ───────────────────────────────────────────────────────
@@ -385,14 +386,14 @@ PatchApplyResult RomPatch::apply(QByteArray &rom,
         mr.mismatches = mismatch;
 
         if (mismatch > 0)
-            notes << QStringLiteral("%1 cell(s) had unexpected values (applied anyway)").arg(mismatch);
+            notes << QCoreApplication::translate("RomPatch", "%1 cell(s) had unexpected values (applied anyway)").arg(mismatch);
 
         if (notes.isEmpty()) {
             mr.status = MapApplyResult::Applied;
-            mr.detail = QStringLiteral("%1 cell(s) applied").arg(mr.applied);
+            mr.detail = QCoreApplication::translate("RomPatch", "%1 cell(s) applied").arg(mr.applied);
         } else {
             mr.status = MapApplyResult::AppliedWithWarnings;
-            mr.detail = QStringLiteral("%1 cell(s) applied — ").arg(mr.applied) + notes.join("; ");
+            mr.detail = QCoreApplication::translate("RomPatch", "%1 cell(s) applied — ").arg(mr.applied) + notes.join("; ");
         }
         result.maps.append(mr);
     }

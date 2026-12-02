@@ -5,12 +5,16 @@
  */
 
 #include "a2limportdialog.h"
+#include "uiwidgets.h"
 #include "appconstants.h"
 #include <QVBoxLayout>
+#include <QFrame>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QPushButton>
 #include <QDialogButtonBox>
+#include <QCheckBox>
+#include <QComboBox>
 #include <QFont>
 #include <QMap>
 #include <QSettings>
@@ -20,11 +24,95 @@
 enum Col { ColName = 0, ColType, ColAddress, ColSize, ColDesc };
 static const int kColCount = 5;
 
+std::optional<uint32_t> A2LImportDialog::confirmUnverifiedBase(const A2LParser &parser,
+                                     int romSize, uint32_t projectBase, QWidget *parent)
+{
+    QDialog dialog(parent);
+    dialog.setObjectName(QStringLiteral("a2lBaseReview"));
+    dialog.setWindowTitle(tr("Confirm A2L address mapping"));
+    dialog.resize(670, 405);
+    auto *layout = new QVBoxLayout(&dialog);
+    layout->addWidget(UI::makeDialogIntro(dialog.windowTitle(),
+        tr("The file's address base could not be verified from an unchanged Intel HEX or S-record source. "
+           "Two bases can place maps inside the file but point to different data.")));
+    auto *choice = new QComboBox(&dialog);
+    choice->setObjectName(QStringLiteral("a2lBaseCandidate"));
+    auto address = [](uint32_t value) {
+        return QStringLiteral("0x%1").arg(value, 8, 16, QLatin1Char('0'));
+    };
+    if (projectBase != 0)
+        choice->addItem(tr("0x%1 · current project (unverified)").arg(projectBase, 8, 16, QLatin1Char('0')),
+                        QVariant::fromValue(projectBase));
+    for (const uint32_t candidate : parser.baseCandidates(romSize)) {
+        if (candidate != projectBase || projectBase == 0)
+            choice->addItem(tr("%1 · inferred from A2L").arg(address(candidate)), QVariant::fromValue(candidate));
+    }
+    choice->addItem(tr("Enter a base manually…"));
+    choice->setAccessibleName(tr("A2L base address"));
+    layout->addWidget(choice);
+
+    auto *baseText = new QLineEdit(&dialog);
+    baseText->setObjectName(QStringLiteral("a2lManualBase"));
+    baseText->setPlaceholderText(tr("Base in hexadecimal, e.g. 0x80040000"));
+    layout->addWidget(baseText);
+    auto *preview = UI::makeHelpLabel({}, &dialog);
+    preview->setObjectName(QStringLiteral("a2lBasePreview"));
+    preview->setTextFormat(Qt::PlainText);
+    preview->setTextInteractionFlags(Qt::TextSelectableByMouse);
+    layout->addWidget(preview, 1);
+    auto *confirmed = new QCheckBox(tr("I checked the file offsets against the matching definition or reader information."), &dialog);
+    confirmed->setObjectName(QStringLiteral("a2lBaseConfirmed"));
+    layout->addWidget(confirmed);
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dialog);
+    auto *useBase = buttons->button(QDialogButtonBox::Ok);
+    useBase->setText(tr("Use this base"));
+    layout->addWidget(buttons);
+    std::optional<uint32_t> selected;
+    const auto refresh = [&] {
+        selected.reset();
+        confirmed->setChecked(false);
+        const auto current = choice->currentData();
+        baseText->setVisible(!current.isValid());
+        bool ok = false;
+        const QString text = baseText->text().trimmed();
+        const uint32_t base = current.isValid() ? current.toUInt(&ok) : text.toUInt(&ok, 16);
+        int count = 0;
+        int possible = 0;
+        QStringList rows;
+        for (const auto &map : parser.characteristics()) {
+            if (map.type != "MAP" && map.type != "CURVE" && map.type != "VAL_BLK" && map.type != "VALUE")
+                continue;
+            ++count;
+            const qint64 offset = qint64(map.rawAddress) - base;
+            const bool fits = ok && offset >= 0 && offset + qMax(1, map.dataLength) <= romSize;
+            if (fits) ++possible;
+            if (rows.size() < 3 && ok)
+                rows.append(tr("%1: ECU %2 → %3")
+                    .arg(map.name, address(map.rawAddress), fits ? address(uint32_t(offset)) : tr("outside the ROM")));
+        }
+        if (possible > 0) selected = base;
+        preview->setText(ok ? tr("%1 of %2 map addresses are within the ROM. Compare these example offsets before continuing.\n%3")
+                             .arg(possible).arg(count).arg(rows.join(QLatin1Char('\n')))
+                           : tr("Enter a valid 32-bit hexadecimal base address."));
+        confirmed->setEnabled(selected.has_value());
+        useBase->setEnabled(false);
+    };
+    connect(choice, &QComboBox::currentIndexChanged, &dialog, refresh);
+    connect(baseText, &QLineEdit::textChanged, &dialog, refresh);
+    connect(confirmed, &QCheckBox::toggled, &dialog,
+            [&](bool checked) { useBase->setEnabled(checked && selected.has_value()); });
+    connect(buttons, &QDialogButtonBox::accepted, &dialog, &QDialog::accept);
+    connect(buttons, &QDialogButtonBox::rejected, &dialog, &QDialog::reject);
+    refresh();
+    return dialog.exec() == QDialog::Accepted ? selected : std::nullopt;
+}
+
 // ── Construction ──────────────────────────────────────────────────────────────
 A2LImportDialog::A2LImportDialog(const QVector<MapInfo>  &maps,
                                  const QVector<A2LGroup> &groups,
                                  uint32_t                 baseAddress,
-                                 QWidget                 *parent)
+                                 QWidget                 *parent,
+                                 bool                      verifiedSourceBase)
     : QDialog(parent), m_maps(maps), m_groups(groups)
 {
     setWindowTitle(tr("Import A2L – Select Maps"));
@@ -32,70 +120,82 @@ A2LImportDialog::A2LImportDialog(const QVector<MapInfo>  &maps,
     resize(820, 560);
 
     auto *root = new QVBoxLayout(this);
-    root->setSpacing(6);
+    root->setContentsMargins(Theme::spaceL, Theme::spaceL, Theme::spaceL, Theme::spaceL);
+    root->setSpacing(Theme::spaceS);
 
-    // ── Info ──────────────────────────────────────────────────────────
-    auto *info = new QLabel(
-        tr("<b>%1</b> characteristics found.  "
-           "Base address: <b>0x%2</b>.  "
-           "Check the groups or individual maps you want to import.")
-            .arg(maps.size())
-            .arg(baseAddress, 0, 16).toUpper());
-    info->setWordWrap(true);
-    root->addWidget(info);
+    const QString sourceText = verifiedSourceBase
+            ? tr("The base comes from the original Intel HEX or S-record file and matches this project's baseline. Select the definitions to preview.")
+            : tr("Check the groups or individual calibration maps you want to import.");
+    const QString baseText = tr("%1 maps found · base address 0x%2")
+        .arg(maps.size()).arg(QString::number(baseAddress, 16).toUpper());
+    auto *heading = UI::makeDialogIntro(windowTitle(), sourceText + QLatin1Char('\n') + baseText, this);
+    UI::setFieldHelp(heading, tr("A2L describes calibration maps. The base address helps RX14 match description-file addresses to the ROM."));
+    root->addWidget(heading);
 
-    // ── Filter ────────────────────────────────────────────────────────
-    auto *filterRow = new QHBoxLayout();
-    filterRow->addWidget(new QLabel(tr("Filter:")));
+    auto *toolbar = UI::makeCard();
+    auto *filterRow = new QHBoxLayout(toolbar);
+    filterRow->setContentsMargins(Theme::spaceS, Theme::spaceS, Theme::spaceS, Theme::spaceS);
+    filterRow->setSpacing(Theme::spaceS);
+    auto *filterLabel = new QLabel(tr("Filter:"));
+    filterRow->addWidget(filterLabel);
     m_searchBox = new QLineEdit();
+    m_searchBox->setObjectName(QStringLiteral("a2lSearch"));
     m_searchBox->setPlaceholderText(tr("Type to filter by name or description…"));
-    filterRow->addWidget(m_searchBox);
-    root->addLayout(filterRow);
+    m_searchBox->setClearButtonEnabled(true);
+    filterLabel->setBuddy(m_searchBox);
+    filterRow->addWidget(m_searchBox, 1);
 
     // ── Tree ──────────────────────────────────────────────────────────
     m_tree = new QTreeWidget();
+    m_tree->setObjectName(QStringLiteral("a2lDefinitions"));
     m_tree->setColumnCount(kColCount);
     m_tree->setHeaderLabels({tr("Name"), tr("Type"), tr("Address"), tr("Size"), tr("Description")});
     m_tree->setRootIsDecorated(true);
     m_tree->setAlternatingRowColors(true);
     m_tree->setUniformRowHeights(true);
+    m_tree->setIndentation(17);
+    Theme::setLocalStyleSheet(m_tree,
+        "QTreeWidget { alternate-background-color:${uiPanel}; }"
+        "QTreeWidget::item { min-height:24px; }");
     m_tree->setAnimated(true);
     m_tree->setExpandsOnDoubleClick(false);
     m_tree->setEditTriggers(QAbstractItemView::NoEditTriggers);
     m_tree->setSortingEnabled(false); // keep group order
-    m_tree->header()->setStretchLastSection(false);
+    m_tree->header()->setStretchLastSection(true);
     m_tree->header()->setSectionResizeMode(QHeaderView::Interactive);
-    m_tree->setColumnWidth(ColName,    200);
-    m_tree->setColumnWidth(ColType,     56);
-    m_tree->setColumnWidth(ColAddress,  88);
-    m_tree->setColumnWidth(ColSize,     56);
-    m_tree->setColumnWidth(ColDesc,    260);
-    root->addWidget(m_tree);
+    m_tree->setColumnWidth(ColName,    310);
+    m_tree->setColumnWidth(ColType,     82);
+    m_tree->setColumnWidth(ColAddress, 102);
+    m_tree->setColumnWidth(ColSize,     74);
 
-    // ── Build the actual tree content ─────────────────────────────────
-    buildTree();
-
-    // ── Buttons + count ───────────────────────────────────────────────
-    auto *btnRow = new QHBoxLayout();
+    // Bulk selection shares the toolbar with the filter.
     auto *btnAll    = new QPushButton(tr("Select All"));
     auto *btnNone   = new QPushButton(tr("Select None"));
     auto *btnInvert = new QPushButton(tr("Invert"));
-    btnAll->setFixedWidth(88);
-    btnNone->setFixedWidth(88);
-    btnInvert->setFixedWidth(70);
-    btnRow->addWidget(btnAll);
-    btnRow->addWidget(btnNone);
-    btnRow->addWidget(btnInvert);
-    btnRow->addStretch();
-    m_countLabel = new QLabel();
-    btnRow->addWidget(m_countLabel);
-    root->addLayout(btnRow);
+    UI::setFieldHelp(btnInvert, tr("Select every map that is unchecked and clear every map that is checked."));
+    filterRow->addSpacing(Theme::spaceS);
+    filterRow->addWidget(btnAll);
+    filterRow->addWidget(btnNone);
+    filterRow->addWidget(btnInvert);
+    root->addWidget(toolbar);
+    root->addWidget(m_tree, 1);
+    buildTree();
 
     // ── OK / Cancel ───────────────────────────────────────────────────
     auto *bb = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
     m_okButton = bb->button(QDialogButtonBox::Ok);
     m_okButton->setText(tr("Import Selected"));
-    root->addWidget(bb);
+    m_okButton->setObjectName("primary");
+    auto *footerPanel = UI::makeCard();
+    auto *footer = new QHBoxLayout(footerPanel);
+    footer->setContentsMargins(Theme::spaceS, Theme::spaceXS, Theme::spaceS, Theme::spaceXS);
+    m_countLabel = new QLabel();
+    m_countLabel->setProperty("dialogRole", "help");
+    m_countLabel->setWordWrap(true);
+    footer->addWidget(m_countLabel);
+    footer->addStretch(1);
+    footer->addWidget(bb);
+    root->addWidget(footerPanel);
 
     // ── Connections ───────────────────────────────────────────────────
     connect(btnAll,  &QPushButton::clicked, this, [this]() { selectAll(true);  });
@@ -257,16 +357,20 @@ void A2LImportDialog::addMapLeaf(QTreeWidgetItem *parent, int idx)
     item->setFlags(item->flags() | Qt::ItemIsUserCheckable | Qt::ItemIsEnabled);
     item->setCheckState(ColName, Qt::Checked);
     item->setText(ColName,    m.name);
-    item->setText(ColType,    m.type);
+    QString type = m.type;
+    if (m.type == QStringLiteral("MAP")) type = tr("Table");
+    else if (m.type == QStringLiteral("CURVE")) type = tr("Curve");
+    else if (m.type == QStringLiteral("VALUE")) type = tr("Single value");
+    else if (m.type == QStringLiteral("VAL_BLK")) type = tr("Value block");
+    item->setText(ColType, type);
+    item->setToolTip(ColType, m.type);
     item->setText(ColAddress, QString("0x%1").arg(m.address, 0, 16).toUpper());
     item->setText(ColSize,    QString::number(m.length) + " B");
     item->setText(ColDesc,    m.description);
     item->setData(ColName, Qt::UserRole, idx);
     item->setToolTip(ColName, m.description.isEmpty() ? m.name : m.description);
 
-    QFont mono("Consolas", 9);
-    mono.setStyleHint(QFont::Monospace);
-    item->setFont(ColAddress, mono);
+    item->setFont(ColAddress, UI::fixedFont(9));
     item->setTextAlignment(ColAddress, Qt::AlignRight | Qt::AlignVCenter);
     item->setTextAlignment(ColSize,    Qt::AlignRight | Qt::AlignVCenter);
 }

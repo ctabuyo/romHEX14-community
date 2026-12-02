@@ -5,17 +5,21 @@
  */
 
 #include "romlinkdialog.h"
+#include "uiwidgets.h"
 #include "appconstants.h"
+#include "romparser.h"
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QFormLayout>
+#include <QFrame>
 #include <QFileDialog>
 #include <QHeaderView>
 #include <QMessageBox>
-#include <QFile>
+#include <QFileInfo>
 #include <QDialogButtonBox>
 #include <QSettings>
 #include <QCloseEvent>
+#include <algorithm>
 
 RomLinkDialog::RomLinkDialog(Project *project, QWidget *parent)
     : QDialog(parent, Qt::Window | Qt::WindowTitleHint | Qt::WindowCloseButtonHint)
@@ -26,8 +30,8 @@ RomLinkDialog::RomLinkDialog(Project *project, QWidget *parent)
     resize(780, 540);
 
     auto *root = new QVBoxLayout(this);
-    root->setContentsMargins(12, 12, 12, 12);
-    root->setSpacing(8);
+    root->setContentsMargins(Theme::spaceL, Theme::spaceL, Theme::spaceL, Theme::spaceL);
+    root->setSpacing(Theme::spaceS);
 
     m_stack = new QStackedWidget();
     root->addWidget(m_stack, 1);
@@ -36,7 +40,7 @@ RomLinkDialog::RomLinkDialog(Project *project, QWidget *parent)
     auto *btnRow = new QHBoxLayout();
     btnRow->addStretch();
     auto *btnCancel = new QPushButton(tr("Cancel"));
-    m_btnNext       = new QPushButton(tr("Link"));
+    m_btnNext       = UI::makePrimaryButton(tr("Link"));
     m_btnNext->setDefault(true);
     btnRow->addWidget(btnCancel);
     btnRow->addWidget(m_btnNext);
@@ -72,36 +76,43 @@ void RomLinkDialog::buildPage0()
     vl->setSpacing(8);
 
     // Info label
-    auto *info = new QLabel(tr(
-        "<b>Step 1 — Select a ROM file to link.</b><br>"
-        "The linker will locate each A2L map in the target ROM automatically."));
-    info->setWordWrap(true);
-    info->setStyleSheet("color:#c9d1d9;");
-    vl->addWidget(info);
+    vl->addWidget(UI::makeDialogIntro(tr("Select a ROM to link"),
+        tr("RX14 searches the target ROM for the calibration maps defined by the project’s A2L.")));
 
     // Form
+    auto *sourcePanel = UI::makeCard();
+    auto *sourceLayout = new QVBoxLayout(sourcePanel);
+    sourceLayout->setContentsMargins(12, 10, 12, 12);
+    sourceLayout->setSpacing(8);
+    sourceLayout->addWidget(UI::makeSectionHeader(tr("Target ROM")));
     auto *form = new QFormLayout();
-    form->setLabelAlignment(Qt::AlignRight);
+    sourceLayout->addLayout(form);
+    form->setLabelAlignment(Qt::AlignLeft);
+    form->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
+    form->setHorizontalSpacing(Theme::spaceM);
+    form->setVerticalSpacing(Theme::spaceS);
 
     auto *pathRow = new QHBoxLayout();
     m_pathEdit = new QLineEdit();
     m_pathEdit->setPlaceholderText(tr("Path to .bin / .hex ROM file…"));
+    m_pathEdit->setAccessibleName(tr("ROM file:"));
     auto *browseBtn = new QPushButton(tr("Browse…"));
-    browseBtn->setFixedWidth(80);
-    pathRow->addWidget(m_pathEdit);
+    pathRow->addWidget(m_pathEdit, 1);
     pathRow->addWidget(browseBtn);
     connect(browseBtn, &QPushButton::clicked, this, &RomLinkDialog::browseFile);
 
     m_labelEdit = new QLineEdit();
+    m_labelEdit->setAccessibleName(tr("Label:"));
     m_labelEdit->setPlaceholderText(tr("e.g. Panamera ORI"));
+    UI::setFieldHelp(m_labelEdit, tr("A name to recognize this ROM later when choosing a comparison source."));
 
     m_refCheck = new QCheckBox(tr("Mark as reference / factory ROM"));
-    m_refCheck->setStyleSheet("color:#8b949e;");
+    UI::setFieldHelp(m_refCheck, tr("Use this label for a known original ROM you want to recognize when comparing."));
 
     form->addRow(tr("ROM file:"),  pathRow);
     form->addRow(tr("Label:"),     m_labelEdit);
     form->addRow(QString(),        m_refCheck);
-    vl->addLayout(form);
+    vl->addWidget(sourcePanel);
 
     // Progress
     m_progress = new QProgressBar();
@@ -112,8 +123,7 @@ void RomLinkDialog::buildPage0()
 
     m_log = new QPlainTextEdit();
     m_log->setReadOnly(true);
-    m_log->setFont(QFont("Consolas", 8));
-    m_log->setStyleSheet("background:#0d1117; color:#8b949e; border:1px solid #21262d;");
+    m_log->setFont(UI::fixedFont());
     m_log->hide();
     vl->addWidget(m_log, 1);
 
@@ -134,14 +144,20 @@ void RomLinkDialog::buildPage1(const RomLinkSession &session)
     auto *vl   = new QVBoxLayout(page);
     vl->setSpacing(8);
 
-    m_summaryL = new QLabel();
-    m_summaryL->setWordWrap(true);
-    m_summaryL->setStyleSheet("color:#c9d1d9;");
-    vl->addWidget(m_summaryL);
+    vl->addWidget(UI::makeDialogIntro(tr("Review linked maps"),
+        tr("Only adopted addresses appear as maps in the linked ROM. Review estimated addresses against the target definition before editing.")));
+    auto *summary = UI::makeCard();
+    auto *summaryRow = new QHBoxLayout(summary);
+    summaryRow->setContentsMargins(Theme::spaceS, Theme::spaceS, Theme::spaceS, Theme::spaceS);
+    summaryRow->setSpacing(Theme::spaceM);
+    summaryRow->addWidget(UI::makeSectionHeader(tr("Link summary")));
+    m_summaryL = UI::makeHelpLabel(QString());
+    summaryRow->addWidget(m_summaryL, 1);
+    vl->addWidget(summary);
 
     m_table = new QTableWidget();
     m_table->setColumnCount(4);
-    m_table->setHorizontalHeaderLabels({tr("Map"), tr("Status"), tr("Confidence"), tr("Address in Target")});
+    m_table->setHorizontalHeaderLabels({tr("Map"), tr("Status"), tr("Confidence"), tr("Adopted File Offset")});
     m_table->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Stretch);
     m_table->horizontalHeader()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
     m_table->horizontalHeader()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
@@ -149,36 +165,55 @@ void RomLinkDialog::buildPage1(const RomLinkSession &session)
     m_table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     m_table->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_table->setAlternatingRowColors(true);
+    m_table->setShowGrid(false);
+    m_table->verticalHeader()->setVisible(false);
+    m_table->verticalHeader()->setDefaultSectionSize(25);
+    Theme::setLocalStyleSheet(m_table,
+        "QTableWidget { alternate-background-color:${uiPanel}; }"
+        "QTableWidget::item { padding:0 6px; }");
     m_table->setRowCount(session.results.size());
-    m_table->setStyleSheet(
-        "QTableWidget { background:#0d1117; color:#c9d1d9; gridline-color:#21262d; }"
-        "QTableWidget::item:alternate { background:#161b22; }"
-        "QHeaderView::section { background:#161b22; color:#8b949e; border:none; padding:4px; }");
 
+    const bool light = qGray(AppConfig::instance().colors.uiBg.rgb()) > 128;
     for (int i = 0; i < session.results.size(); ++i) {
         const auto &r = session.results[i];
         auto *nameItem   = new QTableWidgetItem(r.mapName);
+        nameItem->setToolTip(tr("%1 · reference file offset 0x%2").arg(r.mapName)
+            .arg(r.refAddress, 8, 16, QLatin1Char('0')));
+        const bool adopted = m_result.mapOffsets.contains(r.mapName);
         QString statusStr;
+        QString explanation;
         QColor  statusCol;
-        switch (r.status) {
-        case MapLinkResult::Exact:
-            statusStr = tr("Exact");    statusCol = QColor(0x3f, 0xb9, 0x50); break;
-        case MapLinkResult::Fuzzy:
-            statusStr = tr("Fuzzy");    statusCol = QColor(0xd2, 0x9a, 0x22); break;
-        default:
-            statusStr = tr("Not found"); statusCol = QColor(0xf8, 0x51, 0x49); break;
+        if (adopted) {
+            statusStr = r.status == MapLinkResult::Exact ? tr("Adopted · exact") : tr("Adopted · estimated");
+            statusCol = QColor(light ? "#166534" : "#74cf8d");
+            explanation = tr("Confidence shows the strength of the match. An estimated address still needs review before editing.");
+        } else if (r.status == MapLinkResult::NotFound) {
+            statusStr = tr("Not found");
+            statusCol = QColor(light ? "#a32122" : "#ff918d");
+            explanation = tr("No address could be found for this map in the target file.");
+        } else {
+            statusStr = tr("Needs review");
+            statusCol = QColor(light ? "#854d0e" : "#e9bd74");
+            explanation = tr("Candidate offset 0x%1 was not adopted. Check confidence, duplicate map names, and whether all map bytes fit in the target file.")
+                .arg(r.linkedAddress, 8, 16, QLatin1Char('0'));
         }
         auto *statusItem = new QTableWidgetItem(statusStr);
+        statusItem->setToolTip(explanation);
         statusItem->setForeground(statusCol);
+        statusCol.setAlpha(28);
+        statusItem->setBackground(statusCol);
         auto *confItem   = new QTableWidgetItem(QString("%1%").arg(r.confidence));
+        confItem->setToolTip(explanation);
+        confItem->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
         auto *addrItem   = new QTableWidgetItem(
-            r.status != MapLinkResult::NotFound
-            ? QString("0x%1").arg(r.linkedAddress, 8, 16, QChar('0')).toUpper()
-            : tr("—"));
+            adopted ? QStringLiteral("0x%1").arg(r.linkedAddress, 8, 16, QLatin1Char('0'))
+                    : QStringLiteral("—"));
+        addrItem->setToolTip(explanation);
 
         m_table->setItem(i, 0, nameItem);
         m_table->setItem(i, 1, statusItem);
         m_table->setItem(i, 2, confItem);
+        addrItem->setFont(UI::fixedFont());
         m_table->setItem(i, 3, addrItem);
     }
     vl->addWidget(m_table, 1);
@@ -211,25 +246,24 @@ void RomLinkDialog::startLink()
     }
     if (label.isEmpty()) label = QFileInfo(path).baseName();
 
-    QFile f(path);
-    if (!f.open(QIODevice::ReadOnly)) {
-        QMessageBox::critical(this, tr("Error"), tr("Cannot open file:\n%1").arg(path));
-        return;
-    }
-    QByteArray targetRom = f.readAll();
-    f.close();
-
     if (m_project->currentData.isEmpty()) {
         QMessageBox::warning(this, tr("No reference ROM"),
             tr("The project has no ROM data loaded yet.\n"
                "Please load the reference HEX file into the project first."));
         return;
     }
+    const ParsedROM parsed = parseROMFile(path);
+    if (!parsed.ok) {
+        QMessageBox::critical(this, tr("Error"), tr("Cannot load the target ROM:\n%1\n\n%2").arg(path, parsed.error));
+        return;
+    }
 
     // Prepare result struct
     m_result.label       = label;
     m_result.filePath    = path;
-    m_result.data        = targetRom;
+    m_result.data        = parsed.data;
+    m_result.targetBaseAddress = parsed.format == QStringLiteral("Binary")
+        ? m_project->baseAddress : parsed.baseAddress;
     m_result.importedAt  = QDateTime::currentDateTime();
     m_result.isReference = m_refCheck->isChecked();
 
@@ -240,7 +274,7 @@ void RomLinkDialog::startLink()
     m_log->show();
     m_btnNext->setEnabled(false);
 
-    m_linker->linkAsync(m_project->currentData, targetRom,
+    m_linker->linkAsync(m_project->currentData, m_result.data,
                         m_project->maps, label);
 }
 
@@ -257,30 +291,30 @@ void RomLinkDialog::onFinished(const RomLinkSession &session)
     buildPage1(session);
     m_stack->setCurrentIndex(1);
 
-    m_summaryL->setText(tr(
-        "<b>Linking complete.</b>  Matched <b>%1</b> of <b>%2</b> maps.  "
-        "Dominant address delta: <b>%3%4</b>  "
-        "<span style='color:#8b949e;'>(click Accept to add this ROM to the project)</span>")
-        .arg(session.matchedCount)
-        .arg(session.totalCount)
-        .arg(session.dominantDelta >= 0 ? "+" : "")
-        .arg(session.dominantDelta));
-
-    m_btnNext->setText(tr("Accept"));
+    const qsizetype adopted = m_result.mapOffsets.size();
+    const auto notFound = std::count_if(session.results.cbegin(), session.results.cend(),
+        [](const auto &map) { return map.status == MapLinkResult::NotFound; });
+    m_summaryL->setText(tr("Adopted %1 · Needs review %2 · Not found %3")
+        .arg(adopted).arg(session.results.size() - adopted - notFound).arg(notFound));
+    m_btnNext->setText(adopted ? tr("Link Reviewed ROM") : tr("Link ROM Data Only"));
     m_btnNext->setEnabled(true);
 }
 
 void RomLinkDialog::applyResult(const RomLinkSession &session)
 {
-    for (const auto &r : session.results) {
-        // Always record confidence for every map that was processed
-        if (r.status != MapLinkResult::NotFound)
-            m_result.mapConfidence[r.mapName] = r.confidence;
-        // Commit maps with confidence ≥ 50 (neighbour-interpolated or better).
-        // 40% maps are disagreeing-neighbour guesses — excluded to avoid wrong data.
-        if (r.status != MapLinkResult::NotFound && r.confidence >= 50)
+    QHash<QString, int> occurrences;
+    for (const auto &map : m_project->maps) ++occurrences[map.name];
+    for (qsizetype i = 0; i < qMin(session.results.size(), m_project->maps.size()); ++i) {
+        const auto &r = session.results.at(i);
+        const auto &map = m_project->maps.at(i);
+        if (occurrences.value(r.mapName) != 1 || r.mapName != map.name || r.refAddress != map.address)
+            continue;
+        m_result.mapConfidence[r.mapName] = r.confidence;
+        const quint64 end = quint64(r.linkedAddress) + map.mapDataOffset + map.cellDataLength();
+        if (r.status != MapLinkResult::NotFound && r.confidence >= 50 && end <= quint64(m_result.data.size()))
             m_result.mapOffsets[r.mapName] = r.linkedAddress;
     }
+    m_result.axisOffsets = session.axisOffsets;
 }
 
 
