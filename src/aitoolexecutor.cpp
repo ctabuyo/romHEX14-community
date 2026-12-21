@@ -5,6 +5,7 @@
  */
 
 #include "aitoolexecutor.h"
+#include "uiwidgets.h"
 
 #include <QJsonDocument>
 #include <QJsonArray>
@@ -20,7 +21,9 @@
 #include <QTableWidget>
 #include <QTableWidgetItem>
 #include <QHeaderView>
-#include <QScrollArea>
+#include <QFrame>
+#include <QPainter>
+#include <QStyledItemDelegate>
 #include <QPushButton>
 #include <QApplication>
 #include <cstring>
@@ -2405,6 +2408,33 @@ QString AIToolExecutor::toolRestoreVersion(const QJsonObject &input)
 
 // ── Write tools ───────────────────────────────────────────────────────────────
 
+namespace {
+
+class GridReviewDelegate final : public QStyledItemDelegate {
+public:
+    using QStyledItemDelegate::QStyledItemDelegate;
+
+    void paint(QPainter *painter, const QStyleOptionViewItem &option,
+               const QModelIndex &index) const override
+    {
+        QStyleOptionViewItem cell = option;
+        initStyleOption(&cell, index);
+
+        painter->save();
+        painter->setClipRect(cell.rect);
+        if (cell.backgroundBrush.style() != Qt::NoBrush)
+            painter->fillRect(cell.rect, cell.backgroundBrush);
+        const QRect textRect = cell.rect.adjusted(8, 0, -8, 0);
+        painter->setFont(cell.font);
+        painter->setPen(cell.palette.color(QPalette::Text));
+        painter->drawText(textRect, Qt::AlignRight | Qt::AlignVCenter,
+                          cell.fontMetrics.elidedText(cell.text, Qt::ElideRight, textRect.width()));
+        painter->restore();
+    }
+};
+
+} // namespace
+
 QString AIToolExecutor::toolSetMapValues(const QJsonObject &input)
 {
     if (!m_project) {
@@ -2458,40 +2488,50 @@ QString AIToolExecutor::toolSetMapValues(const QJsonObject &input)
         }
     }
 
-    // Build confirmation dialog
     QDialog dlg(qApp->activeWindow());
-    dlg.setWindowTitle(QString("AI wants to modify: %1").arg(mapName));
+    dlg.setWindowTitle(tr("Review AI Grid Changes"));
     dlg.setMinimumSize(600, 400);
-    dlg.setStyleSheet("QDialog { background:#0d1117; color:#c9d1d9; }"
-                      "QLabel  { color:#c9d1d9; }"
-                      "QTableWidget { background:#161b22; color:#c9d1d9; gridline-color:#30363d; }"
-                      "QHeaderView::section { background:#21262d; color:#c9d1d9; border:1px solid #30363d; }"
-                      "QPushButton { background:#1f6feb; color:#fff; border-radius:4px; padding:4px 12px; }"
-                      "QPushButton:hover { background:#388bfd; }"
-                      "QPushButton[text='Cancel'] { background:#21262d; }");
+    dlg.resize(880, 540);
 
-    QVBoxLayout *vlay = new QVBoxLayout(&dlg);
+    auto *layout = new QVBoxLayout(&dlg);
+    layout->setContentsMargins(0, 0, 0, 0);
+    layout->setSpacing(0);
+    layout->addWidget(UI::makeDialogIntro(tr("Review AI Grid Changes"),
+        tr("AI proposes changing %1 rows × %2 columns in “%3”.").arg(rows).arg(cols).arg(mapName), &dlg));
 
-    QLabel *info = new QLabel(
-        QString("The AI wants to write %1 × %2 values to <b>%3</b>.<br>"
-                "Unit: %4 &nbsp;|&nbsp; Proposed changes are highlighted.")
-        .arg(rows).arg(cols).arg(mapName.toHtmlEscaped()).arg(m->scaling.unit.toHtmlEscaped()));
-    info->setWordWrap(true);
-    vlay->addWidget(info);
+    auto *body = new QVBoxLayout;
+    body->setContentsMargins(16, 12, 16, 14);
+    body->setSpacing(9);
+    const QString unit = m->scaling.unit.isEmpty() ? tr("Not specified") : m->scaling.unit;
+    body->addWidget(UI::makeHelpLabel(
+        tr("Unit %1. Compare the current and proposed values. Changed values are highlighted.").arg(unit), &dlg));
 
     // Table: cols = map cols × 2 (current | proposed per column), rows = map rows
     int dispCols = qMin(cols, 32);
     int dispRows = qMin(rows, 32);
-    QTableWidget *table = new QTableWidget(dispRows, dispCols * 2, &dlg);
+    auto *table = new QTableWidget(dispRows, dispCols * 2, &dlg);
+    table->setFont(UI::fixedFont());
+    table->setItemDelegate(new GridReviewDelegate(table));
+    table->setEditTriggers(QAbstractItemView::NoEditTriggers);
+    const auto &colors = AppConfig::instance().colors;
+    const bool lightTheme = colors.uiBg.lightness() >= 128;
+    const QColor changedCurrent(lightTheme ? "#f4dcdf" : "#543840");
+    const QColor changedProposed(lightTheme ? "#d0eae4" : "#20564d");
+    const QColor proposedText(lightTheme ? "#103e35" : "#d9fbf2");
+
     // Headers
     QStringList hdr;
     for (int c = 0; c < dispCols; ++c) {
-        hdr << QString("Col%1\nCur").arg(c);
-        hdr << QString("Col%1\nNew").arg(c);
+        hdr << tr("Col %1 · Current").arg(c);
+        hdr << tr("Col %1 · Proposed").arg(c);
     }
     table->setHorizontalHeaderLabels(hdr);
-    table->horizontalHeader()->setDefaultSectionSize(60);
-    table->verticalHeader()->setDefaultSectionSize(22);
+    const QFontMetrics headerMetrics(table->horizontalHeader()->font());
+    int sectionWidth = 92;
+    for (const QString &header : hdr)
+        sectionWidth = qMax(sectionWidth, headerMetrics.horizontalAdvance(header) + 18);
+    table->horizontalHeader()->setDefaultSectionSize(sectionWidth);
+    table->verticalHeader()->setDefaultSectionSize(27);
 
     for (int r = 0; r < dispRows; ++r) {
         for (int c = 0; c < dispCols; ++c) {
@@ -2503,32 +2543,60 @@ QString AIToolExecutor::toolSetMapValues(const QJsonObject &input)
             auto *propItem = new QTableWidgetItem(m->scaling.formatValue(propVal));
             curItem->setFlags(Qt::ItemIsEnabled);
             propItem->setFlags(Qt::ItemIsEnabled);
+            curItem->setForeground(colors.uiText);
+            propItem->setForeground(colors.uiText);
+            curItem->setToolTip(curItem->text());
+            propItem->setToolTip(propItem->text());
             if (changed) {
-                curItem->setBackground(QColor("#5d2d2d"));
-                propItem->setBackground(QColor("#1a4a1a"));
-                propItem->setForeground(QColor("#56d364"));
+                curItem->setBackground(changedCurrent);
+                propItem->setBackground(changedProposed);
+                propItem->setForeground(proposedText);
+                QFont emphasis = table->font();
+                emphasis.setBold(true);
+                propItem->setFont(emphasis);
             }
             table->setItem(r, c * 2,     curItem);
             table->setItem(r, c * 2 + 1, propItem);
         }
     }
     if (rows > dispRows || cols > dispCols) {
-        QLabel *truncNote = new QLabel(
-            QString("(Showing first %1 rows × %2 cols of %3 × %4)")
-            .arg(dispRows).arg(dispCols).arg(rows).arg(cols));
-        truncNote->setStyleSheet("color:#8b949e; font-style:italic;");
-        vlay->addWidget(truncNote);
+        body->addWidget(UI::makeHelpLabel(
+            tr("Preview shows the first %1 rows × %2 columns of %3 rows × %4 columns.")
+                .arg(dispRows).arg(dispCols).arg(rows).arg(cols), &dlg));
     }
+    body->addWidget(table, 1);
+    auto *legend = new QHBoxLayout;
+    legend->setSpacing(8);
+    const auto addLegend = [&dlg, legend, &colors](const QColor &fill, const QString &text) {
+        auto *swatch = new QFrame(&dlg);
+        swatch->setFixedSize(13, 11);
+        swatch->setStyleSheet(QStringLiteral("background:%1; border:1px solid %2; border-radius:2px;")
+            .arg(fill.name(), colors.uiBorder.name()));
+        legend->addWidget(swatch, 0, Qt::AlignVCenter);
+        auto *label = UI::makeHelpLabel(text, &dlg);
+        label->setWordWrap(false);
+        legend->addWidget(label);
+    };
+    addLegend(changedCurrent, tr("Current value to be replaced"));
+    legend->addSpacing(12);
+    addLegend(changedProposed, tr("Proposed new value"));
+    legend->addStretch();
+    body->addLayout(legend);
+    layout->addLayout(body, 1);
 
-    QScrollArea *scroll = new QScrollArea(&dlg);
-    scroll->setWidget(table);
-    scroll->setWidgetResizable(true);
-    vlay->addWidget(scroll);
+    auto *divider = new QFrame(&dlg);
+    divider->setFrameShape(QFrame::HLine);
+    layout->addWidget(divider);
+    auto *footer = new QHBoxLayout;
+    footer->setContentsMargins(16, 8, 16, 12);
+    footer->addWidget(UI::makeHelpLabel(tr("Approve when you are ready to write these values to the ROM."), &dlg), 1);
 
-    QDialogButtonBox *btns = new QDialogButtonBox(
-        QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dlg);
-    btns->button(QDialogButtonBox::Ok)->setText(tr("Approve"));
-    vlay->addWidget(btns);
+    auto *btns = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel, &dlg);
+    auto *approve = btns->button(QDialogButtonBox::Ok);
+    approve->setText(tr("Approve Changes"));
+    approve->setObjectName("primary");
+    footer->addWidget(btns);
+    layout->addLayout(footer);
     QObject::connect(btns, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
     QObject::connect(btns, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
 
