@@ -1,6 +1,7 @@
 #pragma once
 #include <QMainWindow>
 #include <QPair>
+#include <QStringList>
 
 #include "LogTable.h"
 #include "EcuFamily.h"
@@ -27,7 +28,6 @@ public:
 private slots:
     void onChannelSelectionChanged(const QVector<int> &cols);
     void onPullClicked(int rowInList);
-    void onCrosshairMoved(double timeMs);
     void onCrosshairValues(double timeMs, const QVector<QPair<int,double>> &values);
     void onResetView();
 
@@ -37,6 +37,7 @@ private:
     void populateSidecars();
     void preselectDefaultChannels();
 
+    QStringList              m_channelNames;
     LogTable                 m_table;
     EcuFamily                m_family = EcuFamily::Unknown;
     QVector<Pull>            m_pulls;

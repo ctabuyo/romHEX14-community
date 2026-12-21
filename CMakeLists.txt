@@ -638,10 +638,22 @@ add_executable(test_ols_mapjson tests/test_ols_mapjson.cpp
 target_include_directories(test_ols_mapjson PRIVATE src)
 target_link_libraries(test_ols_mapjson PRIVATE Qt6::Core Qt6::Gui)
 
+add_executable(test_datalog tests/test_datalog.cpp
+    src/datalog/LogReader.cpp
+    src/datalog/LogTable.cpp
+    src/datalog/ChannelAlias.cpp
+    src/datalog/EcuFamily.cpp
+    src/datalog/PullDetector.cpp
+    src/datalog/UnitNormalizer.cpp
+)
+target_include_directories(test_datalog PRIVATE src)
+target_link_libraries(test_datalog PRIVATE Qt6::Core)
+
 add_test(NAME mapdetect_corpus COMMAND test_mapdetect_corpus)
 add_test(NAME checksum_plugins COMMAND test_checksum_plugins)
 add_test(NAME obdunlock COMMAND test_obdunlock)
 add_test(NAME ols_mapjson COMMAND test_ols_mapjson WORKING_DIRECTORY ${CMAKE_SOURCE_DIR})
+add_test(NAME datalog COMMAND test_datalog)
 
 # ── Deploy checksumhelper.exe and ChecksumDLL next to the executable ──────────
 # The 32-bit checksumhelper.exe bridges 64-bit rx14 to 32-bit WinOLS checksum DLLs.
