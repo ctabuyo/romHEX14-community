@@ -193,11 +193,6 @@ Click to cycle → Ask</source>
         <translation>清除对话</translation>
     </message>
     <message>
-        <location filename="../src/aiassistant.cpp" line="1222"/>
-        <source>No API key configured. Set one to start using the AI assistant.</source>
-        <translation>尚未配置 API 密钥。请先设置后再使用 AI 助手。</translation>
-    </message>
-    <message>
         <location filename="../src/aiassistant.cpp" line="1226"/>
         <source>Set API key</source>
         <translation>设置 API 密钥</translation>
@@ -224,13 +219,6 @@ Click to cycle → Ask</source>
         <translation>调校日志</translation>
     </message>
     <message>
-        <location filename="../src/aiassistant.cpp" line="1657"/>
-        <source>No tuning log entries yet.
-The AI logs notes here automatically when you ask it to use append_tuning_note.</source>
-        <translation>暂无调校日志条目。
-当你让 AI 使用 append_tuning_note 时,它会自动在此记录备注。</translation>
-    </message>
-    <message>
         <location filename="../src/aiassistant.cpp" line="1664"/>
         <source>Time</source>
         <translation>时间</translation>
@@ -249,11 +237,6 @@ The AI logs notes here automatically when you ask it to use append_tuning_note.<
         <location filename="../src/aiassistant.cpp" line="1664"/>
         <source>Message</source>
         <translation>信息</translation>
-    </message>
-    <message>
-        <location filename="../src/aiassistant.cpp" line="1693"/>
-        <source>📝 Tuning Log (%1)</source>
-        <translation>📝 调校日志 (%1)</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1703"/>
@@ -298,11 +281,6 @@ Ask the AI to log a dyno result after a power run.</source>
         <translation>最佳记录</translation>
     </message>
     <message>
-        <location filename="../src/aiassistant.cpp" line="1762"/>
-        <source>🏁 Dyno Log (%1)</source>
-        <translation>🏁 测功机记录 (%1)</translation>
-    </message>
-    <message>
         <location filename="../src/aiassistant.cpp" line="1773"/>
         <source>Keyword</source>
         <translation>关键字</translation>
@@ -326,16 +304,6 @@ Ask the AI to log a dyno result after a power run.</source>
         <location filename="../src/aiassistant.cpp" line="1793"/>
         <source>Built-in Recipes</source>
         <translation>内置配方</translation>
-    </message>
-    <message>
-        <location filename="../src/aiassistant.cpp" line="1807"/>
-        <source>💡 Add custom recipes at &lt;code&gt;~/.romHEX14/recipes.json&lt;/code&gt; — they take priority over built-ins.</source>
-        <translation>💡 可在 &lt;code&gt;~/.romHEX14/recipes.json&lt;/code&gt; 添加自定义配方 — 优先级高于内置配方。</translation>
-    </message>
-    <message>
-        <location filename="../src/aiassistant.cpp" line="1813"/>
-        <source>⚡ Recipes (%1 user + %2 built-in)</source>
-        <translation>⚡ 配方 (%1 用户 + %2 内置)</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1822"/>
@@ -377,16 +345,6 @@ Ask the AI to log a dyno result after a power run.</source>
         <location filename="../src/aiassistant.cpp" line="2456"/>
         <source>No project loaded. Open a ROM file first.</source>
         <translation>未加载项目。请先打开 ROM 文件。</translation>
-    </message>
-    <message>
-        <location filename="../src/aiassistant.cpp" line="2469"/>
-        <source>No API key configured. Click ⚙ to set up.</source>
-        <translation>未配置 API 密钥。点击 ⚙ 进行设置。</translation>
-    </message>
-    <message>
-        <location filename="../src/aiassistant.cpp" line="2483"/>
-        <source>No API key set. Click ⚙ to configure.</source>
-        <translation>未设置 API 密钥。点击 ⚙ 进行配置。</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="2500"/>
@@ -733,6 +691,348 @@ Version **%4** created — you can undo anytime from the version list.</source>
         <source>API keys are stored in application settings only.</source>
         <translation>API 密钥仅存储在应用程序设置中。</translation>
     </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1050"/>
+        <source>Searching maps:</source>
+        <translation>正在搜索标定图：</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1051"/>
+        <source>Searching with scores:</source>
+        <translation>正在按匹配分数搜索：</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1052"/>
+        <source>Reading map values:</source>
+        <translation>正在读取标定值：</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1053"/>
+        <source>Getting map info:</source>
+        <translation>正在获取标定图信息：</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1054"/>
+        <source>Computing statistics:</source>
+        <translation>正在计算统计数据：</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1055"/>
+        <source>Analyzing shape:</source>
+        <translation>正在分析形状：</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1056"/>
+        <source>Finding related maps:</source>
+        <translation>正在查找相关标定图：</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1057"/>
+        <source>Identifying purpose:</source>
+        <translation>正在识别用途：</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1058"/>
+        <source>Validating proposed values:</source>
+        <translation>正在验证建议值：</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1059"/>
+        <source>Scanning for anomalies:</source>
+        <translation>正在扫描异常：</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1060"/>
+        <source>Applying expression:</source>
+        <translation>正在应用表达式：</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1061"/>
+        <source>Comparing to original:</source>
+        <translation>正在与原版比较：</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1062"/>
+        <source>Comparing to linked ROM:</source>
+        <translation>正在与关联 ROM 比较：</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1063"/>
+        <source>Summarizing all changes:</source>
+        <translation>正在汇总全部改动：</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1064"/>
+        <source>Getting change summary:</source>
+        <translation>正在获取修改摘要：</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1065"/>
+        <source>Batch modification:</source>
+        <translation>批量修改：</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1066"/>
+        <source>Batch zero:</source>
+        <translation>批量清零：</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1067"/>
+        <source>Writing map values:</source>
+        <translation>正在写入标定值：</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1068"/>
+        <source>Zeroing map:</source>
+        <translation>正在清零标定图：</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1069"/>
+        <source>Filling map:</source>
+        <translation>正在填充标定图：</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1070"/>
+        <source>Scaling map:</source>
+        <translation>正在缩放标定值：</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1071"/>
+        <source>Restoring map:</source>
+        <translation>正在恢复标定图：</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1072"/>
+        <source>Smoothing map:</source>
+        <translation>正在平滑标定图：</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1073"/>
+        <source>Applying delta from ROM</source>
+        <translation>正在应用 ROM 差值</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1074"/>
+        <source>Logging note:</source>
+        <translation>正在记录备注：</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1075"/>
+        <source>Reading tuning log</source>
+        <translation>正在读取调校日志</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1076"/>
+        <source>Logging dyno result</source>
+        <translation>正在记录测功结果</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1077"/>
+        <source>Rolling back:</source>
+        <translation>正在回退：</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1078"/>
+        <source>Creating snapshot:</source>
+        <translation>正在创建快照：</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1079"/>
+        <source>Restoring version</source>
+        <translation>正在恢复版本</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1080"/>
+        <source>Listing all maps</source>
+        <translation>正在列出所有标定图</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1081"/>
+        <source>Listing map folders</source>
+        <translation>正在列出标定图文件夹</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1082"/>
+        <source>Listing folder maps:</source>
+        <translation>正在列出文件夹中的标定图：</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1083"/>
+        <source>Getting project info</source>
+        <translation>正在获取项目信息</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1084"/>
+        <source>Listing linked ROMs</source>
+        <translation>正在列出关联 ROM</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1085"/>
+        <source>Switching target ROM</source>
+        <translation>正在切换目标 ROM</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1224"/>
+        <location filename="../src/aiassistant.cpp" line="1903"/>
+        <source>Enter the API key from your selected provider to use the AI assistant.</source>
+        <translation>先填写所选服务商提供的 API 密钥，才能使用 AI 助手。</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1305"/>
+        <location filename="../src/aiassistant.cpp" line="1901"/>
+        <source>Message to the AI assistant</source>
+        <translation>发给 AI 助手的消息</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1306"/>
+        <location filename="../src/aiassistant.cpp" line="1902"/>
+        <source>Ask about the active project. The permission badge shows what the assistant can do in the workspace.</source>
+        <translation>可以询问当前项目。顶部的权限标记说明助手在工作区能执行哪些操作。</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1320"/>
+        <location filename="../src/aiassistant.cpp" line="1905"/>
+        <source>Send</source>
+        <translation>发送</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1471"/>
+        <location filename="../src/aiassistant.cpp" line="3493"/>
+        <source>Error: %1</source>
+        <translation>错误：%1</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1623"/>
+        <source>Review project notes, dynamometer runs, and reusable recipes.</source>
+        <translation>查看项目备注、测功机记录和可重复使用的配方。</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1631"/>
+        <source>Modification</source>
+        <translation>标定修改</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1632"/>
+        <source>Recipe</source>
+        <translation>配方</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1633"/>
+        <source>Anomaly</source>
+        <translation>异常</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1634"/>
+        <source>Observation</source>
+        <translation>观察记录</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1650"/>
+        <source>Project tuning history</source>
+        <translation>项目调校历史</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1651"/>
+        <source>Notes record the time, category, related map, and remarks.</source>
+        <translation>每条记录包含时间、类别、相关标定图和备注。</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1654"/>
+        <source>No tuning log entries yet. Ask the AI to record a note and it will appear here.</source>
+        <translation>这里还没有调校记录。请 AI 记下一条备注，记录就会显示在这里。</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1685"/>
+        <source>Tuning Log (%1)</source>
+        <translation>调校日志（%1）</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1693"/>
+        <source>Dynamometer results</source>
+        <translation>测功机记录</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1694"/>
+        <source>A dynamometer measures power and torque. The table lists the recorded runs.</source>
+        <translation>测功机用于测量功率和扭矩。下方列出已记录的测试。</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1706"/>
+        <source>Latest: %1 %2   ·   Best: %3 %2   ·   %4 run(s)</source>
+        <translation>最近 %1 %2 · 最高 %3 %2 · 共 %4 次</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1717"/>
+        <source>Peak power reached during the run.</source>
+        <translation>这次测试测到的最高功率。</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1718"/>
+        <source>Peak turning force measured during the run.</source>
+        <translation>这次测试测到的最大扭矩，也就是转动的力有多大。</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1719"/>
+        <source>Engine revolutions per minute at peak power.</source>
+        <translation>达到最高功率时，发动机每分钟转动的圈数。</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1753"/>
+        <source>Dyno Log (%1)</source>
+        <translation>测功机记录（%1）</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1761"/>
+        <source>Recipe library</source>
+        <translation>配方库</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1762"/>
+        <source>A recipe connects a keyword with an action and matching map names.</source>
+        <translation>配方把关键词与操作及匹配的标定图名称关联起来。</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1801"/>
+        <source>Add custom recipes at &lt;code&gt;~/.romHEX14/recipes.json&lt;/code&gt; — they take priority over built-ins.</source>
+        <translation>在 &lt;code&gt;~/.romHEX14/recipes.json&lt;/code&gt; 添加自定义配方。自定义配方优先于内置配方。</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1808"/>
+        <source>Recipes (%1 user + %2 built-in)</source>
+        <translation>配方（%1 自定义 + %2 内置）</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="2493"/>
+        <location filename="../src/aiassistant.cpp" line="2507"/>
+        <source>No API key configured. Open the AI menu and choose API key &amp; provider.</source>
+        <translation>尚未配置 API 密钥。请打开 AI 菜单，选择「API 密钥与服务商」。</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="3495"/>
+        <source>Done</source>
+        <translation>完成</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="3497"/>
+        <location filename="../src/aiassistant.cpp" line="3499"/>
+        <source>%1 result(s)</source>
+        <translation>%1 个结果</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="3717"/>
+        <source>An API key is the credential issued by the selected provider. It is hidden while you type.</source>
+        <translation>API 密钥由所选服务商签发，输入内容会隐藏。</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="3723"/>
+        <source>The model name identifies which model handles requests. Check the selected provider’s model list.</source>
+        <translation>模型名称决定由哪个模型处理请求。可在所选服务商的模型列表中确认。</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="3730"/>
+        <source>The base URL is the address of the provider’s API. Keep the supplied default unless your provider specifies a different address.</source>
+        <translation>接口地址（Base URL）是服务商 API 的入口。服务商有指定地址时再更改默认值。</translation>
+    </message>
 </context>
 <context>
     <name>AIFunctionConfirmDlg</name>
@@ -1024,11 +1324,6 @@ This will replace all current data. Continue?</source>
 &quot;%1&quot;（创建于 %2）
 
 这将替换所有当前数据。是否继续？</translation>
-    </message>
-    <message>
-        <location filename="../src/aitoolexecutor.cpp" line="2530"/>
-        <source>Approve</source>
-        <translation>批准</translation>
     </message>
     <message>
         <location filename="../src/aitoolexecutor.cpp" line="2618"/>
@@ -1324,6 +1619,62 @@ Proceed?</source>
 原因:%3
 
 是否继续?</translation>
+    </message>
+    <message>
+        <location filename="../src/aitoolexecutor.cpp" line="2492"/>
+        <location filename="../src/aitoolexecutor.cpp" line="2499"/>
+        <source>Review AI Grid Changes</source>
+        <translation>复核 AI 网格修改</translation>
+    </message>
+    <message>
+        <location filename="../src/aitoolexecutor.cpp" line="2500"/>
+        <source>AI proposes changing %1 rows × %2 columns in “%3”.</source>
+        <translation>AI 建议修改「%3」的 %1 行 × %2 列数据。</translation>
+    </message>
+    <message>
+        <location filename="../src/aitoolexecutor.cpp" line="2505"/>
+        <source>Not specified</source>
+        <translation>未指定</translation>
+    </message>
+    <message>
+        <location filename="../src/aitoolexecutor.cpp" line="2507"/>
+        <source>Unit %1. Compare the current and proposed values. Changed values are highlighted.</source>
+        <translation>单位：%1。请核对每列的当前值与建议值，颜色标出变化。</translation>
+    </message>
+    <message>
+        <location filename="../src/aitoolexecutor.cpp" line="2525"/>
+        <source>Col %1 · Current</source>
+        <translation>列 %1 当前</translation>
+    </message>
+    <message>
+        <location filename="../src/aitoolexecutor.cpp" line="2526"/>
+        <source>Col %1 · Proposed</source>
+        <translation>列 %1 建议</translation>
+    </message>
+    <message>
+        <location filename="../src/aitoolexecutor.cpp" line="2564"/>
+        <source>Preview shows the first %1 rows × %2 columns of %3 rows × %4 columns.</source>
+        <translation>共有 %3 行 × %4 列。此处预览前 %1 行 × %2 列。</translation>
+    </message>
+    <message>
+        <location filename="../src/aitoolexecutor.cpp" line="2580"/>
+        <source>Current value to be replaced</source>
+        <translation>将被替换的当前值</translation>
+    </message>
+    <message>
+        <location filename="../src/aitoolexecutor.cpp" line="2582"/>
+        <source>Proposed new value</source>
+        <translation>建议写入的新值</translation>
+    </message>
+    <message>
+        <location filename="../src/aitoolexecutor.cpp" line="2592"/>
+        <source>Approve when you are ready to write these values to the ROM.</source>
+        <translation>核对数值后，点击批准写入 ROM。</translation>
+    </message>
+    <message>
+        <location filename="../src/aitoolexecutor.cpp" line="2596"/>
+        <source>Approve Changes</source>
+        <translation>批准修改</translation>
     </message>
 </context>
 <context>
@@ -1983,6 +2334,11 @@ Expected path: %1</source>
         <location filename="../src/commandpalette.cpp" line="185"/>
         <source>[Setting]</source>
         <translation>[设置]</translation>
+    </message>
+    <message>
+        <location filename="../src/commandpalette.cpp" line="162"/>
+        <source>No matches. Try a map name or file offset.</source>
+        <translation>没有匹配项。请尝试输入标定图名称或文件偏移。</translation>
     </message>
 </context>
 <context>
@@ -3416,11 +3772,6 @@ Remember to save the project and export the ROM.</source>
 <context>
     <name>HexCompareDlg</name>
     <message>
-        <location filename="../src/hexcomparedlg.cpp" line="27"/>
-        <source>Compare hex — side by side</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../src/hexcomparedlg.cpp" line="76"/>
         <source>(unnamed)</source>
         <translation type="unfinished">(未命名)</translation>
@@ -3433,11 +3784,6 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="88"/>
         <source>Right:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/hexcomparedlg.cpp" line="99"/>
-        <source>no clusters</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3471,24 +3817,8 @@ Remember to save the project and export the ROM.</source>
         <translation>关闭</translation>
     </message>
     <message>
-        <location filename="../src/hexcomparedlg.cpp" line="226"/>
-        <location filename="../src/hexcomparedlg.cpp" line="230"/>
-        <source>—</source>
-        <translation type="unfinished">—</translation>
-    </message>
-    <message>
-        <location filename="../src/hexcomparedlg.cpp" line="262"/>
-        <source>0 / 0</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../src/hexcomparedlg.cpp" line="263"/>
         <source>- / %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/hexcomparedlg.cpp" line="273"/>
-        <source>%1 / %2  ·  0x%3  (%4 B, %5% changed)</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
@@ -3497,9 +3827,44 @@ Remember to save the project and export the ROM.</source>
         <translation type="unfinished"></translation>
     </message>
     <message>
-        <location filename="../src/hexcomparedlg.cpp" line="305"/>
-        <source>Size mismatch — Left=%1 B, Right=%2 B (byte-by-byte diff disabled).</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/hexcomparedlg.cpp" line="28"/>
+        <source>Compare hex — side by side (read-only)</source>
+        <translation>并排比较十六进制数据（只读）</translation>
+    </message>
+    <message>
+        <location filename="../src/hexcomparedlg.cpp" line="256"/>
+        <source>Choose two ROMs to locate differences.</source>
+        <translation>请选择两份 ROM 来定位差异。</translation>
+    </message>
+    <message>
+        <location filename="../src/hexcomparedlg.cpp" line="261"/>
+        <source>No differences at shared addresses</source>
+        <translation>共有地址上的字节相同</translation>
+    </message>
+    <message>
+        <location filename="../src/hexcomparedlg.cpp" line="281"/>
+        <source>%1 / %2 · 0x%3–0x%4 · %5 of %6 bytes differ (%7%)</source>
+        <translation>第 %1 段，共 %2 段 · 地址 0x%3–0x%4 · %6 个字节中有 %5 个不同（%7%）</translation>
+    </message>
+    <message>
+        <location filename="../src/hexcomparedlg.cpp" line="314"/>
+        <source>Both selectors show the same project. Choose a different ROM to compare.</source>
+        <translation>两侧目前是同一个项目。请选择另一份 ROM 来比较。</translation>
+    </message>
+    <message>
+        <location filename="../src/hexcomparedlg.cpp" line="318"/>
+        <source>Both ROMs are empty.</source>
+        <translation>两份 ROM 都没有数据。</translation>
+    </message>
+    <message>
+        <location filename="../src/hexcomparedlg.cpp" line="322"/>
+        <source>Different sizes · Left %1 B, Right %2 B. Only shared addresses are compared.</source>
+        <translation>文件大小不同 · 左侧 %1 字节，右侧 %2 字节。仅比较共有地址。</translation>
+    </message>
+    <message>
+        <location filename="../src/hexcomparedlg.cpp" line="336"/>
+        <source>&lt;b&gt;Byte-level match:&lt;/b&gt; &lt;span style=&apos;color:%1; font-size:14pt; font-weight:700;&apos;&gt;%2%&lt;/span&gt;  &lt;span style=&apos;color:#8b949e;&apos;&gt;· %3 differing bytes of %4 · the Find-Similar % is an n-gram fingerprint, not byte identity&lt;/span&gt;</source>
+        <translation>&lt;b&gt;字节匹配率：&lt;/b&gt; &lt;span style=&apos;color:%1; font-size:14pt; font-weight:700;&apos;&gt;%2%&lt;/span&gt;  &lt;span style=&apos;color:#8b949e;&apos;&gt;· 共 %4 字节，%3 字节不同 · 查找相似文件的百分比按 n-gram 指纹计算，与逐字节匹配率含义不同&lt;/span&gt;</translation>
     </message>
 </context>
 <context>
@@ -3665,6 +4030,31 @@ Remember to save the project and export the ROM.</source>
         <location filename="../src/hexwidget.cpp" line="1410"/>
         <source>Bar view</source>
         <translation>条形视图</translation>
+    </message>
+    <message>
+        <location filename="../src/hexwidget.cpp" line="546"/>
+        <source>Open a ROM file to begin.</source>
+        <translation>请先打开一个 ROM 文件。</translation>
+    </message>
+    <message>
+        <location filename="../src/hexwidget.cpp" line="561"/>
+        <source>Offset</source>
+        <translation>偏移</translation>
+    </message>
+    <message>
+        <location filename="../src/hexwidget.cpp" line="570"/>
+        <source>Bars</source>
+        <translation>数值条</translation>
+    </message>
+    <message>
+        <location filename="../src/hexwidget.cpp" line="570"/>
+        <source>ASCII</source>
+        <translation>ASCII</translation>
+    </message>
+    <message>
+        <location filename="../src/hexwidget.cpp" line="1418"/>
+        <source>Copy selected bytes</source>
+        <translation>复制选中的字节</translation>
     </message>
 </context>
 <context>
@@ -6579,11 +6969,6 @@ ECU: %1</translation>
         <translation>自动保存模式</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="10114"/>
-        <source>Off / After Delay / On Focus Change / On Window Deactivate</source>
-        <translation>关闭 / 延迟后 / 焦点切换时 / 窗口失活时</translation>
-    </message>
-    <message>
         <location filename="../src/mainwindow.cpp" line="10115"/>
         <source>Byte Order</source>
         <translation>字节顺序</translation>
@@ -6741,12 +7126,6 @@ ECU: %1</translation>
         <location filename="../src/mainwindow.cpp" line="6932"/>
         <source>Project saved: </source>
         <translation>项目已保存：</translation>
-    </message>
-    <message>
-        <location filename="../src/mainwindow.cpp" line="6911"/>
-        <location filename="../src/mainwindow.cpp" line="6951"/>
-        <source>Failed to save project.</source>
-        <translation>保存项目失败。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="6874"/>
@@ -7010,11 +7389,6 @@ ECU: %1</translation>
         <location filename="../src/mainwindow.cpp" line="7139"/>
         <source>Exported ROM to: </source>
         <translation>ROM 已导出至：</translation>
-    </message>
-    <message>
-        <location filename="../src/mainwindow.cpp" line="7141"/>
-        <source>Could not write file.</source>
-        <translation>无法写入文件。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7343"/>
@@ -7291,11 +7665,6 @@ Description: %2</source>
        Click this button to unlink them.</source>
         <translation>  ⇔  光标已同步。
        点击此按钮可取消同步。</translation>
-    </message>
-    <message>
-        <location filename="../src/mainwindow.cpp" line="9494"/>
-        <source>Linked ROM &apos;%1&apos; opened — %2/%3 maps located.</source>
-        <translation>已打开链接ROM &apos;%1&apos; — 已定位%2/%3个地图。</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="9504"/>
@@ -8088,6 +8457,92 @@ ECU：%1
         <translation>OBD 解锁未能完全应用：
 
 %1</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="6952"/>
+        <location filename="../src/mainwindow.cpp" line="7012"/>
+        <source>Could not save %1.
+%2</source>
+        <translation>无法保存 %1。
+%2</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="6953"/>
+        <location filename="../src/mainwindow.cpp" line="7011"/>
+        <source>Save failed</source>
+        <translation>保存失败</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="6955"/>
+        <source>The imported project is in memory. Retry, choose another location, or keep it open and save it later.</source>
+        <translation>导入的项目目前只在内存里。可以重试、另选保存位置，或保持打开并稍后手动保存。</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="6956"/>
+        <source>Retry</source>
+        <translation>重试</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="6958"/>
+        <source>Keep Open Without Saving</source>
+        <translation>保持打开，稍后保存</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="7155"/>
+        <source>ROM export review</source>
+        <translation>导出 ROM 前的检查</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="7169"/>
+        <source>Save ROM copy…</source>
+        <translation>保存 ROM 副本…</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="7179"/>
+        <source>This version contains no ROM data.</source>
+        <translation>这个版本没有 ROM 数据。</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="7180"/>
+        <source>%1 bytes · The source ROM and project will be kept intact.</source>
+        <translation>%1 字节 · 保留源 ROM 和项目文件。</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="7207"/>
+        <source>Choose a new file to keep the source ROM and project intact.</source>
+        <translation>请选择新的文件名，以保留源 ROM 和项目文件。</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="7214"/>
+        <source>Could not write %1.
+%2</source>
+        <translation>无法写入 %1。
+%2</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="9477"/>
+        <source>Linked ROM &apos;%1&apos; opened — %2/%3 map addresses adopted.</source>
+        <translation>已打开关联 ROM“%1”，已采用 %2/%3 张标定图的地址。</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="10103"/>
+        <source>File offset %1</source>
+        <translation>文件偏移 %1</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="10159"/>
+        <source>Current mode: %1. Open to choose when edits are saved.</source>
+        <translation>当前为「%1」。打开后可以选择什么时候保存改动。</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="10224"/>
+        <source>This calibration map has changed. Search again to open it.</source>
+        <translation>这张标定图已发生变化。请重新搜索后再打开。</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="10253"/>
+        <source>Choose when RX14 writes changes to the project. Cancel keeps the current mode.</source>
+        <translation>请选择什么时候把改动写入项目。取消会保留当前模式。</translation>
     </message>
 </context>
 <context>
@@ -9671,6 +10126,51 @@ Link a ROM first via the Compare menu.</source>
         <source>ORI</source>
         <translation>原始</translation>
     </message>
+    <message>
+        <location filename="../src/project.cpp" line="700"/>
+        <source>Project output is not seekable and writable.</source>
+        <translation>项目输出设备必须支持定位和写入。</translation>
+    </message>
+    <message>
+        <location filename="../src/project.cpp" line="755"/>
+        <source>Project exceeds the RX14 container size limit.</source>
+        <translation>项目超过 RX14 容器的大小限制。</translation>
+    </message>
+    <message>
+        <location filename="../src/project.cpp" line="1101"/>
+        <source>The RX14 project is incomplete.</source>
+        <translation>RX14 项目不完整。</translation>
+    </message>
+    <message>
+        <location filename="../src/project.cpp" line="1357"/>
+        <location filename="../src/project.cpp" line="1364"/>
+        <location filename="../src/project.cpp" line="1563"/>
+        <location filename="../src/project.cpp" line="1580"/>
+        <location filename="../src/project.cpp" line="1603"/>
+        <source>The project file could not be read. %1</source>
+        <translation>无法读取项目文件。%1</translation>
+    </message>
+    <message>
+        <location filename="../src/project.cpp" line="1370"/>
+        <location filename="../src/project.cpp" line="1604"/>
+        <source>This file is not a valid RX14 project or its data is damaged.</source>
+        <translation>文件格式无法识别，或 RX14 项目数据已损坏。</translation>
+    </message>
+    <message>
+        <location filename="../src/project.cpp" line="1526"/>
+        <source>Choose a different location to keep the source ROM intact.</source>
+        <translation>请另选保存位置，以保留源 ROM。</translation>
+    </message>
+    <message>
+        <location filename="../src/project.cpp" line="1564"/>
+        <source>The project file could not be found. It may have been moved.</source>
+        <translation>找不到项目文件。它可能已经移动。</translation>
+    </message>
+    <message>
+        <location filename="../src/project.cpp" line="1579"/>
+        <source>The project file is empty.</source>
+        <translation>项目文件是空的。</translation>
+    </message>
 </context>
 <context>
     <name>ProjectManagerDialog</name>
@@ -9753,17 +10253,6 @@ Link a ROM first via the Compare menu.</source>
         <translation>打开所选项目</translation>
     </message>
     <message>
-        <location filename="../src/projectmanagerdlg.cpp" line="168"/>
-        <location filename="../src/projectmanagerdlg.cpp" line="216"/>
-        <source>Rename…</source>
-        <translation>重命名…</translation>
-    </message>
-    <message>
-        <location filename="../src/projectmanagerdlg.cpp" line="169"/>
-        <source>Rename the project</source>
-        <translation>重命名项目</translation>
-    </message>
-    <message>
         <location filename="../src/projectmanagerdlg.cpp" line="172"/>
         <location filename="../src/projectmanagerdlg.cpp" line="220"/>
         <source>Remove from list</source>
@@ -9817,16 +10306,6 @@ Link a ROM first via the Compare menu.</source>
         <location filename="../src/projectmanagerdlg.cpp" line="428"/>
         <source>%1 project(s)</source>
         <translation>%1 个项目</translation>
-    </message>
-    <message>
-        <location filename="../src/projectmanagerdlg.cpp" line="351"/>
-        <source>Rename Project</source>
-        <translation>重命名项目</translation>
-    </message>
-    <message>
-        <location filename="../src/projectmanagerdlg.cpp" line="352"/>
-        <source>New name:</source>
-        <translation>新名称:</translation>
     </message>
     <message>
         <location filename="../src/projectmanagerdlg.cpp" line="386"/>
@@ -10055,6 +10534,48 @@ Total scan-fallback roots: %3.</translation>
         <location filename="../src/projectmanagerdlg.cpp" line="299"/>
         <source>File not found on disk</source>
         <translation>磁盘上未找到文件</translation>
+    </message>
+    <message>
+        <location filename="../src/projectmanagerdlg.cpp" line="168"/>
+        <location filename="../src/projectmanagerdlg.cpp" line="222"/>
+        <location filename="../src/projectmanagerdlg.cpp" line="359"/>
+        <location filename="../src/projectmanagerdlg.cpp" line="368"/>
+        <source>Locate Project File…</source>
+        <translation>重新定位项目文件…</translation>
+    </message>
+    <message>
+        <location filename="../src/projectmanagerdlg.cpp" line="169"/>
+        <source>Update the project list after a file has moved.</source>
+        <translation>文件移动后，更新项目列表中的位置。</translation>
+    </message>
+    <message>
+        <location filename="../src/projectmanagerdlg.cpp" line="172"/>
+        <location filename="../src/projectmanagerdlg.cpp" line="223"/>
+        <location filename="../src/projectmanagerdlg.cpp" line="397"/>
+        <location filename="../src/projectmanagerdlg.cpp" line="403"/>
+        <source>Rename in List…</source>
+        <translation>修改列表名称…</translation>
+    </message>
+    <message>
+        <location filename="../src/projectmanagerdlg.cpp" line="173"/>
+        <source>Change the display name without editing the project file.</source>
+        <translation>仅修改显示名称，保留项目文件内容。</translation>
+    </message>
+    <message>
+        <location filename="../src/projectmanagerdlg.cpp" line="361"/>
+        <source>RX14 Projects (*.rx14proj);;All Files (*)</source>
+        <translation>RX14 项目 (*.rx14proj);;所有文件 (*)</translation>
+    </message>
+    <message>
+        <location filename="../src/projectmanagerdlg.cpp" line="367"/>
+        <location filename="../src/projectmanagerdlg.cpp" line="404"/>
+        <source>Could not update the project list. Try again after checking access.</source>
+        <translation>无法更新项目列表。请检查访问权限后重试。</translation>
+    </message>
+    <message>
+        <location filename="../src/projectmanagerdlg.cpp" line="398"/>
+        <source>Display name in the project list</source>
+        <translation>项目列表里的显示名称</translation>
     </message>
 </context>
 <context>
@@ -11129,6 +11650,21 @@ defined</source>
         <source>Lua script write</source>
         <translation type="unfinished"></translation>
     </message>
+    <message>
+        <location filename="../src/romparser.cpp" line="83"/>
+        <source>No data records found in Intel HEX file</source>
+        <translation>Intel HEX 文件中没有数据记录</translation>
+    </message>
+    <message>
+        <location filename="../src/romparser.cpp" line="149"/>
+        <source>No data records found in S-record file</source>
+        <translation>S-record 文件中没有数据记录</translation>
+    </message>
+    <message>
+        <location filename="../src/romparser.cpp" line="174"/>
+        <source>The ROM file is empty.</source>
+        <translation>ROM 文件为空。</translation>
+    </message>
 </context>
 <context>
     <name>RomCompareDlg</name>
@@ -11256,11 +11792,6 @@ WARNING: Only apply to the same ECU variant and base ROM.</source>
         <translation>&lt;b&gt;%2&lt;/b&gt;个地图中有&lt;b&gt;%1&lt;/b&gt;个存在差异。参考：&lt;span style=&apos;color:#58a6ff;&apos;&gt;%3&lt;/span&gt;   比较：&lt;span style=&apos;color:#d29a22;&apos;&gt;%4&lt;/span&gt;</translation>
     </message>
     <message>
-        <location filename="../src/romcomparedlg.cpp" line="527"/>
-        <source>Byte-level differences between the two ROMs (same-length comparison):</source>
-        <translation>两个ROM之间的字节级差异（等长比较）：</translation>
-    </message>
-    <message>
         <location filename="../src/romcomparedlg.cpp" line="537"/>
         <source>Byte Diff  (%1 bytes)</source>
         <translation>字节差异  (%1字节)</translation>
@@ -11274,6 +11805,51 @@ WARNING: Only apply to the same ECU variant and base ROM.</source>
         <location filename="../src/romcomparedlg.cpp" line="413"/>
         <source>Compare: %1   —   %2</source>
         <translation>比较：%1   —   %2</translation>
+    </message>
+    <message>
+        <location filename="../src/romcomparedlg.cpp" line="318"/>
+        <source>No numeric delta could be read for %1 changed cells.</source>
+        <translation>有 %1 个已变化的格子无法计算数值差。</translation>
+    </message>
+    <message>
+        <location filename="../src/romcomparedlg.cpp" line="345"/>
+        <source>No linked map has an adopted address. Open Byte Diff to view the raw bytes.</source>
+        <translation>这份 ROM 暂无已采用的标定图地址。可打开字节差异查看原始数据。</translation>
+    </message>
+    <message>
+        <location filename="../src/romcomparedlg.cpp" line="346"/>
+        <source>%1 of %2 linked maps changed · Only adopted addresses are compared</source>
+        <translation>%2 张已关联的标定图中有 %1 张变化 · 仅比较已采用的地址</translation>
+    </message>
+    <message>
+        <location filename="../src/romcomparedlg.cpp" line="396"/>
+        <source> · X: %1   Y: %2</source>
+        <translation> · X: %1   Y: %2</translation>
+    </message>
+    <message>
+        <location filename="../src/romcomparedlg.cpp" line="435"/>
+        <source>Stored bytes: %1</source>
+        <translation>存储字节：%1</translation>
+    </message>
+    <message>
+        <location filename="../src/romcomparedlg.cpp" line="462"/>
+        <source>Δ %1</source>
+        <translation>差值 %1</translation>
+    </message>
+    <message>
+        <location filename="../src/romcomparedlg.cpp" line="463"/>
+        <source>Change from the reference value: %1</source>
+        <translation>与参考值的差：%1</translation>
+    </message>
+    <message>
+        <location filename="../src/romcomparedlg.cpp" line="464"/>
+        <source>A numeric change is unavailable for these bytes.</source>
+        <translation>这些字节发生了变化，无法换算出数值差。</translation>
+    </message>
+    <message>
+        <location filename="../src/romcomparedlg.cpp" line="486"/>
+        <source>Byte differences at matching addresses and bytes present in only one ROM:</source>
+        <translation>同一地址的字节差异及仅在一份 ROM 中存在的字节：</translation>
     </message>
 </context>
 <context>
@@ -11344,29 +11920,9 @@ WARNING: Only apply to the same ECU variant and base ROM.</source>
         <translation>置信度</translation>
     </message>
     <message>
-        <location filename="../src/romlinkdialog.cpp" line="144"/>
-        <source>Address in Target</source>
-        <translation>目标地址</translation>
-    </message>
-    <message>
-        <location filename="../src/romlinkdialog.cpp" line="165"/>
-        <source>Exact</source>
-        <translation>精确</translation>
-    </message>
-    <message>
-        <location filename="../src/romlinkdialog.cpp" line="167"/>
-        <source>Fuzzy</source>
-        <translation>模糊</translation>
-    </message>
-    <message>
         <location filename="../src/romlinkdialog.cpp" line="169"/>
         <source>Not found</source>
         <translation>未找到</translation>
-    </message>
-    <message>
-        <location filename="../src/romlinkdialog.cpp" line="177"/>
-        <source>—</source>
-        <translation>—</translation>
     </message>
     <message>
         <location filename="../src/romlinkdialog.cpp" line="192"/>
@@ -11394,13 +11950,6 @@ WARNING: Only apply to the same ECU variant and base ROM.</source>
         <translation>错误</translation>
     </message>
     <message>
-        <location filename="../src/romlinkdialog.cpp" line="216"/>
-        <source>Cannot open file:
-%1</source>
-        <translation>无法打开文件：
-%1</translation>
-    </message>
-    <message>
         <location filename="../src/romlinkdialog.cpp" line="223"/>
         <source>No reference ROM</source>
         <translation>没有参考ROM</translation>
@@ -11413,14 +11962,70 @@ Please load the reference HEX file into the project first.</source>
 请先将参考HEX文件加载到项目中。</translation>
     </message>
     <message>
-        <location filename="../src/romlinkdialog.cpp" line="260"/>
-        <source>&lt;b&gt;Linking complete.&lt;/b&gt;  Matched &lt;b&gt;%1&lt;/b&gt; of &lt;b&gt;%2&lt;/b&gt; maps.  Dominant address delta: &lt;b&gt;%3%4&lt;/b&gt;  &lt;span style=&apos;color:#8b949e;&apos;&gt;(click Accept to add this ROM to the project)&lt;/span&gt;</source>
-        <translation>&lt;b&gt;链接完成。&lt;/b&gt;  匹配了&lt;b&gt;%2&lt;/b&gt;个地图中的&lt;b&gt;%1&lt;/b&gt;个。  主导地址偏移量：&lt;b&gt;%3%4&lt;/b&gt;  &lt;span style=&apos;color:#8b949e;&apos;&gt;（点击接受将此ROM添加到项目）&lt;/span&gt;</translation>
+        <location filename="../src/romlinkdialog.cpp" line="147"/>
+        <source>Adopted File Offset</source>
+        <translation>采用的文件偏移</translation>
     </message>
     <message>
-        <location filename="../src/romlinkdialog.cpp" line="269"/>
-        <source>Accept</source>
-        <translation>接受</translation>
+        <location filename="../src/romlinkdialog.cpp" line="164"/>
+        <source>%1 · reference file offset 0x%2</source>
+        <translation>%1 · 参考文件偏移 0x%2</translation>
+    </message>
+    <message>
+        <location filename="../src/romlinkdialog.cpp" line="171"/>
+        <source>Adopted · exact</source>
+        <translation>已采用 · 精确匹配</translation>
+    </message>
+    <message>
+        <location filename="../src/romlinkdialog.cpp" line="171"/>
+        <source>Adopted · estimated</source>
+        <translation>已采用 · 估算</translation>
+    </message>
+    <message>
+        <location filename="../src/romlinkdialog.cpp" line="173"/>
+        <source>Confidence shows the strength of the match. An estimated address still needs review before editing.</source>
+        <translation>可信度反映数据的匹配程度。估算出的地址需要在编辑前核对。</translation>
+    </message>
+    <message>
+        <location filename="../src/romlinkdialog.cpp" line="177"/>
+        <source>No address could be found for this map in the target file.</source>
+        <translation>在目标文件中没有找到这张标定图的位置。</translation>
+    </message>
+    <message>
+        <location filename="../src/romlinkdialog.cpp" line="179"/>
+        <source>Needs review</source>
+        <translation>待复核</translation>
+    </message>
+    <message>
+        <location filename="../src/romlinkdialog.cpp" line="181"/>
+        <source>Candidate offset 0x%1 was not adopted. Check confidence, duplicate map names, and whether all map bytes fit in the target file.</source>
+        <translation>候选偏移 0x%1 未采用。请核对可信度、是否有同名图，以及整张图的数据是否在目标文件范围内。</translation>
+    </message>
+    <message>
+        <location filename="../src/romlinkdialog.cpp" line="240"/>
+        <source>Cannot load the target ROM:
+%1
+
+%2</source>
+        <translation>无法加载目标 ROM：
+%1
+
+%2</translation>
+    </message>
+    <message>
+        <location filename="../src/romlinkdialog.cpp" line="280"/>
+        <source>Adopted %1 · Needs review %2 · Not found %3</source>
+        <translation>已采用 %1 张 · 待复核 %2 张 · 未找到 %3 张</translation>
+    </message>
+    <message>
+        <location filename="../src/romlinkdialog.cpp" line="282"/>
+        <source>Link Reviewed ROM</source>
+        <translation>关联已审核的 ROM</translation>
+    </message>
+    <message>
+        <location filename="../src/romlinkdialog.cpp" line="282"/>
+        <source>Link ROM Data Only</source>
+        <translation>仅关联 ROM 数据</translation>
     </message>
 </context>
 <context>
@@ -12269,11 +12874,6 @@ This cannot be undone.</source>
         <translation>搜索通道…</translation>
     </message>
     <message>
-        <location filename="../src/datalog/ChannelTreeWidget.cpp" line="33"/>
-        <source>Clear</source>
-        <translation>清除</translation>
-    </message>
-    <message>
         <location filename="../src/datalog/ChannelTreeWidget.cpp" line="34"/>
         <source>Deselect all channels</source>
         <translation>取消选择所有通道</translation>
@@ -12293,6 +12893,26 @@ This cannot be undone.</source>
         <source>Other (raw)</source>
         <translation>其他（原始）</translation>
     </message>
+    <message>
+        <location filename="../src/datalog/ChannelTreeWidget.cpp" line="40"/>
+        <source>Uncheck all</source>
+        <translation>全不选</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/ChannelTreeWidget.cpp" line="42"/>
+        <source>Search by name, English signal name, original CSV column or unit.</source>
+        <translation>按名称、英文信号名、原始 CSV 列名或单位搜索。</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/ChannelTreeWidget.cpp" line="219"/>
+        <source>Cylinder %1</source>
+        <translation>第 %1 缸</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/ChannelTreeWidget.cpp" line="223"/>
+        <source>Original CSV column: %1</source>
+        <translation>CSV 原始列名：%1</translation>
+    </message>
 </context>
 <context>
     <name>datalog::CompareLogsDialog</name>
@@ -12300,16 +12920,6 @@ This cannot be undone.</source>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="18"/>
         <source>Compare datalogs</source>
         <translation>对比数据日志</translation>
-    </message>
-    <message>
-        <location filename="../src/datalog/CompareLogsDialog.cpp" line="28"/>
-        <source>Pick log A…</source>
-        <translation>选择日志 A…</translation>
-    </message>
-    <message>
-        <location filename="../src/datalog/CompareLogsDialog.cpp" line="29"/>
-        <source>Pick log B…</source>
-        <translation>选择日志 B…</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="40"/>
@@ -12337,54 +12947,10 @@ This cannot be undone.</source>
         <translation>关闭</translation>
     </message>
     <message>
-        <location filename="../src/datalog/CompareLogsDialog.cpp" line="59"/>
-        <source>Pick log A</source>
-        <translation>选择日志 A</translation>
-    </message>
-    <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="61"/>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="77"/>
         <source>Datalog CSV — VehiCAL / Autotuner / VCDS (*.csv);;All files (*)</source>
         <translation>数据日志 CSV — VehiCAL / Autotuner / VCDS (*.csv);;所有文件 (*)</translation>
-    </message>
-    <message>
-        <location filename="../src/datalog/CompareLogsDialog.cpp" line="69"/>
-        <location filename="../src/datalog/CompareLogsDialog.cpp" line="102"/>
-        <source>A: %1</source>
-        <translation>A：%1</translation>
-    </message>
-    <message>
-        <location filename="../src/datalog/CompareLogsDialog.cpp" line="75"/>
-        <source>Pick log B</source>
-        <translation>选择日志 B</translation>
-    </message>
-    <message>
-        <location filename="../src/datalog/CompareLogsDialog.cpp" line="85"/>
-        <location filename="../src/datalog/CompareLogsDialog.cpp" line="103"/>
-        <source>B: %1</source>
-        <translation>B：%1</translation>
-    </message>
-    <message>
-        <location filename="../src/datalog/CompareLogsDialog.cpp" line="125"/>
-        <source>Pick two log files to compare.</source>
-        <translation>请选择两个日志文件进行对比。</translation>
-    </message>
-    <message>
-        <location filename="../src/datalog/CompareLogsDialog.cpp" line="132"/>
-        <source>No pulls detected in one or both logs — cannot compare.</source>
-        <translation>一个或两个日志中未检测到拉力段——无法对比。</translation>
-    </message>
-    <message>
-        <location filename="../src/datalog/CompareLogsDialog.cpp" line="139"/>
-        <source>Comparing best pull from each log (max-duration pull picked).
-A family: %1 · B family: %2</source>
-        <translation>对比每个日志的最佳拉力段（选择最长时长）。
-A 系列：%1 · B 系列：%2</translation>
-    </message>
-    <message>
-        <location filename="../src/datalog/CompareLogsDialog.cpp" line="154"/>
-        <source>Peak boost</source>
-        <translation>最大增压</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="155"/>
@@ -12397,24 +12963,267 @@ A 系列：%1 · B 系列：%2</translation>
         <translation>最高进气温度</translation>
     </message>
     <message>
-        <location filename="../src/datalog/CompareLogsDialog.cpp" line="157"/>
-        <source>AFR @ peak boost</source>
-        <translation>最大增压时空燃比</translation>
-    </message>
-    <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="158"/>
         <source>Knock retard ∑</source>
         <translation>爆震延迟 ∑</translation>
     </message>
     <message>
-        <location filename="../src/datalog/CompareLogsDialog.cpp" line="159"/>
-        <source>Pull duration</source>
-        <translation>拉力段时长</translation>
-    </message>
-    <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="162"/>
         <source>Peak RPM</source>
         <translation>最高转速</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="241"/>
+        <source>Choose a time window in each log and filter both by the same conditions.</source>
+        <translation>分别选择两份日志的时间段，再按相同工况筛选。</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="251"/>
+        <source>Pick log %1…</source>
+        <translation>选择日志 %1…</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="254"/>
+        <source>Choose or replace log %1</source>
+        <translation>选择或替换日志 %1</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="271"/>
+        <source>Start time %1</source>
+        <translation>开始时间 %1</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="272"/>
+        <source>End time %1</source>
+        <translation>结束时间 %1</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="274"/>
+        <source>Preset</source>
+        <translation>预设</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="275"/>
+        <source>Time window</source>
+        <translation>时间段</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="299"/>
+        <source>Any</source>
+        <translation>不限</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="306"/>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="307"/>
+        <source>Gear</source>
+        <translation>挡位</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="308"/>
+        <source>RPM</source>
+        <translation>转速</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="309"/>
+        <source>Minimum RPM</source>
+        <translation>最低转速</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="311"/>
+        <source>Maximum RPM</source>
+        <translation>最高转速</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="312"/>
+        <source>Load %</source>
+        <translation>负荷 %</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="313"/>
+        <source>Minimum load</source>
+        <translation>最小负荷</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="315"/>
+        <source>Maximum load</source>
+        <translation>最大负荷</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="322"/>
+        <source>Shared filters</source>
+        <translation>共同筛选条件</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="325"/>
+        <source>Elapsed time in each window</source>
+        <translation>各时间段内的相对时间</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="326"/>
+        <source>Engine speed (rpm)</source>
+        <translation>发动机转速（转/分）</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="327"/>
+        <source>Horizontal axis</source>
+        <translation>横轴</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="329"/>
+        <source>Signal pair</source>
+        <translation>对比信号</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="330"/>
+        <source>Manifold pressure</source>
+        <translation>进气歧管压力</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="331"/>
+        <source>Lambda</source>
+        <translation>过量空气系数 λ</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="332"/>
+        <source>Fuel rail pressure</source>
+        <translation>燃油轨压</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="333"/>
+        <source>Torque</source>
+        <translation>扭矩</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="338"/>
+        <source>Manifold pressure reference</source>
+        <translation>进气歧管压力基准</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="339"/>
+        <source>Pressure basis unverified</source>
+        <translation>压力基准待核实</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="340"/>
+        <source>Both absolute pressure</source>
+        <translation>均为绝对压力</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="341"/>
+        <source>Both gauge pressure</source>
+        <translation>均为表压</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="342"/>
+        <source>Different pressure bases</source>
+        <translation>压力基准不同</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="344"/>
+        <source>Absolute pressure is referenced to vacuum. Gauge pressure is referenced to ambient pressure. Check the target and measured signals in both logs.</source>
+        <translation>绝对压力以真空为基准，表压以环境气压为基准。请核对两份日志中目标压力和实测压力的基准。</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="346"/>
+        <source>Plot and pressure basis</source>
+        <translation>曲线和压力基准</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="364"/>
+        <source>Trace overlay</source>
+        <translation>曲线叠加</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="373"/>
+        <source>Statistics</source>
+        <translation>统计</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="386"/>
+        <source>Open datalog</source>
+        <translation>打开数据日志</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="410"/>
+        <source>Entire log / manual range</source>
+        <translation>整份日志 / 手动选择范围</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="412"/>
+        <source>%1–%2 s · %3–%4 rpm</source>
+        <translation>%1–%2 秒 · %3–%4 转/分</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="503"/>
+        <source>Elapsed time (s)</source>
+        <translation>已用时间（秒）</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="507"/>
+        <source>Pick two logs to start.</source>
+        <translation>请选择两份日志开始比较。</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="513"/>
+        <source>No matching samples in one log. Check the time window, channel availability and filter bounds.</source>
+        <translation>其中一份日志没有符合条件的样本。请检查时间段、可用通道和筛选范围。</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="523"/>
+        <source>Check pressure basis</source>
+        <translation>核对压力基准</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="525"/>
+        <source>Pressure bases differ</source>
+        <translation>压力基准不一致</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="526"/>
+        <source>A: %1 samples · %2
+B: %3 samples · %4</source>
+        <translation>A：%1 个样本 · %2
+B：%3 个样本 · %4</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="529"/>
+        <source>Ranges overlap. Differences describe these samples.</source>
+        <translation>范围存在交集。差异仅反映所选样本。</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="530"/>
+        <source>Condition check: %1. Compare traces or refine the selection.</source>
+        <translation>工况核对：%1。可对比曲线或调整筛选范围。</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="569"/>
+        <source>%1 target</source>
+        <translation>%1 目标值</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="569"/>
+        <source>%1 actual</source>
+        <translation>%1 实测值</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="593"/>
+        <source>Check conditions</source>
+        <translation>核对工况</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="602"/>
+        <source>Peak manifold pressure</source>
+        <translation>进气歧管压力峰值</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="605"/>
+        <source>Lambda at peak pressure</source>
+        <translation>压力峰值处的 λ</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="607"/>
+        <source>Time span</source>
+        <translation>时间跨度</translation>
     </message>
 </context>
 <context>
@@ -12562,11 +13371,6 @@ A 系列：%1 · B 系列：%2</translation>
         <translation>最高进气温度</translation>
     </message>
     <message>
-        <location filename="../src/datalog/LogViewerWindow.cpp" line="246"/>
-        <source>AFR @ peak boost</source>
-        <translation>最大增压时空燃比</translation>
-    </message>
-    <message>
         <location filename="../src/datalog/LogViewerWindow.cpp" line="247"/>
         <source>Knock retard ∑</source>
         <translation>爆震延迟 ∑</translation>
@@ -12575,6 +13379,36 @@ A 系列：%1 · B 系列：%2</translation>
         <location filename="../src/datalog/LogViewerWindow.cpp" line="248"/>
         <source>Time @ WOT</source>
         <translation>全油门时间</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/LogViewerWindow.cpp" line="39"/>
+        <source>Datalog traces</source>
+        <translation>数据日志曲线</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/LogViewerWindow.cpp" line="40"/>
+        <source>Move the pointer to read channel values. Use the left and right arrow keys to inspect recorded samples.</source>
+        <translation>移动指针读取各通道数值。按左右方向键逐个查看采样点。</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/LogViewerWindow.cpp" line="142"/>
+        <source>Cylinder %1</source>
+        <translation>第 %1 缸</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/LogViewerWindow.cpp" line="259"/>
+        <source>Unavailable</source>
+        <translation>不可用</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/LogViewerWindow.cpp" line="266"/>
+        <source>Lambda at peak pressure</source>
+        <translation>压力峰值处的 λ</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/LogViewerWindow.cpp" line="282"/>
+        <source>%1: No sample</source>
+        <translation>%1：无采样数据</translation>
     </message>
 </context>
 <context>
@@ -12588,6 +13422,11 @@ A 系列：%1 · B 系列：%2</translation>
         <location filename="../src/datalog/TimeSeriesPlotWidget.cpp" line="197"/>
         <source>No log loaded</source>
         <translation>未加载日志</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/TimeSeriesPlotWidget.cpp" line="487"/>
+        <source>No recorded samples in this interval</source>
+        <translation>这段时间内没有记录到样本</translation>
     </message>
 </context>
 <context>
@@ -13413,6 +14252,377 @@ Copy it now? This reads your WinOLS Cache_*.db once (read-only) into a local dat
         <location filename="../src/io/winols/SimilarFilesDlg.cpp" line="1239"/>
         <source>No scan roots configured.  Open Project Manager → WOLS Catalog → Settings to import paths from ols.cfg first.</source>
         <translation>未配置扫描根目录。请打开项目管理器 → WOLS 目录 → 设置，先从 ols.cfg 导入路径。</translation>
+    </message>
+</context>
+<context>
+    <name>Datalog</name>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="9"/>
+        <source>Time</source>
+        <translation>时间</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="10"/>
+        <source>Engine RPM</source>
+        <translation>发动机转速</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="11"/>
+        <source>Engine torque</source>
+        <translation>发动机扭矩</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="12"/>
+        <source>Engine torque setpoint</source>
+        <translation>目标发动机扭矩</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="13"/>
+        <source>Boost (intake mfd)</source>
+        <translation>进气歧管压力</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="14"/>
+        <source>Boost setpoint</source>
+        <translation>目标增压压力</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="15"/>
+        <source>Ambient pressure</source>
+        <translation>环境气压</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="16"/>
+        <source>Lambda actual</source>
+        <translation>实际空燃比系数 λ</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="17"/>
+        <source>Lambda target</source>
+        <translation>目标空燃比系数 λ</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="18"/>
+        <source>Lambda controller</source>
+        <translation>空燃比反馈调节</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="19"/>
+        <source>Intake air temp</source>
+        <translation>进气温度</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="20"/>
+        <source>Coolant temp</source>
+        <translation>冷却液温度</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="21"/>
+        <source>Oil temp</source>
+        <translation>机油温度</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="22"/>
+        <source>Oil pressure</source>
+        <translation>机油压力</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="23"/>
+        <source>Throttle</source>
+        <translation>节气门开度</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="24"/>
+        <source>Accelerator pedal</source>
+        <translation>油门踏板位置</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="25"/>
+        <source>Rail pressure (actual)</source>
+        <translation>实际燃油轨压</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="26"/>
+        <source>Rail pressure (setpoint)</source>
+        <translation>目标燃油轨压</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="27"/>
+        <source>Fuel low pressure setpoint</source>
+        <translation>目标低压燃油压力</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="28"/>
+        <source>Injection duration</source>
+        <translation>喷油持续时间</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="29"/>
+        <source>Long term fuel trim</source>
+        <translation>长期燃油修正</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="30"/>
+        <source>Short term fuel trim</source>
+        <translation>短期燃油修正</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="31"/>
+        <source>Ignition timing</source>
+        <translation>点火角</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="32"/>
+        <source>Knock retard</source>
+        <translation>爆震点火延迟</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="33"/>
+        <source>Knock detected</source>
+        <translation>检测到爆震</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="34"/>
+        <source>Misfire counter</source>
+        <translation>失火次数</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="35"/>
+        <source>Wastegate</source>
+        <translation>涡轮废气旁通阀位置</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="36"/>
+        <source>MAF</source>
+        <translation>进气质量流量</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="37"/>
+        <source>MAF setpoint</source>
+        <translation>目标进气质量流量</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="38"/>
+        <source>Relative load</source>
+        <translation>相对负荷</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="39"/>
+        <source>Gear</source>
+        <translation>挡位</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="40"/>
+        <source>Exhaust temp</source>
+        <translation>排气温度</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="41"/>
+        <source>Speed</source>
+        <translation>车速</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="42"/>
+        <source>Engine protection active</source>
+        <translation>发动机保护状态</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="43"/>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="45"/>
+        <source>(unknown)</source>
+        <translation>（未知信号）</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="57"/>
+        <source>Engine</source>
+        <translation>发动机</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="66"/>
+        <source>Boost &amp; Air</source>
+        <translation>增压和进气</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="73"/>
+        <source>Lambda &amp; Exhaust</source>
+        <translation>空燃比和排气</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="79"/>
+        <source>Ignition</source>
+        <translation>点火</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="84"/>
+        <source>Fuel</source>
+        <translation>燃油</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="91"/>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="93"/>
+        <source>Aux</source>
+        <translation>其他信号</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="79"/>
+        <source>gear %1 · %2 rpm · load %3%</source>
+        <translation>挡位 %1 · %2 转/分 · 负荷 %3%</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="113"/>
+        <source>Gears differ</source>
+        <translation>挡位不同</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="115"/>
+        <source>RPM ranges do not overlap</source>
+        <translation>转速范围没有交集</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="117"/>
+        <source>Load ranges do not overlap</source>
+        <translation>负荷范围没有交集</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="119"/>
+        <source>Select one common gear</source>
+        <translation>请选择两份日志共有的一个挡位</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="121"/>
+        <source>Gear, RPM or load is missing in a selected sample</source>
+        <translation>选中样本缺少挡位、转速或负荷数据</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="127"/>
+        <source>Unavailable</source>
+        <translation>不可用</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="145"/>
+        <source>No comparable traces</source>
+        <translation>没有可比较的曲线</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="171"/>
+        <source>No comparable samples. Check selected channels, units and filters.</source>
+        <translation>没有可比较的样本。请检查所选通道、单位及筛选条件。</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/EcuFamily.cpp" line="11"/>
+        <source>Bosch Mercedes ME</source>
+        <translation>Bosch Mercedes ME</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/EcuFamily.cpp" line="12"/>
+        <source>BMW MEDC17</source>
+        <translation>BMW MEDC17</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/EcuFamily.cpp" line="13"/>
+        <source>Porsche Continental SDI21</source>
+        <translation>Porsche Continental SDI21</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/EcuFamily.cpp" line="14"/>
+        <source>Porsche older SDI / ME</source>
+        <translation>Porsche 早期 SDI / ME</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/EcuFamily.cpp" line="15"/>
+        <source>Mercedes ME (block-based)</source>
+        <translation>Mercedes ME（按数据块）</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/EcuFamily.cpp" line="16"/>
+        <source>BMW MSS S55 (M3/M4 F8x)</source>
+        <translation>BMW MSS S55 (M3/M4 F8x)</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/EcuFamily.cpp" line="17"/>
+        <source>Autotuner (cloud)</source>
+        <translation>Autotuner（云端）</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/EcuFamily.cpp" line="18"/>
+        <location filename="../src/datalog/EcuFamily.cpp" line="20"/>
+        <source>Unknown</source>
+        <translation>未知</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/LogReader.cpp" line="107"/>
+        <source>Unsupported time unit: %1</source>
+        <translation>不支持的时间单位：%1</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/LogReader.cpp" line="123"/>
+        <source>Missing or out-of-order timestamp on line %1</source>
+        <translation>第 %1 行时间戳缺失或顺序错误</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/LogReader.cpp" line="134"/>
+        <source>No data rows</source>
+        <translation>没有数据行</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/LogReader.cpp" line="186"/>
+        <source>VCDS log has no data rows after the header</source>
+        <translation>VCDS 日志表头后没有数据行</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/LogReader.cpp" line="207"/>
+        <source>VCDS log has no TIME/STAMP columns</source>
+        <translation>VCDS 日志缺少 TIME/STAMP 列</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/LogReader.cpp" line="245"/>
+        <source>VCDS log has no labelled channels</source>
+        <translation>VCDS 日志没有带名称的通道</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/LogReader.cpp" line="274"/>
+        <source>Invalid VCDS timestamp on line %1</source>
+        <translation>第 %1 行的 VCDS 时间戳无效</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/LogReader.cpp" line="293"/>
+        <source>VCDS log has no parsable data rows</source>
+        <translation>VCDS 日志没有可解析的数据行</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/LogReader.cpp" line="389"/>
+        <source>file has fewer than 4 lines (need 3-row header + 1 data row)</source>
+        <translation>文件不足 4 行（需要 3 行表头和 1 行数据）</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/LogReader.cpp" line="399"/>
+        <source>header has %1 columns; need at least 2 (Time + 1 channel)</source>
+        <translation>表头有 %1 列，至少需要 2 列（时间和 1 个通道）</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/LogReader.cpp" line="403"/>
+        <source>first column is &apos;%1&apos;; expected &apos;Time&apos;</source>
+        <translation>第一列为“%1”，应为“Time”</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/LogReader.cpp" line="429"/>
+        <source>file has fewer than 2 lines (need header + 1 data row)</source>
+        <translation>文件不足 2 行（需要表头和 1 行数据）</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/LogReader.cpp" line="436"/>
+        <source>header has %1 columns; need at least 2</source>
+        <translation>表头有 %1 列，至少需要 2 列</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/LogReader.cpp" line="478"/>
+        <source>cannot open: %1</source>
+        <translation>无法打开：%1</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/LogReader.cpp" line="490"/>
+        <source>file has fewer than 2 lines</source>
+        <translation>文件不足 2 行</translation>
     </message>
 </context>
 </TS>
