@@ -5,6 +5,7 @@
  */
 
 #include "aiassistant.h"
+#include "uiwidgets.h"
 #include "project.h"
 
 #include <QApplication>
@@ -1046,42 +1047,42 @@ static QString friendlyToolCall(const QString &name, const QJsonObject &input)
 {
     struct ToolLabel { const char *tool; const char *icon; const char *label; const char *field; };
     static const ToolLabel labels[] = {
-        {"search_maps",           "🔍", "Searching maps:",            "query"},
-        {"confidence_search",     "🔍", "Searching with scores:",     "query"},
-        {"get_map_values",        "📋", "Reading map values:",        "map_name"},
-        {"get_map_info",          "ℹ",  "Getting map info:",          "map_name"},
-        {"get_map_statistics",    "📊", "Computing statistics:",      "map_name"},
-        {"describe_map_shape",    "📊", "Analyzing shape:",           "map_name"},
-        {"get_related_maps",      "🔗", "Finding related maps:",      "map_name"},
-        {"identify_map_purpose",  "🎯", "Identifying purpose:",       "map_name"},
-        {"validate_map_changes",  "✅", "Validating proposed values:","map_name"},
-        {"detect_anomalies",      "⚠",  "Scanning for anomalies:",    "map_name"},
-        {"evaluate_map_expression","⚡","Applying expression:",       "map_name"},
-        {"compare_map_values",    "↔",  "Comparing to original:",     "map_name"},
-        {"compare_with_linked_rom","↔", "Comparing to linked ROM:",   "map_name"},
-        {"summarize_all_differences","📋","Summarizing all changes:",  ""},
-        {"get_all_changes_summary","📋","Getting change summary:",    ""},
-        {"batch_modify_maps",     "⚡", "Batch modification:",        "reason"},
-        {"batch_zero_maps",       "⚡", "Batch zero:",                "pattern"},
-        {"set_map_values",        "✏",  "Writing map values:",        "map_name"},
-        {"zero_map",              "✏",  "Zeroing map:",               "map_name"},
-        {"fill_map",              "✏",  "Filling map:",               "map_name"},
-        {"scale_map_values",      "✏",  "Scaling map:",               "map_name"},
-        {"restore_map",           "↩",  "Restoring map:",             "map_name"},
-        {"smooth_map",            "✏",  "Smoothing map:",             "map_name"},
-        {"apply_delta_to_rom",    "⚡", "Applying delta from ROM",    ""},
-        {"append_tuning_note",    "📝", "Logging note:",              "message"},
-        {"get_tuning_notes",      "📋", "Reading tuning log",         ""},
-        {"log_dyno_result",       "🏁", "Logging dyno result",        ""},
-        {"undo_with_reason",      "↩",  "Rolling back:",              "reason"},
-        {"snapshot_version",      "💾", "Creating snapshot:",         "label"},
-        {"restore_version",       "↩",  "Restoring version",          ""},
-        {"list_maps",             "📋", "Listing all maps",           ""},
-        {"list_folders",          "📁", "Listing map folders",        ""},
-        {"get_folder_maps",       "📁", "Listing folder maps:",       "folder"},
-        {"get_project_info",      "ℹ",  "Getting project info",       ""},
-        {"list_linked_roms",      "🔗", "Listing linked ROMs",        ""},
-        {"select_target_rom",     "🎯", "Switching target ROM",       ""},
+        {"search_maps",           "🔍", QT_TRANSLATE_NOOP("AIAssistant", "Searching maps:"),            "query"},
+        {"confidence_search",     "🔍", QT_TRANSLATE_NOOP("AIAssistant", "Searching with scores:"),     "query"},
+        {"get_map_values",        "📋", QT_TRANSLATE_NOOP("AIAssistant", "Reading map values:"),        "map_name"},
+        {"get_map_info",          "ℹ",  QT_TRANSLATE_NOOP("AIAssistant", "Getting map info:"),          "map_name"},
+        {"get_map_statistics",    "📊", QT_TRANSLATE_NOOP("AIAssistant", "Computing statistics:"),      "map_name"},
+        {"describe_map_shape",    "📊", QT_TRANSLATE_NOOP("AIAssistant", "Analyzing shape:"),           "map_name"},
+        {"get_related_maps",      "🔗", QT_TRANSLATE_NOOP("AIAssistant", "Finding related maps:"),      "map_name"},
+        {"identify_map_purpose",  "🎯", QT_TRANSLATE_NOOP("AIAssistant", "Identifying purpose:"),       "map_name"},
+        {"validate_map_changes",  "✅", QT_TRANSLATE_NOOP("AIAssistant", "Validating proposed values:"),"map_name"},
+        {"detect_anomalies",      "⚠",  QT_TRANSLATE_NOOP("AIAssistant", "Scanning for anomalies:"),    "map_name"},
+        {"evaluate_map_expression","⚡",QT_TRANSLATE_NOOP("AIAssistant", "Applying expression:"),       "map_name"},
+        {"compare_map_values",    "↔",  QT_TRANSLATE_NOOP("AIAssistant", "Comparing to original:"),     "map_name"},
+        {"compare_with_linked_rom","↔", QT_TRANSLATE_NOOP("AIAssistant", "Comparing to linked ROM:"),   "map_name"},
+        {"summarize_all_differences","📋",QT_TRANSLATE_NOOP("AIAssistant", "Summarizing all changes:"),  ""},
+        {"get_all_changes_summary","📋",QT_TRANSLATE_NOOP("AIAssistant", "Getting change summary:"),    ""},
+        {"batch_modify_maps",     "⚡", QT_TRANSLATE_NOOP("AIAssistant", "Batch modification:"),        "reason"},
+        {"batch_zero_maps",       "⚡", QT_TRANSLATE_NOOP("AIAssistant", "Batch zero:"),                "pattern"},
+        {"set_map_values",        "✏",  QT_TRANSLATE_NOOP("AIAssistant", "Writing map values:"),        "map_name"},
+        {"zero_map",              "✏",  QT_TRANSLATE_NOOP("AIAssistant", "Zeroing map:"),               "map_name"},
+        {"fill_map",              "✏",  QT_TRANSLATE_NOOP("AIAssistant", "Filling map:"),               "map_name"},
+        {"scale_map_values",      "✏",  QT_TRANSLATE_NOOP("AIAssistant", "Scaling map:"),               "map_name"},
+        {"restore_map",           "↩",  QT_TRANSLATE_NOOP("AIAssistant", "Restoring map:"),             "map_name"},
+        {"smooth_map",            "✏",  QT_TRANSLATE_NOOP("AIAssistant", "Smoothing map:"),             "map_name"},
+        {"apply_delta_to_rom",    "⚡", QT_TRANSLATE_NOOP("AIAssistant", "Applying delta from ROM"),    ""},
+        {"append_tuning_note",    "📝", QT_TRANSLATE_NOOP("AIAssistant", "Logging note:"),              "message"},
+        {"get_tuning_notes",      "📋", QT_TRANSLATE_NOOP("AIAssistant", "Reading tuning log"),         ""},
+        {"log_dyno_result",       "🏁", QT_TRANSLATE_NOOP("AIAssistant", "Logging dyno result"),        ""},
+        {"undo_with_reason",      "↩",  QT_TRANSLATE_NOOP("AIAssistant", "Rolling back:"),              "reason"},
+        {"snapshot_version",      "💾", QT_TRANSLATE_NOOP("AIAssistant", "Creating snapshot:"),         "label"},
+        {"restore_version",       "↩",  QT_TRANSLATE_NOOP("AIAssistant", "Restoring version"),          ""},
+        {"list_maps",             "📋", QT_TRANSLATE_NOOP("AIAssistant", "Listing all maps"),           ""},
+        {"list_folders",          "📁", QT_TRANSLATE_NOOP("AIAssistant", "Listing map folders"),        ""},
+        {"get_folder_maps",       "📁", QT_TRANSLATE_NOOP("AIAssistant", "Listing folder maps:"),       "folder"},
+        {"get_project_info",      "ℹ",  QT_TRANSLATE_NOOP("AIAssistant", "Getting project info"),       ""},
+        {"list_linked_roms",      "🔗", QT_TRANSLATE_NOOP("AIAssistant", "Listing linked ROMs"),        ""},
+        {"select_target_rom",     "🎯", QT_TRANSLATE_NOOP("AIAssistant", "Switching target ROM"),       ""},
         {nullptr, nullptr, nullptr, nullptr}
     };
 
@@ -1090,7 +1091,7 @@ static QString friendlyToolCall(const QString &name, const QJsonObject &input)
             QString summary = QString("<span style='color:#58a6ff;'>%1</span>"
                                       "<span style='color:#8b949e;'> %2</span>")
                 .arg(QString::fromUtf8(tl->icon))
-                .arg(QString::fromUtf8(tl->label));
+                .arg(AIAssistant::tr(tl->label).toHtmlEscaped());
             if (tl->field[0]) {
                 QString val = input[tl->field].toString();
                 if (val.isEmpty() && QString(tl->field) == "map_name")
@@ -1180,6 +1181,7 @@ AIAssistant::AIAssistant(QWidget *parent) : QWidget(parent)
     m_menuBtn = new QPushButton(m_header);
     m_menuBtn->setFixedSize(32, 32);
     m_menuBtn->setCursor(Qt::PointingHandCursor);
+    m_menuBtn->setAccessibleName(tr("More actions"));
     m_menuBtn->setToolTip(tr("More actions"));
     m_menuBtn->setText(QString::fromUtf8("\xE2\x8B\xAF"));   // ⋯
     m_menuBtn->setStyleSheet(
@@ -1218,20 +1220,13 @@ AIAssistant::AIAssistant(QWidget *parent) : QWidget(parent)
     auto *bannerLay = new QHBoxLayout(m_setupBanner);
     bannerLay->setContentsMargins(14, 8, 10, 8);
     bannerLay->setSpacing(10);
-    auto *bannerLbl = new QLabel(
-        tr("No API key configured. Set one to start using the AI assistant."),
+    m_setupNotice = UI::makeHelpLabel(
+        tr("Enter the API key from your selected provider to use the AI assistant."),
         m_setupBanner);
-    bannerLbl->setStyleSheet("color:#ffb3b3; font-size:9pt; background:transparent;");
-    bannerLbl->setWordWrap(true);
-    auto *bannerBtn = new QPushButton(tr("Set API key"), m_setupBanner);
-    bannerBtn->setCursor(Qt::PointingHandCursor);
-    bannerBtn->setStyleSheet(
-        "QPushButton { background:#1f6feb; color:#fff; border:none;"
-        "              border-radius:5px; padding:5px 12px; font-weight:bold; font-size:9pt; }"
-        "QPushButton:hover { background:#388bfd; }");
-    bannerLay->addWidget(bannerLbl, 1);
-    bannerLay->addWidget(bannerBtn);
-    connect(bannerBtn, &QPushButton::clicked, this, &AIAssistant::onSettingsClicked);
+    m_setupAction = UI::makePrimaryButton(tr("Set API key"), m_setupBanner);
+    bannerLay->addWidget(m_setupNotice, 1);
+    bannerLay->addWidget(m_setupAction);
+    connect(m_setupAction, &QPushButton::clicked, this, &AIAssistant::onSettingsClicked);
     masterLayout->addWidget(m_setupBanner);
 
     // ── Welcome / Chat stacked widget ─────────────────────────────────────────
@@ -1239,13 +1234,8 @@ AIAssistant::AIAssistant(QWidget *parent) : QWidget(parent)
     m_stack->setStyleSheet("background:#0d1117;");
 
     // Page 0: Welcome
-    auto *welcomeOuter = new WelcomeWidget();
-    m_welcomeWidget = welcomeOuter;
-    connect(welcomeOuter, &WelcomeWidget::chipClicked, this, [this](const QString &text){
-        m_input->setPlainText(text);
-        onSend();
-    });
-    m_stack->addWidget(welcomeOuter);
+    m_welcomeWidget = createWelcomePage();
+    m_stack->addWidget(m_welcomeWidget);
 
     // Page 1: Chat scroll area
     m_chatScroll = new QScrollArea();
@@ -1312,6 +1302,8 @@ AIAssistant::AIAssistant(QWidget *parent) : QWidget(parent)
 
     m_input = new QPlainTextEdit(inputArea);
     m_input->setPlaceholderText(tr("Ask about this ECU…  (Ctrl+Enter to send)"));
+    m_input->setAccessibleName(tr("Message to the AI assistant"));
+    UI::setFieldHelp(m_input, tr("Ask about the active project. The permission badge shows what the assistant can do in the workspace."));
     m_input->setStyleSheet(
         "QPlainTextEdit { background:#0d1117; color:#e6edf3; "
         "  border:1px solid #30363d; border-radius:8px; "
@@ -1325,6 +1317,7 @@ AIAssistant::AIAssistant(QWidget *parent) : QWidget(parent)
     // Send button — arrow-up icon style
     m_sendBtn = new QPushButton("↑", inputArea);
     m_sendBtn->setFixedSize(40, 40);
+    m_sendBtn->setAccessibleName(tr("Send"));
     m_sendBtn->setStyleSheet(
         "QPushButton { background:qlineargradient(x1:0,y1:0,x2:0,y2:1,"
         "  stop:0 #388bfd,stop:1 #1f6feb); color:#fff; border-radius:20px; "
@@ -1338,10 +1331,7 @@ AIAssistant::AIAssistant(QWidget *parent) : QWidget(parent)
     m_cancelBtn = new QPushButton();
     m_cancelBtn->setText(tr("Stop"));
     m_cancelBtn->setCursor(Qt::PointingHandCursor);
-    m_cancelBtn->setStyleSheet(
-        "QPushButton{background:#da3633;color:white;border:none;border-radius:14px;"
-        "min-width:28px;min-height:28px;max-width:28px;max-height:28px;font-size:10pt;font-weight:bold}"
-        "QPushButton:hover{background:#f85149}");
+    m_cancelBtn->setObjectName("destructive");
     m_cancelBtn->hide();
     inputLay->addWidget(m_cancelBtn, 0, Qt::AlignBottom);
 
@@ -1478,7 +1468,7 @@ void AIAssistant::abortWithError(const QString &msg)
     showTyping(false);
 
     // Add error as assistant message so user can see it in chat
-    appendMessage("assistant", "⚠ " + msg);
+    appendMessage("assistant", tr("Error: %1").arg(msg));
     transitionTo(AssistantState::IDLE);
 }
 
@@ -1621,43 +1611,47 @@ void AIAssistant::loadUserRecipes()
 void AIAssistant::showLogbookPanel()
 {
     auto *dlg = new QDialog(this);
+    dlg->setObjectName("tuningLogbook");
     dlg->setWindowTitle(tr("Tuning Logbook"));
-    dlg->resize(700, 500);
+    dlg->resize(750, 510);
     dlg->setAttribute(Qt::WA_DeleteOnClose);
-    dlg->setStyleSheet(
-        "QDialog { background:#0d1117; color:#c9d1d9; }"
-        "QTabWidget::pane { border:1px solid #30363d; background:#0d1117; }"
-        "QTabBar::tab { background:#161b22; color:#8b949e; padding:6px 16px; "
-        "  border:1px solid #30363d; border-bottom:none; }"
-        "QTabBar::tab:selected { background:#0d1117; color:#e6edf3; }"
-        "QTreeWidget, QListWidget { background:#0d1117; color:#c9d1d9; "
-        "  border:1px solid #30363d; alternate-background-color:#0a0e14; }"
-        "QTreeWidget::item, QListWidget::item { padding:4px 2px; }"
-        "QTreeWidget::item:selected, QListWidget::item:selected { background:#1f3f6a; }"
-        "QHeaderView::section { background:#161b22; color:#8b949e; "
-        "  border:1px solid #30363d; padding:4px; font-size:8pt; }"
-        "QLabel { color:#c9d1d9; background:transparent; }"
-        "QPushButton { background:#21262d; color:#8b949e; border:1px solid #30363d; "
-        "  border-radius:4px; padding:4px 12px; }"
-        "QPushButton:hover { background:#30363d; color:#e6edf3; }");
-
     auto *mainLay = new QVBoxLayout(dlg);
     mainLay->setContentsMargins(12, 12, 12, 12);
     mainLay->setSpacing(8);
 
+    mainLay->addWidget(UI::makeDialogIntro(dlg->windowTitle(),
+        tr("Review project notes, dynamometer runs, and reusable recipes.")));
     auto *tabs = new QTabWidget(dlg);
+    const bool light = AppConfig::instance().colors.uiBg.lightness() > 128;
+    const QColor blue(light ? "#245c94" : "#91bded");
+    const QColor gold(light ? "#795311" : "#e0bd78");
+    const QColor red(light ? "#983a35" : "#f1958d");
+    const QColor green(light ? "#276442" : "#86c69e");
+    const QHash<QString, QPair<QString, QColor>> categories{
+        {"modification", {tr("Modification"), blue}},
+        {"recipe", {tr("Recipe"), gold}},
+        {"anomaly", {tr("Anomaly"), red}},
+        {"observation", {tr("Observation"), green}}
+    };
+    auto addEmptyState = [](QVBoxLayout *layout, const QString &message) {
+        auto *card = UI::makeCard();
+        auto *cardLayout = new QVBoxLayout(card);
+        cardLayout->setContentsMargins(12, 14, 12, 14);
+        cardLayout->addWidget(UI::makeHelpLabel(message));
+        layout->addWidget(card);
+        layout->addStretch();
+    };
 
     // ── Tab 1: Tuning Log ──────────────────────────────────────────────────────
     {
         auto *logTab = new QWidget();
         auto *lay = new QVBoxLayout(logTab);
-        lay->setContentsMargins(4, 8, 4, 4);
+        lay->setContentsMargins(10, 10, 10, 10);
+        lay->addWidget(UI::makeSectionHeader(tr("Project tuning history")));
+        lay->addWidget(UI::makeHelpLabel(tr("Notes record the time, category, related map, and remarks.")));
 
         if (!m_project || m_project->tuningLog.isEmpty()) {
-            auto *lbl = new QLabel(tr("No tuning log entries yet.\nThe AI logs notes here automatically when you ask it to use append_tuning_note."));
-            lbl->setAlignment(Qt::AlignCenter);
-            lbl->setStyleSheet("color:#8b949e; font-size:10pt;");
-            lay->addWidget(lbl);
+            addEmptyState(lay, tr("No tuning log entries yet. Ask the AI to record a note and it will appear here."));
         } else {
             auto *tree = new QTreeWidget();
             tree->setColumnCount(4);
@@ -1674,36 +1668,33 @@ void AIAssistant::showLogbookPanel()
             const auto &log = m_project->tuningLog;
             for (int i = log.size() - 1; i >= 0; --i) {
                 const TuningLogEntry &e = log[i];
+                const auto category = categories.value(e.category,
+                    {e.category, AppConfig::instance().colors.uiTextDim});
                 auto *item = new QTreeWidgetItem({
                     e.timestamp.toString("dd.MM.yy HH:mm:ss"),
-                    e.category,
+                    category.first,
                     e.mapName,
                     e.message
                 });
-                // Category color
-                QString catColor = (e.category == "modification") ? "#58a6ff" :
-                                   (e.category == "recipe")       ? "#d29922" :
-                                   (e.category == "anomaly")      ? "#f85149" :
-                                   (e.category == "observation")  ? "#3fb950" : "#8b949e";
-                item->setForeground(1, QColor(catColor));
+                item->setForeground(1, category.second);
+                item->setToolTip(3, e.message);
                 tree->addTopLevelItem(item);
             }
             lay->addWidget(tree);
         }
-        tabs->addTab(logTab, tr("📝 Tuning Log (%1)").arg(m_project ? m_project->tuningLog.size() : 0));
+        tabs->addTab(logTab, tr("Tuning Log (%1)").arg(m_project ? m_project->tuningLog.size() : 0));
     }
 
     // ── Tab 2: Dyno History ───────────────────────────────────────────────────
     {
         auto *dynoTab = new QWidget();
         auto *lay = new QVBoxLayout(dynoTab);
-        lay->setContentsMargins(4, 8, 4, 4);
+        lay->setContentsMargins(10, 10, 10, 10);
+        lay->addWidget(UI::makeSectionHeader(tr("Dynamometer results")));
+        lay->addWidget(UI::makeHelpLabel(tr("A dynamometer measures power and torque. The table lists the recorded runs.")));
 
         if (!m_project || m_project->dynoLog.isEmpty()) {
-            auto *lbl = new QLabel(tr("No dyno runs logged yet.\nAsk the AI to log a dyno result after a power run."));
-            lbl->setAlignment(Qt::AlignCenter);
-            lbl->setStyleSheet("color:#8b949e; font-size:10pt;");
-            lay->addWidget(lbl);
+            addEmptyState(lay, tr("No dyno runs logged yet.\nAsk the AI to log a dyno result after a power run."));
         } else {
             const auto &dynoLog = m_project->dynoLog;
 
@@ -1712,22 +1703,20 @@ void AIAssistant::showLogbookPanel()
             double bestPwr = 0;
             for (const auto &r : dynoLog) bestPwr = qMax(bestPwr, r.peakPower);
             auto *summLbl = new QLabel(
-                QString("<b style='font-size:14pt;'>%1 %2</b>"
-                        "  <span style='color:#8b949e;font-size:9pt;'>latest</span>"
-                        "  &nbsp;&nbsp;"
-                        "<b style='font-size:14pt;'>%3 %2</b>"
-                        "  <span style='color:#8b949e;font-size:9pt;'>best</span>"
-                        "  &nbsp;&nbsp;"
-                        "<span style='color:#8b949e;font-size:9pt;'>%4 run(s)</span>")
-                .arg(latest.peakPower, 0, 'f', 1).arg(latest.powerUnit.toHtmlEscaped())
-                .arg(bestPwr, 0, 'f', 1).arg(dynoLog.size()));
-            summLbl->setTextFormat(Qt::RichText);
-            summLbl->setStyleSheet("padding:8px 4px; background:#161b22; border-radius:6px;");
+                tr("Latest: %1 %2   ·   Best: %3 %2   ·   %4 run(s)")
+                    .arg(latest.peakPower, 0, 'f', 1).arg(latest.powerUnit)
+                    .arg(bestPwr, 0, 'f', 1).arg(dynoLog.size()));
+            summLbl->setTextFormat(Qt::PlainText);
+            summLbl->setWordWrap(true);
+            summLbl->setObjectName("logbookSummary");
             lay->addWidget(summLbl);
 
             auto *tree = new QTreeWidget();
             tree->setColumnCount(6);
             tree->setHeaderLabels({tr("Run"), tr("Date"), tr("Power"), tr("Torque"), tr("RPM"), tr("Notes")});
+            tree->headerItem()->setToolTip(2, tr("Peak power reached during the run."));
+            tree->headerItem()->setToolTip(3, tr("Peak turning force measured during the run."));
+            tree->headerItem()->setToolTip(4, tr("Engine revolutions per minute at peak power."));
             tree->header()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
             tree->header()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
             tree->header()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
@@ -1747,26 +1736,30 @@ void AIAssistant::showLogbookPanel()
                     r.rpmAtPower > 0 ? QString("%1 RPM").arg(r.rpmAtPower) : "-",
                     r.notes
                 });
-                // Highlight best run
+                for (int column = 2; column <= 4; ++column)
+                    item->setTextAlignment(column, Qt::AlignRight | Qt::AlignVCenter);
+                item->setToolTip(5, r.notes);
                 if (qAbs(r.peakPower - bestPwr) < 0.1) {
-                    item->setForeground(2, QColor("#ffd700"));
+                    item->setForeground(2, gold);
                     item->setToolTip(0, tr("Best run"));
                 } else if (i > 0) {
                     double delta = r.peakPower - dynoLog[i-1].peakPower;
-                    item->setForeground(2, QColor(delta >= 0 ? "#3fb950" : "#f85149"));
+                    item->setForeground(2, delta >= 0 ? green : red);
                 }
                 tree->addTopLevelItem(item);
             }
             lay->addWidget(tree, 1);
         }
-        tabs->addTab(dynoTab, tr("🏁 Dyno Log (%1)").arg(m_project ? m_project->dynoLog.size() : 0));
+        tabs->addTab(dynoTab, tr("Dyno Log (%1)").arg(m_project ? m_project->dynoLog.size() : 0));
     }
 
     // ── Tab 3: Recipe Library ─────────────────────────────────────────────────
     {
         auto *recTab = new QWidget();
         auto *lay = new QVBoxLayout(recTab);
-        lay->setContentsMargins(4, 8, 4, 4);
+        lay->setContentsMargins(10, 10, 10, 10);
+        lay->addWidget(UI::makeSectionHeader(tr("Recipe library")));
+        lay->addWidget(UI::makeHelpLabel(tr("A recipe connects a keyword with an action and matching map names.")));
 
         auto *tree = new QTreeWidget();
         tree->setColumnCount(3);
@@ -1780,18 +1773,19 @@ void AIAssistant::showLogbookPanel()
         // User recipes first
         if (!m_userRecipes.isEmpty()) {
             auto *userHdr = new QTreeWidgetItem(tree, {tr("User Recipes (from recipes.json)"), {}, {}});
-            userHdr->setForeground(0, QColor("#3fb950"));
+            userHdr->setForeground(0, green);
             userHdr->setFlags(Qt::ItemIsEnabled);
             for (const auto &r : m_userRecipes) {
                 auto *item = new QTreeWidgetItem({r.keyword, r.action, r.patterns.join(", ")});
-                item->setForeground(0, QColor("#58a6ff"));
+                item->setForeground(0, blue);
+                item->setToolTip(2, r.patterns.join(", "));
                 userHdr->addChild(item);
             }
             tree->expandItem(userHdr);
         }
 
         auto *builtinHdr = new QTreeWidgetItem(tree, {tr("Built-in Recipes"), {}, {}});
-        builtinHdr->setForeground(0, QColor("#d29922"));
+        builtinHdr->setForeground(0, gold);
         builtinHdr->setFlags(Qt::ItemIsEnabled);
         // Show unique keywords (dedup)
         QSet<QString> seen;
@@ -1799,18 +1793,19 @@ void AIAssistant::showLogbookPanel()
             if (seen.contains(r.keyword)) continue;
             seen.insert(r.keyword);
             auto *item = new QTreeWidgetItem({r.keyword, r.action, r.patterns.join(", ")});
-            item->setForeground(0, QColor("#c9d1d9"));
+            item->setToolTip(2, r.patterns.join(", "));
             builtinHdr->addChild(item);
         }
         tree->expandItem(builtinHdr);
 
-        auto *hintLbl = new QLabel(tr("💡 Add custom recipes at <code>~/.romHEX14/recipes.json</code> — they take priority over built-ins."));
+        auto *hintLbl = new QLabel(tr("Add custom recipes at <code>~/.romHEX14/recipes.json</code> — they take priority over built-ins."));
         hintLbl->setTextFormat(Qt::RichText);
-        hintLbl->setStyleSheet("color:#8b949e; font-size:8pt; padding:4px;");
+        hintLbl->setWordWrap(true);
+        hintLbl->setProperty("dialogRole", "help");
         lay->addWidget(tree, 1);
         lay->addWidget(hintLbl);
 
-        tabs->addTab(recTab, tr("⚡ Recipes (%1 user + %2 built-in)")
+        tabs->addTab(recTab, tr("Recipes (%1 user + %2 built-in)")
             .arg(m_userRecipes.size()).arg(seen.size()));
     }
 
@@ -1886,10 +1881,34 @@ void AIAssistant::setSelectedMap(const MapInfo &map)
     buildSystemPrompt();
 }
 
+QWidget *AIAssistant::createWelcomePage()
+{
+    auto *scroll = new QScrollArea();
+    scroll->setWidgetResizable(true);
+    scroll->setFrameShape(QFrame::NoFrame);
+    auto *content = new WelcomeWidget();
+    scroll->setWidget(content);
+    connect(content, &WelcomeWidget::chipClicked, this, [this](const QString &text) {
+        m_input->setPlainText(text);
+        onSend();
+    });
+    return scroll;
+}
+
 void AIAssistant::retranslateUi()
 {
     m_input->setPlaceholderText(tr("Ask about this ECU…  (Ctrl+Enter to send)"));
-    if (m_menuBtn)  m_menuBtn->setToolTip(tr("More actions"));
+    m_input->setAccessibleName(tr("Message to the AI assistant"));
+    UI::setFieldHelp(m_input, tr("Ask about the active project. The permission badge shows what the assistant can do in the workspace."));
+    m_setupNotice->setText(tr("Enter the API key from your selected provider to use the AI assistant."));
+    m_setupAction->setText(tr("Set API key"));
+    m_sendBtn->setAccessibleName(tr("Send"));
+    m_sendBtn->setToolTip(tr("Send  (Ctrl+Enter)"));
+    m_cancelBtn->setText(tr("Stop"));
+    if (m_menuBtn) {
+        m_menuBtn->setToolTip(tr("More actions"));
+        m_menuBtn->setAccessibleName(tr("More actions"));
+    }
     if (m_actSettings) m_actSettings->setText(tr("API key & provider…"));
     if (m_actLogbook)  m_actLogbook->setText(tr("Tuning logbook & dyno history…"));
     if (m_actVerbose)  m_actVerbose->setText(tr("Verbose mode"));
@@ -1908,13 +1927,8 @@ void AIAssistant::retranslateUi()
         m_stack->removeWidget(m_welcomeWidget);
         delete m_welcomeWidget;
 
-        auto *w = new WelcomeWidget();
-        m_welcomeWidget = w;
-        connect(w, &WelcomeWidget::chipClicked, this, [this](const QString &text){
-            m_input->setPlainText(text);
-            onSend();
-        });
-        m_stack->insertWidget(idx, w);
+        m_welcomeWidget = createWelcomePage();
+        m_stack->insertWidget(idx, m_welcomeWidget);
         if (wasVisible)
             m_stack->setCurrentIndex(idx);
     }
@@ -2476,7 +2490,7 @@ void AIAssistant::onSend()
     if (!m_provider) {
         m_provider = createProvider(m_currentProvider);
         if (!m_provider) {
-            abortWithError(tr("No API key configured. Click ⚙ to set up."));
+            abortWithError(tr("No API key configured. Open the AI menu and choose API key & provider."));
             return;
         }
     }
@@ -2490,7 +2504,7 @@ void AIAssistant::onSend()
                     ? (cfg.baseUrl.startsWith("https://api.") || cfg.baseUrl.startsWith("https://dash"))
                     : true;
     if (needsKey && apiKey.isEmpty()) {
-        m_statusLabel->setText(tr("No API key set. Click ⚙ to configure."));
+        m_statusLabel->setText(tr("No API key configured. Open the AI menu and choose API key & provider."));
         return;
     }
 
@@ -3476,13 +3490,13 @@ void AIAssistant::handleToolCall(const QString &callId, const QString &name, con
         if (!doc.isNull()) {
             QJsonObject o = doc.object();
             if (o.contains("error"))
-                summary = QString("⚠ %1").arg(o["error"].toString());
+                summary = tr("Error: %1").arg(o["error"].toString());
             else if (o.contains("success") && o["success"].toBool())
-                summary = "✓ Done";
+                summary = tr("Done");
             else if (o.contains("count"))
-                summary = QString("✓ %1 result(s)").arg(o["count"].toInt());
+                summary = tr("%1 result(s)").arg(o["count"].toInt());
             else if (o.contains("results"))
-                summary = QString("✓ %1 result(s)").arg(o["results"].toArray().size());
+                summary = tr("%1 result(s)").arg(o["results"].toArray().size());
             else
                 summary = result.left(200);
         } else {
@@ -3700,17 +3714,20 @@ void AIAssistant::onSettingsClicked()
     keyEdit->setEchoMode(QLineEdit::Password);
     keyEdit->setText(savedKey);
     keyEdit->setPlaceholderText("sk-…");
+    UI::setFieldHelp(keyEdit, tr("An API key is the credential issued by the selected provider. It is hidden while you type."));
     form->addRow(tr("API Key:"), keyEdit);
 
     auto *modelEdit = new QLineEdit(&dlg);
     modelEdit->setText(savedModel.isEmpty() ? cfg.defaultModel : savedModel);
     modelEdit->setPlaceholderText(cfg.defaultModel);
+    UI::setFieldHelp(modelEdit, tr("The model name identifies which model handles requests. Check the selected provider’s model list."));
     form->addRow(tr("Model:"), modelEdit);
 
     auto *urlEdit = new QLineEdit(&dlg);
     urlEdit->setText(savedBaseUrl.isEmpty() ? cfg.baseUrl : savedBaseUrl);
     urlEdit->setPlaceholderText(cfg.baseUrl);
     urlEdit->setPlaceholderText(cfg.isClaude ? "https://api.anthropic.com" : cfg.baseUrl);
+    UI::setFieldHelp(urlEdit, tr("The base URL is the address of the provider’s API. Keep the supplied default unless your provider specifies a different address."));
     form->addRow(tr("Base URL:"), urlEdit);
 
     vlay->addLayout(form);

@@ -268,6 +268,36 @@ QLabel *makeSectionHeader(const QString &text, QWidget *parent)
     return l;
 }
 
+QLabel *makeHelpLabel(const QString &text, QWidget *parent)
+{
+    auto *label = new QLabel(text, parent);
+    label->setTextFormat(Qt::PlainText);
+    label->setWordWrap(true);
+    return label;
+}
+
+QWidget *makeDialogIntro(const QString &title, const QString &description, QWidget *parent)
+{
+    auto *intro = new QFrame(parent);
+    intro->setObjectName("dialogIntro");
+    auto *stack = new QVBoxLayout(intro);
+    stack->setContentsMargins(16, 11, 16, 12);
+    stack->setSpacing(5);
+    auto *heading = makeSectionHeader(title, intro);
+    heading->setTextFormat(Qt::PlainText);
+    heading->setWordWrap(true);
+    stack->addWidget(heading);
+    if (!description.isEmpty())
+        stack->addWidget(makeHelpLabel(description, intro));
+    return intro;
+}
+
+void setFieldHelp(QWidget *field, const QString &text)
+{
+    field->setToolTip(text);
+    field->setAccessibleDescription(text);
+}
+
 QLabel *makePill(const QString &text, const QString &kind, QWidget *parent)
 {
     auto *l = new QLabel(text, parent);

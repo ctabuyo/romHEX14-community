@@ -137,6 +137,10 @@ QPushButton *makeFlatButton(const QString &text, QWidget *parent = nullptr);
 // ── Labels ──────────────────────────────────────────────────────────────────
 // Section header = small uppercase muted, used above feature grids etc.
 QLabel *makeSectionHeader(const QString &text, QWidget *parent = nullptr);
+QLabel *makeHelpLabel(const QString &text, QWidget *parent = nullptr);
+QWidget *makeDialogIntro(const QString &title, const QString &description,
+                         QWidget *parent = nullptr);
+void setFieldHelp(QWidget *field, const QString &text);
 
 // Pill = capsule label. kind: "success" | "warning" | "danger" | "info" | "neutral"
 QLabel *makePill(const QString &text, const QString &kind, QWidget *parent = nullptr);
