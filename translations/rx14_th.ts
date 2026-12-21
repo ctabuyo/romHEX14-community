@@ -694,206 +694,206 @@ Version **%4** created — you can undo anytime from the version list.</source>
     <message>
         <location filename="../src/aiassistant.cpp" line="1050"/>
         <source>Searching maps:</source>
-        <translation type="unfinished"></translation>
+        <translation>กำลังค้นหาแมป:</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1051"/>
         <source>Searching with scores:</source>
-        <translation type="unfinished"></translation>
+        <translation>กำลังค้นหาตามคะแนนความตรงกัน:</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1052"/>
         <source>Reading map values:</source>
-        <translation type="unfinished"></translation>
+        <translation>กำลังอ่านค่าในแมป:</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1053"/>
         <source>Getting map info:</source>
-        <translation type="unfinished"></translation>
+        <translation>กำลังดึงข้อมูลแมป:</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1054"/>
         <source>Computing statistics:</source>
-        <translation type="unfinished"></translation>
+        <translation>กำลังคำนวณสถิติ:</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1055"/>
         <source>Analyzing shape:</source>
-        <translation type="unfinished"></translation>
+        <translation>กำลังวิเคราะห์รูปทรง:</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1056"/>
         <source>Finding related maps:</source>
-        <translation type="unfinished"></translation>
+        <translation>กำลังค้นหาแมปที่เกี่ยวข้อง:</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1057"/>
         <source>Identifying purpose:</source>
-        <translation type="unfinished"></translation>
+        <translation>กำลังระบุหน้าที่:</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1058"/>
         <source>Validating proposed values:</source>
-        <translation type="unfinished"></translation>
+        <translation>กำลังตรวจสอบค่าที่เสนอ:</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1059"/>
         <source>Scanning for anomalies:</source>
-        <translation type="unfinished"></translation>
+        <translation>กำลังตรวจหาความผิดปกติ:</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1060"/>
         <source>Applying expression:</source>
-        <translation type="unfinished"></translation>
+        <translation>กำลังใช้นิพจน์:</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1061"/>
         <source>Comparing to original:</source>
-        <translation type="unfinished"></translation>
+        <translation>กำลังเปรียบเทียบกับต้นฉบับ:</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1062"/>
         <source>Comparing to linked ROM:</source>
-        <translation type="unfinished"></translation>
+        <translation>กำลังเปรียบเทียบกับ ROM ที่เชื่อมโยง:</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1063"/>
         <source>Summarizing all changes:</source>
-        <translation type="unfinished"></translation>
+        <translation>กำลังสรุปการแก้ไขทั้งหมด:</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1064"/>
         <source>Getting change summary:</source>
-        <translation type="unfinished"></translation>
+        <translation>กำลังดึงสรุปการแก้ไข:</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1065"/>
         <source>Batch modification:</source>
-        <translation type="unfinished"></translation>
+        <translation>กำลังแก้ไขหลายรายการ:</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1066"/>
         <source>Batch zero:</source>
-        <translation type="unfinished"></translation>
+        <translation>กำลังตั้งค่าหลายรายการเป็นศูนย์:</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1067"/>
         <source>Writing map values:</source>
-        <translation type="unfinished"></translation>
+        <translation>กำลังเขียนค่าลงในแมป:</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1068"/>
         <source>Zeroing map:</source>
-        <translation type="unfinished"></translation>
+        <translation>กำลังตั้งค่าในแมปเป็นศูนย์:</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1069"/>
         <source>Filling map:</source>
-        <translation type="unfinished"></translation>
+        <translation>กำลังเติมค่าในแมป:</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1070"/>
         <source>Scaling map:</source>
-        <translation type="unfinished"></translation>
+        <translation>กำลังปรับค่าในแมปตามสัดส่วน:</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1071"/>
         <source>Restoring map:</source>
-        <translation type="unfinished"></translation>
+        <translation>กำลังกู้คืนแมป:</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1072"/>
         <source>Smoothing map:</source>
-        <translation type="unfinished"></translation>
+        <translation>กำลังปรับค่าในแมปให้เรียบ:</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1073"/>
         <source>Applying delta from ROM</source>
-        <translation type="unfinished"></translation>
+        <translation>กำลังนำผลต่างจาก ROM มาใช้</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1074"/>
         <source>Logging note:</source>
-        <translation type="unfinished"></translation>
+        <translation>กำลังบันทึกหมายเหตุ:</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1075"/>
         <source>Reading tuning log</source>
-        <translation type="unfinished"></translation>
+        <translation>กำลังอ่านบันทึกการจูน</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1076"/>
         <source>Logging dyno result</source>
-        <translation type="unfinished"></translation>
+        <translation>กำลังบันทึกผลทดสอบไดโน</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1077"/>
         <source>Rolling back:</source>
-        <translation type="unfinished"></translation>
+        <translation>กำลังย้อนการเปลี่ยนแปลง:</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1078"/>
         <source>Creating snapshot:</source>
-        <translation type="unfinished"></translation>
+        <translation>กำลังสร้างสแนปช็อต:</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1079"/>
         <source>Restoring version</source>
-        <translation type="unfinished"></translation>
+        <translation>กำลังกู้คืนเวอร์ชัน</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1080"/>
         <source>Listing all maps</source>
-        <translation type="unfinished"></translation>
+        <translation>กำลังแสดงรายการแมปทั้งหมด</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1081"/>
         <source>Listing map folders</source>
-        <translation type="unfinished"></translation>
+        <translation>กำลังแสดงรายการโฟลเดอร์แมป</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1082"/>
         <source>Listing folder maps:</source>
-        <translation type="unfinished"></translation>
+        <translation>กำลังแสดงรายการแมปในโฟลเดอร์:</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1083"/>
         <source>Getting project info</source>
-        <translation type="unfinished"></translation>
+        <translation>กำลังดึงข้อมูลโปรเจกต์</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1084"/>
         <source>Listing linked ROMs</source>
-        <translation type="unfinished"></translation>
+        <translation>กำลังแสดงรายการ ROM ที่เชื่อมโยง</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1085"/>
         <source>Switching target ROM</source>
-        <translation type="unfinished"></translation>
+        <translation>กำลังเปลี่ยน ROM เป้าหมาย</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1224"/>
         <location filename="../src/aiassistant.cpp" line="1903"/>
         <source>Enter the API key from your selected provider to use the AI assistant.</source>
-        <translation type="unfinished"></translation>
+        <translation>ป้อนคีย์ API จากผู้ให้บริการที่เลือกเพื่อใช้ผู้ช่วย AI.</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1305"/>
         <location filename="../src/aiassistant.cpp" line="1901"/>
         <source>Message to the AI assistant</source>
-        <translation type="unfinished"></translation>
+        <translation>ข้อความถึงผู้ช่วย AI</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1306"/>
         <location filename="../src/aiassistant.cpp" line="1902"/>
         <source>Ask about the active project. The permission badge shows what the assistant can do in the workspace.</source>
-        <translation type="unfinished"></translation>
+        <translation>ถามเกี่ยวกับโปรเจกต์ที่ใช้งานอยู่ได้เลย ป้ายสิทธิ์แสดงว่าผู้ช่วยทำอะไรได้บ้างในพื้นที่ทำงาน.</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1320"/>
         <location filename="../src/aiassistant.cpp" line="1905"/>
         <source>Send</source>
-        <translation type="unfinished"></translation>
+        <translation>ส่ง</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1471"/>
@@ -904,108 +904,108 @@ Version **%4** created — you can undo anytime from the version list.</source>
     <message>
         <location filename="../src/aiassistant.cpp" line="1623"/>
         <source>Review project notes, dynamometer runs, and reusable recipes.</source>
-        <translation type="unfinished"></translation>
+        <translation>ดูหมายเหตุของโปรเจกต์ ผลทดสอบไดโน และสูตรที่ใช้ซ้ำได้.</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1631"/>
         <source>Modification</source>
-        <translation type="unfinished"></translation>
+        <translation>การแก้ไขค่าจูน</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1632"/>
         <source>Recipe</source>
-        <translation type="unfinished"></translation>
+        <translation>สูตร</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1633"/>
         <source>Anomaly</source>
-        <translation type="unfinished"></translation>
+        <translation>ความผิดปกติ</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1634"/>
         <source>Observation</source>
-        <translation type="unfinished"></translation>
+        <translation>ข้อสังเกต</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1650"/>
         <source>Project tuning history</source>
-        <translation type="unfinished"></translation>
+        <translation>ประวัติการจูนโปรเจกต์</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1651"/>
         <source>Notes record the time, category, related map, and remarks.</source>
-        <translation type="unfinished"></translation>
+        <translation>แต่ละรายการระบุเวลา หมวดหมู่ แมปที่เกี่ยวข้อง และหมายเหตุ.</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1654"/>
         <source>No tuning log entries yet. Ask the AI to record a note and it will appear here.</source>
-        <translation type="unfinished"></translation>
+        <translation>ยังไม่มีบันทึกการจูน ลองขอให้ AI จดหมายเหตุ แล้วรายการจะปรากฏที่นี่.</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1685"/>
         <source>Tuning Log (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>บันทึกการจูน (%1)</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1693"/>
         <source>Dynamometer results</source>
-        <translation type="unfinished"></translation>
+        <translation>ผลทดสอบไดโน</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1694"/>
         <source>A dynamometer measures power and torque. The table lists the recorded runs.</source>
-        <translation type="unfinished"></translation>
+        <translation>ไดโนใช้วัดกำลังและแรงบิด ตารางนี้แสดงผลการทดสอบที่บันทึกไว้.</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1706"/>
         <source>Latest: %1 %2   ·   Best: %3 %2   ·   %4 run(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>ล่าสุด: %1 %2   ·   สูงสุด: %3 %2   ·   ทดสอบ %4 ครั้ง</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1717"/>
         <source>Peak power reached during the run.</source>
-        <translation type="unfinished"></translation>
+        <translation>กำลังสูงสุดที่วัดได้ในการทดสอบครั้งนี้.</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1718"/>
         <source>Peak turning force measured during the run.</source>
-        <translation type="unfinished"></translation>
+        <translation>แรงบิดสูงสุดที่วัดได้ในการทดสอบครั้งนี้.</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1719"/>
         <source>Engine revolutions per minute at peak power.</source>
-        <translation type="unfinished"></translation>
+        <translation>จำนวนรอบเครื่องยนต์ต่อนาทีขณะให้กำลังสูงสุด.</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1753"/>
         <source>Dyno Log (%1)</source>
-        <translation type="unfinished"></translation>
+        <translation>บันทึกไดโน (%1)</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1761"/>
         <source>Recipe library</source>
-        <translation type="unfinished"></translation>
+        <translation>คลังสูตร</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1762"/>
         <source>A recipe connects a keyword with an action and matching map names.</source>
-        <translation type="unfinished"></translation>
+        <translation>สูตรจะเชื่อมโยงคำค้นกับการดำเนินการและชื่อแมปที่ตรงกัน.</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1801"/>
         <source>Add custom recipes at &lt;code&gt;~/.romHEX14/recipes.json&lt;/code&gt; — they take priority over built-ins.</source>
-        <translation type="unfinished"></translation>
+        <translation>เพิ่มสูตรของคุณได้ที่ &lt;code&gt;~/.romHEX14/recipes.json&lt;/code&gt; ระบบจะใช้สูตรของคุณก่อนสูตรในตัว.</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1808"/>
         <source>Recipes (%1 user + %2 built-in)</source>
-        <translation type="unfinished"></translation>
+        <translation>สูตร (ของผู้ใช้ %1 + ในตัว %2)</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="2493"/>
         <location filename="../src/aiassistant.cpp" line="2507"/>
         <source>No API key configured. Open the AI menu and choose API key &amp; provider.</source>
-        <translation type="unfinished"></translation>
+        <translation>ยังไม่ได้ตั้งค่าคีย์ API เปิดเมนู AI แล้วเลือก “API key และผู้ให้บริการ”.</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="3495"/>
@@ -1016,22 +1016,22 @@ Version **%4** created — you can undo anytime from the version list.</source>
         <location filename="../src/aiassistant.cpp" line="3497"/>
         <location filename="../src/aiassistant.cpp" line="3499"/>
         <source>%1 result(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 ผลลัพธ์</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="3717"/>
         <source>An API key is the credential issued by the selected provider. It is hidden while you type.</source>
-        <translation type="unfinished"></translation>
+        <translation>คีย์ API ใช้ยืนยันตัวตน โดยผู้ให้บริการที่เลือกเป็นผู้ออกให้ ระบบจะซ่อนคีย์ขณะพิมพ์.</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="3723"/>
         <source>The model name identifies which model handles requests. Check the selected provider’s model list.</source>
-        <translation type="unfinished"></translation>
+        <translation>ชื่อโมเดลระบุว่าโมเดลใดจะประมวลผลคำขอ ตรวจสอบชื่อได้จากรายการโมเดลของผู้ให้บริการที่เลือก.</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="3730"/>
         <source>The base URL is the address of the provider’s API. Keep the supplied default unless your provider specifies a different address.</source>
-        <translation type="unfinished"></translation>
+        <translation>URL หลักคือที่อยู่ API ของผู้ให้บริการ ใช้ค่าเริ่มต้นเว้นแต่ผู้ให้บริการจะระบุที่อยู่อื่น.</translation>
     </message>
 </context>
 <context>
@@ -1624,57 +1624,57 @@ Proceed?</source>
         <location filename="../src/aitoolexecutor.cpp" line="2492"/>
         <location filename="../src/aitoolexecutor.cpp" line="2499"/>
         <source>Review AI Grid Changes</source>
-        <translation type="unfinished"></translation>
+        <translation>ตรวจสอบการแก้ไขตารางที่ AI เสนอ</translation>
     </message>
     <message>
         <location filename="../src/aitoolexecutor.cpp" line="2500"/>
         <source>AI proposes changing %1 rows × %2 columns in “%3”.</source>
-        <translation type="unfinished"></translation>
+        <translation>AI เสนอให้แก้ไขข้อมูล %1 แถว × %2 คอลัมน์ใน “%3”.</translation>
     </message>
     <message>
         <location filename="../src/aitoolexecutor.cpp" line="2505"/>
         <source>Not specified</source>
-        <translation type="unfinished"></translation>
+        <translation>ไม่ได้ระบุ</translation>
     </message>
     <message>
         <location filename="../src/aitoolexecutor.cpp" line="2507"/>
         <source>Unit %1. Compare the current and proposed values. Changed values are highlighted.</source>
-        <translation type="unfinished"></translation>
+        <translation>หน่วย %1 เปรียบเทียบค่าปัจจุบันกับค่าที่เสนอ โดยค่าที่เปลี่ยนไปจะมีแถบสีเน้น.</translation>
     </message>
     <message>
         <location filename="../src/aitoolexecutor.cpp" line="2525"/>
         <source>Col %1 · Current</source>
-        <translation type="unfinished"></translation>
+        <translation>คอลัมน์ %1 · ค่าปัจจุบัน</translation>
     </message>
     <message>
         <location filename="../src/aitoolexecutor.cpp" line="2526"/>
         <source>Col %1 · Proposed</source>
-        <translation type="unfinished"></translation>
+        <translation>คอลัมน์ %1 · ค่าที่เสนอ</translation>
     </message>
     <message>
         <location filename="../src/aitoolexecutor.cpp" line="2564"/>
         <source>Preview shows the first %1 rows × %2 columns of %3 rows × %4 columns.</source>
-        <translation type="unfinished"></translation>
+        <translation>ตัวอย่างแสดง %1 แถว × %2 คอลัมน์แรก จากทั้งหมด %3 แถว × %4 คอลัมน์.</translation>
     </message>
     <message>
         <location filename="../src/aitoolexecutor.cpp" line="2580"/>
         <source>Current value to be replaced</source>
-        <translation type="unfinished"></translation>
+        <translation>ค่าปัจจุบันที่จะถูกแทนที่</translation>
     </message>
     <message>
         <location filename="../src/aitoolexecutor.cpp" line="2582"/>
         <source>Proposed new value</source>
-        <translation type="unfinished"></translation>
+        <translation>ค่าใหม่ที่เสนอ</translation>
     </message>
     <message>
         <location filename="../src/aitoolexecutor.cpp" line="2592"/>
         <source>Approve when you are ready to write these values to the ROM.</source>
-        <translation type="unfinished"></translation>
+        <translation>กดอนุมัติเมื่อพร้อมเขียนค่าเหล่านี้ลงใน ROM.</translation>
     </message>
     <message>
         <location filename="../src/aitoolexecutor.cpp" line="2596"/>
         <source>Approve Changes</source>
-        <translation type="unfinished"></translation>
+        <translation>อนุมัติการแก้ไข</translation>
     </message>
 </context>
 <context>
@@ -2338,7 +2338,7 @@ DLL ของ checksum เป็นแบบ 32 บิตและต้อง�
     <message>
         <location filename="../src/commandpalette.cpp" line="162"/>
         <source>No matches. Try a map name or file offset.</source>
-        <translation type="unfinished"></translation>
+        <translation>ไม่พบรายการที่ตรงกัน ลองป้อนชื่อแมปหรือออฟเซ็ตในไฟล์.</translation>
     </message>
 </context>
 <context>
@@ -3829,42 +3829,42 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="28"/>
         <source>Compare hex — side by side (read-only)</source>
-        <translation type="unfinished"></translation>
+        <translation>เปรียบเทียบเลขฐานสิบหกแบบเคียงข้างกัน (อ่านอย่างเดียว)</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="256"/>
         <source>Choose two ROMs to locate differences.</source>
-        <translation type="unfinished"></translation>
+        <translation>เลือก ROM สองไฟล์เพื่อหาตำแหน่งที่ต่างกัน.</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="261"/>
         <source>No differences at shared addresses</source>
-        <translation type="unfinished"></translation>
+        <translation>ไม่พบความแตกต่างในตำแหน่งที่มีร่วมกัน</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="281"/>
         <source>%1 / %2 · 0x%3–0x%4 · %5 of %6 bytes differ (%7%)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 / %2 · 0x%3–0x%4 · ต่างกัน %5 จาก %6 ไบต์ (%7%)</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="314"/>
         <source>Both selectors show the same project. Choose a different ROM to compare.</source>
-        <translation type="unfinished"></translation>
+        <translation>ทั้งสองฝั่งเลือกโปรเจกต์เดียวกันอยู่ เลือก ROM อื่นเพื่อเปรียบเทียบ.</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="318"/>
         <source>Both ROMs are empty.</source>
-        <translation type="unfinished"></translation>
+        <translation>ROM ทั้งสองไม่มีข้อมูล.</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="322"/>
         <source>Different sizes · Left %1 B, Right %2 B. Only shared addresses are compared.</source>
-        <translation type="unfinished"></translation>
+        <translation>ขนาดต่างกัน · ซ้าย %1 B ขวา %2 B เปรียบเทียบเฉพาะตำแหน่งที่มีในทั้งสองไฟล์.</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="336"/>
         <source>&lt;b&gt;Byte-level match:&lt;/b&gt; &lt;span style=&apos;color:%1; font-size:14pt; font-weight:700;&apos;&gt;%2%&lt;/span&gt;  &lt;span style=&apos;color:#8b949e;&apos;&gt;· %3 differing bytes of %4 · the Find-Similar % is an n-gram fingerprint, not byte identity&lt;/span&gt;</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;ความตรงกันระดับไบต์:&lt;/b&gt; &lt;span style=&apos;color:%1; font-size:14pt; font-weight:700;&apos;&gt;%2%&lt;/span&gt;  &lt;span style=&apos;color:#8b949e;&apos;&gt;· ต่างกัน %3 จาก %4 ไบต์ · ค่า % จากการค้นหาไฟล์ที่คล้ายกันคำนวณจากลายนิ้วมือแบบ n-gram ไม่ใช่การเทียบทีละไบต์&lt;/span&gt;</translation>
     </message>
 </context>
 <context>
@@ -4034,7 +4034,7 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/hexwidget.cpp" line="546"/>
         <source>Open a ROM file to begin.</source>
-        <translation type="unfinished"></translation>
+        <translation>เปิดไฟล์ ROM เพื่อเริ่มต้น.</translation>
     </message>
     <message>
         <location filename="../src/hexwidget.cpp" line="561"/>
@@ -4049,12 +4049,12 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/hexwidget.cpp" line="570"/>
         <source>ASCII</source>
-        <translation type="unfinished"></translation>
+        <translation>ASCII</translation>
     </message>
     <message>
         <location filename="../src/hexwidget.cpp" line="1418"/>
         <source>Copy selected bytes</source>
-        <translation type="unfinished"></translation>
+        <translation>คัดลอกไบต์ที่เลือก</translation>
     </message>
 </context>
 <context>
@@ -8473,7 +8473,8 @@ ECU: %1
         <location filename="../src/mainwindow.cpp" line="7012"/>
         <source>Could not save %1.
 %2</source>
-        <translation type="unfinished"></translation>
+        <translation>บันทึก %1 ไม่ได้.
+%2</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="6953"/>
@@ -8484,73 +8485,74 @@ ECU: %1
     <message>
         <location filename="../src/mainwindow.cpp" line="6955"/>
         <source>The imported project is in memory. Retry, choose another location, or keep it open and save it later.</source>
-        <translation type="unfinished"></translation>
+        <translation>โปรเจกต์ที่นำเข้าอยู่ในหน่วยความจำเท่านั้น ลองอีกครั้ง เลือกตำแหน่งอื่น หรือเปิดค้างไว้แล้วบันทึกภายหลัง.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="6956"/>
         <source>Retry</source>
-        <translation type="unfinished"></translation>
+        <translation>ลองอีกครั้ง</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="6958"/>
         <source>Keep Open Without Saving</source>
-        <translation type="unfinished"></translation>
+        <translation>เปิดค้างไว้โดยไม่บันทึก</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7155"/>
         <source>ROM export review</source>
-        <translation type="unfinished"></translation>
+        <translation>ตรวจสอบก่อนส่งออก ROM</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7169"/>
         <source>Save ROM copy…</source>
-        <translation type="unfinished"></translation>
+        <translation>บันทึกสำเนา ROM…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7179"/>
         <source>This version contains no ROM data.</source>
-        <translation type="unfinished"></translation>
+        <translation>เวอร์ชันนี้ไม่มีข้อมูล ROM.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7180"/>
         <source>%1 bytes · The source ROM and project will be kept intact.</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 ไบต์ · ROM และโปรเจกต์ต้นฉบับจะคงเดิม.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7207"/>
         <source>Choose a new file to keep the source ROM and project intact.</source>
-        <translation type="unfinished"></translation>
+        <translation>เลือกชื่อไฟล์ใหม่เพื่อคง ROM และโปรเจกต์ต้นฉบับไว้.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7214"/>
         <source>Could not write %1.
 %2</source>
-        <translation type="unfinished"></translation>
+        <translation>เขียน %1 ไม่ได้.
+%2</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="9477"/>
         <source>Linked ROM &apos;%1&apos; opened — %2/%3 map addresses adopted.</source>
-        <translation type="unfinished"></translation>
+        <translation>เปิด ROM ที่เชื่อมโยง &apos;%1&apos; แล้ว · ใช้ตำแหน่งของแมป %2/%3 รายการ.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10103"/>
         <source>File offset %1</source>
-        <translation type="unfinished"></translation>
+        <translation>ออฟเซ็ตในไฟล์ %1</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10159"/>
         <source>Current mode: %1. Open to choose when edits are saved.</source>
-        <translation type="unfinished"></translation>
+        <translation>โหมดปัจจุบัน: %1 เปิดเพื่อเลือกเวลาที่จะบันทึกการแก้ไข.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10224"/>
         <source>This calibration map has changed. Search again to open it.</source>
-        <translation type="unfinished"></translation>
+        <translation>แมปนี้มีการเปลี่ยนแปลง โปรดค้นหาอีกครั้งเพื่อเปิดแมป.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10253"/>
         <source>Choose when RX14 writes changes to the project. Cancel keeps the current mode.</source>
-        <translation type="unfinished"></translation>
+        <translation>เลือกเวลาที่ RX14 จะบันทึกการแก้ไขลงในโปรเจกต์ หากยกเลิกจะใช้โหมดเดิม.</translation>
     </message>
 </context>
 <context>
@@ -10137,17 +10139,17 @@ Link a ROM first via the Compare menu.</source>
     <message>
         <location filename="../src/project.cpp" line="700"/>
         <source>Project output is not seekable and writable.</source>
-        <translation type="unfinished"></translation>
+        <translation>ปลายทางที่บันทึกโปรเจกต์ต้องรองรับการเลื่อนตำแหน่งและการเขียนข้อมูล.</translation>
     </message>
     <message>
         <location filename="../src/project.cpp" line="755"/>
         <source>Project exceeds the RX14 container size limit.</source>
-        <translation type="unfinished"></translation>
+        <translation>โปรเจกต์มีขนาดเกินขีดจำกัดของคอนเทนเนอร์ RX14.</translation>
     </message>
     <message>
         <location filename="../src/project.cpp" line="1101"/>
         <source>The RX14 project is incomplete.</source>
-        <translation type="unfinished"></translation>
+        <translation>โปรเจกต์ RX14 ไม่สมบูรณ์.</translation>
     </message>
     <message>
         <location filename="../src/project.cpp" line="1357"/>
@@ -10156,28 +10158,28 @@ Link a ROM first via the Compare menu.</source>
         <location filename="../src/project.cpp" line="1580"/>
         <location filename="../src/project.cpp" line="1603"/>
         <source>The project file could not be read. %1</source>
-        <translation type="unfinished"></translation>
+        <translation>อ่านไฟล์โปรเจกต์ไม่ได้ %1</translation>
     </message>
     <message>
         <location filename="../src/project.cpp" line="1370"/>
         <location filename="../src/project.cpp" line="1604"/>
         <source>This file is not a valid RX14 project or its data is damaged.</source>
-        <translation type="unfinished"></translation>
+        <translation>ไฟล์นี้ไม่ใช่โปรเจกต์ RX14 ที่ถูกต้อง หรือข้อมูลในไฟล์เสียหาย.</translation>
     </message>
     <message>
         <location filename="../src/project.cpp" line="1526"/>
         <source>Choose a different location to keep the source ROM intact.</source>
-        <translation type="unfinished"></translation>
+        <translation>เลือกตำแหน่งอื่นเพื่อคง ROM ต้นฉบับไว้.</translation>
     </message>
     <message>
         <location filename="../src/project.cpp" line="1564"/>
         <source>The project file could not be found. It may have been moved.</source>
-        <translation type="unfinished"></translation>
+        <translation>ไม่พบไฟล์โปรเจกต์ ไฟล์อาจถูกย้าย.</translation>
     </message>
     <message>
         <location filename="../src/project.cpp" line="1579"/>
         <source>The project file is empty.</source>
-        <translation type="unfinished"></translation>
+        <translation>ไฟล์โปรเจกต์ว่างเปล่า.</translation>
     </message>
 </context>
 <context>
@@ -10549,12 +10551,12 @@ Total scan-fallback roots: %3.</translation>
         <location filename="../src/projectmanagerdlg.cpp" line="359"/>
         <location filename="../src/projectmanagerdlg.cpp" line="368"/>
         <source>Locate Project File…</source>
-        <translation type="unfinished"></translation>
+        <translation>ค้นหาไฟล์โปรเจกต์…</translation>
     </message>
     <message>
         <location filename="../src/projectmanagerdlg.cpp" line="169"/>
         <source>Update the project list after a file has moved.</source>
-        <translation type="unfinished"></translation>
+        <translation>อัปเดตตำแหน่งไฟล์ในรายการโปรเจกต์หลังจากย้ายไฟล์.</translation>
     </message>
     <message>
         <location filename="../src/projectmanagerdlg.cpp" line="172"/>
@@ -10562,12 +10564,12 @@ Total scan-fallback roots: %3.</translation>
         <location filename="../src/projectmanagerdlg.cpp" line="397"/>
         <location filename="../src/projectmanagerdlg.cpp" line="403"/>
         <source>Rename in List…</source>
-        <translation type="unfinished"></translation>
+        <translation>เปลี่ยนชื่อในรายการ…</translation>
     </message>
     <message>
         <location filename="../src/projectmanagerdlg.cpp" line="173"/>
         <source>Change the display name without editing the project file.</source>
-        <translation type="unfinished"></translation>
+        <translation>เปลี่ยนชื่อที่แสดงโดยไม่แก้ไขไฟล์โปรเจกต์.</translation>
     </message>
     <message>
         <location filename="../src/projectmanagerdlg.cpp" line="361"/>
@@ -10578,12 +10580,12 @@ Total scan-fallback roots: %3.</translation>
         <location filename="../src/projectmanagerdlg.cpp" line="367"/>
         <location filename="../src/projectmanagerdlg.cpp" line="404"/>
         <source>Could not update the project list. Try again after checking access.</source>
-        <translation type="unfinished"></translation>
+        <translation>อัปเดตรายการโปรเจกต์ไม่ได้ ตรวจสอบสิทธิ์การเข้าถึงแล้วลองอีกครั้ง.</translation>
     </message>
     <message>
         <location filename="../src/projectmanagerdlg.cpp" line="398"/>
         <source>Display name in the project list</source>
-        <translation type="unfinished"></translation>
+        <translation>ชื่อที่แสดงในรายการโปรเจกต์</translation>
     </message>
 </context>
 <context>
@@ -11661,17 +11663,17 @@ defined</source>
     <message>
         <location filename="../src/romparser.cpp" line="83"/>
         <source>No data records found in Intel HEX file</source>
-        <translation type="unfinished"></translation>
+        <translation>ไม่พบระเบียนข้อมูลในไฟล์ Intel HEX</translation>
     </message>
     <message>
         <location filename="../src/romparser.cpp" line="149"/>
         <source>No data records found in S-record file</source>
-        <translation type="unfinished"></translation>
+        <translation>ไม่พบระเบียนข้อมูลในไฟล์ S-record</translation>
     </message>
     <message>
         <location filename="../src/romparser.cpp" line="174"/>
         <source>The ROM file is empty.</source>
-        <translation type="unfinished"></translation>
+        <translation>ไฟล์ ROM ว่างเปล่า.</translation>
     </message>
 </context>
 <context>
@@ -11817,47 +11819,47 @@ WARNING: Only apply to the same ECU variant and base ROM.</source>
     <message>
         <location filename="../src/romcomparedlg.cpp" line="318"/>
         <source>No numeric delta could be read for %1 changed cells.</source>
-        <translation type="unfinished"></translation>
+        <translation>คำนวณผลต่างเชิงตัวเลขไม่ได้สำหรับเซลล์ที่เปลี่ยนไป %1 เซลล์.</translation>
     </message>
     <message>
         <location filename="../src/romcomparedlg.cpp" line="345"/>
         <source>No linked map has an adopted address. Open Byte Diff to view the raw bytes.</source>
-        <translation type="unfinished"></translation>
+        <translation>ยังไม่ได้เลือกใช้ตำแหน่งของแมปที่เชื่อมโยงรายการใดเลย เปิดแท็บความแตกต่างไบต์เพื่อดูข้อมูลดิบ.</translation>
     </message>
     <message>
         <location filename="../src/romcomparedlg.cpp" line="346"/>
         <source>%1 of %2 linked maps changed · Only adopted addresses are compared</source>
-        <translation type="unfinished"></translation>
+        <translation>แมปที่เชื่อมโยงเปลี่ยนไป %1 จาก %2 รายการ · เปรียบเทียบเฉพาะตำแหน่งที่เลือกใช้แล้ว</translation>
     </message>
     <message>
         <location filename="../src/romcomparedlg.cpp" line="396"/>
         <source> · X: %1   Y: %2</source>
-        <translation type="unfinished"></translation>
+        <translation> · X: %1   Y: %2</translation>
     </message>
     <message>
         <location filename="../src/romcomparedlg.cpp" line="435"/>
         <source>Stored bytes: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>ไบต์ที่จัดเก็บ: %1</translation>
     </message>
     <message>
         <location filename="../src/romcomparedlg.cpp" line="462"/>
         <source>Δ %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Δ %1</translation>
     </message>
     <message>
         <location filename="../src/romcomparedlg.cpp" line="463"/>
         <source>Change from the reference value: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>ผลต่างจากค่าอ้างอิง: %1</translation>
     </message>
     <message>
         <location filename="../src/romcomparedlg.cpp" line="464"/>
         <source>A numeric change is unavailable for these bytes.</source>
-        <translation type="unfinished"></translation>
+        <translation>ไม่สามารถคำนวณผลต่างเชิงตัวเลขของไบต์เหล่านี้ได้.</translation>
     </message>
     <message>
         <location filename="../src/romcomparedlg.cpp" line="486"/>
         <source>Byte differences at matching addresses and bytes present in only one ROM:</source>
-        <translation type="unfinished"></translation>
+        <translation>ไบต์ที่ต่างกันในตำแหน่งเดียวกันและไบต์ที่มีใน ROM เพียงไฟล์เดียว:</translation>
     </message>
 </context>
 <context>
@@ -11972,42 +11974,42 @@ Please load the reference HEX file into the project first.</source>
     <message>
         <location filename="../src/romlinkdialog.cpp" line="147"/>
         <source>Adopted File Offset</source>
-        <translation type="unfinished"></translation>
+        <translation>ออฟเซ็ตในไฟล์ที่เลือกใช้</translation>
     </message>
     <message>
         <location filename="../src/romlinkdialog.cpp" line="164"/>
         <source>%1 · reference file offset 0x%2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 · ออฟเซ็ตในไฟล์อ้างอิง 0x%2</translation>
     </message>
     <message>
         <location filename="../src/romlinkdialog.cpp" line="171"/>
         <source>Adopted · exact</source>
-        <translation type="unfinished"></translation>
+        <translation>เลือกใช้แล้ว · ตรงกันทุกประการ</translation>
     </message>
     <message>
         <location filename="../src/romlinkdialog.cpp" line="171"/>
         <source>Adopted · estimated</source>
-        <translation type="unfinished"></translation>
+        <translation>เลือกใช้แล้ว · ค่าประมาณ</translation>
     </message>
     <message>
         <location filename="../src/romlinkdialog.cpp" line="173"/>
         <source>Confidence shows the strength of the match. An estimated address still needs review before editing.</source>
-        <translation type="unfinished"></translation>
+        <translation>ระดับความเชื่อมั่นบอกว่าแมปตรงกันมากเพียงใด ต้องตรวจสอบตำแหน่งที่ได้จากการประมาณก่อนแก้ไข.</translation>
     </message>
     <message>
         <location filename="../src/romlinkdialog.cpp" line="177"/>
         <source>No address could be found for this map in the target file.</source>
-        <translation type="unfinished"></translation>
+        <translation>ไม่พบตำแหน่งของแมปนี้ในไฟล์เป้าหมาย.</translation>
     </message>
     <message>
         <location filename="../src/romlinkdialog.cpp" line="179"/>
         <source>Needs review</source>
-        <translation type="unfinished"></translation>
+        <translation>รอตรวจสอบ</translation>
     </message>
     <message>
         <location filename="../src/romlinkdialog.cpp" line="181"/>
         <source>Candidate offset 0x%1 was not adopted. Check confidence, duplicate map names, and whether all map bytes fit in the target file.</source>
-        <translation type="unfinished"></translation>
+        <translation>ไม่ได้เลือกใช้ออฟเซ็ตที่เสนอ 0x%1 ตรวจสอบระดับความเชื่อมั่น ชื่อแมปที่ซ้ำกัน และดูว่าไบต์ทั้งหมดของแมปอยู่ในขอบเขตไฟล์เป้าหมายหรือไม่.</translation>
     </message>
     <message>
         <location filename="../src/romlinkdialog.cpp" line="240"/>
@@ -12015,22 +12017,25 @@ Please load the reference HEX file into the project first.</source>
 %1
 
 %2</source>
-        <translation type="unfinished"></translation>
+        <translation>โหลด ROM เป้าหมายไม่ได้:
+%1
+
+%2</translation>
     </message>
     <message>
         <location filename="../src/romlinkdialog.cpp" line="280"/>
         <source>Adopted %1 · Needs review %2 · Not found %3</source>
-        <translation type="unfinished"></translation>
+        <translation>เลือกใช้แล้ว %1 · รอตรวจสอบ %2 · ไม่พบ %3</translation>
     </message>
     <message>
         <location filename="../src/romlinkdialog.cpp" line="282"/>
         <source>Link Reviewed ROM</source>
-        <translation type="unfinished"></translation>
+        <translation>เชื่อมโยง ROM ที่ตรวจสอบแล้ว</translation>
     </message>
     <message>
         <location filename="../src/romlinkdialog.cpp" line="282"/>
         <source>Link ROM Data Only</source>
-        <translation type="unfinished"></translation>
+        <translation>เชื่อมโยงเฉพาะข้อมูล ROM</translation>
     </message>
 </context>
 <context>
@@ -12901,22 +12906,22 @@ This cannot be undone.</translation>
     <message>
         <location filename="../src/datalog/ChannelTreeWidget.cpp" line="40"/>
         <source>Uncheck all</source>
-        <translation type="unfinished"></translation>
+        <translation>ยกเลิกการเลือกทั้งหมด</translation>
     </message>
     <message>
         <location filename="../src/datalog/ChannelTreeWidget.cpp" line="42"/>
         <source>Search by name, English signal name, original CSV column or unit.</source>
-        <translation type="unfinished"></translation>
+        <translation>ค้นหาด้วยชื่อ ชื่อสัญญาณภาษาอังกฤษ ชื่อคอลัมน์เดิมใน CSV หรือหน่วย.</translation>
     </message>
     <message>
         <location filename="../src/datalog/ChannelTreeWidget.cpp" line="219"/>
         <source>Cylinder %1</source>
-        <translation type="unfinished"></translation>
+        <translation>สูบที่ %1</translation>
     </message>
     <message>
         <location filename="../src/datalog/ChannelTreeWidget.cpp" line="223"/>
         <source>Original CSV column: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>ชื่อคอลัมน์เดิมใน CSV: %1</translation>
     </message>
 </context>
 <context>
@@ -12980,42 +12985,42 @@ This cannot be undone.</translation>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="241"/>
         <source>Choose a time window in each log and filter both by the same conditions.</source>
-        <translation type="unfinished"></translation>
+        <translation>เลือกช่วงเวลาในแต่ละบันทึก แล้วกรองทั้งสองชุดด้วยเงื่อนไขเดียวกัน.</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="251"/>
         <source>Pick log %1…</source>
-        <translation type="unfinished"></translation>
+        <translation>เลือกบันทึก %1…</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="254"/>
         <source>Choose or replace log %1</source>
-        <translation type="unfinished"></translation>
+        <translation>เลือกหรือเปลี่ยนบันทึก %1</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="271"/>
         <source>Start time %1</source>
-        <translation type="unfinished"></translation>
+        <translation>เวลาเริ่มต้น %1</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="272"/>
         <source>End time %1</source>
-        <translation type="unfinished"></translation>
+        <translation>เวลาสิ้นสุด %1</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="274"/>
         <source>Preset</source>
-        <translation type="unfinished"></translation>
+        <translation>ค่าที่ตั้งไว้ล่วงหน้า</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="275"/>
         <source>Time window</source>
-        <translation type="unfinished"></translation>
+        <translation>ช่วงเวลา</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="299"/>
         <source>Any</source>
-        <translation type="unfinished"></translation>
+        <translation>ไม่จำกัด</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="306"/>
@@ -13026,72 +13031,72 @@ This cannot be undone.</translation>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="308"/>
         <source>RPM</source>
-        <translation type="unfinished"></translation>
+        <translation>RPM</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="309"/>
         <source>Minimum RPM</source>
-        <translation type="unfinished"></translation>
+        <translation>รอบต่ำสุด (RPM)</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="311"/>
         <source>Maximum RPM</source>
-        <translation type="unfinished"></translation>
+        <translation>รอบสูงสุด (RPM)</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="312"/>
         <source>Load %</source>
-        <translation type="unfinished"></translation>
+        <translation>โหลด %</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="313"/>
         <source>Minimum load</source>
-        <translation type="unfinished"></translation>
+        <translation>โหลดต่ำสุด</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="315"/>
         <source>Maximum load</source>
-        <translation type="unfinished"></translation>
+        <translation>โหลดสูงสุด</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="322"/>
         <source>Shared filters</source>
-        <translation type="unfinished"></translation>
+        <translation>ตัวกรองที่ใช้ร่วมกัน</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="325"/>
         <source>Elapsed time in each window</source>
-        <translation type="unfinished"></translation>
+        <translation>เวลานับจากจุดเริ่มต้นของแต่ละช่วง</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="326"/>
         <source>Engine speed (rpm)</source>
-        <translation type="unfinished"></translation>
+        <translation>ความเร็วรอบเครื่องยนต์ (rpm)</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="327"/>
         <source>Horizontal axis</source>
-        <translation type="unfinished"></translation>
+        <translation>แกนนอน</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="329"/>
         <source>Signal pair</source>
-        <translation type="unfinished"></translation>
+        <translation>คู่สัญญาณ</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="330"/>
         <source>Manifold pressure</source>
-        <translation type="unfinished"></translation>
+        <translation>ความดันในท่อร่วมไอดี</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="331"/>
         <source>Lambda</source>
-        <translation type="unfinished"></translation>
+        <translation>แลมบ์ดา (λ)</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="332"/>
         <source>Fuel rail pressure</source>
-        <translation type="unfinished"></translation>
+        <translation>ความดันรางเชื้อเพลิง</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="333"/>
@@ -13101,47 +13106,47 @@ This cannot be undone.</translation>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="338"/>
         <source>Manifold pressure reference</source>
-        <translation type="unfinished"></translation>
+        <translation>ฐานอ้างอิงความดันในท่อร่วมไอดี</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="339"/>
         <source>Pressure basis unverified</source>
-        <translation type="unfinished"></translation>
+        <translation>ยังไม่ได้ยืนยันฐานอ้างอิงความดัน</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="340"/>
         <source>Both absolute pressure</source>
-        <translation type="unfinished"></translation>
+        <translation>ทั้งคู่เป็นความดันสัมบูรณ์</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="341"/>
         <source>Both gauge pressure</source>
-        <translation type="unfinished"></translation>
+        <translation>ทั้งคู่เป็นความดันเกจ</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="342"/>
         <source>Different pressure bases</source>
-        <translation type="unfinished"></translation>
+        <translation>ฐานอ้างอิงความดันต่างกัน</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="344"/>
         <source>Absolute pressure is referenced to vacuum. Gauge pressure is referenced to ambient pressure. Check the target and measured signals in both logs.</source>
-        <translation type="unfinished"></translation>
+        <translation>ความดันสัมบูรณ์อ้างอิงจากสุญญากาศ ส่วนความดันเกจอ้างอิงจากความดันบรรยากาศ ตรวจสอบทั้งสัญญาณเป้าหมายและค่าที่วัดได้ในบันทึกทั้งสองชุด.</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="346"/>
         <source>Plot and pressure basis</source>
-        <translation type="unfinished"></translation>
+        <translation>กราฟและฐานอ้างอิงความดัน</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="364"/>
         <source>Trace overlay</source>
-        <translation type="unfinished"></translation>
+        <translation>กราฟซ้อนทับ</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="373"/>
         <source>Statistics</source>
-        <translation type="unfinished"></translation>
+        <translation>สถิติ</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="386"/>
@@ -13151,83 +13156,84 @@ This cannot be undone.</translation>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="410"/>
         <source>Entire log / manual range</source>
-        <translation type="unfinished"></translation>
+        <translation>ทั้งบันทึก / กำหนดช่วงเอง</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="412"/>
         <source>%1–%2 s · %3–%4 rpm</source>
-        <translation type="unfinished"></translation>
+        <translation>%1–%2 s · %3–%4 rpm</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="503"/>
         <source>Elapsed time (s)</source>
-        <translation type="unfinished"></translation>
+        <translation>เวลาที่ผ่านไป (s)</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="507"/>
         <source>Pick two logs to start.</source>
-        <translation type="unfinished"></translation>
+        <translation>เลือกบันทึกสองชุดเพื่อเริ่มเปรียบเทียบ.</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="513"/>
         <source>No matching samples in one log. Check the time window, channel availability and filter bounds.</source>
-        <translation type="unfinished"></translation>
+        <translation>บันทึกหนึ่งชุดไม่มีตัวอย่างที่ตรงเงื่อนไข ตรวจสอบช่วงเวลา ช่องสัญญาณที่มี และขอบเขตตัวกรอง.</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="523"/>
         <source>Check pressure basis</source>
-        <translation type="unfinished"></translation>
+        <translation>ตรวจสอบฐานอ้างอิงความดัน</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="525"/>
         <source>Pressure bases differ</source>
-        <translation type="unfinished"></translation>
+        <translation>ฐานอ้างอิงความดันไม่ตรงกัน</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="526"/>
         <source>A: %1 samples · %2
 B: %3 samples · %4</source>
-        <translation type="unfinished"></translation>
+        <translation>A: %1 ตัวอย่าง · %2
+B: %3 ตัวอย่าง · %4</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="529"/>
         <source>Ranges overlap. Differences describe these samples.</source>
-        <translation type="unfinished"></translation>
+        <translation>ช่วงข้อมูลทับซ้อนกัน ผลต่างสะท้อนเฉพาะตัวอย่างที่เลือก.</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="530"/>
         <source>Condition check: %1. Compare traces or refine the selection.</source>
-        <translation type="unfinished"></translation>
+        <translation>ผลตรวจสอบสภาวะการทำงาน: %1 เปรียบเทียบเส้นกราฟหรือปรับช่วงที่เลือกได้.</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="569"/>
         <source>%1 target</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 ค่าเป้าหมาย</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="569"/>
         <source>%1 actual</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 ค่าจริง</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="593"/>
         <source>Check conditions</source>
-        <translation type="unfinished"></translation>
+        <translation>ตรวจสอบสภาวะการทำงาน</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="602"/>
         <source>Peak manifold pressure</source>
-        <translation type="unfinished"></translation>
+        <translation>ความดันสูงสุดในท่อร่วมไอดี</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="605"/>
         <source>Lambda at peak pressure</source>
-        <translation type="unfinished"></translation>
+        <translation>ค่าแลมบ์ดาที่ความดันสูงสุด</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="607"/>
         <source>Time span</source>
-        <translation type="unfinished"></translation>
+        <translation>ระยะเวลา</translation>
     </message>
 </context>
 <context>
@@ -13387,32 +13393,32 @@ B: %3 samples · %4</source>
     <message>
         <location filename="../src/datalog/LogViewerWindow.cpp" line="39"/>
         <source>Datalog traces</source>
-        <translation type="unfinished"></translation>
+        <translation>กราฟจากบันทึกข้อมูล</translation>
     </message>
     <message>
         <location filename="../src/datalog/LogViewerWindow.cpp" line="40"/>
         <source>Move the pointer to read channel values. Use the left and right arrow keys to inspect recorded samples.</source>
-        <translation type="unfinished"></translation>
+        <translation>เลื่อนตัวชี้เพื่ออ่านค่าของแต่ละช่องสัญญาณ ใช้ปุ่มลูกศรซ้ายและขวาเพื่อดูตัวอย่างที่บันทึกไว้ทีละจุด.</translation>
     </message>
     <message>
         <location filename="../src/datalog/LogViewerWindow.cpp" line="142"/>
         <source>Cylinder %1</source>
-        <translation type="unfinished"></translation>
+        <translation>สูบที่ %1</translation>
     </message>
     <message>
         <location filename="../src/datalog/LogViewerWindow.cpp" line="259"/>
         <source>Unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>ไม่มีข้อมูล</translation>
     </message>
     <message>
         <location filename="../src/datalog/LogViewerWindow.cpp" line="266"/>
         <source>Lambda at peak pressure</source>
-        <translation type="unfinished"></translation>
+        <translation>ค่าแลมบ์ดาที่ความดันสูงสุด</translation>
     </message>
     <message>
         <location filename="../src/datalog/LogViewerWindow.cpp" line="282"/>
         <source>%1: No sample</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: ไม่มีตัวอย่าง</translation>
     </message>
 </context>
 <context>
@@ -13430,7 +13436,7 @@ B: %3 samples · %4</source>
     <message>
         <location filename="../src/datalog/TimeSeriesPlotWidget.cpp" line="487"/>
         <source>No recorded samples in this interval</source>
-        <translation type="unfinished"></translation>
+        <translation>ไม่มีตัวอย่างที่บันทึกไว้ในช่วงเวลานี้</translation>
     </message>
 </context>
 <context>
@@ -14268,147 +14274,147 @@ Copy it now? This reads your WinOLS Cache_*.db once (read-only) into a local dat
     <message>
         <location filename="../src/datalog/CanonicalSignal.cpp" line="10"/>
         <source>Engine RPM</source>
-        <translation type="unfinished"></translation>
+        <translation>ความเร็วรอบเครื่องยนต์ (RPM)</translation>
     </message>
     <message>
         <location filename="../src/datalog/CanonicalSignal.cpp" line="11"/>
         <source>Engine torque</source>
-        <translation type="unfinished"></translation>
+        <translation>แรงบิดเครื่องยนต์</translation>
     </message>
     <message>
         <location filename="../src/datalog/CanonicalSignal.cpp" line="12"/>
         <source>Engine torque setpoint</source>
-        <translation type="unfinished"></translation>
+        <translation>แรงบิดเครื่องยนต์เป้าหมาย</translation>
     </message>
     <message>
         <location filename="../src/datalog/CanonicalSignal.cpp" line="13"/>
         <source>Boost (intake mfd)</source>
-        <translation type="unfinished"></translation>
+        <translation>ความดันในท่อร่วมไอดี</translation>
     </message>
     <message>
         <location filename="../src/datalog/CanonicalSignal.cpp" line="14"/>
         <source>Boost setpoint</source>
-        <translation type="unfinished"></translation>
+        <translation>ความดันบูสต์เป้าหมาย</translation>
     </message>
     <message>
         <location filename="../src/datalog/CanonicalSignal.cpp" line="15"/>
         <source>Ambient pressure</source>
-        <translation type="unfinished"></translation>
+        <translation>ความดันบรรยากาศ</translation>
     </message>
     <message>
         <location filename="../src/datalog/CanonicalSignal.cpp" line="16"/>
         <source>Lambda actual</source>
-        <translation type="unfinished"></translation>
+        <translation>ค่าแลมบ์ดาจริง</translation>
     </message>
     <message>
         <location filename="../src/datalog/CanonicalSignal.cpp" line="17"/>
         <source>Lambda target</source>
-        <translation type="unfinished"></translation>
+        <translation>ค่าแลมบ์ดาเป้าหมาย</translation>
     </message>
     <message>
         <location filename="../src/datalog/CanonicalSignal.cpp" line="18"/>
         <source>Lambda controller</source>
-        <translation type="unfinished"></translation>
+        <translation>ตัวควบคุมแลมบ์ดา</translation>
     </message>
     <message>
         <location filename="../src/datalog/CanonicalSignal.cpp" line="19"/>
         <source>Intake air temp</source>
-        <translation type="unfinished"></translation>
+        <translation>อุณหภูมิอากาศไอดี</translation>
     </message>
     <message>
         <location filename="../src/datalog/CanonicalSignal.cpp" line="20"/>
         <source>Coolant temp</source>
-        <translation type="unfinished"></translation>
+        <translation>อุณหภูมิน้ำหล่อเย็น</translation>
     </message>
     <message>
         <location filename="../src/datalog/CanonicalSignal.cpp" line="21"/>
         <source>Oil temp</source>
-        <translation type="unfinished"></translation>
+        <translation>อุณหภูมิน้ำมันเครื่อง</translation>
     </message>
     <message>
         <location filename="../src/datalog/CanonicalSignal.cpp" line="22"/>
         <source>Oil pressure</source>
-        <translation type="unfinished"></translation>
+        <translation>ความดันน้ำมันเครื่อง</translation>
     </message>
     <message>
         <location filename="../src/datalog/CanonicalSignal.cpp" line="23"/>
         <source>Throttle</source>
-        <translation type="unfinished"></translation>
+        <translation>มุมเปิดลิ้นปีกผีเสื้อ</translation>
     </message>
     <message>
         <location filename="../src/datalog/CanonicalSignal.cpp" line="24"/>
         <source>Accelerator pedal</source>
-        <translation type="unfinished"></translation>
+        <translation>ตำแหน่งแป้นคันเร่ง</translation>
     </message>
     <message>
         <location filename="../src/datalog/CanonicalSignal.cpp" line="25"/>
         <source>Rail pressure (actual)</source>
-        <translation type="unfinished"></translation>
+        <translation>ความดันรางเชื้อเพลิง (ค่าจริง)</translation>
     </message>
     <message>
         <location filename="../src/datalog/CanonicalSignal.cpp" line="26"/>
         <source>Rail pressure (setpoint)</source>
-        <translation type="unfinished"></translation>
+        <translation>ความดันรางเชื้อเพลิง (ค่าเป้าหมาย)</translation>
     </message>
     <message>
         <location filename="../src/datalog/CanonicalSignal.cpp" line="27"/>
         <source>Fuel low pressure setpoint</source>
-        <translation type="unfinished"></translation>
+        <translation>ความดันเป้าหมายในระบบเชื้อเพลิงฝั่งแรงดันต่ำ</translation>
     </message>
     <message>
         <location filename="../src/datalog/CanonicalSignal.cpp" line="28"/>
         <source>Injection duration</source>
-        <translation type="unfinished"></translation>
+        <translation>ระยะเวลาฉีดเชื้อเพลิง</translation>
     </message>
     <message>
         <location filename="../src/datalog/CanonicalSignal.cpp" line="29"/>
         <source>Long term fuel trim</source>
-        <translation type="unfinished"></translation>
+        <translation>ค่าชดเชยเชื้อเพลิงระยะยาว</translation>
     </message>
     <message>
         <location filename="../src/datalog/CanonicalSignal.cpp" line="30"/>
         <source>Short term fuel trim</source>
-        <translation type="unfinished"></translation>
+        <translation>ค่าชดเชยเชื้อเพลิงระยะสั้น</translation>
     </message>
     <message>
         <location filename="../src/datalog/CanonicalSignal.cpp" line="31"/>
         <source>Ignition timing</source>
-        <translation type="unfinished"></translation>
+        <translation>มุมจุดระเบิด</translation>
     </message>
     <message>
         <location filename="../src/datalog/CanonicalSignal.cpp" line="32"/>
         <source>Knock retard</source>
-        <translation type="unfinished"></translation>
+        <translation>มุมถอยไฟจุดระเบิดเมื่อเกิดการน็อก</translation>
     </message>
     <message>
         <location filename="../src/datalog/CanonicalSignal.cpp" line="33"/>
         <source>Knock detected</source>
-        <translation type="unfinished"></translation>
+        <translation>ตรวจพบการน็อก</translation>
     </message>
     <message>
         <location filename="../src/datalog/CanonicalSignal.cpp" line="34"/>
         <source>Misfire counter</source>
-        <translation type="unfinished"></translation>
+        <translation>จำนวนครั้งที่จุดระเบิดพลาด</translation>
     </message>
     <message>
         <location filename="../src/datalog/CanonicalSignal.cpp" line="35"/>
         <source>Wastegate</source>
-        <translation type="unfinished"></translation>
+        <translation>ตำแหน่งเวสต์เกต</translation>
     </message>
     <message>
         <location filename="../src/datalog/CanonicalSignal.cpp" line="36"/>
         <source>MAF</source>
-        <translation type="unfinished"></translation>
+        <translation>อัตราการไหลเชิงมวลของอากาศ (MAF)</translation>
     </message>
     <message>
         <location filename="../src/datalog/CanonicalSignal.cpp" line="37"/>
         <source>MAF setpoint</source>
-        <translation type="unfinished"></translation>
+        <translation>อัตราการไหลเชิงมวลของอากาศเป้าหมาย (MAF)</translation>
     </message>
     <message>
         <location filename="../src/datalog/CanonicalSignal.cpp" line="38"/>
         <source>Relative load</source>
-        <translation type="unfinished"></translation>
+        <translation>โหลดสัมพัทธ์</translation>
     </message>
     <message>
         <location filename="../src/datalog/CanonicalSignal.cpp" line="39"/>
@@ -14418,23 +14424,23 @@ Copy it now? This reads your WinOLS Cache_*.db once (read-only) into a local dat
     <message>
         <location filename="../src/datalog/CanonicalSignal.cpp" line="40"/>
         <source>Exhaust temp</source>
-        <translation type="unfinished"></translation>
+        <translation>อุณหภูมิไอเสีย</translation>
     </message>
     <message>
         <location filename="../src/datalog/CanonicalSignal.cpp" line="41"/>
         <source>Speed</source>
-        <translation type="unfinished"></translation>
+        <translation>ความเร็วรถ</translation>
     </message>
     <message>
         <location filename="../src/datalog/CanonicalSignal.cpp" line="42"/>
         <source>Engine protection active</source>
-        <translation type="unfinished"></translation>
+        <translation>ระบบป้องกันเครื่องยนต์ทำงาน</translation>
     </message>
     <message>
         <location filename="../src/datalog/CanonicalSignal.cpp" line="43"/>
         <location filename="../src/datalog/CanonicalSignal.cpp" line="45"/>
         <source>(unknown)</source>
-        <translation type="unfinished"></translation>
+        <translation>(ไม่ทราบสัญญาณ)</translation>
     </message>
     <message>
         <location filename="../src/datalog/CanonicalSignal.cpp" line="57"/>
@@ -14444,108 +14450,108 @@ Copy it now? This reads your WinOLS Cache_*.db once (read-only) into a local dat
     <message>
         <location filename="../src/datalog/CanonicalSignal.cpp" line="66"/>
         <source>Boost &amp; Air</source>
-        <translation type="unfinished"></translation>
+        <translation>บูสต์และอากาศไอดี</translation>
     </message>
     <message>
         <location filename="../src/datalog/CanonicalSignal.cpp" line="73"/>
         <source>Lambda &amp; Exhaust</source>
-        <translation type="unfinished"></translation>
+        <translation>แลมบ์ดาและไอเสีย</translation>
     </message>
     <message>
         <location filename="../src/datalog/CanonicalSignal.cpp" line="79"/>
         <source>Ignition</source>
-        <translation type="unfinished"></translation>
+        <translation>การจุดระเบิด</translation>
     </message>
     <message>
         <location filename="../src/datalog/CanonicalSignal.cpp" line="84"/>
         <source>Fuel</source>
-        <translation type="unfinished"></translation>
+        <translation>เชื้อเพลิง</translation>
     </message>
     <message>
         <location filename="../src/datalog/CanonicalSignal.cpp" line="91"/>
         <location filename="../src/datalog/CanonicalSignal.cpp" line="93"/>
         <source>Aux</source>
-        <translation type="unfinished"></translation>
+        <translation>สัญญาณเสริม</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="79"/>
         <source>gear %1 · %2 rpm · load %3%</source>
-        <translation type="unfinished"></translation>
+        <translation>เกียร์ %1 · %2 rpm · โหลด %3%</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="113"/>
         <source>Gears differ</source>
-        <translation type="unfinished"></translation>
+        <translation>เกียร์ต่างกัน</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="115"/>
         <source>RPM ranges do not overlap</source>
-        <translation type="unfinished"></translation>
+        <translation>ช่วงรอบเครื่องยนต์ (RPM) ไม่ทับซ้อนกัน</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="117"/>
         <source>Load ranges do not overlap</source>
-        <translation type="unfinished"></translation>
+        <translation>ช่วงโหลดไม่ทับซ้อนกัน</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="119"/>
         <source>Select one common gear</source>
-        <translation type="unfinished"></translation>
+        <translation>เลือกหนึ่งเกียร์ที่มีในทั้งสองบันทึก</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="121"/>
         <source>Gear, RPM or load is missing in a selected sample</source>
-        <translation type="unfinished"></translation>
+        <translation>ตัวอย่างที่เลือกขาดข้อมูลเกียร์ รอบเครื่องยนต์ (RPM) หรือโหลด</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="127"/>
         <source>Unavailable</source>
-        <translation type="unfinished"></translation>
+        <translation>ไม่มีข้อมูล</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="145"/>
         <source>No comparable traces</source>
-        <translation type="unfinished"></translation>
+        <translation>ไม่มีเส้นกราฟที่เปรียบเทียบได้</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="171"/>
         <source>No comparable samples. Check selected channels, units and filters.</source>
-        <translation type="unfinished"></translation>
+        <translation>ไม่มีตัวอย่างที่เปรียบเทียบได้ ตรวจสอบช่องสัญญาณที่เลือก หน่วย และตัวกรอง.</translation>
     </message>
     <message>
         <location filename="../src/datalog/EcuFamily.cpp" line="11"/>
         <source>Bosch Mercedes ME</source>
-        <translation type="unfinished"></translation>
+        <translation>Bosch Mercedes ME</translation>
     </message>
     <message>
         <location filename="../src/datalog/EcuFamily.cpp" line="12"/>
         <source>BMW MEDC17</source>
-        <translation type="unfinished"></translation>
+        <translation>BMW MEDC17</translation>
     </message>
     <message>
         <location filename="../src/datalog/EcuFamily.cpp" line="13"/>
         <source>Porsche Continental SDI21</source>
-        <translation type="unfinished"></translation>
+        <translation>Porsche Continental SDI21</translation>
     </message>
     <message>
         <location filename="../src/datalog/EcuFamily.cpp" line="14"/>
         <source>Porsche older SDI / ME</source>
-        <translation type="unfinished"></translation>
+        <translation>Porsche SDI / ME รุ่นเก่า</translation>
     </message>
     <message>
         <location filename="../src/datalog/EcuFamily.cpp" line="15"/>
         <source>Mercedes ME (block-based)</source>
-        <translation type="unfinished"></translation>
+        <translation>Mercedes ME (แบบบล็อกข้อมูล)</translation>
     </message>
     <message>
         <location filename="../src/datalog/EcuFamily.cpp" line="16"/>
         <source>BMW MSS S55 (M3/M4 F8x)</source>
-        <translation type="unfinished"></translation>
+        <translation>BMW MSS S55 (M3/M4 F8x)</translation>
     </message>
     <message>
         <location filename="../src/datalog/EcuFamily.cpp" line="17"/>
         <source>Autotuner (cloud)</source>
-        <translation type="unfinished"></translation>
+        <translation>Autotuner (คลาวด์)</translation>
     </message>
     <message>
         <location filename="../src/datalog/EcuFamily.cpp" line="18"/>
@@ -14556,77 +14562,77 @@ Copy it now? This reads your WinOLS Cache_*.db once (read-only) into a local dat
     <message>
         <location filename="../src/datalog/LogReader.cpp" line="107"/>
         <source>Unsupported time unit: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>ไม่รองรับหน่วยเวลา: %1</translation>
     </message>
     <message>
         <location filename="../src/datalog/LogReader.cpp" line="123"/>
         <source>Missing or out-of-order timestamp on line %1</source>
-        <translation type="unfinished"></translation>
+        <translation>บรรทัดที่ %1 ไม่มีข้อมูลเวลาหรือเวลาไม่เรียงตามลำดับ</translation>
     </message>
     <message>
         <location filename="../src/datalog/LogReader.cpp" line="134"/>
         <source>No data rows</source>
-        <translation type="unfinished"></translation>
+        <translation>ไม่มีแถวข้อมูล</translation>
     </message>
     <message>
         <location filename="../src/datalog/LogReader.cpp" line="186"/>
         <source>VCDS log has no data rows after the header</source>
-        <translation type="unfinished"></translation>
+        <translation>บันทึก VCDS ไม่มีแถวข้อมูลหลังส่วนหัว</translation>
     </message>
     <message>
         <location filename="../src/datalog/LogReader.cpp" line="207"/>
         <source>VCDS log has no TIME/STAMP columns</source>
-        <translation type="unfinished"></translation>
+        <translation>บันทึก VCDS ไม่มีคอลัมน์ TIME/STAMP</translation>
     </message>
     <message>
         <location filename="../src/datalog/LogReader.cpp" line="245"/>
         <source>VCDS log has no labelled channels</source>
-        <translation type="unfinished"></translation>
+        <translation>บันทึก VCDS ไม่มีช่องสัญญาณที่ระบุชื่อ</translation>
     </message>
     <message>
         <location filename="../src/datalog/LogReader.cpp" line="274"/>
         <source>Invalid VCDS timestamp on line %1</source>
-        <translation type="unfinished"></translation>
+        <translation>เวลาของ VCDS ในบรรทัดที่ %1 ไม่ถูกต้อง</translation>
     </message>
     <message>
         <location filename="../src/datalog/LogReader.cpp" line="293"/>
         <source>VCDS log has no parsable data rows</source>
-        <translation type="unfinished"></translation>
+        <translation>บันทึก VCDS ไม่มีแถวข้อมูลที่อ่านค่าได้</translation>
     </message>
     <message>
         <location filename="../src/datalog/LogReader.cpp" line="389"/>
         <source>file has fewer than 4 lines (need 3-row header + 1 data row)</source>
-        <translation type="unfinished"></translation>
+        <translation>ไฟล์มีน้อยกว่า 4 บรรทัด (ต้องมีส่วนหัว 3 แถวและข้อมูล 1 แถว)</translation>
     </message>
     <message>
         <location filename="../src/datalog/LogReader.cpp" line="399"/>
         <source>header has %1 columns; need at least 2 (Time + 1 channel)</source>
-        <translation type="unfinished"></translation>
+        <translation>ส่วนหัวมี %1 คอลัมน์ ต้องมีอย่างน้อย 2 คอลัมน์ (Time และช่องสัญญาณ 1 ช่อง)</translation>
     </message>
     <message>
         <location filename="../src/datalog/LogReader.cpp" line="403"/>
         <source>first column is &apos;%1&apos;; expected &apos;Time&apos;</source>
-        <translation type="unfinished"></translation>
+        <translation>คอลัมน์แรกคือ &apos;%1&apos; แต่ควรเป็น &apos;Time&apos;</translation>
     </message>
     <message>
         <location filename="../src/datalog/LogReader.cpp" line="429"/>
         <source>file has fewer than 2 lines (need header + 1 data row)</source>
-        <translation type="unfinished"></translation>
+        <translation>ไฟล์มีน้อยกว่า 2 บรรทัด (ต้องมีส่วนหัวและข้อมูล 1 แถว)</translation>
     </message>
     <message>
         <location filename="../src/datalog/LogReader.cpp" line="436"/>
         <source>header has %1 columns; need at least 2</source>
-        <translation type="unfinished"></translation>
+        <translation>ส่วนหัวมี %1 คอลัมน์ ต้องมีอย่างน้อย 2 คอลัมน์</translation>
     </message>
     <message>
         <location filename="../src/datalog/LogReader.cpp" line="478"/>
         <source>cannot open: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>เปิดไม่ได้: %1</translation>
     </message>
     <message>
         <location filename="../src/datalog/LogReader.cpp" line="490"/>
         <source>file has fewer than 2 lines</source>
-        <translation type="unfinished"></translation>
+        <translation>ไฟล์มีน้อยกว่า 2 บรรทัด</translation>
     </message>
 </context>
 </TS>
