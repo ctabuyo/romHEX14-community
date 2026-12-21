@@ -116,6 +116,7 @@
 #include <QFileInfo>
 #include <QMessageBox>
 #include <QInputDialog>
+#include <algorithm>
 #include <QCloseEvent>
 #include <QFutureWatcher>
 #include <QtConcurrent>
@@ -10155,15 +10156,26 @@ void MainWindow::actShowCommandPalette()
         for (const MapInfo &m : proj->maps) {
             PaletteEntry e;
             e.kind     = PaletteEntry::Kind::Map;
-            e.name     = m.name;
-            QStringList sub;
+            e.name     = m.name.isEmpty() ? m.id : m.name;
+            e.project  = proj;
+            e.mapName  = m.name;
+            e.mapId    = m.id;
+            e.mapOffset = m.cellDataStart();
+            const QString hexOffset = QString::number(e.mapOffset, 16).toUpper();
+            const QString address = QStringLiteral("0x") + hexOffset;
+            QStringList sub{tr("File offset %1").arg(address)};
             if (!projDisp.isEmpty()) sub << projDisp;
+            if (!m.folderPath.isEmpty()) sub << m.folderPath;
             if (!m.type.isEmpty())   sub << m.type;
             if (m.dimensions.x > 1 || m.dimensions.y > 1)
                 sub << QString("%1×%2").arg(m.dimensions.x).arg(m.dimensions.y);
             e.subtitle = sub.join(QStringLiteral(" · "));
-            e.project  = proj;
-            e.mapName  = m.name;
+            QStringList aliases{m.id, m.description, m.userNotes,
+                QStringLiteral("0x") + hexOffset.rightJustified(8, QLatin1Char('0'))};
+            const auto translation = m_translations.constFind(m.name);
+            if (translation != m_translations.cend())
+                aliases << translation->translation << translation->description;
+            e.searchAliases = aliases.join(QLatin1Char('\n'));
             entries.push_back(std::move(e));
         }
     }
@@ -10197,8 +10209,17 @@ void MainWindow::actShowCommandPalette()
     };
     addSetting(QStringLiteral("language"),  tr("Language"),
                tr("Change UI language"));
+    const QVector<QAction *> autoSaveModes{m_actAutoSaveOff, m_actAutoSaveDelay,
+        m_actAutoSaveFocus, m_actAutoSaveDeact};
+    QString autoSaveMode;
+    for (auto *mode : autoSaveModes) {
+        if (mode && mode->isChecked()) {
+            autoSaveMode = mode->text();
+            break;
+        }
+    }
     addSetting(QStringLiteral("autosave"),  tr("Auto Save Mode"),
-               tr("Off / After Delay / On Focus Change / On Window Deactivate"));
+               tr("Current mode: %1. Open to choose when edits are saved.").arg(autoSaveMode));
     addSetting(QStringLiteral("byteOrder"), tr("Byte Order"),
                tr("Little Endian / Big Endian"));
     addSetting(QStringLiteral("theme"),     tr("Theme & Colors"),
@@ -10211,6 +10232,7 @@ void MainWindow::actShowCommandPalette()
     const QList<QAction *> all = findChildren<QAction *>();
     for (QAction *a : all) {
         if (!a || a == m_actCmdPalette) continue;
+        if (autoSaveModes.contains(a)) continue;
         if (seen.contains(a)) continue;
         if (!a->isVisible() || !a->isEnabled()) continue;
         if (a->isSeparator()) continue;
@@ -10255,15 +10277,19 @@ void MainWindow::actShowCommandPalette()
                 }
                 case PaletteEntry::Kind::Map: {
                     Project *proj = chosen.project;
-                    if (!proj) return;
-                    openProject(proj);   // ensure window exists & is active
-                    for (const MapInfo &m : proj->maps) {
-                        if (m.name == chosen.mapName) {
-                            openMapEditor(proj->currentData, m,
-                                          proj->byteOrder, proj);
-                            break;
-                        }
+                    if (!proj || !m_projects.contains(proj)) return;
+                    const auto selected = std::find_if(proj->maps.cbegin(), proj->maps.cend(),
+                        [&chosen](const MapInfo &m) {
+                            return m.cellDataStart() == chosen.mapOffset
+                                && m.id == chosen.mapId && m.name == chosen.mapName;
+                        });
+                    if (selected == proj->maps.cend()) {
+                        statusBar()->showMessage(tr("This calibration map has changed. Search again to open it."), 6000);
+                        return;
                     }
+                    const MapInfo map = *selected;
+                    openProject(proj);
+                    openMapEditor(proj->currentData, map, proj->byteOrder, proj);
                     break;
                 }
                 case PaletteEntry::Kind::Action: {
@@ -10276,15 +10302,22 @@ void MainWindow::actShowCommandPalette()
                         if (m_menuLang)
                             m_menuLang->exec(QCursor::pos());
                     } else if (id == QStringLiteral("autosave")) {
-                        // Cycle: Off → AfterDelay → OnFocusChange → OnWindowDeactivate
-                        const QString cur = rx14::appSettings()
-                            .value("autoSaveMode", "afterDelay").toString();
-                        QAction *next = m_actAutoSaveDelay;
-                        if      (cur == "off")                next = m_actAutoSaveDelay;
-                        else if (cur == "afterDelay")         next = m_actAutoSaveFocus;
-                        else if (cur == "onFocusChange")      next = m_actAutoSaveDeact;
-                        else if (cur == "onWindowDeactivate") next = m_actAutoSaveOff;
-                        if (next) next->setChecked(true);
+                        const QVector<QAction *> modes{m_actAutoSaveOff, m_actAutoSaveDelay,
+                            m_actAutoSaveFocus, m_actAutoSaveDeact};
+                        QStringList labels;
+                        int current = 0;
+                        for (auto *mode : modes) {
+                            if (!mode) return;
+                            if (mode->isChecked()) current = labels.size();
+                            labels << QStringLiteral("%1 — %2").arg(mode->text(), mode->toolTip());
+                        }
+                        bool confirmed = false;
+                        const QString choice = QInputDialog::getItem(this, tr("Auto Save Mode"),
+                            tr("Choose when RX14 writes changes to the project. Cancel keeps the current mode."),
+                            labels, current, false, &confirmed);
+                        const int index = labels.indexOf(choice);
+                        if (confirmed && index >= 0 && index != current)
+                            modes.at(index)->trigger();
                     } else if (id == QStringLiteral("byteOrder")) {
                         // Toggle between LE and BE
                         if (m_actLo && m_actHi) {
