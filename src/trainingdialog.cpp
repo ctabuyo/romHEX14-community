@@ -413,15 +413,27 @@ QWidget *TrainingDialog::makeLessonPage(const Training::Lesson &lesson, int inde
         auto *sourceLayout = new QVBoxLayout(sources);
         sourceLayout->setContentsMargins(Theme::spaceM, Theme::spaceM, Theme::spaceM, Theme::spaceM);
         sourceLayout->setSpacing(Theme::spaceXS);
-        sourceLayout->addWidget(textLabel(QStringLiteral("延伸阅读 · 厂商手册"), Theme::headerPt, QFont::DemiBold, sources));
+        sourceLayout->addWidget(textLabel(tr("Further reading · Manufacturer manuals"),
+                                          Theme::headerPt, QFont::DemiBold, sources));
+        const auto reference = [](const QString &url, const QString &label) {
+            return QStringLiteral("<a href='%1'>%2</a>").arg(url.toHtmlEscaped(), label.toHtmlEscaped());
+        };
+        const QString separator = QStringLiteral("  ·  ");
         const QStringList links = {
-            QStringLiteral("<a href='https://docs.hptuners.com/VCM_Editor/Reading%20_a_Vehicle/Writing_to_a_Vehicle/'>HP Tuners 刷写流程</a>"
-                           "　·　<a href='https://support.hptuners.com/support/solutions/articles/153000064356-how-to-read-license-and-flash-an-ecm'>中断与恢复</a>"),
-            QStringLiteral("<a href='https://www.cobbtuning.com/map-notes-tech-support-for-yourself/'>COBB 程序适配说明</a>"
-                           "　·　<a href='https://www.garrettmotion.com/tr/knowledge-center-category/racing-and-performance/how-to-select-a-turbo-part-2-understanding-calculations-to-turbo-any-engine/'>Garrett 压力基准与压比</a>"),
-            QStringLiteral("<a href='https://support.haltech.com/portal/en/kb/articles/o2-control-fuel'>Haltech 氧传感器与燃油闭环</a>"
-                           "　·　<a href='https://support.haltech.com/portal/en/kb/articles/knock-control-user-s-guide'>爆震控制</a>"
-                           "　·　<a href='https://support.haltech.com/portal/en/kb/articles/engine-protection'>发动机保护</a>"),
+            reference(QStringLiteral("https://docs.hptuners.com/VCM_Editor/Reading%20_a_Vehicle/Writing_to_a_Vehicle/"),
+                      tr("HP Tuners writing procedure")) + separator +
+            reference(QStringLiteral("https://support.hptuners.com/support/solutions/articles/153000064356-how-to-read-license-and-flash-an-ecm"),
+                      tr("Interrupted writes and recovery")),
+            reference(QStringLiteral("https://www.cobbtuning.com/map-notes-tech-support-for-yourself/"),
+                      tr("COBB map compatibility")) + separator +
+            reference(QStringLiteral("https://www.garrettmotion.com/tr/knowledge-center-category/racing-and-performance/how-to-select-a-turbo-part-2-understanding-calculations-to-turbo-any-engine/"),
+                      tr("Garrett pressure ratio")),
+            reference(QStringLiteral("https://support.haltech.com/portal/en/kb/articles/o2-control-fuel"),
+                      tr("Haltech oxygen sensors and closed-loop fuel control")) + separator +
+            reference(QStringLiteral("https://support.haltech.com/portal/en/kb/articles/knock-control-user-s-guide"),
+                      tr("Knock control")) + separator +
+            reference(QStringLiteral("https://support.haltech.com/portal/en/kb/articles/engine-protection"),
+                      tr("Engine protection")),
         };
         for (const auto &link : links) {
             auto *sourceLine = textLabel({}, Theme::bodyPt, QFont::Normal, sources);

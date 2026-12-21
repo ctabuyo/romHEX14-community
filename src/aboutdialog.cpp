@@ -131,34 +131,6 @@ AboutDialog::AboutDialog(QWidget *parent)
     brandColumn->addWidget(description);
     hLay->addLayout(brandColumn, 1);
 
-    QPixmap workstationPhoto(":/workbench-ecu.jpg");
-    if (!workstationPhoto.isNull()) {
-        const qreal dpr = devicePixelRatioF();
-        const QSize photoSize = QSize(272, 126) * dpr;
-        const QPixmap cover = workstationPhoto.scaled(
-            photoSize, Qt::KeepAspectRatioByExpanding, Qt::SmoothTransformation);
-        const QPoint offset((cover.width() - photoSize.width()) / 2,
-                            (cover.height() - photoSize.height()) / 2);
-        QPixmap cropped(photoSize);
-        cropped.fill(Qt::transparent);
-        {
-            QPainter paint(&cropped);
-            paint.setRenderHint(QPainter::Antialiasing);
-            const QRectF bounds = QRectF(cropped.rect()).adjusted(1, 1, -1, -1);
-            QPainterPath clip;
-            clip.addRoundedRect(bounds, 7 * dpr, 7 * dpr);
-            paint.setClipPath(clip);
-            paint.drawPixmap(-offset, cover);
-            paint.setClipping(false);
-            paint.setPen(QPen(QColor(Theme::border()), dpr));
-            paint.drawPath(clip);
-        }
-        cropped.setDevicePixelRatio(dpr);
-        auto *photo = new QLabel(header);
-        photo->setPixmap(cropped);
-        hLay->addWidget(photo, 0, Qt::AlignVCenter);
-    }
-
     root->addWidget(header);
 
     auto *content = new QWidget;

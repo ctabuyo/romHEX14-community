@@ -5294,31 +5294,10 @@ protected:
         const QColor backdrop(QStringLiteral("#102126"));
         painter.fillPath(shape, backdrop);
 
-        if (width() >= 600 && !m_art.isNull()) {
-            const qreal artLeft = qMax(bounds.width() * 0.52, width() - height() * 1.51);
-            const QRectF artRect(artLeft, 14, width() - artLeft - 14, height() - 28);
-            const QSizeF artSource = m_art.size();
-            const qreal zoom = qMax(artRect.width() / artSource.width(),
-                                    artRect.height() / artSource.height());
-            const QSizeF crop = artRect.size() / zoom;
-            QPainterPath frame;
-            frame.addRoundedRect(artRect, 8, 8);
-            painter.save();
-            painter.setClipPath(frame);
-            painter.drawPixmap(artRect, m_art,
-                QRectF(QPointF(artSource.width() - crop.width(),
-                               (artSource.height() - crop.height()) / 2), crop));
-            painter.restore();
-            painter.setPen(QColor(QStringLiteral("#304247")));
-            painter.drawPath(frame);
-        }
 
         painter.setPen(QColor(QStringLiteral("#304247")));
         painter.drawPath(shape);
     }
-
-private:
-    const QPixmap m_art{QStringLiteral(":/workbench-ecu.jpg")};
 };
 
 class RecentProjectLabel : public QLabel {
