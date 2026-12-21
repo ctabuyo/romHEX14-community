@@ -10,12 +10,14 @@
 #include <QApplication>
 #include <QGraphicsDropShadowEffect>
 #include <QKeyEvent>
+#include <QLabel>
 #include <QLineEdit>
 #include <QListView>
 #include <QShowEvent>
 #include <QSortFilterProxyModel>
 #include <QStandardItem>
 #include <QStandardItemModel>
+#include <QStringList>
 #include <QStyledItemDelegate>
 #include <QPainter>
 #include <QVBoxLayout>
@@ -26,6 +28,7 @@ namespace {
 // Custom roles on the QStandardItem for the delegate. We don't need the
 // full PaletteEntry (it's stored separately in m_entries) — just the
 // pieces the delegate paints.
+constexpr int RoleSearchText = Qt::UserRole + 5;
 constexpr int RoleKindLabel  = Qt::UserRole + 1;  // "[Map]" etc.
 constexpr int RoleSubtitle   = Qt::UserRole + 2;
 constexpr int RoleShortcut   = Qt::UserRole + 3;
@@ -156,12 +159,17 @@ CommandPalette::CommandPalette(QWidget *parent)
     m_list->setItemDelegate(new PaletteDelegate(m_list));
     vbox->addWidget(m_list, 1);
 
+    m_emptyLabel = new QLabel(tr("No matches. Try a map name or file offset."), root);
+    m_emptyLabel->setAlignment(Qt::AlignCenter);
+    m_emptyLabel->setStyleSheet(QStringLiteral("color: #8b949e;"));
+    m_emptyLabel->hide();
+    vbox->addWidget(m_emptyLabel, 1);
+
     m_model = new QStandardItemModel(this);
     m_proxy = new QSortFilterProxyModel(this);
     m_proxy->setSourceModel(m_model);
     m_proxy->setFilterCaseSensitivity(Qt::CaseInsensitive);
-    // Match against the DisplayRole (the name field) — fuzzy enough for now.
-    m_proxy->setFilterRole(Qt::DisplayRole);
+    m_proxy->setFilterRole(RoleSearchText);
     m_list->setModel(m_proxy);
 
     connect(m_search, &QLineEdit::textChanged,
@@ -194,6 +202,13 @@ void CommandPalette::setEntries(const QVector<PaletteEntry> &entries)
         it->setData(e.subtitle,        RoleSubtitle);
         it->setData(e.shortcut,        RoleShortcut);
         it->setData(i,                 RoleEntryIndex);
+        it->setData(QStringList{e.name, e.subtitle, e.searchAliases, e.shortcut}
+                        .join(QLatin1Char('\n')), RoleSearchText);
+        it->setAccessibleDescription(e.subtitle);
+        QString tip = e.name.toHtmlEscaped();
+        if (!e.subtitle.isEmpty())
+            tip += QStringLiteral("<br>") + e.subtitle.toHtmlEscaped();
+        it->setToolTip(QStringLiteral("<qt>%1</qt>").arg(tip));
         it->setEditable(false);
         m_model->appendRow(it);
     }
@@ -204,15 +219,19 @@ void CommandPalette::setEntries(const QVector<PaletteEntry> &entries)
 
 void CommandPalette::onTextChanged(const QString &text)
 {
-    // Case-insensitive substring on the name field. Real fuzzy is overkill
-    // for a few hundred rows; "contains" handles 99% of palette use cases.
-    m_proxy->setFilterFixedString(text);
+    m_proxy->setFilterFixedString(text.trimmed());
     selectFirstRow();
 }
 
 void CommandPalette::selectFirstRow()
 {
-    if (m_proxy->rowCount() == 0) return;
+    const bool hasResults = m_proxy->rowCount() > 0;
+    m_list->setVisible(hasResults);
+    m_emptyLabel->setVisible(!hasResults);
+    if (!hasResults) {
+        m_list->setCurrentIndex({});
+        return;
+    }
     const QModelIndex first = m_proxy->index(0, 0);
     m_list->setCurrentIndex(first);
 }
@@ -221,8 +240,7 @@ void CommandPalette::activateCurrent()
 {
     const QModelIndex idx = m_list->currentIndex();
     if (!idx.isValid()) {
-        // No matches → just close.
-        reject();
+        m_search->setFocus();
         return;
     }
     const QModelIndex src = m_proxy->mapToSource(idx);
@@ -254,6 +272,10 @@ bool CommandPalette::eventFilter(QObject *obj, QEvent *ev)
     if (obj == m_search && ev->type() == QEvent::KeyPress) {
         auto *ke = static_cast<QKeyEvent *>(ev);
         switch (ke->key()) {
+            case Qt::Key_Return:
+            case Qt::Key_Enter:
+                if (m_proxy->rowCount() == 0) return true;
+                break;
             case Qt::Key_Down: {
                 const int rows = m_proxy->rowCount();
                 if (rows == 0) return true;
