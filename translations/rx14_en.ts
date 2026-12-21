@@ -184,18 +184,13 @@ Click to cycle → Ask</translation>
     <message>
         <location filename="../src/aiassistant.cpp" line="1153"/>
         <source>AI Assistant</source>
-        <translation type="unfinished">AI Assistant</translation>
+        <translation>AI Assistant</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1204"/>
         <location filename="../src/aiassistant.cpp" line="1896"/>
         <source>Clear conversation</source>
         <translation>Clear conversation</translation>
-    </message>
-    <message>
-        <location filename="../src/aiassistant.cpp" line="1222"/>
-        <source>No API key configured. Set one to start using the AI assistant.</source>
-        <translation>No API key configured. Set one to start using the AI assistant.</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1226"/>
@@ -224,13 +219,6 @@ Click to cycle → Ask</translation>
         <translation>Tuning Logbook</translation>
     </message>
     <message>
-        <location filename="../src/aiassistant.cpp" line="1657"/>
-        <source>No tuning log entries yet.
-The AI logs notes here automatically when you ask it to use append_tuning_note.</source>
-        <translation>No tuning log entries yet.
-The AI logs notes here automatically when you ask it to use append_tuning_note.</translation>
-    </message>
-    <message>
         <location filename="../src/aiassistant.cpp" line="1664"/>
         <source>Time</source>
         <translation>Time</translation>
@@ -249,11 +237,6 @@ The AI logs notes here automatically when you ask it to use append_tuning_note.<
         <location filename="../src/aiassistant.cpp" line="1664"/>
         <source>Message</source>
         <translation>Message</translation>
-    </message>
-    <message>
-        <location filename="../src/aiassistant.cpp" line="1693"/>
-        <source>📝 Tuning Log (%1)</source>
-        <translation>📝 Tuning Log (%1)</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1703"/>
@@ -298,11 +281,6 @@ Ask the AI to log a dyno result after a power run.</translation>
         <translation>Best run</translation>
     </message>
     <message>
-        <location filename="../src/aiassistant.cpp" line="1762"/>
-        <source>🏁 Dyno Log (%1)</source>
-        <translation>🏁 Dyno Log (%1)</translation>
-    </message>
-    <message>
         <location filename="../src/aiassistant.cpp" line="1773"/>
         <source>Keyword</source>
         <translation>Keyword</translation>
@@ -328,16 +306,6 @@ Ask the AI to log a dyno result after a power run.</translation>
         <translation>Built-in Recipes</translation>
     </message>
     <message>
-        <location filename="../src/aiassistant.cpp" line="1807"/>
-        <source>💡 Add custom recipes at &lt;code&gt;~/.romHEX14/recipes.json&lt;/code&gt; — they take priority over built-ins.</source>
-        <translation>💡 Add custom recipes at &lt;code&gt;~/.romHEX14/recipes.json&lt;/code&gt; — they take priority over built-ins.</translation>
-    </message>
-    <message>
-        <location filename="../src/aiassistant.cpp" line="1813"/>
-        <source>⚡ Recipes (%1 user + %2 built-in)</source>
-        <translation>⚡ Recipes (%1 user + %2 built-in)</translation>
-    </message>
-    <message>
         <location filename="../src/aiassistant.cpp" line="1822"/>
         <source>Close</source>
         <translation>Close</translation>
@@ -361,12 +329,12 @@ Ask the AI to log a dyno result after a power run.</translation>
         <location filename="../src/aiassistant.cpp" line="1938"/>
         <location filename="../src/aiassistant.cpp" line="1941"/>
         <source>%1 for RX14</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 for RX14</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1945"/>
         <source>✦ Switched AI Provider to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>✦ Switched AI Provider to %1</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="2212"/>
@@ -377,16 +345,6 @@ Ask the AI to log a dyno result after a power run.</translation>
         <location filename="../src/aiassistant.cpp" line="2456"/>
         <source>No project loaded. Open a ROM file first.</source>
         <translation>No project loaded. Open a ROM file first.</translation>
-    </message>
-    <message>
-        <location filename="../src/aiassistant.cpp" line="2469"/>
-        <source>No API key configured. Click ⚙ to set up.</source>
-        <translation>No API key configured. Click ⚙ to set up.</translation>
-    </message>
-    <message>
-        <location filename="../src/aiassistant.cpp" line="2483"/>
-        <source>No API key set. Click ⚙ to configure.</source>
-        <translation>No API key set. Click ⚙ to configure.</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="2500"/>
@@ -639,11 +597,6 @@ Version **%4** created — you can undo anytime from the version list.</source>
 Version **%4** created — you can undo anytime from the version list.</translation>
     </message>
     <message>
-        <location filename="../src/aiassistant.cpp" line="3157"/>
-        <source>Reached maximum tool rounds (%1). Stopping.</source>
-        <translation>Reached maximum tool rounds (%1). Stopping.</translation>
-    </message>
-    <message>
         <location filename="../src/aiassistant.cpp" line="3182"/>
         <source>Thinking…</source>
         <translation>Thinking…</translation>
@@ -732,6 +685,358 @@ Version **%4** created — you can undo anytime from the version list.</translat
         <location filename="../src/aiassistant.cpp" line="3694"/>
         <source>API keys are stored in application settings only.</source>
         <translation>API keys are stored in application settings only.</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1050"/>
+        <source>Searching maps:</source>
+        <translation>Searching maps:</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1051"/>
+        <source>Searching with scores:</source>
+        <translation>Searching with scores:</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1052"/>
+        <source>Reading map values:</source>
+        <translation>Reading map values:</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1053"/>
+        <source>Getting map info:</source>
+        <translation>Getting map info:</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1054"/>
+        <source>Computing statistics:</source>
+        <translation>Computing statistics:</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1055"/>
+        <source>Analyzing shape:</source>
+        <translation>Analyzing shape:</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1056"/>
+        <source>Finding related maps:</source>
+        <translation>Finding related maps:</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1057"/>
+        <source>Identifying purpose:</source>
+        <translation>Identifying purpose:</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1058"/>
+        <source>Validating proposed values:</source>
+        <translation>Validating proposed values:</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1059"/>
+        <source>Scanning for anomalies:</source>
+        <translation>Scanning for anomalies:</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1060"/>
+        <source>Applying expression:</source>
+        <translation>Applying expression:</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1061"/>
+        <source>Comparing to original:</source>
+        <translation>Comparing to original:</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1062"/>
+        <source>Comparing to linked ROM:</source>
+        <translation>Comparing to linked ROM:</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1063"/>
+        <source>Summarizing all changes:</source>
+        <translation>Summarizing all changes:</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1064"/>
+        <source>Getting change summary:</source>
+        <translation>Getting change summary:</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1065"/>
+        <source>Batch modification:</source>
+        <translation>Batch modification:</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1066"/>
+        <source>Batch zero:</source>
+        <translation>Batch zero:</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1067"/>
+        <source>Writing map values:</source>
+        <translation>Writing map values:</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1068"/>
+        <source>Zeroing map:</source>
+        <translation>Zeroing map:</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1069"/>
+        <source>Filling map:</source>
+        <translation>Filling map:</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1070"/>
+        <source>Scaling map:</source>
+        <translation>Scaling map:</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1071"/>
+        <source>Restoring map:</source>
+        <translation>Restoring map:</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1072"/>
+        <source>Smoothing map:</source>
+        <translation>Smoothing map:</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1073"/>
+        <source>Applying delta from ROM</source>
+        <translation>Applying delta from ROM</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1074"/>
+        <source>Logging note:</source>
+        <translation>Logging note:</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1075"/>
+        <source>Reading tuning log</source>
+        <translation>Reading tuning log</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1076"/>
+        <source>Logging dyno result</source>
+        <translation>Logging dyno result</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1077"/>
+        <source>Rolling back:</source>
+        <translation>Rolling back:</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1078"/>
+        <source>Creating snapshot:</source>
+        <translation>Creating snapshot:</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1079"/>
+        <source>Restoring version</source>
+        <translation>Restoring version</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1080"/>
+        <source>Listing all maps</source>
+        <translation>Listing all maps</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1081"/>
+        <source>Listing map folders</source>
+        <translation>Listing map folders</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1082"/>
+        <source>Listing folder maps:</source>
+        <translation>Listing folder maps:</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1083"/>
+        <source>Getting project info</source>
+        <translation>Getting project info</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1084"/>
+        <source>Listing linked ROMs</source>
+        <translation>Listing linked ROMs</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1085"/>
+        <source>Switching target ROM</source>
+        <translation>Switching target ROM</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1224"/>
+        <location filename="../src/aiassistant.cpp" line="1903"/>
+        <source>Enter the API key from your selected provider to use the AI assistant.</source>
+        <translation>Enter the API key from your selected provider to use the AI assistant.</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1305"/>
+        <location filename="../src/aiassistant.cpp" line="1901"/>
+        <source>Message to the AI assistant</source>
+        <translation>Message to the AI assistant</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1306"/>
+        <location filename="../src/aiassistant.cpp" line="1902"/>
+        <source>Ask about the active project. The permission badge shows what the assistant can do in the workspace.</source>
+        <translation>Ask about the active project. The permission badge shows what the assistant can do in the workspace.</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1320"/>
+        <location filename="../src/aiassistant.cpp" line="1905"/>
+        <source>Send</source>
+        <translation>Send</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1471"/>
+        <location filename="../src/aiassistant.cpp" line="3493"/>
+        <source>Error: %1</source>
+        <translation>Error: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1623"/>
+        <source>Review project notes, dynamometer runs, and reusable recipes.</source>
+        <translation>Review project notes, dynamometer runs, and reusable recipes.</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1631"/>
+        <source>Modification</source>
+        <translation>Modification</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1632"/>
+        <source>Recipe</source>
+        <translation>Recipe</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1633"/>
+        <source>Anomaly</source>
+        <translation>Anomaly</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1634"/>
+        <source>Observation</source>
+        <translation>Observation</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1650"/>
+        <source>Project tuning history</source>
+        <translation>Project tuning history</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1651"/>
+        <source>Notes record the time, category, related map, and remarks.</source>
+        <translation>Notes record the time, category, related map, and remarks.</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1654"/>
+        <source>No tuning log entries yet. Ask the AI to record a note and it will appear here.</source>
+        <translation>No tuning log entries yet. Ask the AI to record a note and it will appear here.</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1685"/>
+        <source>Tuning Log (%1)</source>
+        <translation>Tuning Log (%1)</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1693"/>
+        <source>Dynamometer results</source>
+        <translation>Dynamometer results</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1694"/>
+        <source>A dynamometer measures power and torque. The table lists the recorded runs.</source>
+        <translation>A dynamometer measures power and torque. The table lists the recorded runs.</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1706"/>
+        <source>Latest: %1 %2   ·   Best: %3 %2   ·   %4 run(s)</source>
+        <translation>Latest: %1 %2   ·   Best: %3 %2   ·   %4 run(s)</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1717"/>
+        <source>Peak power reached during the run.</source>
+        <translation>Peak power reached during the run.</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1718"/>
+        <source>Peak turning force measured during the run.</source>
+        <translation>Peak turning force measured during the run.</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1719"/>
+        <source>Engine revolutions per minute at peak power.</source>
+        <translation>Engine revolutions per minute at peak power.</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1753"/>
+        <source>Dyno Log (%1)</source>
+        <translation>Dyno Log (%1)</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1761"/>
+        <source>Recipe library</source>
+        <translation>Recipe library</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1762"/>
+        <source>A recipe connects a keyword with an action and matching map names.</source>
+        <translation>A recipe connects a keyword with an action and matching map names.</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1801"/>
+        <source>Add custom recipes at &lt;code&gt;~/.romHEX14/recipes.json&lt;/code&gt; — they take priority over built-ins.</source>
+        <translation>Add custom recipes at &lt;code&gt;~/.romHEX14/recipes.json&lt;/code&gt; — they take priority over built-ins.</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="1808"/>
+        <source>Recipes (%1 user + %2 built-in)</source>
+        <translation>Recipes (%1 user + %2 built-in)</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="2493"/>
+        <location filename="../src/aiassistant.cpp" line="2507"/>
+        <source>No API key configured. Open the AI menu and choose API key &amp; provider.</source>
+        <translation>No API key configured. Open the AI menu and choose API key &amp; provider.</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="3495"/>
+        <source>Done</source>
+        <translation>Done</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="3497"/>
+        <location filename="../src/aiassistant.cpp" line="3499"/>
+        <source>%1 result(s)</source>
+        <translation>%1 result(s)</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="3717"/>
+        <source>An API key is the credential issued by the selected provider. It is hidden while you type.</source>
+        <translation>An API key is the credential issued by the selected provider. It is hidden while you type.</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="3723"/>
+        <source>The model name identifies which model handles requests. Check the selected provider’s model list.</source>
+        <translation>The model name identifies which model handles requests. Check the selected provider’s model list.</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="3730"/>
+        <source>The base URL is the address of the provider’s API. Keep the supplied default unless your provider specifies a different address.</source>
+        <translation>The base URL is the address of the provider’s API. Keep the supplied default unless your provider specifies a different address.</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="3222"/>
+        <source>Tool limit reached — summarising…</source>
+        <translation>Tool limit reached — summarising…</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="3291"/>
+        <source>⚠ Reached the tool-round limit (%1). Reply &quot;continue&quot; to keep going.</source>
+        <translation>⚠ Reached the tool-round limit (%1). Reply &quot;continue&quot; to keep going.</translation>
     </message>
 </context>
 <context>
@@ -992,7 +1297,7 @@ Version **%4** created — you can undo anytime from the version list.</translat
     <message>
         <location filename="../src/aifunctionsdlg.cpp" line="421"/>
         <source>AI function: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>AI function: %1</translation>
     </message>
     <message>
         <location filename="../src/aifunctionsdlg.cpp" line="426"/>
@@ -1024,11 +1329,6 @@ This will replace all current data. Continue?</source>
 &quot;%1&quot; (created %2)
 
 This will replace all current data. Continue?</translation>
-    </message>
-    <message>
-        <location filename="../src/aitoolexecutor.cpp" line="2530"/>
-        <source>Approve</source>
-        <translation>Approve</translation>
     </message>
     <message>
         <location filename="../src/aitoolexecutor.cpp" line="2618"/>
@@ -1325,6 +1625,62 @@ Reason: %3
 
 Proceed?</translation>
     </message>
+    <message>
+        <location filename="../src/aitoolexecutor.cpp" line="2492"/>
+        <location filename="../src/aitoolexecutor.cpp" line="2499"/>
+        <source>Review AI Grid Changes</source>
+        <translation>Review AI Grid Changes</translation>
+    </message>
+    <message>
+        <location filename="../src/aitoolexecutor.cpp" line="2500"/>
+        <source>AI proposes changing %1 rows × %2 columns in “%3”.</source>
+        <translation>AI proposes changing %1 rows × %2 columns in “%3”.</translation>
+    </message>
+    <message>
+        <location filename="../src/aitoolexecutor.cpp" line="2505"/>
+        <source>Not specified</source>
+        <translation>Not specified</translation>
+    </message>
+    <message>
+        <location filename="../src/aitoolexecutor.cpp" line="2507"/>
+        <source>Unit %1. Compare the current and proposed values. Changed values are highlighted.</source>
+        <translation>Unit %1. Compare the current and proposed values. Changed values are highlighted.</translation>
+    </message>
+    <message>
+        <location filename="../src/aitoolexecutor.cpp" line="2525"/>
+        <source>Col %1 · Current</source>
+        <translation>Col %1 · Current</translation>
+    </message>
+    <message>
+        <location filename="../src/aitoolexecutor.cpp" line="2526"/>
+        <source>Col %1 · Proposed</source>
+        <translation>Col %1 · Proposed</translation>
+    </message>
+    <message>
+        <location filename="../src/aitoolexecutor.cpp" line="2564"/>
+        <source>Preview shows the first %1 rows × %2 columns of %3 rows × %4 columns.</source>
+        <translation>Preview shows the first %1 rows × %2 columns of %3 rows × %4 columns.</translation>
+    </message>
+    <message>
+        <location filename="../src/aitoolexecutor.cpp" line="2580"/>
+        <source>Current value to be replaced</source>
+        <translation>Current value to be replaced</translation>
+    </message>
+    <message>
+        <location filename="../src/aitoolexecutor.cpp" line="2582"/>
+        <source>Proposed new value</source>
+        <translation>Proposed new value</translation>
+    </message>
+    <message>
+        <location filename="../src/aitoolexecutor.cpp" line="2592"/>
+        <source>Approve when you are ready to write these values to the ROM.</source>
+        <translation>Approve when you are ready to write these values to the ROM.</translation>
+    </message>
+    <message>
+        <location filename="../src/aitoolexecutor.cpp" line="2596"/>
+        <source>Approve Changes</source>
+        <translation>Approve Changes</translation>
+    </message>
 </context>
 <context>
     <name>AboutDialog</name>
@@ -1386,7 +1742,7 @@ Proceed?</translation>
     <message>
         <location filename="../src/aboutdialog.cpp" line="391"/>
         <source>ADS docking workspace, centralized patch engine, multi-view sync, versioned KP codec, Dutch translation</source>
-        <translation type="unfinished"></translation>
+        <translation>ADS docking workspace, centralized patch engine, multi-view sync, versioned KP codec, Dutch translation</translation>
     </message>
     <message>
         <location filename="../src/aboutdialog.cpp" line="417"/>
@@ -1582,21 +1938,25 @@ Expected path: %1</translation>
         <translation>Unknown ECU — no checksum DLL matched</translation>
     </message>
     <message>
-        <location filename="../src/checksummanager.cpp" line="677"/>
-        <location filename="../src/checksummanager.cpp" line="709"/>
-        <source>checksumhelper.exe or DLL not found for %1</source>
-        <translation>checksumhelper.exe or DLL not found for %1</translation>
-    </message>
-    <message>
-        <location filename="../src/checksummanager.cpp" line="679"/>
-        <location filename="../src/checksummanager.cpp" line="711"/>
-        <source>Checksum support for %1 requires the Windows DLL bridge (checksumhelper.exe + the vendor checksum DLLs).</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../src/checksummanager.cpp" line="734"/>
         <source>Checksum verify/correct requires the Windows DLL bridge (checksumhelper.exe + the vendor checksum DLLs), so it is unavailable on this platform.</source>
-        <translation type="unfinished"></translation>
+        <translation>Checksum verify/correct requires the Windows DLL bridge (checksumhelper.exe + the vendor checksum DLLs), so it is unavailable on this platform.</translation>
+    </message>
+    <message>
+        <location filename="../src/checksummanager.cpp" line="749"/>
+        <source>Plugin &apos;%1&apos; rejected ROM: incompatible structure, missing magic markers, or size out of range.</source>
+        <translation>Plugin &apos;%1&apos; rejected ROM: incompatible structure, missing magic markers, or size out of range.</translation>
+    </message>
+    <message>
+        <location filename="../src/checksummanager.cpp" line="759"/>
+        <location filename="../src/checksummanager.cpp" line="788"/>
+        <source>No checksum plugin found for %1. Please install the plugin to plugins/checksums/.</source>
+        <translation>No checksum plugin found for %1. Please install the plugin to plugins/checksums/.</translation>
+    </message>
+    <message>
+        <location filename="../src/checksummanager.cpp" line="779"/>
+        <source>Plugin &apos;%1&apos; cannot correct checksum: ROM structure or markers not recognized for %2.</source>
+        <translation>Plugin &apos;%1&apos; cannot correct checksum: ROM structure or markers not recognized for %2.</translation>
     </message>
 </context>
 <context>
@@ -1983,6 +2343,11 @@ Expected path: %1</translation>
         <location filename="../src/commandpalette.cpp" line="185"/>
         <source>[Setting]</source>
         <translation>[Setting]</translation>
+    </message>
+    <message>
+        <location filename="../src/commandpalette.cpp" line="162"/>
+        <source>No matches. Try a map name or file offset.</source>
+        <translation>No matches. Try a map name or file offset.</translation>
     </message>
 </context>
 <context>
@@ -2994,12 +3359,12 @@ Expected path: %1</translation>
     <message>
         <location filename="../src/diffpanel.cpp" line="810"/>
         <source>Apply selected diffs (%1 items)</source>
-        <translation type="unfinished"></translation>
+        <translation>Apply selected diffs (%1 items)</translation>
     </message>
     <message>
         <location filename="../src/diffpanel.cpp" line="811"/>
         <source>Apply all diffs (%1 items)</source>
-        <translation type="unfinished"></translation>
+        <translation>Apply all diffs (%1 items)</translation>
     </message>
 </context>
 <context>
@@ -3100,8 +3465,8 @@ Expected path: %1</translation>
         <location filename="../src/dtcdialog.cpp" line="488"/>
         <source>Modify %n DTC(s)</source>
         <translation>
-            <numerusform>Modify %n DTC(s)</numerusform>
-            <numerusform></numerusform>
+            <numerusform>Modify %n DTC</numerusform>
+            <numerusform>Modify %n DTCs</numerusform>
         </translation>
     </message>
     <message>
@@ -3202,47 +3567,47 @@ Remember to save the project and export the ROM.</translation>
     <message>
         <location filename="../src/folderpropertiesdlg.cpp" line="20"/>
         <source>Folder Properties - %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Folder Properties - %1</translation>
     </message>
     <message>
         <location filename="../src/folderpropertiesdlg.cpp" line="25"/>
         <source>Folder Information</source>
-        <translation type="unfinished"></translation>
+        <translation>Folder Information</translation>
     </message>
     <message>
         <location filename="../src/folderpropertiesdlg.cpp" line="29"/>
         <source>Folder Name:</source>
-        <translation type="unfinished"></translation>
+        <translation>Folder Name:</translation>
     </message>
     <message>
         <location filename="../src/folderpropertiesdlg.cpp" line="32"/>
         <source>(Root)</source>
-        <translation type="unfinished"></translation>
+        <translation>(Root)</translation>
     </message>
     <message>
         <location filename="../src/folderpropertiesdlg.cpp" line="40"/>
         <source>Parent Folder:</source>
-        <translation type="unfinished"></translation>
+        <translation>Parent Folder:</translation>
     </message>
     <message>
         <location filename="../src/folderpropertiesdlg.cpp" line="44"/>
         <source>Full Path:</source>
-        <translation type="unfinished"></translation>
+        <translation>Full Path:</translation>
     </message>
     <message>
         <location filename="../src/folderpropertiesdlg.cpp" line="47"/>
         <source>Direct Maps:</source>
-        <translation type="unfinished"></translation>
+        <translation>Direct Maps:</translation>
     </message>
     <message>
         <location filename="../src/folderpropertiesdlg.cpp" line="51"/>
         <source>Folder Comment / Description</source>
-        <translation type="unfinished"></translation>
+        <translation>Folder Comment / Description</translation>
     </message>
     <message>
         <location filename="../src/folderpropertiesdlg.cpp" line="54"/>
         <source>Enter documentation notes for this map folder...</source>
-        <translation type="unfinished"></translation>
+        <translation>Enter documentation notes for this map folder...</translation>
     </message>
 </context>
 <context>
@@ -3377,8 +3742,8 @@ Remember to save the project and export the ROM.</translation>
         <location filename="../src/frfimportdlg.cpp" line="212"/>
         <source>%n block(s) found</source>
         <translation>
-            <numerusform>%n block(s) found</numerusform>
-            <numerusform>%n block(s) found</numerusform>
+            <numerusform>%n block found</numerusform>
+            <numerusform>%n blocks found</numerusform>
         </translation>
     </message>
     <message numerus="yes">
@@ -3419,54 +3784,44 @@ Remember to save the project and export the ROM.</translation>
 <context>
     <name>HexCompareDlg</name>
     <message>
-        <location filename="../src/hexcomparedlg.cpp" line="27"/>
-        <source>Compare hex — side by side</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../src/hexcomparedlg.cpp" line="76"/>
         <source>(unnamed)</source>
-        <translation type="unfinished">(unnamed)</translation>
+        <translation>(unnamed)</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="87"/>
         <source>Left:</source>
-        <translation type="unfinished"></translation>
+        <translation>Left:</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="88"/>
         <source>Right:</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/hexcomparedlg.cpp" line="99"/>
-        <source>no clusters</source>
-        <translation type="unfinished"></translation>
+        <translation>Right:</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="107"/>
         <source>Jump to first difference cluster</source>
-        <translation type="unfinished"></translation>
+        <translation>Jump to first difference cluster</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="108"/>
         <source>Previous cluster</source>
-        <translation type="unfinished"></translation>
+        <translation>Previous cluster</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="109"/>
         <source>Next cluster</source>
-        <translation type="unfinished"></translation>
+        <translation>Next cluster</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="110"/>
         <source>Jump to last cluster</source>
-        <translation type="unfinished"></translation>
+        <translation>Jump to last cluster</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="111"/>
         <source>Cluster:</source>
-        <translation type="unfinished"></translation>
+        <translation>Cluster:</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="141"/>
@@ -3474,35 +3829,54 @@ Remember to save the project and export the ROM.</translation>
         <translation>Close</translation>
     </message>
     <message>
-        <location filename="../src/hexcomparedlg.cpp" line="226"/>
-        <location filename="../src/hexcomparedlg.cpp" line="230"/>
-        <source>—</source>
-        <translation type="unfinished">—</translation>
-    </message>
-    <message>
-        <location filename="../src/hexcomparedlg.cpp" line="262"/>
-        <source>0 / 0</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../src/hexcomparedlg.cpp" line="263"/>
         <source>- / %1</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
-        <location filename="../src/hexcomparedlg.cpp" line="273"/>
-        <source>%1 / %2  ·  0x%3  (%4 B, %5% changed)</source>
-        <translation type="unfinished"></translation>
+        <translation>- / %1</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="299"/>
         <source>Pick two projects to compare.</source>
-        <translation type="unfinished"></translation>
+        <translation>Pick two projects to compare.</translation>
     </message>
     <message>
-        <location filename="../src/hexcomparedlg.cpp" line="305"/>
-        <source>Size mismatch — Left=%1 B, Right=%2 B (byte-by-byte diff disabled).</source>
-        <translation type="unfinished"></translation>
+        <location filename="../src/hexcomparedlg.cpp" line="28"/>
+        <source>Compare hex — side by side (read-only)</source>
+        <translation>Compare hex — side by side (read-only)</translation>
+    </message>
+    <message>
+        <location filename="../src/hexcomparedlg.cpp" line="256"/>
+        <source>Choose two ROMs to locate differences.</source>
+        <translation>Choose two ROMs to locate differences.</translation>
+    </message>
+    <message>
+        <location filename="../src/hexcomparedlg.cpp" line="261"/>
+        <source>No differences at shared addresses</source>
+        <translation>No differences at shared addresses</translation>
+    </message>
+    <message>
+        <location filename="../src/hexcomparedlg.cpp" line="281"/>
+        <source>%1 / %2 · 0x%3–0x%4 · %5 of %6 bytes differ (%7%)</source>
+        <translation>%1 / %2 · 0x%3–0x%4 · %5 of %6 bytes differ (%7%)</translation>
+    </message>
+    <message>
+        <location filename="../src/hexcomparedlg.cpp" line="314"/>
+        <source>Both selectors show the same project. Choose a different ROM to compare.</source>
+        <translation>Both selectors show the same project. Choose a different ROM to compare.</translation>
+    </message>
+    <message>
+        <location filename="../src/hexcomparedlg.cpp" line="318"/>
+        <source>Both ROMs are empty.</source>
+        <translation>Both ROMs are empty.</translation>
+    </message>
+    <message>
+        <location filename="../src/hexcomparedlg.cpp" line="322"/>
+        <source>Different sizes · Left %1 B, Right %2 B. Only shared addresses are compared.</source>
+        <translation>Different sizes · Left %1 B, Right %2 B. Only shared addresses are compared.</translation>
+    </message>
+    <message>
+        <location filename="../src/hexcomparedlg.cpp" line="336"/>
+        <source>&lt;b&gt;Byte-level match:&lt;/b&gt; &lt;span style=&apos;color:%1; font-size:14pt; font-weight:700;&apos;&gt;%2%&lt;/span&gt;  &lt;span style=&apos;color:#8b949e;&apos;&gt;· %3 differing bytes of %4 · the Find-Similar % is an n-gram fingerprint, not byte identity&lt;/span&gt;</source>
+        <translation>&lt;b&gt;Byte-level match:&lt;/b&gt; &lt;span style=&apos;color:%1; font-size:14pt; font-weight:700;&apos;&gt;%2%&lt;/span&gt;  &lt;span style=&apos;color:#8b949e;&apos;&gt;· %3 differing bytes of %4 · the Find-Similar % is an n-gram fingerprint, not byte identity&lt;/span&gt;</translation>
     </message>
 </context>
 <context>
@@ -3552,7 +3926,7 @@ Remember to save the project and export the ROM.</translation>
     <message>
         <location filename="../src/hexwidget.cpp" line="176"/>
         <source>Drag to change bytes per row</source>
-        <translation type="unfinished"></translation>
+        <translation>Drag to change bytes per row</translation>
     </message>
     <message>
         <location filename="../src/hexwidget.cpp" line="200"/>
@@ -3567,27 +3941,27 @@ Remember to save the project and export the ROM.</translation>
     <message>
         <location filename="../src/hexwidget.cpp" line="212"/>
         <source>&lt;b&gt;Map: %1&lt;/b&gt;&lt;br&gt;Span: 0x%2 – 0x%3 (%4 bytes)</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;Map: %1&lt;/b&gt;&lt;br&gt;Span: 0x%2 – 0x%3 (%4 bytes)</translation>
     </message>
     <message>
         <location filename="../src/hexwidget.cpp" line="700"/>
         <source>%1×%2 (%3 Bit)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1×%2 (%3 Bit)</translation>
     </message>
     <message>
         <location filename="../src/hexwidget.cpp" line="701"/>
         <source>%1 Bit</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 Bit</translation>
     </message>
     <message>
         <location filename="../src/hexwidget.cpp" line="708"/>
         <source>Map @ 0x%1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Map @ 0x%1: %2</translation>
     </message>
     <message>
         <location filename="../src/hexwidget.cpp" line="710"/>
         <source>%1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: %2</translation>
     </message>
     <message>
         <location filename="../src/hexwidget.cpp" line="1224"/>
@@ -3668,6 +4042,31 @@ Remember to save the project and export the ROM.</translation>
         <location filename="../src/hexwidget.cpp" line="1410"/>
         <source>Bar view</source>
         <translation>Bar view</translation>
+    </message>
+    <message>
+        <location filename="../src/hexwidget.cpp" line="546"/>
+        <source>Open a ROM file to begin.</source>
+        <translation>Open a ROM file to begin.</translation>
+    </message>
+    <message>
+        <location filename="../src/hexwidget.cpp" line="561"/>
+        <source>Offset</source>
+        <translation>Offset</translation>
+    </message>
+    <message>
+        <location filename="../src/hexwidget.cpp" line="570"/>
+        <source>Bars</source>
+        <translation>Bars</translation>
+    </message>
+    <message>
+        <location filename="../src/hexwidget.cpp" line="570"/>
+        <source>ASCII</source>
+        <translation>ASCII</translation>
+    </message>
+    <message>
+        <location filename="../src/hexwidget.cpp" line="1418"/>
+        <source>Copy selected bytes</source>
+        <translation>Copy selected bytes</translation>
     </message>
 </context>
 <context>
@@ -3861,7 +4260,7 @@ Remember to save the project and export the ROM.</translation>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="422"/>
         <source>when comparing:</source>
-        <translation type="unfinished"></translation>
+        <translation>when comparing:</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="425"/>
@@ -3891,12 +4290,12 @@ Remember to save the project and export the ROM.</translation>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="462"/>
         <source>Also maps for which no hexdump is available</source>
-        <translation type="unfinished"></translation>
+        <translation>Also maps for which no hexdump is available</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="464"/>
         <source>Also import empty folders</source>
-        <translation type="unfinished"></translation>
+        <translation>Also import empty folders</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="478"/>
@@ -3935,11 +4334,6 @@ Remember to save the project and export the ROM.</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="502"/>
-        <source></source>
-        <translation></translation>
-    </message>
-    <message>
-        <location filename="../src/kpimportdlg.cpp" line="502"/>
         <source>Name</source>
         <translation>Name</translation>
     </message>
@@ -3956,12 +4350,12 @@ Remember to save the project and export the ROM.</translation>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="503"/>
         <source>Size</source>
-        <translation type="unfinished">Size</translation>
+        <translation>Size</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="503"/>
         <source>Unit</source>
-        <translation type="unfinished">Unit</translation>
+        <translation>Unit</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="504"/>
@@ -3971,22 +4365,22 @@ Remember to save the project and export the ROM.</translation>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="504"/>
         <source>Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Folder</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="566"/>
         <source>%1x%2 elements (%3 bytes, %4-bit %5)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1x%2 elements (%3 bytes, %4-bit %5)</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="571"/>
         <source>signed</source>
-        <translation type="unfinished"></translation>
+        <translation>signed</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="571"/>
         <source>unsigned</source>
-        <translation type="unfinished"></translation>
+        <translation>unsigned</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="590"/>
@@ -4242,7 +4636,7 @@ Remember to save the project and export the ROM.</translation>
     <message>
         <location filename="../src/mainwindow.cpp" line="1327"/>
         <source>筛选地图…</source>
-        <translation>筛选地图…</translation>
+        <translation>Filter maps…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1341"/>
@@ -4401,7 +4795,7 @@ If you are in mainland China, the GFW (防火长城) may be blocking the update 
         <location filename="../src/mainwindow.cpp" line="2465"/>
         <location filename="../src/mainwindow.cpp" line="2992"/>
         <source>Export WinOLS Project (.ols)…</source>
-        <translation type="unfinished"></translation>
+        <translation>Export WinOLS Project (.ols)…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2480"/>
@@ -4604,12 +4998,12 @@ Purchase from romhex14.com to unlock.</translation>
     <message>
         <location filename="../src/mainwindow.cpp" line="2988"/>
         <source>Import a WinOLS project file (.ols)</source>
-        <translation type="unfinished"></translation>
+        <translation>Import a WinOLS project file (.ols)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2993"/>
         <source>Export as WinOLS project file (.ols)</source>
-        <translation type="unfinished"></translation>
+        <translation>Export as WinOLS project file (.ols)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3093"/>
@@ -4707,22 +5101,22 @@ Purchase from romhex14.com to unlock.</translation>
     <message>
         <location filename="../src/mainwindow.cpp" line="3228"/>
         <source>Data &amp;Width</source>
-        <translation type="unfinished"></translation>
+        <translation>Data &amp;Width</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3234"/>
         <source>Byte &amp;Order</source>
-        <translation type="unfinished"></translation>
+        <translation>Byte &amp;Order</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3238"/>
         <source>&amp;Sign</source>
-        <translation type="unfinished"></translation>
+        <translation>&amp;Sign</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3242"/>
         <source>Number &amp;Format</source>
-        <translation type="unfinished"></translation>
+        <translation>Number &amp;Format</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3259"/>
@@ -4752,7 +5146,7 @@ Purchase from romhex14.com to unlock.</translation>
     <message>
         <location filename="../src/mainwindow.cpp" line="3296"/>
         <source>Find &amp;Map…</source>
-        <translation type="unfinished"></translation>
+        <translation>Find &amp;Map…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3302"/>
@@ -4864,8 +5258,8 @@ This is a fallback while you haven&apos;t imported an A2L — once an A2L is loa
         <location filename="../src/mainwindow.cpp" line="4306"/>
         <source>Auto-detected %n map(s) — visible in 2D view until an A2L is imported</source>
         <translation>
-            <numerusform>Auto-detected %n map(s) — visible in 2D view until an A2L is imported</numerusform>
-            <numerusform>Auto-detected %n map(s) — visible in 2D view until an A2L is imported</numerusform>
+            <numerusform>Auto-detected %n map — visible in 2D view until an A2L is imported</numerusform>
+            <numerusform>Auto-detected %n maps — visible in 2D view until an A2L is imported</numerusform>
         </translation>
     </message>
     <message>
@@ -4903,7 +5297,7 @@ This is a fallback while you haven&apos;t imported an A2L — once an A2L is loa
     <message>
         <location filename="../src/mainwindow.cpp" line="4934"/>
         <source>Updated existing maps from %1</source>
-        <translation type="unfinished"></translation>
+        <translation>Updated existing maps from %1</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="4936"/>
@@ -5112,11 +5506,6 @@ This is a fallback while you haven&apos;t imported an A2L — once an A2L is loa
         <translation>Auto Save Mode</translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="10114"/>
-        <source>Off / After Delay / On Focus Change / On Window Deactivate</source>
-        <translation>Off / After Delay / On Focus Change / On Window Deactivate</translation>
-    </message>
-    <message>
         <location filename="../src/mainwindow.cpp" line="10115"/>
         <source>Byte Order</source>
         <translation>Byte Order</translation>
@@ -5199,47 +5588,47 @@ Size: %2 KB</translation>
     <message>
         <location filename="../src/mainwindow.cpp" line="4938"/>
         <source>; %1 data range(s) applied</source>
-        <translation type="unfinished"></translation>
+        <translation>; %1 data range(s) applied</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="6390"/>
         <source>Folder — use the arrow to expand or collapse</source>
-        <translation type="unfinished"></translation>
+        <translation>Folder — use the arrow to expand or collapse</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7252"/>
         <source>Save Workspace Layout</source>
-        <translation type="unfinished"></translation>
+        <translation>Save Workspace Layout</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7253"/>
         <source>Layout name:</source>
-        <translation type="unfinished"></translation>
+        <translation>Layout name:</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7300"/>
         <source>No saved workspace layouts.</source>
-        <translation type="unfinished"></translation>
+        <translation>No saved workspace layouts.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7304"/>
         <source>Load Workspace Layout</source>
-        <translation type="unfinished"></translation>
+        <translation>Load Workspace Layout</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7305"/>
         <source>Layout:</source>
-        <translation type="unfinished"></translation>
+        <translation>Layout:</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7319"/>
         <source>Saved workspace layout ‘%1’</source>
-        <translation type="unfinished"></translation>
+        <translation>Saved workspace layout ‘%1’</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7328"/>
         <source>Restored workspace layout ‘%1’</source>
-        <translation type="unfinished"></translation>
+        <translation>Restored workspace layout ‘%1’</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="8560"/>
@@ -5717,12 +6106,6 @@ ECU: %1</translation>
         <translation>Project saved: </translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="6911"/>
-        <location filename="../src/mainwindow.cpp" line="6951"/>
-        <source>Failed to save project.</source>
-        <translation>Failed to save project.</translation>
-    </message>
-    <message>
         <location filename="../src/mainwindow.cpp" line="6874"/>
         <location filename="../src/mainwindow.cpp" line="6927"/>
         <location filename="../src/mainwindow.cpp" line="6979"/>
@@ -5767,118 +6150,118 @@ ECU: %1</translation>
         <location filename="../src/mainwindow.cpp" line="1428"/>
         <location filename="../src/mainwindow.cpp" line="3536"/>
         <source>ID</source>
-        <translation type="unfinished"></translation>
+        <translation>ID</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1429"/>
         <location filename="../src/mainwindow.cpp" line="3537"/>
         <source>Size</source>
-        <translation type="unfinished">Size</translation>
+        <translation>Size</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1651"/>
         <source>View in hexdump</source>
-        <translation type="unfinished"></translation>
+        <translation>View in hexdump</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1652"/>
         <source>Search for name</source>
-        <translation type="unfinished"></translation>
+        <translation>Search for name</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1653"/>
         <source>Copy name</source>
-        <translation type="unfinished"></translation>
+        <translation>Copy name</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1656"/>
         <source>Close selected map windows</source>
-        <translation type="unfinished"></translation>
+        <translation>Close selected map windows</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1657"/>
         <source>Close all map windows</source>
-        <translation type="unfinished"></translation>
+        <translation>Close all map windows</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1665"/>
         <source>Unstar %1 maps</source>
-        <translation type="unfinished"></translation>
+        <translation>Unstar %1 maps</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1666"/>
         <source>Unstar map</source>
-        <translation type="unfinished"></translation>
+        <translation>Unstar map</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1667"/>
         <source>Star %1 maps</source>
-        <translation type="unfinished"></translation>
+        <translation>Star %1 maps</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1668"/>
         <source>Star map</source>
-        <translation type="unfinished"></translation>
+        <translation>Star map</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1670"/>
         <source>Duplicate %1 maps</source>
-        <translation type="unfinished"></translation>
+        <translation>Duplicate %1 maps</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1671"/>
         <source>Duplicate</source>
-        <translation type="unfinished"></translation>
+        <translation>Duplicate</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1672"/>
         <source>Select…</source>
-        <translation type="unfinished"></translation>
+        <translation>Select…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1673"/>
         <source>All maps</source>
-        <translation type="unfinished"></translation>
+        <translation>All maps</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1674"/>
         <source>Starred maps</source>
-        <translation type="unfinished"></translation>
+        <translation>Starred maps</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1675"/>
         <source>Clear selection</source>
-        <translation type="unfinished"></translation>
+        <translation>Clear selection</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1677"/>
         <source>New folder with selected maps…</source>
-        <translation type="unfinished"></translation>
+        <translation>New folder with selected maps…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1679"/>
         <source>Move to folder…</source>
-        <translation type="unfinished"></translation>
+        <translation>Move to folder…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1689"/>
         <source>Properties…</source>
-        <translation type="unfinished">Properties…</translation>
+        <translation>Properties…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1692"/>
         <source>Delete %1 maps…</source>
-        <translation type="unfinished"></translation>
+        <translation>Delete %1 maps…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1693"/>
         <source>Delete Map…</source>
-        <translation type="unfinished"></translation>
+        <translation>Delete Map…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1748"/>
         <source>Folder Properties…</source>
-        <translation type="unfinished"></translation>
+        <translation>Folder Properties…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1770"/>
@@ -5893,65 +6276,65 @@ ECU: %1</translation>
     <message>
         <location filename="../src/mainwindow.cpp" line="1872"/>
         <source>Copied %1 map name(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>Copied %1 map name(s)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1929"/>
         <source>Map</source>
-        <translation type="unfinished">Map</translation>
+        <translation>Map</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1930"/>
         <source> copy</source>
-        <translation type="unfinished"></translation>
+        <translation> copy</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1937"/>
         <source> copy %1</source>
-        <translation type="unfinished"></translation>
+        <translation> copy %1</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2005"/>
         <location filename="../src/mainwindow.cpp" line="2005"/>
         <source>New folder</source>
-        <translation type="unfinished"></translation>
+        <translation>New folder</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2007"/>
         <source>New Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>New Folder</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2008"/>
         <location filename="../src/mainwindow.cpp" line="2020"/>
         <source>Folder path:</source>
-        <translation type="unfinished"></translation>
+        <translation>Folder path:</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2017"/>
         <location filename="../src/mainwindow.cpp" line="2022"/>
         <source>(Project root)</source>
-        <translation type="unfinished"></translation>
+        <translation>(Project root)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2019"/>
         <source>Move to Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>Move to Folder</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2101"/>
         <source>Delete Map</source>
-        <translation type="unfinished"></translation>
+        <translation>Delete Map</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2103"/>
         <source>Delete %1 selected map definitions?</source>
-        <translation type="unfinished"></translation>
+        <translation>Delete %1 selected map definitions?</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2104"/>
         <source>Delete the map definition &quot;%1&quot;?</source>
-        <translation type="unfinished"></translation>
+        <translation>Delete the map definition &quot;%1&quot;?</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2454"/>
@@ -5999,7 +6382,7 @@ ECU: %1</translation>
         <location filename="../src/mainwindow.cpp" line="2482"/>
         <location filename="../src/mainwindow.cpp" line="3002"/>
         <source>Cloud Tools (DTC &amp;&amp; Features)…</source>
-        <translation type="unfinished"></translation>
+        <translation>Cloud Tools (DTC &amp;&amp; Features)…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2492"/>
@@ -6011,49 +6394,49 @@ ECU: %1</translation>
         <location filename="../src/mainwindow.cpp" line="2496"/>
         <location filename="../src/mainwindow.cpp" line="3008"/>
         <source>Restore Workspace Layout</source>
-        <translation type="unfinished"></translation>
+        <translation>Restore Workspace Layout</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2497"/>
         <location filename="../src/mainwindow.cpp" line="3009"/>
         <source>Save Workspace Layout…</source>
-        <translation type="unfinished"></translation>
+        <translation>Save Workspace Layout…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2499"/>
         <location filename="../src/mainwindow.cpp" line="3013"/>
         <location filename="../src/mainwindow.cpp" line="3071"/>
         <source>Float / Re-dock Active Window</source>
-        <translation type="unfinished"></translation>
+        <translation>Float / Re-dock Active Window</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2500"/>
         <location filename="../src/mainwindow.cpp" line="3011"/>
         <source>Load Workspace Layout…</source>
-        <translation type="unfinished"></translation>
+        <translation>Load Workspace Layout…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2507"/>
         <location filename="../src/mainwindow.cpp" line="3069"/>
         <source>Restore the default per-project tab layout  (Shift+F4)</source>
-        <translation type="unfinished"></translation>
+        <translation>Restore the default per-project tab layout  (Shift+F4)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2508"/>
         <location filename="../src/mainwindow.cpp" line="3070"/>
         <source>Save the current dock arrangement as a named layout  (Shift+F5)</source>
-        <translation type="unfinished"></translation>
+        <translation>Save the current dock arrangement as a named layout  (Shift+F5)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2510"/>
         <source>Float or re-dock the active document  (Alt+F5)</source>
-        <translation type="unfinished"></translation>
+        <translation>Float or re-dock the active document  (Alt+F5)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2511"/>
         <location filename="../src/mainwindow.cpp" line="3072"/>
         <source>Restore a saved workspace layout</source>
-        <translation type="unfinished"></translation>
+        <translation>Restore a saved workspace layout</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2664"/>
@@ -6213,142 +6596,142 @@ Use “Disable DTC &amp;&amp; Features…” for ROM-based (signature-driven) de
     <message>
         <location filename="../src/mainwindow.cpp" line="2978"/>
         <source>Import an A2L description file (.a2l) and map labels</source>
-        <translation type="unfinished"></translation>
+        <translation>Import an A2L description file (.a2l) and map labels</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2991"/>
         <source>Export modified ROM file</source>
-        <translation type="unfinished"></translation>
+        <translation>Export modified ROM file</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3015"/>
         <source>Undo</source>
-        <translation type="unfinished">Undo</translation>
+        <translation>Undo</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3016"/>
         <source>Redo</source>
-        <translation type="unfinished">Redo</translation>
+        <translation>Redo</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3017"/>
         <source>Previous Map</source>
-        <translation type="unfinished"></translation>
+        <translation>Previous Map</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3018"/>
         <source>Next Map</source>
-        <translation type="unfinished"></translation>
+        <translation>Next Map</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3019"/>
         <source>Synchronize Cursors</source>
-        <translation type="unfinished"></translation>
+        <translation>Synchronize Cursors</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3020"/>
         <source>8-bit</source>
-        <translation type="unfinished">8-bit</translation>
+        <translation>8-bit</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3021"/>
         <source>16-bit</source>
-        <translation type="unfinished">16-bit</translation>
+        <translation>16-bit</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3022"/>
         <source>32-bit</source>
-        <translation type="unfinished">32-bit</translation>
+        <translation>32-bit</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3023"/>
         <source>32-bit Float</source>
-        <translation type="unfinished"></translation>
+        <translation>32-bit Float</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3024"/>
         <source>Little Endian</source>
-        <translation type="unfinished">Little Endian</translation>
+        <translation>Little Endian</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3025"/>
         <source>Big Endian</source>
-        <translation type="unfinished">Big Endian</translation>
+        <translation>Big Endian</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3026"/>
         <source>Signed</source>
-        <translation type="unfinished">Signed</translation>
+        <translation>Signed</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3027"/>
         <source>Unsigned</source>
-        <translation type="unfinished">Unsigned</translation>
+        <translation>Unsigned</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3028"/>
         <source>Decimal</source>
-        <translation type="unfinished"></translation>
+        <translation>Decimal</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3029"/>
         <source>Hexadecimal</source>
-        <translation type="unfinished"></translation>
+        <translation>Hexadecimal</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3030"/>
         <source>Binary</source>
-        <translation type="unfinished"></translation>
+        <translation>Binary</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3031"/>
         <source>Percentage</source>
-        <translation type="unfinished"></translation>
+        <translation>Percentage</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3032"/>
         <source>Show Difference</source>
-        <translation type="unfinished"></translation>
+        <translation>Show Difference</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3033"/>
         <source>Height Colours</source>
-        <translation type="unfinished"></translation>
+        <translation>Height Colours</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3058"/>
         <source>Show / hide the Differences dock</source>
-        <translation type="unfinished"></translation>
+        <translation>Show / hide the Differences dock</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3059"/>
         <source>Show / hide the Tuning Branches (Savepoints) dock</source>
-        <translation type="unfinished"></translation>
+        <translation>Show / hide the Tuning Branches (Savepoints) dock</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3060"/>
         <source>Compare active ROM against the original unmodified file</source>
-        <translation type="unfinished"></translation>
+        <translation>Compare active ROM against the original unmodified file</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3083"/>
         <source>Repeat the last edit operation</source>
-        <translation type="unfinished"></translation>
+        <translation>Repeat the last edit operation</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3084"/>
         <source>Insert comment / annotation at current location</source>
-        <translation type="unfinished"></translation>
+        <translation>Insert comment / annotation at current location</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3085"/>
         <source>Insert marker at current location</source>
-        <translation type="unfinished"></translation>
+        <translation>Insert marker at current location</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3086"/>
         <source>Delete annotation at current location</source>
-        <translation type="unfinished"></translation>
+        <translation>Delete annotation at current location</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3182"/>
@@ -6607,28 +6990,28 @@ Convert it to A2L (ASAP2) first — e.g. with your OLS/DAMOS toolchain&apos;s &q
     <message>
         <location filename="../src/mainwindow.cpp" line="4946"/>
         <source>Import WinOLS Project</source>
-        <translation type="unfinished"></translation>
+        <translation>Import WinOLS Project</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="4947"/>
         <source>WinOLS files (*.ols *.kp);;All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>WinOLS files (*.ols *.kp);;All files (*)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="4978"/>
         <location filename="../src/mainwindow.cpp" line="6826"/>
         <source>No Versions found in WinOLS file.</source>
-        <translation type="unfinished"></translation>
+        <translation>No Versions found in WinOLS file.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="5042"/>
         <source>Imported WinOLS project: %1 — %2 maps, %3 extra version(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>Imported WinOLS project: %1 — %2 maps, %3 extra version(s)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="5047"/>
         <source>Imported WinOLS project: %1 — %2 maps loaded</source>
-        <translation type="unfinished"></translation>
+        <translation>Imported WinOLS project: %1 — %2 maps loaded</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="5530"/>
@@ -6727,17 +7110,17 @@ Convert it to A2L (ASAP2) first — e.g. with your OLS/DAMOS toolchain&apos;s &q
     <message>
         <location filename="../src/mainwindow.cpp" line="7151"/>
         <source>Export WinOLS</source>
-        <translation type="unfinished"></translation>
+        <translation>Export WinOLS</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7179"/>
         <source>Cannot Export to WinOLS</source>
-        <translation type="unfinished"></translation>
+        <translation>Cannot Export to WinOLS</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7180"/>
         <source>This project cannot be exported to a WinOLS .ols file.</source>
-        <translation type="unfinished"></translation>
+        <translation>This project cannot be exported to a WinOLS .ols file.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7182"/>
@@ -6747,22 +7130,27 @@ Alternatives:
   • Save Project (.rx14proj) — preserves all your edits, maps and A2L data
   • Export ROM (.bin) — writes the raw ROM bytes you can flash directly
   • Re-import an existing .ols file as your starting point, then OLS export will work end-to-end</source>
-        <translation type="unfinished"></translation>
+        <translation>WinOLS export requires the per-segment metadata that is only captured when importing an existing .ols file. This project was created from a raw ROM (HEX / BIN / SREC), so that metadata isn&apos;t available — WinOLS would reject the resulting file as corrupt.
+
+Alternatives:
+  • Save Project (.rx14proj) — preserves all your edits, maps and A2L data
+  • Export ROM (.bin) — writes the raw ROM bytes you can flash directly
+  • Re-import an existing .ols file as your starting point, then OLS export will work end-to-end</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7207"/>
         <source>Export WinOLS Project</source>
-        <translation type="unfinished"></translation>
+        <translation>Export WinOLS Project</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7208"/>
         <source>WinOLS files (*.ols);;All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>WinOLS files (*.ols);;All files (*)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7229"/>
         <source>Exported WinOLS project to: %1 (%2 bytes, %3 maps)</source>
-        <translation type="unfinished"></translation>
+        <translation>Exported WinOLS project to: %1 (%2 bytes, %3 maps)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="8141"/>
@@ -6775,7 +7163,9 @@ Alternatives:
         <source>No scan roots configured.
 
 Open Project Manager → WinOLS Catalog → Settings to import paths from WinOLS&apos; ols.cfg first.</source>
-        <translation type="unfinished"></translation>
+        <translation>No scan roots configured.
+
+Open Project Manager → WinOLS Catalog → Settings to import paths from WinOLS&apos; ols.cfg first.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="8152"/>
@@ -6923,7 +7313,12 @@ ECU: %1
 Algorithm: %2
 
 All checksum blocks are valid and match.</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ Checksum OK
+
+ECU: %1
+Algorithm: %2
+
+All checksum blocks are valid and match.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10013"/>
@@ -7492,11 +7887,6 @@ Open it now?</translation>
         <translation>Exported ROM to: </translation>
     </message>
     <message>
-        <location filename="../src/mainwindow.cpp" line="7141"/>
-        <source>Could not write file.</source>
-        <translation>Could not write file.</translation>
-    </message>
-    <message>
         <location filename="../src/mainwindow.cpp" line="7343"/>
         <source>Compare</source>
         <translation>Compare</translation>
@@ -7567,11 +7957,6 @@ Description: %2</translation>
         <location filename="../src/mainwindow.cpp" line="9326"/>
         <source>Please open a project with maps before linking a ROM.</source>
         <translation>Please open a project with maps before linking a ROM.</translation>
-    </message>
-    <message>
-        <location filename="../src/mainwindow.cpp" line="9494"/>
-        <source>Linked ROM &apos;%1&apos; opened — %2/%3 maps located.</source>
-        <translation>Linked ROM &apos;%1&apos; opened — %2/%3 maps located.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="9504"/>
@@ -8107,6 +8492,169 @@ ECU: %1
 
 %1</translation>
     </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="6952"/>
+        <location filename="../src/mainwindow.cpp" line="7012"/>
+        <source>Could not save %1.
+%2</source>
+        <translation>Could not save %1.
+%2</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="6953"/>
+        <location filename="../src/mainwindow.cpp" line="7011"/>
+        <source>Save failed</source>
+        <translation>Save failed</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="6955"/>
+        <source>The imported project is in memory. Retry, choose another location, or keep it open and save it later.</source>
+        <translation>The imported project is in memory. Retry, choose another location, or keep it open and save it later.</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="6956"/>
+        <source>Retry</source>
+        <translation>Retry</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="6958"/>
+        <source>Keep Open Without Saving</source>
+        <translation>Keep Open Without Saving</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="7155"/>
+        <source>ROM export review</source>
+        <translation>ROM export review</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="7169"/>
+        <source>Save ROM copy…</source>
+        <translation>Save ROM copy…</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="7179"/>
+        <source>This version contains no ROM data.</source>
+        <translation>This version contains no ROM data.</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="7180"/>
+        <source>%1 bytes · The source ROM and project will be kept intact.</source>
+        <translation>%1 bytes · The source ROM and project will be kept intact.</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="7207"/>
+        <source>Choose a new file to keep the source ROM and project intact.</source>
+        <translation>Choose a new file to keep the source ROM and project intact.</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="7214"/>
+        <source>Could not write %1.
+%2</source>
+        <translation>Could not write %1.
+%2</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="9477"/>
+        <source>Linked ROM &apos;%1&apos; opened — %2/%3 map addresses adopted.</source>
+        <translation>Linked ROM &apos;%1&apos; opened — %2/%3 map addresses adopted.</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="10103"/>
+        <source>File offset %1</source>
+        <translation>File offset %1</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="10159"/>
+        <source>Current mode: %1. Open to choose when edits are saved.</source>
+        <translation>Current mode: %1. Open to choose when edits are saved.</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="10224"/>
+        <source>This calibration map has changed. Search again to open it.</source>
+        <translation>This calibration map has changed. Search again to open it.</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="10253"/>
+        <source>Choose when RX14 writes changes to the project. Cancel keeps the current mode.</source>
+        <translation>Choose when RX14 writes changes to the project. Cancel keeps the current mode.</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="2475"/>
+        <location filename="../src/mainwindow.cpp" line="3007"/>
+        <source>Import OLS map pack (JSON)…</source>
+        <translation>Import OLS map pack (JSON)…</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="2476"/>
+        <location filename="../src/mainwindow.cpp" line="3008"/>
+        <source>Import an OLS map-pack .json (map definitions) into the current project</source>
+        <translation>Import an OLS map-pack .json (map definitions) into the current project</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="3218"/>
+        <source>Export &amp;OLS map pack (JSON)…</source>
+        <translation>Export &amp;OLS map pack (JSON)…</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="10747"/>
+        <location filename="../src/mainwindow.cpp" line="10766"/>
+        <location filename="../src/mainwindow.cpp" line="10773"/>
+        <location filename="../src/mainwindow.cpp" line="10777"/>
+        <location filename="../src/mainwindow.cpp" line="10799"/>
+        <source>Import OLS map pack</source>
+        <translation>Import OLS map pack</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="10748"/>
+        <source>Open a project with ROM data first. OLS map-pack JSON files carry map definitions that are added on top of an existing ROM.</source>
+        <translation>Open a project with ROM data first. OLS map-pack JSON files carry map definitions that are added on top of an existing ROM.</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="10755"/>
+        <source>Import OLS map pack (JSON)</source>
+        <translation>Import OLS map pack (JSON)</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="10755"/>
+        <source>OLS map pack (*.json);;All files (*)</source>
+        <translation>OLS map pack (*.json);;All files (*)</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="10767"/>
+        <source>%1 is not an OLS map-pack JSON file (expected a top-level &quot;maps&quot; array with OLS map properties).</source>
+        <translation>%1 is not an OLS map-pack JSON file (expected a top-level &quot;maps&quot; array with OLS map properties).</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="10778"/>
+        <source>No usable maps were found in this file.</source>
+        <translation>No usable maps were found in this file.</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="10806"/>
+        <source>Imported %1 maps from OLS map pack</source>
+        <translation>Imported %1 maps from OLS map pack</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="10809"/>
+        <source>, %1 warnings</source>
+        <translation>, %1 warnings</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="10817"/>
+        <location filename="../src/mainwindow.cpp" line="10832"/>
+        <source>Export OLS map pack</source>
+        <translation>Export OLS map pack</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="10823"/>
+        <source>Export OLS map pack (JSON)</source>
+        <translation>Export OLS map pack (JSON)</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="10823"/>
+        <source>OLS map pack (*.json)</source>
+        <translation>OLS map pack (*.json)</translation>
+    </message>
 </context>
 <context>
     <name>Map3DSimWidget</name>
@@ -8199,243 +8747,243 @@ ECU: %1
     <message>
         <location filename="../src/mapeditorview.cpp" line="286"/>
         <source>Map</source>
-        <translation type="unfinished">Map</translation>
+        <translation>Map</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="313"/>
         <source>Cell:</source>
-        <translation type="unfinished">Cell:</translation>
+        <translation>Cell:</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="317"/>
         <location filename="../src/mapeditorview.cpp" line="1289"/>
         <source>8-bit</source>
-        <translation type="unfinished">8-bit</translation>
+        <translation>8-bit</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="318"/>
         <location filename="../src/mapeditorview.cpp" line="1290"/>
         <source>16-bit</source>
-        <translation type="unfinished">16-bit</translation>
+        <translation>16-bit</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="319"/>
         <location filename="../src/mapeditorview.cpp" line="1291"/>
         <source>32-bit</source>
-        <translation type="unfinished">32-bit</translation>
+        <translation>32-bit</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="330"/>
         <source>Order:</source>
-        <translation type="unfinished">Order:</translation>
+        <translation>Order:</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="334"/>
         <location filename="../src/mapeditorview.cpp" line="1297"/>
         <source>Big Endian</source>
-        <translation type="unfinished">Big Endian</translation>
+        <translation>Big Endian</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="335"/>
         <location filename="../src/mapeditorview.cpp" line="1298"/>
         <source>Little Endian</source>
-        <translation type="unfinished">Little Endian</translation>
+        <translation>Little Endian</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="340"/>
         <source>Cols:</source>
-        <translation type="unfinished"></translation>
+        <translation>Cols:</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="346"/>
         <source>Visual columns only — does not change the map dimensions</source>
-        <translation type="unfinished"></translation>
+        <translation>Visual columns only — does not change the map dimensions</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="352"/>
         <location filename="../src/mapeditorview.cpp" line="2576"/>
         <source>Undo  Ctrl+Z</source>
-        <translation type="unfinished">Undo  Ctrl+Z</translation>
+        <translation>Undo  Ctrl+Z</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="353"/>
         <location filename="../src/mapeditorview.cpp" line="2578"/>
         <source>Redo  Ctrl+Y</source>
-        <translation type="unfinished">Redo  Ctrl+Y</translation>
+        <translation>Redo  Ctrl+Y</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="361"/>
         <source>Show original values (read-only)</source>
-        <translation type="unfinished">Show original values (read-only)</translation>
+        <translation>Show original values (read-only)</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="363"/>
         <source>Heat</source>
-        <translation type="unfinished">Heat</translation>
+        <translation>Heat</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="366"/>
         <source>Toggle heat map coloring on/off</source>
-        <translation type="unfinished">Toggle heat map coloring on/off</translation>
+        <translation>Toggle heat map coloring on/off</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="372"/>
         <source>Toggle 3D view</source>
-        <translation type="unfinished">Toggle 3D view</translation>
+        <translation>Toggle 3D view</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="377"/>
         <source>3D Simulation View</source>
-        <translation type="unfinished">3D Simulation View</translation>
+        <translation>3D Simulation View</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="386"/>
         <location filename="../src/mapeditorview.cpp" line="1306"/>
         <source>Values</source>
-        <translation type="unfinished">Values</translation>
+        <translation>Values</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="387"/>
         <location filename="../src/mapeditorview.cpp" line="1307"/>
         <source>Raw Hex</source>
-        <translation type="unfinished"></translation>
+        <translation>Raw Hex</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="388"/>
         <location filename="../src/mapeditorview.cpp" line="1308"/>
         <source>Raw Dec</source>
-        <translation type="unfinished"></translation>
+        <translation>Raw Dec</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="389"/>
         <location filename="../src/mapeditorview.cpp" line="1309"/>
         <source>Δ Original</source>
-        <translation type="unfinished">Δ Original</translation>
+        <translation>Δ Original</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="390"/>
         <location filename="../src/mapeditorview.cpp" line="1310"/>
         <source>% Original</source>
-        <translation type="unfinished">% Original</translation>
+        <translation>% Original</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="392"/>
         <location filename="../src/mapeditorview.cpp" line="1312"/>
         <source>Show physical values, raw storage values, or differences from the original ROM</source>
-        <translation type="unfinished"></translation>
+        <translation>Show physical values, raw storage values, or differences from the original ROM</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="404"/>
         <location filename="../src/mapeditorview.cpp" line="437"/>
         <source>Translate</source>
-        <translation type="unfinished">Translate</translation>
+        <translation>Translate</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="405"/>
         <source>AI-translate map name and description (Pro)</source>
-        <translation type="unfinished">AI-translate map name and description (Pro)</translation>
+        <translation>AI-translate map name and description (Pro)</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="419"/>
         <source>AI map translation requires a Pro account</source>
-        <translation type="unfinished">AI map translation requires a Pro account</translation>
+        <translation>AI map translation requires a Pro account</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="430"/>
         <source>…</source>
-        <translation type="unfinished">…</translation>
+        <translation>…</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="456"/>
         <source>AI map explanation — what does this map do?</source>
-        <translation type="unfinished">AI map explanation — what does this map do?</translation>
+        <translation>AI map explanation — what does this map do?</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="497"/>
         <source>Configure an AI provider in the AI assistant settings first.</source>
-        <translation type="unfinished">Configure an AI provider in the AI assistant settings first.</translation>
+        <translation>Configure an AI provider in the AI assistant settings first.</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="566"/>
         <source>Analyzing map structure</source>
-        <translation type="unfinished">Analyzing map structure</translation>
+        <translation>Analyzing map structure</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="567"/>
         <source>Reading ECU parameters</source>
-        <translation type="unfinished">Reading ECU parameters</translation>
+        <translation>Reading ECU parameters</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="568"/>
         <source>Consulting calibration database</source>
-        <translation type="unfinished">Consulting calibration database</translation>
+        <translation>Consulting calibration database</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="569"/>
         <source>Cross-referencing complementary maps</source>
-        <translation type="unfinished">Cross-referencing complementary maps</translation>
+        <translation>Cross-referencing complementary maps</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="570"/>
         <source>Generating explanation</source>
-        <translation type="unfinished">Generating explanation</translation>
+        <translation>Generating explanation</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="571"/>
         <source>Almost there</source>
-        <translation type="unfinished">Almost there</translation>
+        <translation>Almost there</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="609"/>
         <source>Streaming...</source>
-        <translation type="unfinished">Streaming...</translation>
+        <translation>Streaming...</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="626"/>
         <source>Done</source>
-        <translation type="unfinished">Done</translation>
+        <translation>Done</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="639"/>
         <source>AI error: %1
 
 Please try again.</source>
-        <translation type="unfinished">AI error: %1
+        <translation>AI error: %1
 
 Please try again.</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="642"/>
         <source>Error</source>
-        <translation type="unfinished">Error</translation>
+        <translation>Error</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="668"/>
         <source>Font size</source>
-        <translation type="unfinished">Font size</translation>
+        <translation>Font size</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="689"/>
         <source>Δ  </source>
-        <translation type="unfinished">Δ  </translation>
+        <translation>Δ  </translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="695"/>
         <source>value</source>
-        <translation type="unfinished">value</translation>
+        <translation>value</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="706"/>
         <source>Add %  —  new = old × (1 + Δ÷100)
 Applies to all selected cells</source>
-        <translation type="unfinished">Add %  —  new = old × (1 + Δ÷100)
+        <translation>Add %  —  new = old × (1 + Δ÷100)
 Applies to all selected cells</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="709"/>
         <source>Add value  —  new = old + Δ
 Applies to all selected cells</source>
-        <translation type="unfinished">Add value  —  new = old + Δ
+        <translation>Add value  —  new = old + Δ
 Applies to all selected cells</translation>
     </message>
     <message>
@@ -8443,7 +8991,7 @@ Applies to all selected cells</translation>
         <source>Set value  —  new = Δ
 Applies to all selected cells
 Tip: select cells and press Enter to type directly</source>
-        <translation type="unfinished">Set value  —  new = Δ
+        <translation>Set value  —  new = Δ
 Applies to all selected cells
 Tip: select cells and press Enter to type directly</translation>
     </message>
@@ -8451,7 +8999,7 @@ Tip: select cells and press Enter to type directly</translation>
         <location filename="../src/mapeditorview.cpp" line="723"/>
         <location filename="../src/mapeditorview.cpp" line="1316"/>
         <source>Interp</source>
-        <translation type="unfinished">Interp</translation>
+        <translation>Interp</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="726"/>
@@ -8459,201 +9007,201 @@ Tip: select cells and press Enter to type directly</translation>
         <source>Interpolate the selected cells
 Fills a block bilinearly from its four corners; a single row or
 column is filled linearly between its ends. Select at least 3 cells.</source>
-        <translation type="unfinished">Interpolate the selected cells
+        <translation>Interpolate the selected cells
 Fills a block bilinearly from its four corners; a single row or
 column is filled linearly between its ends. Select at least 3 cells.</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="744"/>
         <source>Select cells  ·  Enter to edit directly  ·  Shift+click / Ctrl+click for multi-select</source>
-        <translation type="unfinished">Select cells  ·  Enter to edit directly  ·  Shift+click / Ctrl+click for multi-select</translation>
+        <translation>Select cells  ·  Enter to edit directly  ·  Shift+click / Ctrl+click for multi-select</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="842"/>
         <source>Float to Desktop (Dual Monitor)  (Alt+F5)</source>
-        <translation type="unfinished"></translation>
+        <translation>Float to Desktop (Dual Monitor)  (Alt+F5)</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="844"/>
         <source>Re-dock into Main Workspace  (Alt+F5)</source>
-        <translation type="unfinished"></translation>
+        <translation>Re-dock into Main Workspace  (Alt+F5)</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="847"/>
         <source>Properties…</source>
-        <translation type="unfinished">Properties…</translation>
+        <translation>Properties…</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="849"/>
         <source>Copy selection</source>
-        <translation type="unfinished">Copy selection</translation>
+        <translation>Copy selection</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="850"/>
         <source>Paste values</source>
-        <translation type="unfinished">Paste values</translation>
+        <translation>Paste values</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="852"/>
         <source>Export to CSV…</source>
-        <translation type="unfinished">Export to CSV…</translation>
+        <translation>Export to CSV…</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="886"/>
         <source>Export CSV</source>
-        <translation type="unfinished">Export CSV</translation>
+        <translation>Export CSV</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="944"/>
         <source>Fix address…</source>
-        <translation type="unfinished">Fix address…</translation>
+        <translation>Fix address…</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="953"/>
         <source>Set Correct Address — %1</source>
-        <translation type="unfinished">Set Correct Address — %1</translation>
+        <translation>Set Correct Address — %1</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="958"/>
         <source>&lt;b&gt;%1&lt;/b&gt;&lt;br&gt;RomHEX 14 could not verify this map&apos;s location in the linked ROM.&lt;br&gt;Enter the correct hex address from a trusted source (e.g. DAMOS file, EEPROM editor).</source>
-        <translation type="unfinished">&lt;b&gt;%1&lt;/b&gt;&lt;br&gt;RomHEX 14 could not verify this map&apos;s location in the linked ROM.&lt;br&gt;Enter the correct hex address from a trusted source (e.g. DAMOS file, EEPROM editor).</translation>
+        <translation>&lt;b&gt;%1&lt;/b&gt;&lt;br&gt;RomHEX 14 could not verify this map&apos;s location in the linked ROM.&lt;br&gt;Enter the correct hex address from a trusted source (e.g. DAMOS file, EEPROM editor).</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="983"/>
         <source>Invalid address</source>
-        <translation type="unfinished">Invalid address</translation>
+        <translation>Invalid address</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="983"/>
         <source>Could not parse address.</source>
-        <translation type="unfinished">Could not parse address.</translation>
+        <translation>Could not parse address.</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="994"/>
         <source>No map loaded</source>
-        <translation type="unfinished">No map loaded</translation>
+        <translation>No map loaded</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="1225"/>
         <source>⚠  RomHEX 14 cannot guarantee this data is correct (link confidence: %1%).  Verify before editing.</source>
-        <translation type="unfinished">⚠  RomHEX 14 cannot guarantee this data is correct (link confidence: %1%).  Verify before editing.</translation>
+        <translation>⚠  RomHEX 14 cannot guarantee this data is correct (link confidence: %1%).  Verify before editing.</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="1338"/>
         <source>%1 — %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 — %2</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="1368"/>
         <source>%1 — not yet supported</source>
-        <translation type="unfinished">%1 — not yet supported</translation>
+        <translation>%1 — not yet supported</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="1434"/>
         <source>Rows: %1  Cols: %2  Min: %3  Max: %4  Range: %5%6</source>
-        <translation type="unfinished">Rows: %1  Cols: %2  Min: %3  Max: %4  Range: %5%6</translation>
+        <translation>Rows: %1  Cols: %2  Min: %3  Max: %4  Range: %5%6</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="1452"/>
         <source>ORIGINAL  (read-only)</source>
-        <translation type="unfinished">ORIGINAL  (read-only)</translation>
+        <translation>ORIGINAL  (read-only)</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="1561"/>
         <source>[row %1, col %2]  =  %3  (raw 0x%4)</source>
-        <translation type="unfinished">[row %1, col %2]  =  %3  (raw 0x%4)</translation>
+        <translation>[row %1, col %2]  =  %3  (raw 0x%4)</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="1679"/>
         <source>Map edit</source>
-        <translation type="unfinished"></translation>
+        <translation>Map edit</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="1776"/>
         <source>Clamp selected cells</source>
-        <translation type="unfinished"></translation>
+        <translation>Clamp selected cells</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="1777"/>
         <source>One or more calculated values exceed this cell type&apos;s range and will be clamped. Continue?</source>
-        <translation type="unfinished"></translation>
+        <translation>One or more calculated values exceed this cell type&apos;s range and will be clamped. Continue?</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="1826"/>
         <source>Interpolate needs at least 3 cells across a row, column, or block.</source>
-        <translation type="unfinished">Interpolate needs at least 3 cells across a row, column, or block.</translation>
+        <translation>Interpolate needs at least 3 cells across a row, column, or block.</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="1935"/>
         <source>Enter a finite numeric value, or press Esc to cancel.</source>
-        <translation type="unfinished"></translation>
+        <translation>Enter a finite numeric value, or press Esc to cancel.</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="1940"/>
         <source>Clamp cell value</source>
-        <translation type="unfinished"></translation>
+        <translation>Clamp cell value</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="1941"/>
         <source>The entered value exceeds this cell&apos;s range and will be clamped. Continue?</source>
-        <translation type="unfinished"></translation>
+        <translation>The entered value exceeds this cell&apos;s range and will be clamped. Continue?</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="2293"/>
         <source>Clamp pasted cells</source>
-        <translation type="unfinished"></translation>
+        <translation>Clamp pasted cells</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="2294"/>
         <source>One or more pasted values exceed this cell type&apos;s range and will be clamped. Continue?</source>
-        <translation type="unfinished"></translation>
+        <translation>One or more pasted values exceed this cell type&apos;s range and will be clamped. Continue?</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="2576"/>
         <location filename="../src/mapeditorview.cpp" line="2584"/>
         <source>Nothing to undo</source>
-        <translation type="unfinished">Nothing to undo</translation>
+        <translation>Nothing to undo</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="2578"/>
         <location filename="../src/mapeditorview.cpp" line="2587"/>
         <source>Nothing to redo</source>
-        <translation type="unfinished">Nothing to redo</translation>
+        <translation>Nothing to redo</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="2585"/>
         <source>Undo (%1 steps)  Ctrl+Z</source>
-        <translation type="unfinished">Undo (%1 steps)  Ctrl+Z</translation>
+        <translation>Undo (%1 steps)  Ctrl+Z</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="2588"/>
         <source>Redo (%1 steps)  Ctrl+Y</source>
-        <translation type="unfinished">Redo (%1 steps)  Ctrl+Y</translation>
+        <translation>Redo (%1 steps)  Ctrl+Y</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="2602"/>
         <source>Editing  —  value will be written to %1 selected cells  ·  Enter confirm  ·  Tab next column  ·  ↑↓ next row  ·  Esc cancel</source>
-        <translation type="unfinished">Editing  —  value will be written to %1 selected cells  ·  Enter confirm  ·  Tab next column  ·  ↑↓ next row  ·  Esc cancel</translation>
+        <translation>Editing  —  value will be written to %1 selected cells  ·  Enter confirm  ·  Tab next column  ·  ↑↓ next row  ·  Esc cancel</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="2603"/>
         <source>Editing  —  Enter to confirm  ·  Tab next column  ·  ↑↓ next row  ·  Esc cancel</source>
-        <translation type="unfinished">Editing  —  Enter to confirm  ·  Tab next column  ·  ↑↓ next row  ·  Esc cancel</translation>
+        <translation>Editing  —  Enter to confirm  ·  Tab next column  ·  ↑↓ next row  ·  Esc cancel</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="2612"/>
         <source>Click a cell to select  ·  Shift+click or Ctrl+click for multi-select  ·  Enter or type to edit</source>
-        <translation type="unfinished">Click a cell to select  ·  Shift+click or Ctrl+click for multi-select  ·  Enter or type to edit</translation>
+        <translation>Click a cell to select  ·  Shift+click or Ctrl+click for multi-select  ·  Enter or type to edit</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="2616"/>
         <source>1 cell selected  [row %1, col %2]  ·  Enter or type to edit  ·  Ctrl+Z undo</source>
-        <translation type="unfinished">1 cell selected  [row %1, col %2]  ·  Enter or type to edit  ·  Ctrl+Z undo</translation>
+        <translation>1 cell selected  [row %1, col %2]  ·  Enter or type to edit  ·  Ctrl+Z undo</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="2620"/>
         <source>%1 cells selected  ·  Enter or type to set all to the same value  ·  Use Δ bar for +% or add  ·  Ctrl+Z undo</source>
-        <translation type="unfinished">%1 cells selected  ·  Enter or type to set all to the same value  ·  Use Δ bar for +% or add  ·  Ctrl+Z undo</translation>
+        <translation>%1 cells selected  ·  Enter or type to set all to the same value  ·  Use Δ bar for +% or add  ·  Ctrl+Z undo</translation>
     </message>
 </context>
 <context>
@@ -8697,7 +9245,7 @@ column is filled linearly between its ends. Select at least 3 cells.</translatio
     <message>
         <location filename="../src/maplistwidget.cpp" line="171"/>
         <source>Folder Properties…</source>
-        <translation type="unfinished"></translation>
+        <translation>Folder Properties…</translation>
     </message>
     <message>
         <location filename="../src/maplistwidget.cpp" line="183"/>
@@ -8996,7 +9544,7 @@ Warnings:
     <message>
         <location filename="../src/mappropertiesdlg.cpp" line="258"/>
         <source>Folder:</source>
-        <translation type="unfinished">Folder:</translation>
+        <translation>Folder:</translation>
     </message>
     <message>
         <location filename="../src/mappropertiesdlg.cpp" line="264"/>
@@ -9041,7 +9589,7 @@ Warnings:
     <message>
         <location filename="../src/mappropertiesdlg.cpp" line="313"/>
         <source>Line skip:</source>
-        <translation type="unfinished"></translation>
+        <translation>Line skip:</translation>
     </message>
     <message>
         <location filename="../src/mappropertiesdlg.cpp" line="324"/>
@@ -9079,7 +9627,7 @@ Warnings:
         <location filename="../src/mappropertiesdlg.cpp" line="338"/>
         <location filename="../src/mappropertiesdlg.cpp" line="498"/>
         <source>Reciprocal (1/x)</source>
-        <translation type="unfinished"></translation>
+        <translation>Reciprocal (1/x)</translation>
     </message>
     <message>
         <location filename="../src/mappropertiesdlg.cpp" line="339"/>
@@ -9122,7 +9670,7 @@ Warnings:
     <message>
         <location filename="../src/mappropertiesdlg.cpp" line="475"/>
         <source>Sig byte (hex):</source>
-        <translation type="unfinished"></translation>
+        <translation>Sig byte (hex):</translation>
     </message>
     <message>
         <location filename="../src/mappropertiesdlg.cpp" line="482"/>
@@ -9142,7 +9690,7 @@ Warnings:
     <message>
         <location filename="../src/mappropertiesdlg.cpp" line="499"/>
         <source>Reverse direction</source>
-        <translation type="unfinished"></translation>
+        <translation>Reverse direction</translation>
     </message>
     <message>
         <location filename="../src/mappropertiesdlg.cpp" line="553"/>
@@ -9624,8 +10172,8 @@ Link a ROM first via the Compare menu.</translation>
         <location filename="../src/patcheditordlg.cpp" line="463"/>
         <source>%n cell(s)</source>
         <translation>
-            <numerusform>%n cell(s)</numerusform>
-            <numerusform></numerusform>
+            <numerusform>%n cell</numerusform>
+            <numerusform>%n cells</numerusform>
         </translation>
     </message>
     <message>
@@ -9637,8 +10185,8 @@ Link a ROM first via the Compare menu.</translation>
         <location filename="../src/patcheditordlg.cpp" line="472"/>
         <source>%n byte(s)</source>
         <translation>
-            <numerusform>%n byte(s)</numerusform>
-            <numerusform></numerusform>
+            <numerusform>%n byte</numerusform>
+            <numerusform>%n bytes</numerusform>
         </translation>
     </message>
     <message>
@@ -9691,6 +10239,51 @@ Link a ROM first via the Compare menu.</translation>
         <location filename="../src/project.cpp" line="190"/>
         <source>ORI</source>
         <translation>ORI</translation>
+    </message>
+    <message>
+        <location filename="../src/project.cpp" line="700"/>
+        <source>Project output is not seekable and writable.</source>
+        <translation>Project output is not seekable and writable.</translation>
+    </message>
+    <message>
+        <location filename="../src/project.cpp" line="755"/>
+        <source>Project exceeds the RX14 container size limit.</source>
+        <translation>Project exceeds the RX14 container size limit.</translation>
+    </message>
+    <message>
+        <location filename="../src/project.cpp" line="1101"/>
+        <source>The RX14 project is incomplete.</source>
+        <translation>The RX14 project is incomplete.</translation>
+    </message>
+    <message>
+        <location filename="../src/project.cpp" line="1357"/>
+        <location filename="../src/project.cpp" line="1364"/>
+        <location filename="../src/project.cpp" line="1563"/>
+        <location filename="../src/project.cpp" line="1580"/>
+        <location filename="../src/project.cpp" line="1603"/>
+        <source>The project file could not be read. %1</source>
+        <translation>The project file could not be read. %1</translation>
+    </message>
+    <message>
+        <location filename="../src/project.cpp" line="1370"/>
+        <location filename="../src/project.cpp" line="1604"/>
+        <source>This file is not a valid RX14 project or its data is damaged.</source>
+        <translation>This file is not a valid RX14 project or its data is damaged.</translation>
+    </message>
+    <message>
+        <location filename="../src/project.cpp" line="1526"/>
+        <source>Choose a different location to keep the source ROM intact.</source>
+        <translation>Choose a different location to keep the source ROM intact.</translation>
+    </message>
+    <message>
+        <location filename="../src/project.cpp" line="1564"/>
+        <source>The project file could not be found. It may have been moved.</source>
+        <translation>The project file could not be found. It may have been moved.</translation>
+    </message>
+    <message>
+        <location filename="../src/project.cpp" line="1579"/>
+        <source>The project file is empty.</source>
+        <translation>The project file is empty.</translation>
     </message>
 </context>
 <context>
@@ -9774,17 +10367,6 @@ Link a ROM first via the Compare menu.</translation>
         <translation>Open selected project</translation>
     </message>
     <message>
-        <location filename="../src/projectmanagerdlg.cpp" line="168"/>
-        <location filename="../src/projectmanagerdlg.cpp" line="216"/>
-        <source>Rename…</source>
-        <translation>Rename…</translation>
-    </message>
-    <message>
-        <location filename="../src/projectmanagerdlg.cpp" line="169"/>
-        <source>Rename the project</source>
-        <translation>Rename the project</translation>
-    </message>
-    <message>
         <location filename="../src/projectmanagerdlg.cpp" line="172"/>
         <location filename="../src/projectmanagerdlg.cpp" line="220"/>
         <source>Remove from list</source>
@@ -9838,16 +10420,6 @@ Link a ROM first via the Compare menu.</translation>
         <location filename="../src/projectmanagerdlg.cpp" line="428"/>
         <source>%1 project(s)</source>
         <translation>%1 project(s)</translation>
-    </message>
-    <message>
-        <location filename="../src/projectmanagerdlg.cpp" line="351"/>
-        <source>Rename Project</source>
-        <translation>Rename Project</translation>
-    </message>
-    <message>
-        <location filename="../src/projectmanagerdlg.cpp" line="352"/>
-        <source>New name:</source>
-        <translation>New name:</translation>
     </message>
     <message>
         <location filename="../src/projectmanagerdlg.cpp" line="386"/>
@@ -10076,6 +10648,48 @@ Total scan-fallback roots: %3.</translation>
         <location filename="../src/projectmanagerdlg.cpp" line="299"/>
         <source>File not found on disk</source>
         <translation>File not found on disk</translation>
+    </message>
+    <message>
+        <location filename="../src/projectmanagerdlg.cpp" line="168"/>
+        <location filename="../src/projectmanagerdlg.cpp" line="222"/>
+        <location filename="../src/projectmanagerdlg.cpp" line="359"/>
+        <location filename="../src/projectmanagerdlg.cpp" line="368"/>
+        <source>Locate Project File…</source>
+        <translation>Locate Project File…</translation>
+    </message>
+    <message>
+        <location filename="../src/projectmanagerdlg.cpp" line="169"/>
+        <source>Update the project list after a file has moved.</source>
+        <translation>Update the project list after a file has moved.</translation>
+    </message>
+    <message>
+        <location filename="../src/projectmanagerdlg.cpp" line="172"/>
+        <location filename="../src/projectmanagerdlg.cpp" line="223"/>
+        <location filename="../src/projectmanagerdlg.cpp" line="397"/>
+        <location filename="../src/projectmanagerdlg.cpp" line="403"/>
+        <source>Rename in List…</source>
+        <translation>Rename in List…</translation>
+    </message>
+    <message>
+        <location filename="../src/projectmanagerdlg.cpp" line="173"/>
+        <source>Change the display name without editing the project file.</source>
+        <translation>Change the display name without editing the project file.</translation>
+    </message>
+    <message>
+        <location filename="../src/projectmanagerdlg.cpp" line="361"/>
+        <source>RX14 Projects (*.rx14proj);;All Files (*)</source>
+        <translation>RX14 Projects (*.rx14proj);;All Files (*)</translation>
+    </message>
+    <message>
+        <location filename="../src/projectmanagerdlg.cpp" line="367"/>
+        <location filename="../src/projectmanagerdlg.cpp" line="404"/>
+        <source>Could not update the project list. Try again after checking access.</source>
+        <translation>Could not update the project list. Try again after checking access.</translation>
+    </message>
+    <message>
+        <location filename="../src/projectmanagerdlg.cpp" line="398"/>
+        <source>Display name in the project list</source>
+        <translation>Display name in the project list</translation>
     </message>
 </context>
 <context>
@@ -10676,12 +11290,12 @@ defined</translation>
     <message>
         <location filename="../src/projectview.cpp" line="194"/>
         <source>Hex edit</source>
-        <translation type="unfinished"></translation>
+        <translation>Hex edit</translation>
     </message>
     <message>
         <location filename="../src/projectview.cpp" line="228"/>
         <source>Waveform edit</source>
-        <translation type="unfinished"></translation>
+        <translation>Waveform edit</translation>
     </message>
     <message>
         <location filename="../src/projectview.cpp" line="249"/>
@@ -11088,67 +11702,82 @@ defined</translation>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="209"/>
         <source>List All Tabs</source>
-        <translation type="unfinished"></translation>
+        <translation>List All Tabs</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="220"/>
         <source>Detach Group</source>
-        <translation type="unfinished"></translation>
+        <translation>Detach Group</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="247"/>
         <source>Minimize</source>
-        <translation type="unfinished"></translation>
+        <translation>Minimize</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockWidgetTab.cpp" line="274"/>
         <source>Close Tab</source>
-        <translation type="unfinished"></translation>
+        <translation>Close Tab</translation>
     </message>
     <message>
         <location filename="../src/mapvaluecodec.cpp" line="28"/>
         <source>Value was clamped to the cell range</source>
-        <translation type="unfinished"></translation>
+        <translation>Value was clamped to the cell range</translation>
     </message>
     <message>
         <location filename="../src/mapvaluecodec.cpp" line="29"/>
         <source>Cell lies outside the ROM data</source>
-        <translation type="unfinished"></translation>
+        <translation>Cell lies outside the ROM data</translation>
     </message>
     <message>
         <location filename="../src/mapvaluecodec.cpp" line="30"/>
         <source>NaN and infinity cannot be written</source>
-        <translation type="unfinished"></translation>
+        <translation>NaN and infinity cannot be written</translation>
     </message>
     <message>
         <location filename="../src/mapvaluecodec.cpp" line="31"/>
         <source>Scaling cannot convert this value</source>
-        <translation type="unfinished"></translation>
+        <translation>Scaling cannot convert this value</translation>
     </message>
     <message>
         <location filename="../src/mapvaluecodec.cpp" line="304"/>
         <source>Enter a raw value</source>
-        <translation type="unfinished"></translation>
+        <translation>Enter a raw value</translation>
     </message>
     <message>
         <location filename="../src/mapvaluecodec.cpp" line="313"/>
         <source>Invalid raw decimal value</source>
-        <translation type="unfinished"></translation>
+        <translation>Invalid raw decimal value</translation>
     </message>
     <message>
         <location filename="../src/mapvaluecodec.cpp" line="329"/>
         <source>Raw hexadecimal value does not fit this cell</source>
-        <translation type="unfinished"></translation>
+        <translation>Raw hexadecimal value does not fit this cell</translation>
     </message>
     <message>
         <location filename="../src/configdialog.cpp" line="780"/>
         <source>Custom</source>
-        <translation type="unfinished">Custom</translation>
+        <translation>Custom</translation>
     </message>
     <message>
         <location filename="../src/lua/LuaApi_Project.cpp" line="182"/>
         <source>Lua script write</source>
-        <translation type="unfinished"></translation>
+        <translation>Lua script write</translation>
+    </message>
+    <message>
+        <location filename="../src/romparser.cpp" line="83"/>
+        <source>No data records found in Intel HEX file</source>
+        <translation>No data records found in Intel HEX file</translation>
+    </message>
+    <message>
+        <location filename="../src/romparser.cpp" line="149"/>
+        <source>No data records found in S-record file</source>
+        <translation>No data records found in S-record file</translation>
+    </message>
+    <message>
+        <location filename="../src/romparser.cpp" line="174"/>
+        <source>The ROM file is empty.</source>
+        <translation>The ROM file is empty.</translation>
     </message>
 </context>
 <context>
@@ -11277,11 +11906,6 @@ WARNING: Only apply to the same ECU variant and base ROM.</translation>
         <translation>&lt;b&gt;%1&lt;/b&gt; of &lt;b&gt;%2&lt;/b&gt; maps have differences.  Reference: &lt;span style=&apos;color:#58a6ff;&apos;&gt;%3&lt;/span&gt;   Compare: &lt;span style=&apos;color:#d29a22;&apos;&gt;%4&lt;/span&gt;</translation>
     </message>
     <message>
-        <location filename="../src/romcomparedlg.cpp" line="527"/>
-        <source>Byte-level differences between the two ROMs (same-length comparison):</source>
-        <translation>Byte-level differences between the two ROMs (same-length comparison):</translation>
-    </message>
-    <message>
         <location filename="../src/romcomparedlg.cpp" line="537"/>
         <source>Byte Diff  (%1 bytes)</source>
         <translation>Byte Diff  (%1 bytes)</translation>
@@ -11295,6 +11919,51 @@ WARNING: Only apply to the same ECU variant and base ROM.</translation>
         <location filename="../src/romcomparedlg.cpp" line="413"/>
         <source>Compare: %1   —   %2</source>
         <translation>Compare: %1   —   %2</translation>
+    </message>
+    <message>
+        <location filename="../src/romcomparedlg.cpp" line="318"/>
+        <source>No numeric delta could be read for %1 changed cells.</source>
+        <translation>No numeric delta could be read for %1 changed cells.</translation>
+    </message>
+    <message>
+        <location filename="../src/romcomparedlg.cpp" line="345"/>
+        <source>No linked map has an adopted address. Open Byte Diff to view the raw bytes.</source>
+        <translation>No linked map has an adopted address. Open Byte Diff to view the raw bytes.</translation>
+    </message>
+    <message>
+        <location filename="../src/romcomparedlg.cpp" line="346"/>
+        <source>%1 of %2 linked maps changed · Only adopted addresses are compared</source>
+        <translation>%1 of %2 linked maps changed · Only adopted addresses are compared</translation>
+    </message>
+    <message>
+        <location filename="../src/romcomparedlg.cpp" line="396"/>
+        <source> · X: %1   Y: %2</source>
+        <translation> · X: %1   Y: %2</translation>
+    </message>
+    <message>
+        <location filename="../src/romcomparedlg.cpp" line="435"/>
+        <source>Stored bytes: %1</source>
+        <translation>Stored bytes: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/romcomparedlg.cpp" line="462"/>
+        <source>Δ %1</source>
+        <translation>Δ %1</translation>
+    </message>
+    <message>
+        <location filename="../src/romcomparedlg.cpp" line="463"/>
+        <source>Change from the reference value: %1</source>
+        <translation>Change from the reference value: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/romcomparedlg.cpp" line="464"/>
+        <source>A numeric change is unavailable for these bytes.</source>
+        <translation>A numeric change is unavailable for these bytes.</translation>
+    </message>
+    <message>
+        <location filename="../src/romcomparedlg.cpp" line="486"/>
+        <source>Byte differences at matching addresses and bytes present in only one ROM:</source>
+        <translation>Byte differences at matching addresses and bytes present in only one ROM:</translation>
     </message>
 </context>
 <context>
@@ -11365,29 +12034,9 @@ WARNING: Only apply to the same ECU variant and base ROM.</translation>
         <translation>Confidence</translation>
     </message>
     <message>
-        <location filename="../src/romlinkdialog.cpp" line="144"/>
-        <source>Address in Target</source>
-        <translation>Address in Target</translation>
-    </message>
-    <message>
-        <location filename="../src/romlinkdialog.cpp" line="165"/>
-        <source>Exact</source>
-        <translation>Exact</translation>
-    </message>
-    <message>
-        <location filename="../src/romlinkdialog.cpp" line="167"/>
-        <source>Fuzzy</source>
-        <translation>Fuzzy</translation>
-    </message>
-    <message>
         <location filename="../src/romlinkdialog.cpp" line="169"/>
         <source>Not found</source>
         <translation>Not found</translation>
-    </message>
-    <message>
-        <location filename="../src/romlinkdialog.cpp" line="177"/>
-        <source>—</source>
-        <translation>—</translation>
     </message>
     <message>
         <location filename="../src/romlinkdialog.cpp" line="192"/>
@@ -11415,13 +12064,6 @@ WARNING: Only apply to the same ECU variant and base ROM.</translation>
         <translation>Error</translation>
     </message>
     <message>
-        <location filename="../src/romlinkdialog.cpp" line="216"/>
-        <source>Cannot open file:
-%1</source>
-        <translation>Cannot open file:
-%1</translation>
-    </message>
-    <message>
         <location filename="../src/romlinkdialog.cpp" line="223"/>
         <source>No reference ROM</source>
         <translation>No reference ROM</translation>
@@ -11434,14 +12076,70 @@ Please load the reference HEX file into the project first.</source>
 Please load the reference HEX file into the project first.</translation>
     </message>
     <message>
-        <location filename="../src/romlinkdialog.cpp" line="260"/>
-        <source>&lt;b&gt;Linking complete.&lt;/b&gt;  Matched &lt;b&gt;%1&lt;/b&gt; of &lt;b&gt;%2&lt;/b&gt; maps.  Dominant address delta: &lt;b&gt;%3%4&lt;/b&gt;  &lt;span style=&apos;color:#8b949e;&apos;&gt;(click Accept to add this ROM to the project)&lt;/span&gt;</source>
-        <translation>&lt;b&gt;Linking complete.&lt;/b&gt;  Matched &lt;b&gt;%1&lt;/b&gt; of &lt;b&gt;%2&lt;/b&gt; maps.  Dominant address delta: &lt;b&gt;%3%4&lt;/b&gt;  &lt;span style=&apos;color:#8b949e;&apos;&gt;(click Accept to add this ROM to the project)&lt;/span&gt;</translation>
+        <location filename="../src/romlinkdialog.cpp" line="147"/>
+        <source>Adopted File Offset</source>
+        <translation>Adopted File Offset</translation>
     </message>
     <message>
-        <location filename="../src/romlinkdialog.cpp" line="269"/>
-        <source>Accept</source>
-        <translation>Accept</translation>
+        <location filename="../src/romlinkdialog.cpp" line="164"/>
+        <source>%1 · reference file offset 0x%2</source>
+        <translation>%1 · reference file offset 0x%2</translation>
+    </message>
+    <message>
+        <location filename="../src/romlinkdialog.cpp" line="171"/>
+        <source>Adopted · exact</source>
+        <translation>Adopted · exact</translation>
+    </message>
+    <message>
+        <location filename="../src/romlinkdialog.cpp" line="171"/>
+        <source>Adopted · estimated</source>
+        <translation>Adopted · estimated</translation>
+    </message>
+    <message>
+        <location filename="../src/romlinkdialog.cpp" line="173"/>
+        <source>Confidence shows the strength of the match. An estimated address still needs review before editing.</source>
+        <translation>Confidence shows the strength of the match. An estimated address still needs review before editing.</translation>
+    </message>
+    <message>
+        <location filename="../src/romlinkdialog.cpp" line="177"/>
+        <source>No address could be found for this map in the target file.</source>
+        <translation>No address could be found for this map in the target file.</translation>
+    </message>
+    <message>
+        <location filename="../src/romlinkdialog.cpp" line="179"/>
+        <source>Needs review</source>
+        <translation>Needs review</translation>
+    </message>
+    <message>
+        <location filename="../src/romlinkdialog.cpp" line="181"/>
+        <source>Candidate offset 0x%1 was not adopted. Check confidence, duplicate map names, and whether all map bytes fit in the target file.</source>
+        <translation>Candidate offset 0x%1 was not adopted. Check confidence, duplicate map names, and whether all map bytes fit in the target file.</translation>
+    </message>
+    <message>
+        <location filename="../src/romlinkdialog.cpp" line="240"/>
+        <source>Cannot load the target ROM:
+%1
+
+%2</source>
+        <translation>Cannot load the target ROM:
+%1
+
+%2</translation>
+    </message>
+    <message>
+        <location filename="../src/romlinkdialog.cpp" line="280"/>
+        <source>Adopted %1 · Needs review %2 · Not found %3</source>
+        <translation>Adopted %1 · Needs review %2 · Not found %3</translation>
+    </message>
+    <message>
+        <location filename="../src/romlinkdialog.cpp" line="282"/>
+        <source>Link Reviewed ROM</source>
+        <translation>Link Reviewed ROM</translation>
+    </message>
+    <message>
+        <location filename="../src/romlinkdialog.cpp" line="282"/>
+        <source>Link ROM Data Only</source>
+        <translation>Link ROM Data Only</translation>
     </message>
 </context>
 <context>
@@ -11449,12 +12147,12 @@ Please load the reference HEX file into the project first.</translation>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="42"/>
         <source>ROM overview — Drag top bar left or right to shift map pack offset over the target ROM</source>
-        <translation type="unfinished"></translation>
+        <translation>ROM overview — Drag top bar left or right to shift map pack offset over the target ROM</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="92"/>
         <source>IMPORTED MAP PACK (MOVABLE)</source>
-        <translation type="unfinished"></translation>
+        <translation>IMPORTED MAP PACK (MOVABLE)</translation>
     </message>
 </context>
 <context>
@@ -11780,8 +12478,8 @@ This cannot be undone.</translation>
         <location filename="../src/valuesearchdlg.cpp" line="220"/>
         <source>%n match(es)</source>
         <translation>
-            <numerusform>%n match(es)</numerusform>
-            <numerusform>%n match(es)</numerusform>
+            <numerusform>%n match</numerusform>
+            <numerusform>%n matches</numerusform>
         </translation>
     </message>
     <message>
@@ -12007,7 +12705,7 @@ This cannot be undone.</translation>
     <message>
         <location filename="../src/aiassistant.cpp" line="626"/>
         <source>AI Assistant for RX14</source>
-        <translation type="unfinished"></translation>
+        <translation>AI Assistant for RX14</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="633"/>
@@ -12105,42 +12803,42 @@ This cannot be undone.</translation>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/AutoHideTab.cpp" line="394"/>
         <source>Detach</source>
-        <translation type="unfinished"></translation>
+        <translation>Detach</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/AutoHideTab.cpp" line="399"/>
         <source>Pin To...</source>
-        <translation type="unfinished"></translation>
+        <translation>Pin To...</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/AutoHideTab.cpp" line="401"/>
         <source>Top</source>
-        <translation type="unfinished"></translation>
+        <translation>Top</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/AutoHideTab.cpp" line="402"/>
         <source>Left</source>
-        <translation type="unfinished">Left</translation>
+        <translation>Left</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/AutoHideTab.cpp" line="403"/>
         <source>Right</source>
-        <translation type="unfinished">Right</translation>
+        <translation>Right</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/AutoHideTab.cpp" line="404"/>
         <source>Bottom</source>
-        <translation type="unfinished"></translation>
+        <translation>Bottom</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/AutoHideTab.cpp" line="406"/>
         <source>Unpin (Dock)</source>
-        <translation type="unfinished"></translation>
+        <translation>Unpin (Dock)</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/AutoHideTab.cpp" line="408"/>
         <source>Close</source>
-        <translation type="unfinished">Close</translation>
+        <translation>Close</translation>
     </message>
 </context>
 <context>
@@ -12148,83 +12846,83 @@ This cannot be undone.</translation>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="885"/>
         <source>Detach</source>
-        <translation type="unfinished"></translation>
+        <translation>Detach</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="885"/>
         <source>Detach Group</source>
-        <translation type="unfinished"></translation>
+        <translation>Detach Group</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="890"/>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="946"/>
         <source>Unpin (Dock)</source>
-        <translation type="unfinished"></translation>
+        <translation>Unpin (Dock)</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="890"/>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="951"/>
         <source>Pin Group</source>
-        <translation type="unfinished"></translation>
+        <translation>Pin Group</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="896"/>
         <source>Pin Group To...</source>
-        <translation type="unfinished"></translation>
+        <translation>Pin Group To...</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="898"/>
         <source>Top</source>
-        <translation type="unfinished"></translation>
+        <translation>Top</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="899"/>
         <source>Left</source>
-        <translation type="unfinished">Left</translation>
+        <translation>Left</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="900"/>
         <source>Right</source>
-        <translation type="unfinished">Right</translation>
+        <translation>Right</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="901"/>
         <source>Bottom</source>
-        <translation type="unfinished"></translation>
+        <translation>Bottom</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="909"/>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="963"/>
         <source>Minimize</source>
-        <translation type="unfinished"></translation>
+        <translation>Minimize</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="910"/>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="914"/>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="963"/>
         <source>Close</source>
-        <translation type="unfinished">Close</translation>
+        <translation>Close</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="914"/>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="972"/>
         <source>Close Group</source>
-        <translation type="unfinished"></translation>
+        <translation>Close Group</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="920"/>
         <source>Close Other Groups</source>
-        <translation type="unfinished"></translation>
+        <translation>Close Other Groups</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="955"/>
         <source>Pin Active Tab (Press Ctrl to Pin Group)</source>
-        <translation type="unfinished"></translation>
+        <translation>Pin Active Tab (Press Ctrl to Pin Group)</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="968"/>
         <source>Close Active Tab</source>
-        <translation type="unfinished"></translation>
+        <translation>Close Active Tab</translation>
     </message>
 </context>
 <context>
@@ -12232,7 +12930,7 @@ This cannot be undone.</translation>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockManager.cpp" line="537"/>
         <source>Show View</source>
-        <translation type="unfinished"></translation>
+        <translation>Show View</translation>
     </message>
 </context>
 <context>
@@ -12240,47 +12938,47 @@ This cannot be undone.</translation>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockWidgetTab.cpp" line="636"/>
         <source>Detach</source>
-        <translation type="unfinished"></translation>
+        <translation>Detach</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockWidgetTab.cpp" line="640"/>
         <source>Pin</source>
-        <translation type="unfinished"></translation>
+        <translation>Pin</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockWidgetTab.cpp" line="644"/>
         <source>Pin To...</source>
-        <translation type="unfinished"></translation>
+        <translation>Pin To...</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockWidgetTab.cpp" line="646"/>
         <source>Top</source>
-        <translation type="unfinished"></translation>
+        <translation>Top</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockWidgetTab.cpp" line="647"/>
         <source>Left</source>
-        <translation type="unfinished">Left</translation>
+        <translation>Left</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockWidgetTab.cpp" line="648"/>
         <source>Right</source>
-        <translation type="unfinished">Right</translation>
+        <translation>Right</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockWidgetTab.cpp" line="649"/>
         <source>Bottom</source>
-        <translation type="unfinished"></translation>
+        <translation>Bottom</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockWidgetTab.cpp" line="654"/>
         <source>Close</source>
-        <translation type="unfinished">Close</translation>
+        <translation>Close</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockWidgetTab.cpp" line="658"/>
         <source>Close Others</source>
-        <translation type="unfinished"></translation>
+        <translation>Close Others</translation>
     </message>
 </context>
 <context>
@@ -12289,11 +12987,6 @@ This cannot be undone.</translation>
         <location filename="../src/datalog/ChannelTreeWidget.cpp" line="29"/>
         <source>Search channels…</source>
         <translation>Search channels…</translation>
-    </message>
-    <message>
-        <location filename="../src/datalog/ChannelTreeWidget.cpp" line="33"/>
-        <source>Clear</source>
-        <translation>Clear</translation>
     </message>
     <message>
         <location filename="../src/datalog/ChannelTreeWidget.cpp" line="34"/>
@@ -12315,6 +13008,26 @@ This cannot be undone.</translation>
         <source>Other (raw)</source>
         <translation>Other (raw)</translation>
     </message>
+    <message>
+        <location filename="../src/datalog/ChannelTreeWidget.cpp" line="40"/>
+        <source>Uncheck all</source>
+        <translation>Uncheck all</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/ChannelTreeWidget.cpp" line="42"/>
+        <source>Search by name, English signal name, original CSV column or unit.</source>
+        <translation>Search by name, English signal name, original CSV column or unit.</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/ChannelTreeWidget.cpp" line="219"/>
+        <source>Cylinder %1</source>
+        <translation>Cylinder %1</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/ChannelTreeWidget.cpp" line="223"/>
+        <source>Original CSV column: %1</source>
+        <translation>Original CSV column: %1</translation>
+    </message>
 </context>
 <context>
     <name>datalog::CompareLogsDialog</name>
@@ -12322,16 +13035,6 @@ This cannot be undone.</translation>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="18"/>
         <source>Compare datalogs</source>
         <translation>Compare datalogs</translation>
-    </message>
-    <message>
-        <location filename="../src/datalog/CompareLogsDialog.cpp" line="28"/>
-        <source>Pick log A…</source>
-        <translation>Pick log A…</translation>
-    </message>
-    <message>
-        <location filename="../src/datalog/CompareLogsDialog.cpp" line="29"/>
-        <source>Pick log B…</source>
-        <translation>Pick log B…</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="40"/>
@@ -12359,54 +13062,10 @@ This cannot be undone.</translation>
         <translation>Close</translation>
     </message>
     <message>
-        <location filename="../src/datalog/CompareLogsDialog.cpp" line="59"/>
-        <source>Pick log A</source>
-        <translation>Pick log A</translation>
-    </message>
-    <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="61"/>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="77"/>
         <source>Datalog CSV — VehiCAL / Autotuner / VCDS (*.csv);;All files (*)</source>
         <translation>Datalog CSV — VehiCAL / Autotuner / VCDS (*.csv);;All files (*)</translation>
-    </message>
-    <message>
-        <location filename="../src/datalog/CompareLogsDialog.cpp" line="69"/>
-        <location filename="../src/datalog/CompareLogsDialog.cpp" line="102"/>
-        <source>A: %1</source>
-        <translation>A: %1</translation>
-    </message>
-    <message>
-        <location filename="../src/datalog/CompareLogsDialog.cpp" line="75"/>
-        <source>Pick log B</source>
-        <translation>Pick log B</translation>
-    </message>
-    <message>
-        <location filename="../src/datalog/CompareLogsDialog.cpp" line="85"/>
-        <location filename="../src/datalog/CompareLogsDialog.cpp" line="103"/>
-        <source>B: %1</source>
-        <translation>B: %1</translation>
-    </message>
-    <message>
-        <location filename="../src/datalog/CompareLogsDialog.cpp" line="125"/>
-        <source>Pick two log files to compare.</source>
-        <translation>Pick two log files to compare.</translation>
-    </message>
-    <message>
-        <location filename="../src/datalog/CompareLogsDialog.cpp" line="132"/>
-        <source>No pulls detected in one or both logs — cannot compare.</source>
-        <translation>No pulls detected in one or both logs — cannot compare.</translation>
-    </message>
-    <message>
-        <location filename="../src/datalog/CompareLogsDialog.cpp" line="139"/>
-        <source>Comparing best pull from each log (max-duration pull picked).
-A family: %1 · B family: %2</source>
-        <translation>Comparing best pull from each log (max-duration pull picked).
-A family: %1 · B family: %2</translation>
-    </message>
-    <message>
-        <location filename="../src/datalog/CompareLogsDialog.cpp" line="154"/>
-        <source>Peak boost</source>
-        <translation>Peak boost</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="155"/>
@@ -12419,24 +13078,267 @@ A family: %1 · B family: %2</translation>
         <translation>Peak IAT</translation>
     </message>
     <message>
-        <location filename="../src/datalog/CompareLogsDialog.cpp" line="157"/>
-        <source>AFR @ peak boost</source>
-        <translation>AFR @ peak boost</translation>
-    </message>
-    <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="158"/>
         <source>Knock retard ∑</source>
         <translation>Knock retard ∑</translation>
     </message>
     <message>
-        <location filename="../src/datalog/CompareLogsDialog.cpp" line="159"/>
-        <source>Pull duration</source>
-        <translation>Pull duration</translation>
-    </message>
-    <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="162"/>
         <source>Peak RPM</source>
         <translation>Peak RPM</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="241"/>
+        <source>Choose a time window in each log and filter both by the same conditions.</source>
+        <translation>Choose a time window in each log and filter both by the same conditions.</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="251"/>
+        <source>Pick log %1…</source>
+        <translation>Pick log %1…</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="254"/>
+        <source>Choose or replace log %1</source>
+        <translation>Choose or replace log %1</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="271"/>
+        <source>Start time %1</source>
+        <translation>Start time %1</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="272"/>
+        <source>End time %1</source>
+        <translation>End time %1</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="274"/>
+        <source>Preset</source>
+        <translation>Preset</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="275"/>
+        <source>Time window</source>
+        <translation>Time window</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="299"/>
+        <source>Any</source>
+        <translation>Any</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="306"/>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="307"/>
+        <source>Gear</source>
+        <translation>Gear</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="308"/>
+        <source>RPM</source>
+        <translation>RPM</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="309"/>
+        <source>Minimum RPM</source>
+        <translation>Minimum RPM</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="311"/>
+        <source>Maximum RPM</source>
+        <translation>Maximum RPM</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="312"/>
+        <source>Load %</source>
+        <translation>Load %</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="313"/>
+        <source>Minimum load</source>
+        <translation>Minimum load</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="315"/>
+        <source>Maximum load</source>
+        <translation>Maximum load</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="322"/>
+        <source>Shared filters</source>
+        <translation>Shared filters</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="325"/>
+        <source>Elapsed time in each window</source>
+        <translation>Elapsed time in each window</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="326"/>
+        <source>Engine speed (rpm)</source>
+        <translation>Engine speed (rpm)</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="327"/>
+        <source>Horizontal axis</source>
+        <translation>Horizontal axis</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="329"/>
+        <source>Signal pair</source>
+        <translation>Signal pair</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="330"/>
+        <source>Manifold pressure</source>
+        <translation>Manifold pressure</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="331"/>
+        <source>Lambda</source>
+        <translation>Lambda</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="332"/>
+        <source>Fuel rail pressure</source>
+        <translation>Fuel rail pressure</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="333"/>
+        <source>Torque</source>
+        <translation>Torque</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="338"/>
+        <source>Manifold pressure reference</source>
+        <translation>Manifold pressure reference</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="339"/>
+        <source>Pressure basis unverified</source>
+        <translation>Pressure basis unverified</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="340"/>
+        <source>Both absolute pressure</source>
+        <translation>Both absolute pressure</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="341"/>
+        <source>Both gauge pressure</source>
+        <translation>Both gauge pressure</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="342"/>
+        <source>Different pressure bases</source>
+        <translation>Different pressure bases</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="344"/>
+        <source>Absolute pressure is referenced to vacuum. Gauge pressure is referenced to ambient pressure. Check the target and measured signals in both logs.</source>
+        <translation>Absolute pressure is referenced to vacuum. Gauge pressure is referenced to ambient pressure. Check the target and measured signals in both logs.</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="346"/>
+        <source>Plot and pressure basis</source>
+        <translation>Plot and pressure basis</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="364"/>
+        <source>Trace overlay</source>
+        <translation>Trace overlay</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="373"/>
+        <source>Statistics</source>
+        <translation>Statistics</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="386"/>
+        <source>Open datalog</source>
+        <translation>Open datalog</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="410"/>
+        <source>Entire log / manual range</source>
+        <translation>Entire log / manual range</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="412"/>
+        <source>%1–%2 s · %3–%4 rpm</source>
+        <translation>%1–%2 s · %3–%4 rpm</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="503"/>
+        <source>Elapsed time (s)</source>
+        <translation>Elapsed time (s)</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="507"/>
+        <source>Pick two logs to start.</source>
+        <translation>Pick two logs to start.</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="513"/>
+        <source>No matching samples in one log. Check the time window, channel availability and filter bounds.</source>
+        <translation>No matching samples in one log. Check the time window, channel availability and filter bounds.</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="523"/>
+        <source>Check pressure basis</source>
+        <translation>Check pressure basis</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="525"/>
+        <source>Pressure bases differ</source>
+        <translation>Pressure bases differ</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="526"/>
+        <source>A: %1 samples · %2
+B: %3 samples · %4</source>
+        <translation>A: %1 samples · %2
+B: %3 samples · %4</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="529"/>
+        <source>Ranges overlap. Differences describe these samples.</source>
+        <translation>Ranges overlap. Differences describe these samples.</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="530"/>
+        <source>Condition check: %1. Compare traces or refine the selection.</source>
+        <translation>Condition check: %1. Compare traces or refine the selection.</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="569"/>
+        <source>%1 target</source>
+        <translation>%1 target</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="569"/>
+        <source>%1 actual</source>
+        <translation>%1 actual</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="593"/>
+        <source>Check conditions</source>
+        <translation>Check conditions</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="602"/>
+        <source>Peak manifold pressure</source>
+        <translation>Peak manifold pressure</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="605"/>
+        <source>Lambda at peak pressure</source>
+        <translation>Lambda at peak pressure</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="607"/>
+        <source>Time span</source>
+        <translation>Time span</translation>
     </message>
 </context>
 <context>
@@ -12584,11 +13486,6 @@ A family: %1 · B family: %2</translation>
         <translation>Peak IAT</translation>
     </message>
     <message>
-        <location filename="../src/datalog/LogViewerWindow.cpp" line="246"/>
-        <source>AFR @ peak boost</source>
-        <translation>AFR @ peak boost</translation>
-    </message>
-    <message>
         <location filename="../src/datalog/LogViewerWindow.cpp" line="247"/>
         <source>Knock retard ∑</source>
         <translation>Knock retard ∑</translation>
@@ -12597,6 +13494,36 @@ A family: %1 · B family: %2</translation>
         <location filename="../src/datalog/LogViewerWindow.cpp" line="248"/>
         <source>Time @ WOT</source>
         <translation>Time @ WOT</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/LogViewerWindow.cpp" line="39"/>
+        <source>Datalog traces</source>
+        <translation>Datalog traces</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/LogViewerWindow.cpp" line="40"/>
+        <source>Move the pointer to read channel values. Use the left and right arrow keys to inspect recorded samples.</source>
+        <translation>Move the pointer to read channel values. Use the left and right arrow keys to inspect recorded samples.</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/LogViewerWindow.cpp" line="142"/>
+        <source>Cylinder %1</source>
+        <translation>Cylinder %1</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/LogViewerWindow.cpp" line="259"/>
+        <source>Unavailable</source>
+        <translation>Unavailable</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/LogViewerWindow.cpp" line="266"/>
+        <source>Lambda at peak pressure</source>
+        <translation>Lambda at peak pressure</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/LogViewerWindow.cpp" line="282"/>
+        <source>%1: No sample</source>
+        <translation>%1: No sample</translation>
     </message>
 </context>
 <context>
@@ -12610,6 +13537,11 @@ A family: %1 · B family: %2</translation>
         <location filename="../src/datalog/TimeSeriesPlotWidget.cpp" line="197"/>
         <source>No log loaded</source>
         <translation>No log loaded</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/TimeSeriesPlotWidget.cpp" line="487"/>
+        <source>No recorded samples in this interval</source>
+        <translation>No recorded samples in this interval</translation>
     </message>
 </context>
 <context>
@@ -12850,62 +13782,62 @@ A family: %1 · B family: %2</translation>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="199"/>
         <source>KP map-value payload was not found; importing structure only</source>
-        <translation type="unfinished"></translation>
+        <translation>KP map-value payload was not found; importing structure only</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="1494"/>
         <source>schema-750 folder table is incomplete</source>
-        <translation type="unfinished"></translation>
+        <translation>schema-750 folder table is incomplete</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="1593"/>
         <source>legacy KP folder table is incomplete</source>
-        <translation type="unfinished"></translation>
+        <translation>legacy KP folder table is incomplete</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="1683"/>
         <source>schema-597 folder table is incomplete</source>
-        <translation type="unfinished"></translation>
+        <translation>schema-597 folder table is incomplete</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="1732"/>
         <source>schema-750 object %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>schema-750 object %1: %2</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="1997"/>
         <source>schema-750 object %1: descriptor range is retained but does not match its decoded dimensions</source>
-        <translation type="unfinished"></translation>
+        <translation>schema-750 object %1: descriptor range is retained but does not match its decoded dimensions</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2002"/>
         <source>schema-750 object %1: non-positive dimensions or element size cannot be projected into MapInfo</source>
-        <translation type="unfinished"></translation>
+        <translation>schema-750 object %1: non-positive dimensions or element size cannot be projected into MapInfo</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2079"/>
         <source>schema-750 objects end at 0x%1, intern ends at 0x%2</source>
-        <translation type="unfinished"></translation>
+        <translation>schema-750 objects end at 0x%1, intern ends at 0x%2</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2103"/>
         <source>schema-292 object %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>schema-292 object %1: %2</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2306"/>
         <source>schema-292 object %1: descriptor range or shape cannot be projected exactly</source>
-        <translation type="unfinished"></translation>
+        <translation>schema-292 object %1: descriptor range or shape cannot be projected exactly</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2313"/>
         <source>schema-292 objects end at 0x%1, intern ends at 0x%2</source>
-        <translation type="unfinished"></translation>
+        <translation>schema-292 objects end at 0x%1, intern ends at 0x%2</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2388"/>
         <source>No validated embedded ZIP entry named &apos;intern&apos; found</source>
-        <translation type="unfinished"></translation>
+        <translation>No validated embedded ZIP entry named &apos;intern&apos; found</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2400"/>
@@ -12925,17 +13857,17 @@ A family: %1 · B family: %2</translation>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2456"/>
         <source>Schema-750 import-model metadata is invalid at %1 (offset 0x%2)</source>
-        <translation type="unfinished"></translation>
+        <translation>Schema-750 import-model metadata is invalid at %1 (offset 0x%2)</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2467"/>
         <source>Schema-750 root stream is invalid at %1 (offset 0x%2)</source>
-        <translation type="unfinished"></translation>
+        <translation>Schema-750 root stream is invalid at %1 (offset 0x%2)</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2474"/>
         <source>Schema-750 root stream ends at 0x%1, expected ZIP at 0x%2</source>
-        <translation type="unfinished"></translation>
+        <translation>Schema-750 root stream ends at 0x%1, expected ZIP at 0x%2</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2489"/>
@@ -12950,44 +13882,44 @@ A family: %1 · B family: %2</translation>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2502"/>
         <source>Decompressed intern size %1 != declared %2</source>
-        <translation type="unfinished"></translation>
+        <translation>Decompressed intern size %1 != declared %2</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2509"/>
         <source>Intern CRC-32 0x%1 != declared 0x%2</source>
-        <translation type="unfinished"></translation>
+        <translation>Intern CRC-32 0x%1 != declared 0x%2</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2573"/>
         <source>Schema-292 parser recognized %1 of %2 maps; refusing an incomplete import rather than guessing the remaining layout</source>
-        <translation type="unfinished"></translation>
+        <translation>Schema-292 parser recognized %1 of %2 maps; refusing an incomplete import rather than guessing the remaining layout</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2585"/>
         <source>Schema-750 parser recognized %1 of %2 maps; refusing an incomplete import rather than guessing the remaining layout</source>
-        <translation type="unfinished"></translation>
+        <translation>Schema-750 parser recognized %1 of %2 maps; refusing an incomplete import rather than guessing the remaining layout</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2603"/>
         <source>Schema-597 parser recognized %1 of %2 maps; refusing an incomplete import rather than guessing the remaining layout</source>
-        <translation type="unfinished"></translation>
+        <translation>Schema-597 parser recognized %1 of %2 maps; refusing an incomplete import rather than guessing the remaining layout</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2632"/>
         <location filename="../src/io/ols/KpImporter.cpp" line="2665"/>
         <location filename="../src/io/ols/KpImporter.cpp" line="2665"/>
         <source>Schema-%1 parser recognized %2 of %3 maps; refusing an incomplete import rather than guessing the remaining layout</source>
-        <translation type="unfinished"></translation>
+        <translation>Schema-%1 parser recognized %2 of %3 maps; refusing an incomplete import rather than guessing the remaining layout</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2645"/>
         <source>Unsupported KP schema %1: the OLS format accepts schemas 6 through 834</source>
-        <translation type="unfinished"></translation>
+        <translation>Unsupported KP schema %1: the OLS format accepts schemas 6 through 834</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2654"/>
         <source>Schema-%1 KP files predate the ZIP container (gate 242); only schema 242+ archive-backed containers are supported</source>
-        <translation type="unfinished"></translation>
+        <translation>Schema-%1 KP files predate the ZIP container (gate 242); only schema 242+ archive-backed containers are supported</translation>
     </message>
 </context>
 <context>
@@ -13435,6 +14367,377 @@ Copy it now? This reads your WinOLS Cache_*.db once (read-only) into a local dat
         <location filename="../src/io/winols/SimilarFilesDlg.cpp" line="1239"/>
         <source>No scan roots configured.  Open Project Manager → WOLS Catalog → Settings to import paths from ols.cfg first.</source>
         <translation>No scan roots configured.  Open Project Manager → WOLS Catalog → Settings to import paths from ols.cfg first.</translation>
+    </message>
+</context>
+<context>
+    <name>Datalog</name>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="9"/>
+        <source>Time</source>
+        <translation>Time</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="10"/>
+        <source>Engine RPM</source>
+        <translation>Engine RPM</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="11"/>
+        <source>Engine torque</source>
+        <translation>Engine torque</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="12"/>
+        <source>Engine torque setpoint</source>
+        <translation>Engine torque setpoint</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="13"/>
+        <source>Boost (intake mfd)</source>
+        <translation>Boost (intake mfd)</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="14"/>
+        <source>Boost setpoint</source>
+        <translation>Boost setpoint</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="15"/>
+        <source>Ambient pressure</source>
+        <translation>Ambient pressure</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="16"/>
+        <source>Lambda actual</source>
+        <translation>Lambda actual</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="17"/>
+        <source>Lambda target</source>
+        <translation>Lambda target</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="18"/>
+        <source>Lambda controller</source>
+        <translation>Lambda controller</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="19"/>
+        <source>Intake air temp</source>
+        <translation>Intake air temp</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="20"/>
+        <source>Coolant temp</source>
+        <translation>Coolant temp</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="21"/>
+        <source>Oil temp</source>
+        <translation>Oil temp</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="22"/>
+        <source>Oil pressure</source>
+        <translation>Oil pressure</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="23"/>
+        <source>Throttle</source>
+        <translation>Throttle</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="24"/>
+        <source>Accelerator pedal</source>
+        <translation>Accelerator pedal</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="25"/>
+        <source>Rail pressure (actual)</source>
+        <translation>Rail pressure (actual)</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="26"/>
+        <source>Rail pressure (setpoint)</source>
+        <translation>Rail pressure (setpoint)</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="27"/>
+        <source>Fuel low pressure setpoint</source>
+        <translation>Fuel low pressure setpoint</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="28"/>
+        <source>Injection duration</source>
+        <translation>Injection duration</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="29"/>
+        <source>Long term fuel trim</source>
+        <translation>Long term fuel trim</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="30"/>
+        <source>Short term fuel trim</source>
+        <translation>Short term fuel trim</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="31"/>
+        <source>Ignition timing</source>
+        <translation>Ignition timing</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="32"/>
+        <source>Knock retard</source>
+        <translation>Knock retard</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="33"/>
+        <source>Knock detected</source>
+        <translation>Knock detected</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="34"/>
+        <source>Misfire counter</source>
+        <translation>Misfire counter</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="35"/>
+        <source>Wastegate</source>
+        <translation>Wastegate</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="36"/>
+        <source>MAF</source>
+        <translation>MAF</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="37"/>
+        <source>MAF setpoint</source>
+        <translation>MAF setpoint</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="38"/>
+        <source>Relative load</source>
+        <translation>Relative load</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="39"/>
+        <source>Gear</source>
+        <translation>Gear</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="40"/>
+        <source>Exhaust temp</source>
+        <translation>Exhaust temp</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="41"/>
+        <source>Speed</source>
+        <translation>Speed</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="42"/>
+        <source>Engine protection active</source>
+        <translation>Engine protection active</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="43"/>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="45"/>
+        <source>(unknown)</source>
+        <translation>(unknown)</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="57"/>
+        <source>Engine</source>
+        <translation>Engine</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="66"/>
+        <source>Boost &amp; Air</source>
+        <translation>Boost &amp; Air</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="73"/>
+        <source>Lambda &amp; Exhaust</source>
+        <translation>Lambda &amp; Exhaust</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="79"/>
+        <source>Ignition</source>
+        <translation>Ignition</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="84"/>
+        <source>Fuel</source>
+        <translation>Fuel</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="91"/>
+        <location filename="../src/datalog/CanonicalSignal.cpp" line="93"/>
+        <source>Aux</source>
+        <translation>Aux</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="79"/>
+        <source>gear %1 · %2 rpm · load %3%</source>
+        <translation>gear %1 · %2 rpm · load %3%</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="113"/>
+        <source>Gears differ</source>
+        <translation>Gears differ</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="115"/>
+        <source>RPM ranges do not overlap</source>
+        <translation>RPM ranges do not overlap</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="117"/>
+        <source>Load ranges do not overlap</source>
+        <translation>Load ranges do not overlap</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="119"/>
+        <source>Select one common gear</source>
+        <translation>Select one common gear</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="121"/>
+        <source>Gear, RPM or load is missing in a selected sample</source>
+        <translation>Gear, RPM or load is missing in a selected sample</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="127"/>
+        <source>Unavailable</source>
+        <translation>Unavailable</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="145"/>
+        <source>No comparable traces</source>
+        <translation>No comparable traces</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/CompareLogsDialog.cpp" line="171"/>
+        <source>No comparable samples. Check selected channels, units and filters.</source>
+        <translation>No comparable samples. Check selected channels, units and filters.</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/EcuFamily.cpp" line="11"/>
+        <source>Bosch Mercedes ME</source>
+        <translation>Bosch Mercedes ME</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/EcuFamily.cpp" line="12"/>
+        <source>BMW MEDC17</source>
+        <translation>BMW MEDC17</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/EcuFamily.cpp" line="13"/>
+        <source>Porsche Continental SDI21</source>
+        <translation>Porsche Continental SDI21</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/EcuFamily.cpp" line="14"/>
+        <source>Porsche older SDI / ME</source>
+        <translation>Porsche older SDI / ME</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/EcuFamily.cpp" line="15"/>
+        <source>Mercedes ME (block-based)</source>
+        <translation>Mercedes ME (block-based)</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/EcuFamily.cpp" line="16"/>
+        <source>BMW MSS S55 (M3/M4 F8x)</source>
+        <translation>BMW MSS S55 (M3/M4 F8x)</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/EcuFamily.cpp" line="17"/>
+        <source>Autotuner (cloud)</source>
+        <translation>Autotuner (cloud)</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/EcuFamily.cpp" line="18"/>
+        <location filename="../src/datalog/EcuFamily.cpp" line="20"/>
+        <source>Unknown</source>
+        <translation>Unknown</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/LogReader.cpp" line="107"/>
+        <source>Unsupported time unit: %1</source>
+        <translation>Unsupported time unit: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/LogReader.cpp" line="123"/>
+        <source>Missing or out-of-order timestamp on line %1</source>
+        <translation>Missing or out-of-order timestamp on line %1</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/LogReader.cpp" line="134"/>
+        <source>No data rows</source>
+        <translation>No data rows</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/LogReader.cpp" line="186"/>
+        <source>VCDS log has no data rows after the header</source>
+        <translation>VCDS log has no data rows after the header</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/LogReader.cpp" line="207"/>
+        <source>VCDS log has no TIME/STAMP columns</source>
+        <translation>VCDS log has no TIME/STAMP columns</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/LogReader.cpp" line="245"/>
+        <source>VCDS log has no labelled channels</source>
+        <translation>VCDS log has no labelled channels</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/LogReader.cpp" line="274"/>
+        <source>Invalid VCDS timestamp on line %1</source>
+        <translation>Invalid VCDS timestamp on line %1</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/LogReader.cpp" line="293"/>
+        <source>VCDS log has no parsable data rows</source>
+        <translation>VCDS log has no parsable data rows</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/LogReader.cpp" line="389"/>
+        <source>file has fewer than 4 lines (need 3-row header + 1 data row)</source>
+        <translation>file has fewer than 4 lines (need 3-row header + 1 data row)</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/LogReader.cpp" line="399"/>
+        <source>header has %1 columns; need at least 2 (Time + 1 channel)</source>
+        <translation>header has %1 columns; need at least 2 (Time + 1 channel)</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/LogReader.cpp" line="403"/>
+        <source>first column is &apos;%1&apos;; expected &apos;Time&apos;</source>
+        <translation>first column is &apos;%1&apos;; expected &apos;Time&apos;</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/LogReader.cpp" line="429"/>
+        <source>file has fewer than 2 lines (need header + 1 data row)</source>
+        <translation>file has fewer than 2 lines (need header + 1 data row)</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/LogReader.cpp" line="436"/>
+        <source>header has %1 columns; need at least 2</source>
+        <translation>header has %1 columns; need at least 2</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/LogReader.cpp" line="478"/>
+        <source>cannot open: %1</source>
+        <translation>cannot open: %1</translation>
+    </message>
+    <message>
+        <location filename="../src/datalog/LogReader.cpp" line="490"/>
+        <source>file has fewer than 2 lines</source>
+        <translation>file has fewer than 2 lines</translation>
     </message>
 </context>
 </TS>
