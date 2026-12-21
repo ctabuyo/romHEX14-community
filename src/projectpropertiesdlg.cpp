@@ -6,6 +6,7 @@
 
 #include "projectpropertiesdlg.h"
 #include "appconstants.h"
+#include "uiwidgets.h"
 #include "vehicledb.h"
 #include "io/ols/EcuAutoDetect.h"
 #include <QCompleter>
@@ -14,65 +15,14 @@
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QFormLayout>
-#include <QGroupBox>
-#include <QLabel>
 #include <QFrame>
-#include <QDialogButtonBox>
+#include <QLabel>
+#include <QTabWidget>
 #include <QPushButton>
-#include <QFont>
 #include <QDateTime>
 #include <QFileInfo>
-#include <QPainter>
 #include <QSettings>
 #include <QCloseEvent>
-
-// Colored vertical side-bar that paints its label rotated 90°
-class SideBar : public QWidget {
-public:
-    SideBar(const QString &text, const QColor &color, QWidget *parent = nullptr)
-        : QWidget(parent), m_text(text), m_color(color)
-    { setFixedWidth(26); }
-protected:
-    void paintEvent(QPaintEvent *) override {
-        QPainter p(this);
-        p.fillRect(rect(), m_color);
-        p.save();
-        p.translate(width() / 2.0, height() / 2.0);
-        p.rotate(-90);
-        p.setPen(Qt::white);
-        QFont f = p.font();
-        f.setBold(true);
-        f.setPointSize(8);
-        p.setFont(f);
-        p.drawText(QRect(-height()/2, -width()/2, height(), width()),
-                   Qt::AlignCenter, m_text);
-        p.restore();
-    }
-private:
-    QString m_text;
-    QColor  m_color;
-};
-
-// ─────────────────────────────────────────────────────────────────────────────
-// Helpers
-// ─────────────────────────────────────────────────────────────────────────────
-
-static const QString kDlgStyle =
-    "QDialog          { background:#1c2128; color:#e6edf3; }"
-    "QScrollArea       { background:#1c2128; border:none; }"
-    "QWidget#inner     { background:#1c2128; }"
-    "QLineEdit, QComboBox, QSpinBox {"
-    "  background:#0d1117; color:#e6edf3; border:1px solid #30363d; "
-    "  border-radius:3px; padding:2px 5px; }"
-    "QLabel[role='hdr'] { color:#ffffff; font-weight:bold; font-size:9pt; }"
-    "QLabel[role='key'] { color:#8b949e; }"
-    "QLabel[role='val'] { color:#e6edf3; font-family:Consolas; font-size:9pt; }"
-    "QGroupBox { border:none; margin:0; padding:0; }"
-    "QPlainTextEdit { background:#0d1117; color:#e6edf3; border:1px solid #30363d; border-radius:3px; }"
-    "QPushButton { background:#21262d; color:#e6edf3; border:1px solid #30363d; "
-    "              border-radius:4px; padding:4px 14px; }"
-    "QPushButton:hover   { background:#2d333b; }"
-    "QPushButton[default='true'] { border-color:#388bfd; }";
 
 QLineEdit *ProjectPropertiesDialog::field(const QString &placeholder)
 {
@@ -81,34 +31,39 @@ QLineEdit *ProjectPropertiesDialog::field(const QString &placeholder)
     return e;
 }
 
-// A colored side-bar section like OLS
-QWidget *ProjectPropertiesDialog::buildSection(const QString &label,
-                                                const QColor  &color,
-                                                QWidget       *content)
+QWidget *ProjectPropertiesDialog::buildSection(const QString &label, QWidget *content)
 {
-    auto *row = new QWidget();
-    auto *hl  = new QHBoxLayout(row);
-    hl->setContentsMargins(0, 4, 0, 4);
-    hl->setSpacing(0);
-
-    auto *bar = new SideBar(label, color);
-
-    auto *contentWrap = new QWidget();
-    contentWrap->setStyleSheet("background:#161b22; border-radius:0 3px 3px 0;");
-    auto *wl = new QVBoxLayout(contentWrap);
-    wl->setContentsMargins(8, 6, 8, 6);
-    wl->addWidget(content);
-
-    hl->addWidget(bar);
-    hl->addWidget(contentWrap, 1);
-    return row;
+    auto *section = UI::makeCard();
+    auto *layout = new QVBoxLayout(section);
+    layout->setContentsMargins(14, 12, 14, 14);
+    layout->setSpacing(10);
+    auto *header = new QHBoxLayout;
+    header->setSpacing(8);
+    auto *accent = new QFrame(section);
+    accent->setObjectName("projectSectionAccent");
+    accent->setFixedSize(3, 15);
+    Theme::setLocalStyleSheet(accent, "#projectSectionAccent { background:${uiAccentInk}; border-radius:1px; }");
+    header->addWidget(accent, 0, Qt::AlignVCenter);
+    header->addWidget(UI::makeSectionHeader(label, section), 1);
+    layout->addLayout(header);
+    auto *divider = new QFrame(section);
+    divider->setObjectName("projectSectionDivider");
+    divider->setFixedHeight(1);
+    Theme::setLocalStyleSheet(divider, "#projectSectionDivider { background:${uiBorder}; }");
+    layout->addWidget(divider);
+    content->setObjectName("projectSectionFields");
+    layout->addWidget(content, 1);
+    return section;
 }
 
 static QFormLayout *makeForm()
 {
     auto *fl = new QFormLayout();
-    fl->setLabelAlignment(Qt::AlignRight);
-    fl->setSpacing(5);
+    fl->setLabelAlignment(Qt::AlignLeft | Qt::AlignVCenter);
+    fl->setFieldGrowthPolicy(QFormLayout::AllNonFixedFieldsGrow);
+    fl->setRowWrapPolicy(QFormLayout::WrapLongRows);
+    fl->setHorizontalSpacing(10);
+    fl->setVerticalSpacing(5);
     fl->setContentsMargins(0, 0, 0, 0);
     return fl;
 }
@@ -123,9 +78,16 @@ ProjectPropertiesDialog::ProjectPropertiesDialog(Project *project, QWidget *pare
     , m_project(project)
 {
     setWindowTitle(tr("Project Properties  —  %1").arg(project->fullTitle()));
-    setMinimumSize(1100, 660);
-    resize(1180, 720);
-    setStyleSheet(kDlgStyle);
+    setMinimumSize(620, 500);
+    resize(1040, 690);
+    setStyleSheet(QStringLiteral(
+        "QScrollArea { border:none; }"
+        "QWidget#projectSectionFields { background:transparent; }"
+        "QLineEdit, QComboBox, QSpinBox { min-height:24px; }"
+        "QPushButton#finishProject:enabled { background:%1; color:white; border-color:%1; font-weight:600; }"
+        "QPushButton#finishProject:hover:enabled { border-color:%2; }"
+        "QPushButton#finishProject:pressed:enabled { background:%3; }")
+        .arg(Theme::primary(), Theme::accent(), Theme::primaryPressed()));
 
     // ── Build all field widgets first ─────────────────────────────────────────
 
@@ -134,6 +96,9 @@ ProjectPropertiesDialog::ProjectPropertiesDialog(Project *project, QWidget *pare
     m_clientNr   = field(tr("e.g. 12345"));
     m_clientLic  = field(tr("e.g. WES-H4900"));
     m_vin        = field(tr("e.g. WAUZZZ8E35A2354"));
+    for (auto *identifier : {m_clientNr, m_clientLic, m_vin})
+        identifier->setFont(UI::fixedFont());
+    UI::setFieldHelp(m_vin, tr("VIN is the vehicle identification number, also called the chassis number."));
 
     // Vehicle
     m_vehicleType = new QComboBox();
@@ -197,8 +162,14 @@ ProjectPropertiesDialog::ProjectPropertiesDialog(Project *project, QWidget *pare
     m_ecuNrEcu    = field(tr("e.g. 0281012113"));
     m_ecuSwNum    = field(tr("e.g. 518901"));
     m_ecuSwVer    = field(tr("e.g. 0003"));
+    for (auto *identifier : {m_ecuNrProd, m_ecuNrEcu, m_ecuSwNum, m_ecuSwVer})
+        identifier->setFont(UI::fixedFont());
     m_ecuProc     = new QLabel(); m_ecuProc->setProperty("role", "val");
     m_ecuChecksum = new QLabel(); m_ecuChecksum->setProperty("role", "val");
+    UI::setFieldHelp(m_ecuNrProd, tr("Part number assigned by the vehicle manufacturer."));
+    UI::setFieldHelp(m_ecuNrEcu, tr("Part number assigned by the ECU manufacturer."));
+    UI::setFieldHelp(m_ecuSwNum, tr("Software identifier recorded for this ECU."));
+    UI::setFieldHelp(m_ecuChecksum, tr("Read-only sum of the ROM bytes."));
 
     // Engine
     m_engProducer  = field(tr("e.g. Deutz"));
@@ -224,18 +195,21 @@ ProjectPropertiesDialog::ProjectPropertiesDialog(Project *project, QWidget *pare
 
     // Notes
     m_notes = new QPlainTextEdit();
-    m_notes->setPlaceholderText(tr("Notes…"));
+    m_notes->setPlaceholderText(tr("Record noteworthy versions, changes, or test observations…"));
+    m_notes->setMinimumHeight(205);
 
-    // ── Column 1: Client + Vehicle + User Defined ─────────────────────────────
-    auto *col1 = new QVBoxLayout();
-    col1->setSpacing(6);
+    // ── Vehicle and client ───────────────────────────────────────────────────
+    auto *vehiclePage = new QHBoxLayout;
+    vehiclePage->setSpacing(12);
+    auto *clientColumn = new QVBoxLayout;
+    clientColumn->setSpacing(12);
     {
         auto *w = new QWidget(); auto *fl = makeForm(); w->setLayout(fl);
         fl->addRow(tr("Name:"),         m_clientName);
         fl->addRow(tr("Customer nr.:"), m_clientNr);
-        fl->addRow(tr("Licence:"),      m_clientLic);
+        fl->addRow(tr("License plate:"),      m_clientLic);
         fl->addRow(tr("VIN:"),          m_vin);
-        col1->addWidget(buildSection(tr("Client"), QColor("#5a5a2a"), w));
+        clientColumn->addWidget(buildSection(tr("Client"), w));
     }
     {
         auto *w = new QWidget(); auto *fl = makeForm(); w->setLayout(fl);
@@ -246,19 +220,29 @@ ProjectPropertiesDialog::ProjectPropertiesDialog(Project *project, QWidget *pare
         fl->addRow(tr("Model:"),          m_vehicleModel);
         fl->addRow(tr("Characteristic:"), m_vehicleChar);
         fl->addRow(tr("Model year:"),     m_year);
-        col1->addWidget(buildSection(tr("Vehicle"), QColor("#8b1a1a"), w));
+        vehiclePage->addWidget(buildSection(tr("Vehicle"), w), 1, Qt::AlignTop);
     }
     {
-        auto *w = new QWidget(); auto *fl = makeForm(); w->setLayout(fl);
-        for (int i = 0; i < 6; ++i)
-            fl->addRow(tr("User %1:").arg(i+1), m_user[i]);
-        col1->addWidget(buildSection(tr("User\ndefined"), QColor("#1a6a2a"), w));
+        auto *w = new QWidget();
+        auto *columns = new QHBoxLayout(w);
+        columns->setContentsMargins(0, 0, 0, 0);
+        columns->setSpacing(Theme::spaceL);
+        for (int column = 0; column < 2; ++column) {
+            auto *form = makeForm();
+            for (int row = 0; row < 3; ++row) {
+                const int index = column * 3 + row;
+                form->addRow(tr("User %1:").arg(index + 1), m_user[index]);
+            }
+            columns->addLayout(form, 1);
+        }
+        clientColumn->addWidget(buildSection(tr("User defined"), w));
     }
-    col1->addStretch();
+    clientColumn->addStretch();
+    vehiclePage->addLayout(clientColumn, 1);
 
-    // ── Column 2: ECU + Engine ────────────────────────────────────────────────
-    auto *col2 = new QVBoxLayout();
-    col2->setSpacing(6);
+    // ── ECU and engine ──────────────────────────────────────────────────────
+    auto *ecuPage = new QHBoxLayout;
+    ecuPage->setSpacing(12);
     {
         auto *w = new QWidget(); auto *fl = makeForm(); w->setLayout(fl);
         // ECU metadata is auto-populated every time the dialog opens by
@@ -267,14 +251,16 @@ ProjectPropertiesDialog::ProjectPropertiesDialog(Project *project, QWidget *pare
         // fully automatic behaviour.
         fl->addRow(tr("Use:"),           m_ecuUse);
         fl->addRow(tr("Producer:"),      m_ecuProducer);
-        fl->addRow(tr("Build:"),         m_ecuType);
-        fl->addRow(tr("ECU-Nr. Prod.:"), m_ecuNrProd);
-        fl->addRow(tr("ECU-Nr. ECU.:"),  m_ecuNrEcu);
-        fl->addRow(tr("Software:"),      m_ecuSwNum);
-        fl->addRow(tr("...version:"),    m_ecuSwVer);
+        fl->addRow(tr("ECU model:"),     m_ecuType);
+        fl->addRow(tr("Vehicle maker part no.:"), m_ecuNrProd);
+        fl->addRow(tr("ECU maker part no.:"),  m_ecuNrEcu);
+        fl->addRow(tr("Software number:"),      m_ecuSwNum);
+        fl->addRow(tr("Software version:"),    m_ecuSwVer);
         fl->addRow(tr("Processor:"),     m_ecuProc);
-        fl->addRow(tr("8-Bit sum:"),     m_ecuChecksum);
-        col2->addWidget(buildSection(tr("ECU"), QColor("#1a4a8a"), w));
+        fl->addRow(tr("ROM byte sum:"),     m_ecuChecksum);
+        fl->addRow(UI::makeHelpLabel(
+            tr("RX14 reads these details from the current ROM when it can."), w));
+        ecuPage->addWidget(buildSection(tr("ECU"), w), 1, Qt::AlignTop);
     }
     {
         auto *w = new QWidget(); auto *fl = makeForm(); w->setLayout(fl);
@@ -288,29 +274,35 @@ ProjectPropertiesDialog::ProjectPropertiesDialog(Project *project, QWidget *pare
         fl->addRow(tr("Max. Torque:"),  m_maxTorque);
         fl->addRow(tr("Emission:"),     m_emission);
         fl->addRow(tr("Transmission:"), m_transmission);
-        col2->addWidget(buildSection(tr("Engine"), QColor("#1a3a5a"), w));
+        ecuPage->addWidget(buildSection(tr("Engine"), w), 1, Qt::AlignTop);
     }
-    col2->addStretch();
-
-    // ── Column 3: Project info + Notes ────────────────────────────────────────
-    auto *col3 = new QVBoxLayout();
-    col3->setSpacing(6);
+    // ── Project details and notes ────────────────────────────────────────────
+    auto *projectPage = new QHBoxLayout;
+    projectPage->setSpacing(12);
     {
         auto *w = new QWidget(); auto *fl = makeForm(); w->setLayout(fl);
 
-        auto *romFileLabel = new QLabel(QFileInfo(project->romPath).fileName().isEmpty()
-            ? tr("—") : QFileInfo(project->romPath).fileName());
-        romFileLabel->setProperty("role", "val");
+        const auto pathField = [](const QString &text, const QString &fullPath,
+                                  const QString &label, const QString &placeholder) {
+            auto *field = new QLineEdit(text);
+            field->setReadOnly(true);
+            field->setFont(UI::fixedFont());
+            field->setCursorPosition(0);
+            field->setPlaceholderText(placeholder);
+            field->setAccessibleName(label);
+            if (!fullPath.isEmpty())
+                field->setToolTip(QStringLiteral("<qt>%1</qt>").arg(fullPath.toHtmlEscaped()));
+            return field;
+        };
+        auto *romFileField = pathField(QFileInfo(project->romPath).fileName(), project->romPath,
+                                      tr("ROM file:"), tr("—"));
+        auto *projectFileField = pathField(QFileInfo(project->filePath).fileName(), project->filePath,
+                                          tr("File:"), tr("(not saved yet)"));
+        const QString folder = project->filePath.isEmpty() ? QString() : QFileInfo(project->filePath).absolutePath();
+        auto *folderField = pathField(folder, folder, tr("Project folder"), tr("(not saved yet)"));
+        folderField->setObjectName(QStringLiteral("projectFolderPath"));
 
-        auto *fileLabel = new QLabel(QFileInfo(project->filePath).fileName().isEmpty()
-            ? tr("(not saved yet)") : QFileInfo(project->filePath).fileName());
-        fileLabel->setProperty("role", "val");
-
-        auto *folderLabel = new QLabel(QFileInfo(project->filePath).absolutePath());
-        folderLabel->setProperty("role", "val");
-        folderLabel->setWordWrap(true);
-
-        QString dtFmt = "dd/MM/yyyy  (hh:mm:ss)";
+        const QString dtFmt = QStringLiteral("yyyy-MM-dd HH:mm:ss");
         auto *createdLbl = new QLabel(project->createdAt.isValid()
             ? project->createdAt.toString(dtFmt) : tr("—"));
         createdLbl->setProperty("role", "val");
@@ -324,60 +316,68 @@ ProjectPropertiesDialog::ProjectPropertiesDialog(Project *project, QWidget *pare
 
         // ROM size
         QString sizeStr = project->currentData.isEmpty() ? tr("—")
-            : QString("%1 bytes  (%2 kB)").arg(project->currentData.size())
+            : tr("%1 bytes (%2 KiB)").arg(project->currentData.size())
                 .arg(project->currentData.size() / 1024.0, 0, 'f', 1);
         auto *sizeLbl = new QLabel(sizeStr);
         sizeLbl->setProperty("role", "val");
+        for (auto *value : {createdLbl, changedLbl, sizeLbl})
+            value->setFont(UI::fixedFont());
 
-        fl->addRow(tr("ROM file:"),      romFileLabel);
-        fl->addRow(tr("File:"),          fileLabel);
-        fl->addRow(tr("Folder:"),        folderLabel);
+        fl->addRow(tr("ROM file:"),      romFileField);
+        fl->addRow(tr("File:"),          projectFileField);
+        fl->addRow(tr("Folder:"),        folderField);
         fl->addRow(tr("Created:"),       createdLbl);
-        fl->addRow(tr("...by:"),         createdByLbl);
+        fl->addRow(tr("Created by:"),    createdByLbl);
         fl->addRow(tr("Changed:"),       changedLbl);
-        fl->addRow(tr("...by:"),         changedByLbl);
+        fl->addRow(tr("Modified by:"),   changedByLbl);
         fl->addRow(tr("Software size:"), sizeLbl);
         fl->addRow(tr("Project type:"),  m_projectType);
-        fl->addRow(tr("Map lang.:"),     m_mapLanguage);
-        col3->addWidget(buildSection(tr("Project"), QColor("#1a5a4a"), w));
+        fl->addRow(tr("Calibration map language:"),     m_mapLanguage);
+        projectPage->addWidget(buildSection(tr("Project Details"), w), 2);
     }
     {
         // Notes in its own mini-section
         auto *w = new QWidget(); auto *vl2 = new QVBoxLayout(w); vl2->setContentsMargins(0,0,0,0);
         vl2->addWidget(m_notes);
-        col3->addWidget(buildSection(tr("Notes"), QColor("#3a3a4a"), w), 1);
+        projectPage->addWidget(buildSection(tr("Notes"), w), 2);
     }
 
-    // ── Assemble 3-column layout in a scroll area ─────────────────────────────
-    auto *inner = new QWidget();
-    inner->setObjectName("inner");
-    auto *colsLayout = new QHBoxLayout(inner);
-    colsLayout->setContentsMargins(10, 10, 10, 10);
-    colsLayout->setSpacing(8);
-    colsLayout->addLayout(col1, 1);
-    colsLayout->addLayout(col2, 1);
-    colsLayout->addLayout(col3, 1);
+    auto *tabs = new QTabWidget(this);
+    auto makePage = [tabs](QLayout *sections) {
+        auto *page = new QWidget;
+        auto *layout = new QVBoxLayout(page);
+        layout->setContentsMargins(18, 12, 18, 14);
+        layout->addLayout(sections);
+        auto *scroll = new QScrollArea(tabs);
+        scroll->setWidgetResizable(true);
+        scroll->setWidget(page);
+        return scroll;
+    };
+    tabs->addTab(makePage(ecuPage), tr("ECU and engine"));
+    tabs->addTab(makePage(vehiclePage), tr("Vehicle and client"));
+    tabs->addTab(makePage(projectPage), tr("Project and notes"));
 
-    auto *scroll = new QScrollArea(this);
-    scroll->setWidgetResizable(true);
-    scroll->setWidget(inner);
-
-    // ── Root layout ───────────────────────────────────────────────────────────
     auto *root = new QVBoxLayout(this);
-    root->setContentsMargins(0, 0, 0, 8);
-    root->addWidget(scroll, 1);
+    root->setContentsMargins(0, 0, 0, 0);
+    root->setSpacing(0);
+    const QString description = project->fullTitle() + QLatin1Char('\n')
+        + tr("These fields are saved as project details.");
+    root->addWidget(UI::makeDialogIntro(tr("Project Properties"), description, this));
+    root->addWidget(tabs, 1);
 
-    // Dialog footer — auto-fill button removed (fields populate automatically
-    // in loadFromProject()). Only Finish + Cancel remain.
     auto *btnRow = new QHBoxLayout();
-    btnRow->setContentsMargins(10, 0, 10, 0);
-    m_okBtn         = new QPushButton(tr("Finish"));
+    btnRow->setContentsMargins(18, 10, 18, 14);
+    btnRow->setSpacing(8);
+    m_okBtn = new QPushButton(tr("Finish"));
     m_okBtn->setDefault(true);
-    m_okBtn->setStyleSheet("border-color:#388bfd; color:#58a6ff;");
+    m_okBtn->setObjectName("finishProject");
     auto *cancelBtn = new QPushButton(tr("Cancel"));
-    btnRow->addStretch();
-    btnRow->addWidget(m_okBtn);
+    m_okBtn->setMinimumWidth(74);
+    cancelBtn->setMinimumWidth(74);
+    m_requiredHelp = UI::makeHelpLabel(QString(), this);
+    btnRow->addWidget(m_requiredHelp, 1);
     btnRow->addWidget(cancelBtn);
+    btnRow->addWidget(m_okBtn);
     root->addLayout(btnRow);
 
     connect(m_okBtn,   &QPushButton::clicked, this, &ProjectPropertiesDialog::accept);
@@ -445,35 +445,17 @@ void ProjectPropertiesDialog::validateRequiredFields()
     const bool prodEmpty  = m_ecuProducer && m_ecuProducer->currentText().trimmed().isEmpty();
     const bool buildEmpty = m_ecuType     && m_ecuType->currentText().trimmed().isEmpty();
 
-    auto paint = [](QComboBox *cb, bool missing) {
+    const bool lightTheme = AppConfig::instance().colors.uiBg.lightness() >= 128;
+    const QString invalidStyle = QStringLiteral(
+        "QComboBox { border:1px solid %1; border-radius:5px; }"
+        "QComboBox QAbstractItemView { background:%2; color:%3; border:1px solid %4;"
+        " selection-background-color:%5; selection-color:white; }")
+        .arg(lightTheme ? QStringLiteral("#a12929") : QStringLiteral("#ff9c97"),
+             Theme::bgCard(), Theme::textPrimary(), Theme::border(), Theme::primary());
+    auto paint = [this, &invalidStyle](QComboBox *cb, bool missing) {
         if (!cb) return;
-        if (missing) {
-            // Inline stylesheet on a QComboBox shadows the global
-            // style.qss rules, so we MUST re-declare the popup palette
-            // (matched to resources/style.qss:206-213) — otherwise the
-            // dropdown ends up white-on-white as soon as we set any
-            // QComboBox QSS rule on this widget.
-            cb->setStyleSheet(QStringLiteral(
-                "QComboBox {"
-                " border: 2px solid #ff4040;"
-                " background-color: rgba(255, 64, 64, 0.22);"
-                " color: #f0f0f0;"
-                " border-radius: 3px;"
-                " padding: 2px 6px;"
-                "}"
-                "QComboBox QAbstractItemView {"
-                " background: #161b22;"
-                " color: #c9d1d9;"
-                " border: 1px solid #30363d;"
-                " selection-background-color: #1f6feb;"
-                " selection-color: #ffffff;"
-                " outline: none;"
-                "}"));
-            cb->setToolTip(QObject::tr("Required — pick an ECU before continuing"));
-        } else {
-            cb->setStyleSheet(QString());
-            cb->setToolTip(QString());
-        }
+        cb->setStyleSheet(missing ? invalidStyle : QString());
+        cb->setToolTip(missing ? tr("Required — choose or enter a value.") : QString());
     };
     paint(m_ecuProducer, prodEmpty);
     paint(m_ecuType,     buildEmpty);
@@ -481,13 +463,9 @@ void ProjectPropertiesDialog::validateRequiredFields()
     if (m_okBtn) {
         const bool blocked = prodEmpty || buildEmpty;
         m_okBtn->setEnabled(!blocked);
-        if (blocked) {
-            m_okBtn->setToolTip(tr("Fill in Producer and Build (ECU) to continue"));
-            m_okBtn->setStyleSheet("color: #888;");
-        } else {
-            m_okBtn->setToolTip(QString());
-            m_okBtn->setStyleSheet("border-color:#388bfd; color:#58a6ff;");
-        }
+        const QString instruction = blocked ? tr("ECU producer and model are required.") : QString();
+        m_okBtn->setToolTip(instruction);
+        m_requiredHelp->setText(instruction);
     }
 }
 

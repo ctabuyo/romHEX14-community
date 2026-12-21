@@ -87,7 +87,7 @@ private slots:
 
 private:
     void buildUi(const KPVehicleInfo &info, const QVector<MapInfo> &maps);
-    void updateHeaderInfo();
+    void updateSelection();
     int32_t totalOffset() const;
 
     QTableWidget       *m_table          = nullptr;
@@ -110,11 +110,12 @@ private:
     QLineEdit          *m_prefixEdit     = nullptr;
     QLineEdit          *m_folderEdit     = nullptr;
 
-    QLabel             *m_headerLabel    = nullptr;
     QLabel             *m_addrLabel      = nullptr;
     QLabel             *m_matchLabel     = nullptr;
+    QLabel             *m_selectionCount = nullptr;
 
     QVector<MapInfo>    m_maps;
     int                 m_romSize        = 0;
+    int                 m_checkedCount   = 0;
     QByteArray          m_romData;
 };

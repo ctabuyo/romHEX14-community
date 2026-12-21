@@ -324,21 +324,19 @@ inline void writeRomValue(uint8_t *data, int dataLen, uint32_t offset, int cellS
     }
 }
 
-// Heat color v2: modern perceptual gradient
-// Deep navy → teal → emerald → amber → hot coral
-// Softer and more readable than the classic fully-saturated OLS palette
+// Sequential calibration scale, shared by the table and both 3D views.
 inline QColor heatColor(double pct) {
     pct = qBound(0.0, pct, 1.0);
 
     // 6-stop gradient for smoother transitions
     struct Stop { double pos; int r, g, b; };
     static const Stop stops[] = {
-        {0.00,  20,  50, 120},  // deep navy
-        {0.20,  15, 120, 150},  // teal
-        {0.40,  30, 170,  90},  // emerald
-        {0.60, 140, 190,  40},  // lime-amber
-        {0.80, 230, 150,  30},  // warm amber
-        {1.00, 230,  60,  50},  // hot coral
+        {0.00,  36,  72, 107},
+        {0.20,  54, 108, 150},
+        {0.40,  64, 150, 170},
+        {0.60, 106, 182, 162},
+        {0.80, 209, 185, 113},
+        {1.00, 255, 209, 138},
     };
     static const int N = 6;
 

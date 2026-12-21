@@ -17,6 +17,14 @@
 #include <cstdint>
 #include <numeric>
 
+namespace {
+QString userChecksumDirectory()
+{
+    const QString data = QStandardPaths::writableLocation(QStandardPaths::AppDataLocation);
+    return data.isEmpty() ? QString() : QDir(data).filePath(QStringLiteral("checksums"));
+}
+}
+
 ChecksumManager* ChecksumManager::s_instance = nullptr;
 
 ChecksumManager* ChecksumManager::instance() {
@@ -505,7 +513,8 @@ QStringList ChecksumManager::pluginSearchPaths() const {
     paths << appDir + "/../plugins/checksums";
     paths << appDir + "/plugins";
     paths << QDir::cleanPath(appDir + "/../../plugins/checksums");
-    paths << QStandardPaths::writableLocation(QStandardPaths::AppDataLocation) + "/checksums";
+    const QString userDir = userChecksumDirectory();
+    if (!userDir.isEmpty()) paths << userDir;
     return paths;
 }
 
@@ -525,9 +534,18 @@ void ChecksumManager::loadPlugins() {
     m_plugins.clear();
 
     const QStringList searchDirs = pluginSearchPaths();
+#ifdef Q_OS_MACOS
+    const QString userDir = userChecksumDirectory();
+#endif
     for (const QString& dirPath : searchDirs) {
         if (!QDir(dirPath).exists()) {
-            QDir().mkpath(dirPath);
+#ifdef Q_OS_MACOS
+            // The package is signed. Bundled search paths can contain
+            // plugins from the installer, but creating them at runtime
+            // makes the bundle fail strict signature verification.
+            if (dirPath != userDir) continue;
+#endif
+            if (!QDir().mkpath(dirPath)) continue;
         }
         if (m_watcher && !m_watcher->directories().contains(dirPath)) {
             m_watcher->addPath(dirPath);

@@ -9,12 +9,14 @@
 #include <QObject>
 #include <QIODevice>
 #include <QString>
+#include <QStringList>
 #include <QByteArray>
 #include <QVector>
 #include <QMap>
 #include <QPair>
 #include <QSet>
 #include <QDateTime>
+#include <optional>
 #include "romdata.h"
 #include "a2lparser.h"
 
@@ -91,6 +93,16 @@ struct ProjectVersion {
     QVector<OlsSegmentSnapshot> olsSegments;
 };
 
+struct ProjectLogEvidence {
+    QByteArray romSha256;
+    QString detail;
+    QString sourceA;
+    QString sourceB;
+    QByteArray clipA;
+    QByteArray clipB;
+    int pressureBasis = 0;
+};
+
 // A ROM file linked to this project (same ECU family, different tune/variant)
 struct LinkedRom {
     QString    label;
@@ -99,10 +111,12 @@ struct LinkedRom {
     QDateTime  importedAt;
     bool       isReference = false;  // true = this is the factory/base ROM
     QString    sourceProjectPath;    // path of the project this was linked FROM (for bidirectional comparison)
-    // map name → file offset in this ROM (populated by RomLinker, confidence ≥ 60 only)
+    // Unique map name → adopted file offset in this ROM.
     QMap<QString, uint32_t> mapOffsets;
-    // map name → link confidence 0–100 (ALL maps, including 40% delta-guesses)
+    // Unique map name → link confidence 0–100, including tentative matches.
     QMap<QString, int>      mapConfidence;
+    std::optional<uint32_t> targetBaseAddress;
+    QMap<uint32_t, uint32_t> axisOffsets;
 };
 
 class Project : public QObject {
@@ -246,6 +260,9 @@ public:
     // Versioning
     void snapshotVersion(const QString &versionName);
     bool restoreVersion(int index);
+    bool attachLogEvidence(ProjectLogEvidence entry);
+    QStringList logEvidenceSummary(const QByteArray &romData) const;
+    QVector<ProjectLogEvidence> logEvidence;
 
     // Forward-compat: unknown TLV blocks preserved on round-trip
     QMap<uint32_t, QByteArray> m_unknownBlocks;
@@ -268,9 +285,14 @@ public:
     class AnnotationStore *annotations();
 
     // Persistence
-    bool save();
-    bool saveAs(const QString &path);
+    bool save(QString *error = nullptr);
+    bool saveAs(const QString &path, QString *error = nullptr);
+    bool writeCopy(const QString &path, QString *error = nullptr) const;
+    static bool copyFileAtomically(const QString &source, const QString &destination,
+                                   QString *error = nullptr);
     static Project *open(const QString &path, QObject *parent = nullptr);
+    static Project *open(const QString &path, QObject *parent, QString *error,
+                         bool migrateLegacy = true);
 
     // Binary format (RX14 container)
     bool saveToStream(QIODevice *out, QString *err = nullptr) const;
@@ -278,7 +300,8 @@ public:
                                    QString *err = nullptr);
 
     // Legacy JSON format (migration)
-    static Project *openLegacyJson(const QString &path, QObject *parent = nullptr);
+    static Project *openLegacyJson(const QString &path, QObject *parent = nullptr,
+                                   QString *error = nullptr, bool migrate = true);
 
     QString displayName() const;
     QString listLabel() const;   // "filename (Brand Model · ECU · year)" — for tree/list views

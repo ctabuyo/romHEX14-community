@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+#include "uiwidgets.h"
 #include "cloud/CloudToolsDlg.h"
 
 #include "cloud/CloudClient.h"
@@ -86,12 +87,17 @@ QString CloudToolsDlg::familyHintFromProject() const
 void CloudToolsDlg::buildUi()
 {
     auto *root = new QVBoxLayout(this);
+    root->setContentsMargins(16, 16, 16, 16);
+    root->setSpacing(10);
+
+    root->addWidget(UI::makeDialogIntro(windowTitle(),
+        tr("This window uses the cloud service configured for RX14. The tabs separate diagnostic codes from account-based features.")));
 
     // Header — ECU label + auth badge + Configure button + Analyse button
     {
         auto *h = new QHBoxLayout();
         m_ecuLabel = new QLabel(tr("ECU: (not detected yet)"));
-        m_ecuLabel->setStyleSheet("font-weight:600; color:#e7eefc;");
+        m_ecuLabel->setProperty("dialogRole", "heading");
         h->addWidget(m_ecuLabel, 1);
 
         m_authBadge = new QLabel();
@@ -118,7 +124,7 @@ void CloudToolsDlg::buildUi()
         auto *info = new QLabel(hint.isEmpty()
             ? tr("Hint: (none — auto-detect on server)")
             : tr("Hint from Project Properties → Producer: <b>%1</b>").arg(hint));
-        info->setStyleSheet("color:#8b949e; font-size:9pt;");
+        info->setProperty("dialogRole", "help");
         root->addWidget(info);
     }
 
@@ -130,16 +136,19 @@ void CloudToolsDlg::buildUi()
         auto *page = new QWidget();
         auto *v = new QVBoxLayout(page);
 
-        m_dtcSummary = new QLabel(tr("Click Analyse to fetch DTC list."));
-        m_dtcSummary->setStyleSheet("color:#8b949e;");
+        m_dtcSummary = UI::makeHelpLabel(
+            tr("Use Analyse ROM to look up diagnostic trouble codes (DTCs) for this file."), page);
         v->addWidget(m_dtcSummary);
 
         // Search + bulk-select toolbar above the table
         auto *bar = new QHBoxLayout();
+        auto *searchLabel = new QLabel(tr("Filter codes"));
+        bar->addWidget(searchLabel);
         m_dtcSearch = new QLineEdit();
         m_dtcSearch->setPlaceholderText(
             tr("Search code / description (P0420, EGR, lambda, …)"));
         m_dtcSearch->setClearButtonEnabled(true);
+        searchLabel->setBuddy(m_dtcSearch);
         connect(m_dtcSearch, &QLineEdit::textChanged,
                 this, &CloudToolsDlg::onDtcSearchChanged);
         bar->addWidget(m_dtcSearch, 1);
@@ -161,15 +170,22 @@ void CloudToolsDlg::buildUi()
         m_dtcTree = new QTreeWidget();
         m_dtcTree->setColumnCount(5);
         m_dtcTree->setHeaderLabels(
-            QStringList() << "" << tr("Code") << tr("Mfr") << tr("Status") << tr("Description"));
+            QStringList() << "" << tr("Code") << tr("Manufacturer code") << tr("Status") << tr("Description"));
         m_dtcTree->setRootIsDecorated(false);
         m_dtcTree->setUniformRowHeights(true);
         m_dtcTree->setAlternatingRowColors(true);
-        m_dtcTree->header()->setStretchLastSection(true);
-        m_dtcTree->header()->setSectionResizeMode(0, QHeaderView::ResizeToContents);
-        m_dtcTree->header()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
-        m_dtcTree->header()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
-        m_dtcTree->header()->setSectionResizeMode(3, QHeaderView::ResizeToContents);
+        auto *header = m_dtcTree->header();
+        auto *headerItem = m_dtcTree->headerItem();
+        QFont headingFont = header->font();
+        headingFont.setWeight(QFont::DemiBold);
+        const QFontMetrics metrics(headingFont);
+        header->setStretchLastSection(true);
+        for (int column = 0; column < 4; ++column) {
+            // Include the header padding and sort indicator even in an empty table.
+            headerItem->setSizeHint(column, QSize(metrics.horizontalAdvance(headerItem->text(column)) + 36,
+                                                 metrics.height() + 8));
+            header->setSectionResizeMode(column, QHeaderView::ResizeToContents);
+        }
         m_dtcTree->setSortingEnabled(true);
         connect(m_dtcTree, &QTreeWidget::itemChanged,
                 this, &CloudToolsDlg::onDtcItemChanged);
@@ -178,7 +194,7 @@ void CloudToolsDlg::buildUi()
         // Footer — selection count + Disable button
         auto *foot = new QHBoxLayout();
         m_dtcSelCount = new QLabel(tr("0 selected"));
-        m_dtcSelCount->setStyleSheet("color:#8b949e; font-size:9pt;");
+        m_dtcSelCount->setProperty("dialogRole", "help");
         foot->addWidget(m_dtcSelCount);
         foot->addStretch();
         m_btnDisableDtcs = new QPushButton(tr("Disable selected → save patched ROM"));
@@ -196,19 +212,26 @@ void CloudToolsDlg::buildUi()
         auto *page = new QWidget();
         auto *v = new QVBoxLayout(page);
 
-        m_featuresSummary = new QLabel(tr("Pro tier — requires API token."));
-        m_featuresSummary->setStyleSheet("color:#8b949e;");
+        m_featuresSummary = UI::makeHelpLabel(QString(), page);
         v->addWidget(m_featuresSummary);
+
+        auto *columns = new QHBoxLayout();
+        auto *choices = new QVBoxLayout();
+        auto *history = new QVBoxLayout();
+        choices->addWidget(UI::makeSectionHeader(tr("Available features")));
+        history->addWidget(UI::makeSectionHeader(tr("Application log")));
 
         m_featuresList = new QListWidget();
         m_featuresList->setSelectionMode(QAbstractItemView::ExtendedSelection);
-        v->addWidget(m_featuresList, 2);
+        choices->addWidget(m_featuresList, 1);
 
         m_featuresLog = new QPlainTextEdit();
         m_featuresLog->setReadOnly(true);
         m_featuresLog->setPlaceholderText(tr("Apply log will appear here."));
-        m_featuresLog->setMaximumHeight(120);
-        v->addWidget(m_featuresLog, 1);
+        history->addWidget(m_featuresLog, 1);
+        columns->addLayout(choices, 3);
+        columns->addLayout(history, 2);
+        v->addLayout(columns, 1);
 
         auto *h = new QHBoxLayout();
         h->addStretch();
@@ -231,8 +254,7 @@ void CloudToolsDlg::buildUi()
         m_progress->setMaximumWidth(140);
         h->addWidget(m_progress);
 
-        m_status = new QLabel();
-        m_status->setStyleSheet("color:#8b949e; font-size:9pt;");
+        m_status = UI::makeHelpLabel(QString(), this);
         h->addWidget(m_status, 1);
 
         auto *bb = new QDialogButtonBox(QDialogButtonBox::Close);
@@ -259,7 +281,7 @@ void CloudToolsDlg::refreshAuthBadge()
     if (m_featuresSummary)
         m_featuresSummary->setText(pro
             ? tr("Pro tier — token configured.  Click Analyse to fetch features.")
-            : tr("Pro tier — requires API token.  Click Configure… to set one."));
+            : tr("Pro features require a cloud service token. Open Configure to enter it."));
     if (m_btnApplyFeats && !pro)
         m_btnApplyFeats->setEnabled(false);
 }
@@ -289,6 +311,10 @@ void CloudToolsDlg::onConfigureClicked()
     dlg.setMinimumWidth(440);
 
     auto *form = new QVBoxLayout(&dlg);
+    form->setContentsMargins(14, 14, 14, 14);
+    form->setSpacing(9);
+    form->addWidget(UI::makeDialogIntro(dlg.windowTitle(),
+        tr("Set the server address and the optional account token.")));
 
     auto *blurb = new QLabel(tr(
         "romHEX14 does not ship with a default cloud server.  Point this "
@@ -296,25 +322,35 @@ void CloudToolsDlg::onConfigureClicked()
         "implementation are documented under <code>server/</code> in the "
         "source tree."), &dlg);
     blurb->setWordWrap(true);
-    blurb->setStyleSheet("color:#8b949e; font-size:9pt;");
+    blurb->setProperty("dialogRole", "help");
     form->addWidget(blurb);
 
-    auto *urlLbl = new QLabel(tr("Server URL"), &dlg);
+    auto *fields = UI::makeCard(&dlg);
+    auto *fieldLayout = new QVBoxLayout(fields);
+    fieldLayout->setContentsMargins(12, 10, 12, 12);
+    fieldLayout->setSpacing(7);
+    auto *urlLbl = new QLabel(tr("Server URL"), fields);
     auto *urlEdit = new QLineEdit(m_client->baseUrl(), &dlg);
     urlEdit->setPlaceholderText(QStringLiteral("https://your-cloud.example.com"));
-    form->addWidget(urlLbl);
-    form->addWidget(urlEdit);
+    urlLbl->setBuddy(urlEdit);
+    fieldLayout->addWidget(urlLbl);
+    fieldLayout->addWidget(urlEdit);
+    fieldLayout->addSpacing(3);
 
     auto *tokLbl = new QLabel(tr("API token  (optional — required for Pro features)"),
                               &dlg);
     auto *tokEdit = new QLineEdit(m_client->proToken(), &dlg);
     tokEdit->setEchoMode(QLineEdit::Password);
     tokEdit->setPlaceholderText(tr("leave empty to use the free DTC tier"));
-    form->addWidget(tokLbl);
-    form->addWidget(tokEdit);
+    UI::setFieldHelp(tokEdit, tr("The account token identifies your cloud account. It is optional for the free tier."));
+    tokLbl->setBuddy(tokEdit);
+    fieldLayout->addWidget(tokLbl);
+    fieldLayout->addWidget(tokEdit);
+    form->addWidget(fields);
 
     auto *bb = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel,
                                     &dlg);
+    bb->button(QDialogButtonBox::Ok)->setObjectName("primary");
     connect(bb, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
     connect(bb, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
     form->addWidget(bb);

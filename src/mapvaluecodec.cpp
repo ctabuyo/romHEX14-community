@@ -14,14 +14,6 @@
 
 namespace {
 
-int cellWidth(const MapInfo &map)
-{
-    // OLS datatypes 10–13 are 64-bit integers/doubles.  A2L imports use
-    // dataSize directly, so retain that width too instead of truncating it.
-    if (map.cellDataType >= 10 && map.cellDataType <= 13) return 8;
-    return qBound(1, map.dataSize, 8);
-}
-
 QString statusMessage(CodecStatus status)
 {
     switch (status) {
@@ -39,10 +31,10 @@ quint64 readUnsigned(const QByteArray &data, uint32_t offset, int width, ByteOrd
     quint64 value = 0;
     if (order == ByteOrder::BigEndian) {
         for (int i = 0; i < width; ++i)
-            value = (value << 8) | quint8(data.at(int(offset) + i));
+            value = (value << 8) | quint8(data.at(qsizetype(offset) + i));
     } else {
         for (int i = width - 1; i >= 0; --i)
-            value = (value << 8) | quint8(data.at(int(offset) + i));
+            value = (value << 8) | quint8(data.at(qsizetype(offset) + i));
     }
     return value;
 }
@@ -139,6 +131,59 @@ bool rawToPhysical(double raw, const MapInfo &map, double *physical)
 
 } // namespace
 
+int MapValueCodec::cellWidth(const MapInfo &map)
+{
+    // OLS datatypes 10–13 are 64-bit. A2L imports supply the width directly.
+    if (map.cellDataType >= 10 && map.cellDataType <= 13) return 8;
+    return qBound(1, map.dataSize, 8);
+}
+
+quint64 MapValueCodec::cellOffset(const MapInfo &map, int row, int column)
+{
+    if (row < 0 || row >= map.dimensions.y || column < 0 || column >= map.dimensions.x)
+        return std::numeric_limits<quint64>::max();
+    const quint64 index = map.columnMajor ? quint64(column) * map.dimensions.y + row
+                                          : quint64(row) * map.dimensions.x + column;
+    const quint64 start = quint64(map.address) + map.mapDataOffset;
+    const int width = cellWidth(map);
+    if (index > (std::numeric_limits<quint64>::max() - start) / width)
+        return std::numeric_limits<quint64>::max();
+    return start + index * width;
+}
+
+std::optional<double> MapValueCodec::axisValue(const QByteArray &data, const AxisInfo &axis,
+                                               int point, ByteOrder projectByteOrder)
+{
+    if (point < 0) return std::nullopt;
+    MapInfo axisMap;
+    axisMap.dataSize = axis.ptsDataSize;
+    axisMap.dataSigned = axis.ptsSigned;
+    axisMap.cellDataType = axis.ptsDataType;
+    axisMap.cellBigEndian = axis.ptsBigEndian;
+    axisMap.hasScaling = axis.hasScaling;
+    axisMap.scaling = axis.scaling;
+
+    if (point < axis.fixedValues.size()) {
+        double physical = 0.0;
+        if (rawToPhysical(axis.fixedValues.at(point), axisMap, &physical) && std::isfinite(physical))
+            return physical;
+        return std::nullopt;
+    }
+    if (!axis.hasPtsAddress || (axis.ptsCount > 0 && point >= axis.ptsCount))
+        return std::nullopt;
+
+    const quint64 offset = axis.ptsAddress + quint64(point) * cellWidth(axisMap);
+    if (offset > std::numeric_limits<uint32_t>::max()) return std::nullopt;
+    const auto decoded = decode(data, uint32_t(offset), axisMap, projectByteOrder);
+    if (!decoded.isUsable()) return std::nullopt;
+    return decoded.physicalValue;
+}
+
+QString MapValueCodec::formatAxisValue(const AxisInfo &axis, double value)
+{
+    return axis.hasScaling ? axis.scaling.formatValue(value) : QString::number(value, 'g', 10);
+}
+
 bool MapValueCodec::isFloatingPoint(const MapInfo &map)
 {
     return map.cellDataType == 6 || map.cellDataType == 7
@@ -150,7 +195,7 @@ CodecResult MapValueCodec::decode(const QByteArray &data, uint32_t offset,
 {
     CodecResult result;
     const int width = cellWidth(map);
-    if (offset > uint32_t(data.size()) || width > data.size() - int(offset)) {
+    if (quint64(offset) > quint64(data.size()) || width > data.size() - qsizetype(offset)) {
         result.status = CodecStatus::InvalidRange;
         result.message = statusMessage(result.status);
         return result;
@@ -158,7 +203,7 @@ CodecResult MapValueCodec::decode(const QByteArray &data, uint32_t offset,
 
     const ByteOrder order = cellByteOrder(map, projectByteOrder);
     const quint64 bits = readUnsigned(data, offset, width, order);
-    result.rawBytes = data.mid(int(offset), width);
+    result.rawBytes = data.mid(offset, width);
     result.rawBits = bits;
 
     if (isFloatingPoint(map)) {

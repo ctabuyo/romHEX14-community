@@ -9,6 +9,7 @@
 #include <QDialog>
 #include <QLabel>
 #include <QLineEdit>
+#include <QPointer>
 #include <QTableWidget>
 #include "project.h"
 #include "mappack.h"
@@ -36,7 +37,7 @@ public:
                            bool preferCsv = false, const QString &droppedPath = {});
 
     // Internal constructor (use the static factory methods above).
-    explicit MapPackDlg(QWidget *parent = nullptr);
+    explicit MapPackDlg(bool exportMode, QWidget *parent = nullptr);
 
 private slots:
     void onSave();
@@ -49,7 +50,7 @@ private:
     void populateTable(const MapPack &pack);
     QVector<int> selectedRows() const;
 
-    Project      *m_project  = nullptr;
+    QPointer<Project> m_project;
     MapPack       m_pack;
     bool          m_exportMode = true;
 

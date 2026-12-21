@@ -1,6 +1,6 @@
 /* ============================================================
-   RX14 – Dark Theme
-   CT14 ECU Calibration Suite
+   RX14 — Workspace widgets
+   Colors are supplied by the active theme.
    ============================================================ */
 
 /* ── Global ─────────────────────────────────────────────────── */
@@ -11,8 +11,6 @@ QMainWindow, QDialog {
 QWidget {
     background: ${uiBg};
     color: ${uiText};
-    font-family: 'Segoe UI', Tahoma, sans-serif;
-    font-size: 9pt;
 }
 
 /* ── Menu bar ────────────────────────────────────────────────── */
@@ -24,21 +22,21 @@ QMenuBar {
 }
 
 QMenuBar::item {
-    padding: 4px 10px;
+    padding: 5px 10px;
     background: transparent;
 }
 
 QMenuBar::item:selected {
-    background: ${uiAccent};
-    color: #ffffff;
-    border-radius: 3px;
+    background: ${buttonBg};
+    color: ${uiText};
+    border-radius: 4px;
 }
 
 QMenu {
     background: ${uiPanel};
     color: ${uiText};
     border: 1px solid ${uiBorder};
-    padding: 2px 0;
+    padding: 4px 0;
 }
 
 QMenu::item {
@@ -47,11 +45,11 @@ QMenu::item {
 
 QMenu::item:selected {
     background: ${uiAccent};
-    color: #ffffff;
+    color: ${uiOnAccent};
 }
 
 QMenu::item:disabled {
-    color: #7d8590;
+    color: ${uiTextDim};
 }
 
 QMenu::separator {
@@ -64,8 +62,15 @@ QMenu::separator {
 QToolBar {
     background: ${uiPanel};
     border-bottom: 1px solid ${uiBorder};
-    spacing: 2px;
-    padding: 3px 6px;
+    spacing: 3px;
+    padding: 3px 8px;
+}
+
+QLabel[toolbarRole="group"] {
+    color: ${uiTextDim};
+    font-size: 10pt;
+    font-weight: 600;
+    padding: 0 3px;
 }
 
 QToolBar::separator {
@@ -78,7 +83,7 @@ QToolButton {
     background: transparent;
     border: 1px solid transparent;
     padding: 2px 4px;
-    border-radius: 4px;
+    border-radius: 5px;
     color: ${uiText};
     /* No min-width/min-height: toolbar buttons must size to their icon
        (28px) + small padding. Forcing 32×32 + 8px padding made every
@@ -86,15 +91,14 @@ QToolButton {
 }
 
 QToolButton:hover {
-    background: rgba(31, 111, 235, 0.18);
-    border-color: rgba(31, 111, 235, 0.5);
-    color: ${uiAccentLight};
+    background: ${buttonBg};
+    border-color: ${uiBorder};
 }
 
 QToolButton:pressed, QToolButton:checked {
-    background: rgba(31, 111, 235, 0.35);
+    background: ${buttonBg};
     border-color: ${uiAccent};
-    color: ${uiAccentLight};
+    color: ${uiText};
 }
 
 QToolButton:focus {
@@ -102,7 +106,20 @@ QToolButton:focus {
 }
 
 QToolButton:disabled {
-    color: #7d8590;
+    background: transparent;
+    color: ${uiTextDim};
+    border-color: transparent;
+}
+
+QToolBar QToolButton#qt_toolbar_ext_button {
+    padding: 0;
+    background: ${buttonBg};
+    border-color: ${uiBorder};
+}
+
+QToolBar QToolButton#qt_toolbar_ext_button:hover,
+QToolBar QToolButton#qt_toolbar_ext_button:checked {
+    border-color: ${uiAccentInk};
 }
 
 /* ── Buttons ──────────────────────────────────────────────────── */
@@ -110,38 +127,38 @@ QPushButton {
     background: ${buttonBg};
     color: ${uiText};
     border: 1px solid ${uiBorder};
-    padding: 4px 12px;
-    border-radius: 4px;
+    padding: 5px 12px;
+    border-radius: 5px;
     /* min-height/min-width applied ONLY to QDialogButtonBox children
        (see selector below) — the global min-width 64px was inflating
        compact in-card buttons unnecessarily. Default: size to content. */
 }
 
 QPushButton:hover {
-    background: ${uiBorder};
+    background: ${uiPanel};
     border-color: ${uiTextDim};
+    color: ${uiText};
+}
+
+QPushButton:checked {
+    background: ${uiPanel};
+    border-color: ${uiAccent};
     color: ${uiText};
 }
 
 QPushButton:pressed {
     background: ${uiAccent};
     border-color: ${uiAccent};
-    color: #ffffff;
-}
-
-QPushButton:checked {
-    background: rgba(31, 111, 235, 0.35);
-    border-color: ${uiAccent};
-    color: ${uiAccentLight};
+    color: ${uiOnAccent};
 }
 
 QPushButton:focus {
-    border: 2px solid ${uiAccentLight};
+    border-color: ${uiAccentLight};
 }
 
 QPushButton:disabled {
     background: ${uiPanel};
-    color: #7d8590;
+    color: ${uiTextDim};
     border-color: ${buttonBg};
 }
 
@@ -155,18 +172,19 @@ QLineEdit {
     color: ${uiText};
     border: 1px solid ${uiBorder};
     padding: 3px 8px;
-    border-radius: 4px;
+    border-radius: 5px;
     selection-background-color: ${uiAccent};
-    selection-color: #ffffff;
+    selection-color: ${uiOnAccent};
 }
 
 QLineEdit:focus {
-    border: 2px solid ${uiAccentLight};
+    border-color: ${uiAccentLight};
     background: ${uiPanel};
 }
 
 QLineEdit:disabled {
-    color: #7d8590;
+    background: ${uiPanel};
+    color: ${uiTextDim};
     border-color: ${buttonBg};
 }
 
@@ -177,7 +195,7 @@ QComboBox {
     color: ${uiText};
     border: 1px solid ${uiBorder};
     padding: 3px 8px;
-    border-radius: 4px;
+    border-radius: 5px;
     min-height: 32px;
 }
 
@@ -186,21 +204,13 @@ QComboBox:hover {
 }
 
 QComboBox:focus {
-    border: 2px solid ${uiAccentLight};
+    border-color: ${uiAccentLight};
 }
 
-QComboBox::drop-down {
-    border: none;
-    width: 20px;
-    background: transparent;
-}
-
-QComboBox::down-arrow {
-    width: 0;
-    height: 0;
-    border-left: 4px solid transparent;
-    border-right: 4px solid transparent;
-    border-top: 5px solid ${uiTextDim};
+QComboBox:disabled {
+    background: ${uiPanel};
+    color: ${uiTextDim};
+    border-color: ${buttonBg};
 }
 
 QComboBox QAbstractItemView {
@@ -208,7 +218,7 @@ QComboBox QAbstractItemView {
     color: ${uiText};
     border: 1px solid ${uiBorder};
     selection-background-color: ${uiAccent};
-    selection-color: #ffffff;
+    selection-color: ${uiOnAccent};
     outline: none;
 }
 /* END_COMBOBOX_STYLE */
@@ -220,30 +230,35 @@ QTreeWidget, QListWidget {
     color: ${uiText};
     border: 1px solid ${uiBorder};
     selection-background-color: ${uiAccent};
-    selection-color: #ffffff;
+    selection-color: ${uiOnAccent};
     outline: none;
     show-decoration-selected: 1;
 }
 
 QTreeWidget::item, QListWidget::item {
-    padding: 3px 2px;
+    padding: 3px 4px;
     min-height: 22px;
-    border: none;
+    border-left: 2px solid transparent;
 }
 
 QTreeWidget::item:hover, QListWidget::item:hover {
-    background: rgba(31, 111, 235, 0.12);
+    background: ${buttonBg};
     color: ${uiText};
 }
 
 QTreeWidget::item:selected, QListWidget::item:selected {
     background: ${uiAccent};
-    color: #ffffff;
+    color: ${uiOnAccent};
 }
 
 QTreeWidget::item:selected:!active, QListWidget::item:selected:!active {
-    background: rgba(31, 111, 235, 0.5);
+    background: ${buttonBg};
+    border-left-color: ${uiAccentLight};
     color: ${uiText};
+}
+
+QTreeWidget::item:focus, QListWidget::item:focus {
+    border-left-color: ${uiAccentLight};
 }
 
 /* ── Table widgets ────────────────────────────────────────────── */
@@ -254,8 +269,6 @@ QTableWidget {
     color: ${uiText};
     border: 1px solid ${uiBorder};
     gridline-color: ${uiBorder};
-    font-family: 'Consolas', 'Courier New', monospace;
-    font-size: 10pt;
     outline: none;
 }
 
@@ -278,8 +291,7 @@ QHeaderView::section {
     border-right: 1px solid ${uiBorder};
     border-bottom: 1px solid ${uiBorder};
     padding: 4px 8px;
-    font-size: 8pt;
-    font-weight: bold;
+    font-weight: 600;
 }
 
 QHeaderView::section:first {
@@ -292,8 +304,9 @@ QHeaderView::section:hover {
 }
 
 QHeaderView::section:checked {
-    background: rgba(31, 111, 235, 0.2);
-    color: ${uiAccentLight};
+    background: ${buttonBg};
+    border-bottom-color: ${uiAccentLight};
+    color: ${uiText};
 }
 
 /* Allow column resize handle to show */
@@ -313,7 +326,7 @@ QScrollBar:vertical {
 }
 
 QScrollBar::handle:vertical {
-    background: ${uiBorder};
+    background: ${uiTextDim};
     border-radius: 5px;
     min-height: 30px;
     margin: 2px;
@@ -347,7 +360,7 @@ QScrollBar:horizontal {
 }
 
 QScrollBar::handle:horizontal {
-    background: ${uiBorder};
+    background: ${uiTextDim};
     border-radius: 5px;
     min-width: 30px;
     margin: 2px;
@@ -390,7 +403,6 @@ QStatusBar {
     background: ${uiPanel};
     color: ${uiTextDim};
     border-top: 1px solid ${uiBorder};
-    font-size: 8pt;
 }
 
 QStatusBar::item { border: none; }
@@ -407,17 +419,16 @@ QTabWidget::pane {
 QTabBar::tab {
     background: ${uiPanel};
     color: ${uiTextDim};
-    border: 1px solid ${uiBorder};
-    border-bottom: none;
-    padding: 5px 16px;
-    margin-right: 2px;
-    border-radius: 4px 4px 0 0;
+    border: 1px solid ${uiPanel};
+    border-bottom: 2px solid ${uiBorder};
+    padding: 6px 14px;
 }
 
 QTabBar::tab:selected {
     background: ${uiBg};
-    color: ${uiAccentLight};
-    border-bottom: 1px solid ${uiBg};
+    color: ${uiText};
+    border-bottom-color: ${uiAccentLight};
+    font-weight: 600;
 }
 
 QTabBar::tab:hover:!selected {
@@ -438,10 +449,7 @@ QDockWidget::title {
     border-bottom: 1px solid ${uiBorder};
     padding: 5px 8px;
     text-align: left;
-    font-weight: bold;
-    font-size: 8pt;
-    letter-spacing: 0.5px;
-    text-transform: uppercase;
+    font-weight: 600;
 }
 
 QDockWidget::close-button, QDockWidget::float-button {
@@ -451,14 +459,14 @@ QDockWidget::close-button, QDockWidget::float-button {
 }
 
 QDockWidget::close-button:hover, QDockWidget::float-button:hover {
-    background: rgba(31,111,235,0.2);
+    background: ${buttonBg};
     border-radius: 3px;
 }
 
 /* ── Group box ──────────────────────────────────────────────────── */
 QGroupBox {
     border: 1px solid ${uiBorder};
-    border-radius: 4px;
+    border-radius: 5px;
     margin-top: 12px;
     padding-top: 8px;
 }
@@ -467,9 +475,8 @@ QGroupBox::title {
     subcontrol-origin: margin;
     subcontrol-position: top left;
     padding: 0 6px;
-    color: ${uiTextDim};
-    font-weight: bold;
-    font-size: 8pt;
+    color: ${uiText};
+    font-weight: 600;
 }
 
 /* ── Labels ─────────────────────────────────────────────────────── */
@@ -478,14 +485,141 @@ QLabel {
     color: ${uiText};
 }
 
+QPushButton#diffNudge {
+    padding: 3px 1px;
+    min-width: 0;
+}
+
+QPushButton#assistantPrompt {
+    padding: 5px 9px;
+    font-size: 9pt;
+    text-align: left;
+}
+
+QWidget#recentProjectHeader {
+    background: ${uiPanel};
+    border-bottom: 1px solid ${uiBorder};
+}
+
+QWidget#recentProjectHeader QLabel {
+    color: ${uiTextDim};
+    font-size: 9pt;
+}
+
+QPushButton#recentProjectRow {
+    background: ${uiBg};
+    border: 1px solid ${uiBorder};
+    border-radius: 3px;
+    padding: 0;
+}
+
+QPushButton#recentProjectRow:hover, QPushButton#recentProjectRow:focus {
+    background: ${uiPanel};
+    border-color: ${uiAccent};
+}
+
+QFrame#dialogIntro {
+    background: ${uiPanel};
+    border: 1px solid ${uiBorder};
+    border-radius: 8px;
+}
+
+QLabel[dialogRole="title"] {
+    color: ${uiText};
+    font-size: 16pt;
+    font-weight: 600;
+}
+
+QLabel[dialogRole="heading"] {
+    color: ${uiText};
+    font-size: 12pt;
+    font-weight: 600;
+}
+
+QLabel[dialogRole="help"] {
+    color: ${uiTextDim};
+    font-size: 10pt;
+}
+
+QLabel[dialogRole="warning"] {
+    color: ${uiWarning};
+    font-size: 9pt;
+}
+
+QWidget#mapSidebarBar {
+    background: ${uiPanel};
+    border-bottom: 1px solid ${uiBorder};
+}
+
+QWidget#mapSidebarBand {
+    background: ${uiBg};
+    border-bottom: 1px solid ${uiBorder};
+}
+
+QPushButton#mapFontButton,
+QPushButton#mapFilterToggle {
+    min-width: 0;
+    min-height: 0;
+    padding: 0;
+}
+
+QPushButton#mapFontButton {
+    font-size: 11pt;
+    font-weight: 600;
+}
+
+QLineEdit#mapFilter {
+    min-height: 0;
+    padding: 0 8px;
+}
+
+QPushButton#mapFilterChip {
+    min-width: 0;
+    min-height: 0;
+    padding: 2px 0;
+    font-size: 8pt;
+    text-align: center;
+}
+
+QPushButton#mapRecentChip {
+    min-width: 0;
+    min-height: 0;
+    padding: 0 8px;
+    border-radius: 10px;
+    font-size: 8pt;
+}
+
+QSpinBox#hexFontSize {
+    min-height: 0;
+    padding: 0 4px;
+    font-size: 8pt;
+}
+
+QLabel#mapSidebarTitle {
+    color: ${uiText};
+    font-size: 10pt;
+    font-weight: 700;
+}
+
+QLabel#mapSidebarSection {
+    color: ${uiText};
+    font-size: 9pt;
+    font-weight: 600;
+}
+
+QLabel#mapSidebarHint {
+    color: ${uiTextDim};
+    font-size: 8pt;
+}
+
 /* ── Text edit ──────────────────────────────────────────────────── */
 QTextEdit, QPlainTextEdit {
     background: ${uiBg};
     color: ${uiText};
     border: 1px solid ${uiBorder};
-    border-radius: 4px;
+    border-radius: 5px;
     selection-background-color: ${uiAccent};
-    selection-color: #ffffff;
+    selection-color: ${uiOnAccent};
 }
 
 /* ── Progress bar ───────────────────────────────────────────────── */
@@ -495,7 +629,6 @@ QProgressBar {
     border-radius: 3px;
     text-align: center;
     color: ${uiText};
-    font-size: 8pt;
 }
 
 QProgressBar::chunk {
@@ -503,35 +636,35 @@ QProgressBar::chunk {
     border-radius: 3px;
 }
 
-/* ── Checkbox ───────────────────────────────────────────────────── */
-QCheckBox {
-    spacing: 6px;
+/* ── Checkbox and radio button ──────────────────────────────────── */
+/* Checked and mixed states retain the platform's indicator glyphs. */
+QCheckBox, QRadioButton {
+    background: transparent;
+    border: 1px solid transparent;
+    border-radius: 4px;
+    spacing: 7px;
     color: ${uiText};
 }
 
-QCheckBox::indicator, QRadioButton::indicator {
-    width: 18px;
-    height: 18px;
-    border: 1px solid ${uiBorder};
-    border-radius: 3px;
-    background: ${buttonBg};
+QCheckBox::indicator:unchecked, QRadioButton::indicator:unchecked {
+    width: 12px;
+    height: 12px;
+    border: 1px solid ${uiTextDim};
 }
 
-QCheckBox::indicator:hover, QRadioButton::indicator:hover {
-    border-color: ${uiAccent};
-}
+QCheckBox::indicator:unchecked { border-radius: 2px; }
+QRadioButton::indicator:unchecked { border-radius: 7px; }
 
-QCheckBox::indicator:checked, QRadioButton::indicator:checked {
-    background: ${uiAccent};
-    border-color: ${uiAccent};
+QCheckBox::indicator:unchecked:disabled, QRadioButton::indicator:unchecked:disabled {
+    border-color: ${uiBorder};
 }
 
 QCheckBox:focus, QRadioButton:focus {
-    color: ${uiAccentLight};
+    border-color: ${uiAccentLight};
 }
 
 QCheckBox:disabled, QRadioButton:disabled {
-    color: #7d8590;
+    color: ${uiTextDim};
 }
 
 /* ── Spin boxes / text widgets — focus borders ─────────────────── */
@@ -540,17 +673,19 @@ QSpinBox, QDoubleSpinBox {
     color: ${uiText};
     border: 1px solid ${uiBorder};
     padding: 3px 8px;
-    border-radius: 4px;
+    border-radius: 5px;
     min-height: 32px;
 }
 
 QSpinBox:focus, QDoubleSpinBox:focus,
 QPlainTextEdit:focus, QTextEdit:focus {
-    border: 2px solid ${uiAccentLight};
+    border-color: ${uiAccentLight};
 }
 
-QSpinBox:disabled, QDoubleSpinBox:disabled {
-    color: #7d8590;
+QSpinBox:disabled, QDoubleSpinBox:disabled,
+QPlainTextEdit:disabled, QTextEdit:disabled {
+    background: ${uiPanel};
+    color: ${uiTextDim};
     border-color: ${buttonBg};
 }
 
@@ -589,17 +724,44 @@ QToolTip {
     background: ${uiPanel};
     color: ${uiText};
     border: 1px solid ${uiBorder};
-    padding: 4px 8px;
-    border-radius: 4px;
-    font-size: 9pt;
+    padding: 5px 8px;
+    border-radius: 5px;
+    font-size: 10pt;
 }
 
 /* ── Dialog buttons ─────────────────────────────────────────────── */
 /* Ensures Cancel/OK/Save/etc. in QMessageBox/QDialog have a comfortable
    tap target and consistent width — the safety net we removed from
    the global QPushButton rule applies here where it actually matters. */
+QMessageBox#scriptConsent QLabel#qt_msgbox_label {
+    font-weight: 600;
+    padding: 3px 0;
+}
+
+QMessageBox#scriptConsent QLabel#qt_msgbox_informativelabel {
+    color: ${uiText};
+    background: ${uiPanel};
+    border: 1px solid ${uiBorder};
+    border-radius: 6px;
+    padding: 8px 10px;
+}
+
 QDialogButtonBox QPushButton {
     min-width: 80px;
     min-height: 30px;
     padding: 4px 16px;
+}
+
+QDialogButtonBox QPushButton:default:!disabled {
+    background: ${uiAccent};
+    color: ${uiOnAccent};
+    font-weight: 600;
+}
+
+QDialogButtonBox QPushButton:default:hover:!disabled {
+    border-color: ${uiAccentLight};
+}
+
+QDialogButtonBox QPushButton:default:pressed:!disabled {
+    background: ${uiAccentHover};
 }

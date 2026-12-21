@@ -5,45 +5,74 @@
  */
 
 #include "romcomparedlg.h"
+#include "mapvaluecodec.h"
+#include "uiwidgets.h"
 #include "patcheditordlg.h"
 #include "mappackdlg.h"
 #include "rompatch.h"
 #include <QVBoxLayout>
+#include <QFrame>
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QPushButton>
 #include <QDialogButtonBox>
 #include <QFontMetrics>
 #include <QLabel>
+#include <QLineEdit>
 #include <QDialog>
 #include <QSettings>
 #include <QCloseEvent>
+#include <algorithm>
 #include <cmath>
 
 RomCompareDlg::RomCompareDlg(Project *project,
                               const QByteArray &cmpRom,
                               const QString &cmpLabel,
                               const QMap<QString, uint32_t> &cmpOffsets,
-                              QWidget *parent)
+                              QWidget *parent,
+                              bool requireCompareOffset)
     : QDialog(parent, Qt::Window | Qt::WindowTitleHint | Qt::WindowCloseButtonHint
               | Qt::WindowMaximizeButtonHint)
     , m_project(project)
+    , m_refRom(project->currentData)
     , m_cmpRom(cmpRom)
+    , m_byteOrder(project->byteOrder)
     , m_cmpLabel(cmpLabel)
     , m_cmpOffsets(cmpOffsets)
+    , m_requireCompareOffset(requireCompareOffset)
 {
-    setWindowTitle(tr("Compare  —  %1  vs  %2")
-                   .arg(project->fullTitle()).arg(cmpLabel));
+    setWindowTitle(tr("ROM comparison"));
     resize(1100, 680);
+    connect(project, &QObject::destroyed, this, &QWidget::close);
 
     // Compute diffs up front
     m_mapDiffs = RomCompare::diffMaps(
-        project->currentData, cmpRom,
-        project->maps, project->byteOrder, cmpOffsets);
+        m_refRom, m_cmpRom, project->maps, m_byteOrder,
+        m_cmpOffsets, m_requireCompareOffset);
 
     auto *root = new QVBoxLayout(this);
-    root->setContentsMargins(8, 8, 8, 8);
-    root->setSpacing(6);
+    root->setContentsMargins(Theme::spaceL, Theme::spaceL, Theme::spaceL, Theme::spaceL);
+    root->setSpacing(Theme::spaceS);
+    root->addWidget(UI::makeDialogIntro(windowTitle(),
+        tr("Review the changed calibration maps or compare individual bytes at matching addresses.")));
+
+    auto *sources = new QHBoxLayout;
+    sources->setSpacing(Theme::spaceS);
+    const auto addSource = [this, sources](const QString &role, const QString &name) {
+        auto *title = UI::makeHelpLabel(role, this);
+        auto *value = new QLineEdit(name, this);
+        value->setReadOnly(true);
+        value->setCursorPosition(0);
+        value->setMinimumWidth(0);
+        value->setToolTip(name);
+        value->setAccessibleName(role);
+        title->setBuddy(value);
+        sources->addWidget(title);
+        sources->addWidget(value, 1);
+    };
+    addSource(tr("Reference ROM"), project->fullTitle());
+    addSource(tr("Comparison ROM"), cmpLabel);
+    root->addLayout(sources);
 
     m_tabs = new QTabWidget();
     root->addWidget(m_tabs, 1);
@@ -52,7 +81,6 @@ RomCompareDlg::RomCompareDlg(Project *project,
     buildByteTab();
 
     auto *close = new QPushButton(tr("Close"));
-    close->setFixedWidth(84);
     connect(close, &QPushButton::clicked, this, &QDialog::accept);
     auto *btnRow = new QHBoxLayout();
     btnRow->addStretch();
@@ -76,91 +104,72 @@ void RomCompareDlg::buildMapTab()
 {
     auto *page = new QWidget();
     auto *vl   = new QVBoxLayout(page);
-    vl->setContentsMargins(6, 6, 6, 6);
-    vl->setSpacing(6);
+    vl->setContentsMargins(Theme::spaceM, Theme::spaceM, Theme::spaceM, Theme::spaceM);
+    vl->setSpacing(Theme::spaceS);
 
     // Summary banner
     m_mapSummary = new QLabel();
-    m_mapSummary->setStyleSheet("color:#c9d1d9; font-size:9pt;");
-    vl->addWidget(m_mapSummary);
+    m_mapSummary->setTextFormat(Qt::PlainText);
+    m_mapSummary->setWordWrap(true);
+    m_mapSummary->setProperty("dialogRole", "heading");
 
     // Export actions
     {
+        auto *summaryCard = UI::makeCard();
+        auto *summaryLayout = new QVBoxLayout(summaryCard);
+        summaryLayout->setContentsMargins(Theme::spaceS, Theme::spaceS, Theme::spaceS, Theme::spaceS);
+        summaryLayout->setSpacing(Theme::spaceXS);
         auto *row = new QHBoxLayout();
-        row->setSpacing(6);
+        row->setSpacing(Theme::spaceS);
 
         auto *patchBtn = new QPushButton(tr("Create Patch Script…"));
         patchBtn->setToolTip(tr("Generate a .rxpatch script from these differences "
                                 "and open the script editor"));
-        patchBtn->setStyleSheet(
-            "QPushButton { background:#1f6feb; color:#fff; border-radius:4px; padding:3px 10px; }"
-            "QPushButton:hover { background:#388bfd; }");
 
         auto *packBtn = new QPushButton(tr("Export Map Pack…"));
         packBtn->setToolTip(tr("Save the modified maps as a .rxpack file "
                                "that can be applied to other ROMs"));
-        packBtn->setStyleSheet(
-            "QPushButton { background:#238636; color:#fff; border-radius:4px; padding:3px 10px; }"
-            "QPushButton:hover { background:#2ea043; }");
 
+        row->addWidget(m_mapSummary, 1);
         row->addWidget(patchBtn);
         row->addWidget(packBtn);
-        row->addStretch();
-        vl->addLayout(row);
+        summaryLayout->addLayout(row);
+        summaryLayout->addWidget(UI::makeHelpLabel(
+            tr("Select a map to compare its values below. Δ is the difference from the reference value.")));
+        vl->addWidget(summaryCard);
 
         connect(patchBtn, &QPushButton::clicked, this, [this] {
             // Ask user whether to include raw byte differences (checksums/CRC)
             auto *dlg = new QDialog(this);
             dlg->setWindowTitle(tr("Create Patch"));
-            dlg->resize(420, 0);
+            dlg->setMinimumWidth(460);
             auto *vl = new QVBoxLayout(dlg);
-            vl->setContentsMargins(16, 16, 16, 16);
-            vl->setSpacing(10);
-
-            auto *title = new QLabel(tr("<b>What should the patch include?</b>"));
-            title->setStyleSheet("color:#c9d1d9;");
-            vl->addWidget(title);
-
-            auto *mapsOnlyBtn = new QPushButton(
-                tr("Maps only  (cross-ECU compatible)"));
-            mapsOnlyBtn->setToolTip(tr(
-                "Only includes A2L map cell changes.\n"
-                "Safe to apply to any ECU with the same map layout.\n"
-                "You will need to recalculate checksums separately."));
-            mapsOnlyBtn->setStyleSheet(
-                "QPushButton { background:#238636; color:#fff; border-radius:4px; "
-                "padding:6px 14px; text-align:left; }"
-                "QPushButton:hover { background:#2ea043; }");
-
-            auto *fullBtn = new QPushButton(
-                tr("Full patch  (exact reproduction — same ECU only)"));
-            fullBtn->setToolTip(tr(
-                "Also includes checksum/CRC bytes outside map regions.\n"
-                "Reproduces the target ROM byte-for-byte.\n"
-                "WARNING: Only apply to the same ECU variant and base ROM."));
-            fullBtn->setStyleSheet(
-                "QPushButton { background:#b45309; color:#fff; border-radius:4px; "
-                "padding:6px 14px; text-align:left; }"
-                "QPushButton:hover { background:#d97706; }");
-
-            auto *note = new QLabel(tr(
-                "<small style='color:#8b949e;'>"
+            vl->setContentsMargins(Theme::spaceL, Theme::spaceL, Theme::spaceL, Theme::spaceL);
+            vl->setSpacing(Theme::spaceM);
+            vl->addWidget(UI::makeDialogIntro(dlg->windowTitle(), tr(
                 "The %1 ROM has byte differences outside A2L maps "
                 "(likely ECU-specific checksums). A full patch captures these for "
                 "exact reproduction but will produce incorrect checksums if applied "
-                "to a different base ROM.</small>")
-                .arg(m_cmpLabel));
-            note->setWordWrap(true);
-            vl->addWidget(title);
-            vl->addWidget(note);
-            vl->addSpacing(4);
-            vl->addWidget(mapsOnlyBtn);
-            vl->addWidget(fullBtn);
+                "to a different base ROM.")
+                .arg(m_cmpLabel)));
+
+            auto *mapsOnlyBtn = UI::makePrimaryButton(tr("Map cells only"));
+            auto *fullBtn = UI::makeDestructiveButton(tr("Full patch (same ECU)"));
+            auto addScope = [vl](QPushButton *button, const QString &description) {
+                auto *card = UI::makeCard();
+                auto *layout = new QVBoxLayout(card);
+                layout->setContentsMargins(Theme::spaceM, Theme::spaceS, Theme::spaceM, Theme::spaceS);
+                layout->setSpacing(Theme::spaceXS);
+                layout->addWidget(button, 0, Qt::AlignLeft);
+                layout->addWidget(UI::makeHelpLabel(description));
+                UI::setFieldHelp(button, description);
+                vl->addWidget(card);
+            };
+            addScope(mapsOnlyBtn, tr("Include the changed A2L cells. Checksums are handled separately."));
+            addScope(fullBtn, tr("Include byte differences outside the maps. Use the same ECU variant and base ROM."));
 
             auto *cancelBtn = new QPushButton(tr("Cancel"));
-            cancelBtn->setFlat(true);
-            cancelBtn->setStyleSheet("color:#8b949e;");
-            vl->addWidget(cancelBtn);
+            vl->addWidget(cancelBtn, 0, Qt::AlignRight);
 
             bool includeRaw = false;
             bool cancelled  = true;
@@ -172,9 +181,9 @@ void RomCompareDlg::buildMapTab()
             if (cancelled) return;
 
             RomPatch p = RomPatch::fromDiffs(m_mapDiffs,
-                                             m_project->currentData,
+                                             m_refRom,
                                              m_cmpRom,
-                                             m_project->byteOrder,
+                                             m_byteOrder,
                                              includeRaw,
                                              m_project->fullTitle(),
                                              m_cmpLabel);
@@ -185,7 +194,7 @@ void RomCompareDlg::buildMapTab()
 
         connect(packBtn, &QPushButton::clicked, this, [this] {
             MapPackDlg::exportFromDiffs(m_mapDiffs, m_cmpRom,
-                                        m_project->byteOrder,
+                                        m_byteOrder,
                                         m_cmpLabel, m_project, this);
         });
     }
@@ -195,75 +204,92 @@ void RomCompareDlg::buildMapTab()
     m_mapTable->setColumnCount(5);
     m_mapTable->setHorizontalHeaderLabels({
         tr("Map"), tr("Type"), tr("Changed cells"), tr("Max Δ"), tr("Avg Δ")});
+    m_mapTable->horizontalHeaderItem(2)->setToolTip(tr("Number of cells that changed, followed by the total number of cells."));
+    m_mapTable->horizontalHeaderItem(3)->setToolTip(tr("Largest change in one cell, regardless of direction."));
+    m_mapTable->horizontalHeaderItem(4)->setToolTip(tr("Average change in magnitude across all cells, including unchanged cells."));
     m_mapTable->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Stretch);
     m_mapTable->horizontalHeader()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
-    m_mapTable->horizontalHeader()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
-    m_mapTable->horizontalHeader()->setSectionResizeMode(3, QHeaderView::ResizeToContents);
-    m_mapTable->horizontalHeader()->setSectionResizeMode(4, QHeaderView::ResizeToContents);
+    for (int col = 2; col < m_mapTable->columnCount(); ++col) {
+        auto *header = m_mapTable->horizontalHeader();
+        header->setSectionResizeMode(col, QHeaderView::Interactive);
+        header->resizeSection(col, qMax(70,
+            header->fontMetrics().horizontalAdvance(m_mapTable->horizontalHeaderItem(col)->text()) + 28));
+    }
     m_mapTable->setEditTriggers(QAbstractItemView::NoEditTriggers);
     m_mapTable->setSelectionBehavior(QAbstractItemView::SelectRows);
+    m_mapTable->setSelectionMode(QAbstractItemView::SingleSelection);
     m_mapTable->setAlternatingRowColors(true);
+    m_mapTable->verticalHeader()->setDefaultSectionSize(27);
+    Theme::setLocalStyleSheet(m_mapTable, "QTableWidget { alternate-background-color:${uiPanel}; }");
     m_mapTable->setSortingEnabled(true);
-    m_mapTable->setStyleSheet(
-        "QTableWidget { background:#0d1117; color:#c9d1d9; gridline-color:#21262d; }"
-        "QTableWidget::item:alternate { background:#161b22; }"
-        "QHeaderView::section { background:#161b22; color:#8b949e; border:none; padding:4px; }");
-    connect(m_mapTable, &QTableWidget::cellClicked, this, &RomCompareDlg::onMapRowClicked);
+    connect(m_mapTable, &QTableWidget::currentCellChanged, this,
+            [this](int row, int col, int previousRow, int) {
+        if (row != previousRow) onMapRowClicked(row, col);
+    });
 
     // Cell-value split view (bottom half)
+    auto *detail = new QWidget(page);
+    auto *detailLayout = new QVBoxLayout(detail);
+    detailLayout->setContentsMargins(0, 0, 0, 0);
+    detailLayout->setSpacing(Theme::spaceS);
+    m_mapContext = UI::makeHelpLabel({}, detail);
+    m_mapContext->setTextFormat(Qt::PlainText);
+    m_mapContext->setObjectName(QStringLiteral("romCompareMapContext"));
+    detailLayout->addWidget(m_mapContext);
     m_mapSplit = new QSplitter(Qt::Horizontal);
+    m_mapSplit->setHandleWidth(7);
+    m_mapSplit->setObjectName("romMapCellsSplit");
+    Theme::setLocalStyleSheet(m_mapSplit,
+        "#romMapCellsSplit::handle:horizontal { background:${uiBorder}; margin:3px 0; }"
+        "#romMapCellsSplit::handle:horizontal:hover { background:${uiAccent}; }");
 
-    auto *refPane = new QWidget();
+    auto *refPane = UI::makeCard();
     auto *refVl   = new QVBoxLayout(refPane);
-    refVl->setContentsMargins(0,0,0,0);
-    m_refLabel = new QLabel(tr("Reference: %1").arg(m_project->fullTitle()));
-    m_refLabel->setStyleSheet("color:#58a6ff; font-size:9pt; font-weight:bold;");
+    refVl->setContentsMargins(Theme::spaceXS, Theme::spaceXS, Theme::spaceXS, Theme::spaceXS);
+    refVl->setSpacing(Theme::spaceXS);
     m_refCells = new QTableWidget();
+    m_refCells->setAccessibleName(tr("Reference ROM"));
     m_refCells->setEditTriggers(QAbstractItemView::NoEditTriggers);
-    {
-        QPalette pal = m_refCells->palette();
-        pal.setColor(QPalette::Base,            QColor(0x0d, 0x11, 0x17));
-        pal.setColor(QPalette::Text,            QColor(0xc9, 0xd1, 0xd9));
-        pal.setColor(QPalette::AlternateBase,   QColor(0x16, 0x1b, 0x22));
-        m_refCells->setPalette(pal);
-    }
-    m_refCells->setStyleSheet(
-        "QTableWidget { gridline-color:#21262d; font-size:8pt; }"
-        "QTableWidget::item:selected { background:#1f6feb; }"
-        "QHeaderView::section { background:#161b22; color:#8b949e; border:none; padding:3px; }");
-    refVl->addWidget(m_refLabel);
+    m_refCells->setAlternatingRowColors(true);
+    refVl->addWidget(UI::makeSectionHeader(tr("Reference ROM"), refPane));
     refVl->addWidget(m_refCells, 1);
     m_mapSplit->addWidget(refPane);
 
-    auto *cmpPane = new QWidget();
+    auto *cmpPane = UI::makeCard();
     auto *cmpVl   = new QVBoxLayout(cmpPane);
-    cmpVl->setContentsMargins(0,0,0,0);
-    m_cmpLabel2 = new QLabel(tr("Compare: %1").arg(m_cmpLabel));
-    m_cmpLabel2->setStyleSheet("color:#d29a22; font-size:9pt; font-weight:bold;");
+    cmpVl->setContentsMargins(Theme::spaceXS, Theme::spaceXS, Theme::spaceXS, Theme::spaceXS);
+    cmpVl->setSpacing(Theme::spaceXS);
     m_cmpCells = new QTableWidget();
+    m_cmpCells->setAccessibleName(tr("Comparison ROM"));
     m_cmpCells->setEditTriggers(QAbstractItemView::NoEditTriggers);
-    {
-        QPalette pal = m_cmpCells->palette();
-        pal.setColor(QPalette::Base,            QColor(0x0d, 0x11, 0x17));
-        pal.setColor(QPalette::Text,            QColor(0xc9, 0xd1, 0xd9));
-        pal.setColor(QPalette::AlternateBase,   QColor(0x16, 0x1b, 0x22));
-        m_cmpCells->setPalette(pal);
-    }
-    m_cmpCells->setStyleSheet(
-        "QTableWidget { gridline-color:#21262d; font-size:8pt; }"
-        "QTableWidget::item:selected { background:#1f6feb; }"
-        "QHeaderView::section { background:#161b22; color:#8b949e; border:none; padding:3px; }");
-    cmpVl->addWidget(m_cmpLabel2);
+    m_cmpCells->setAlternatingRowColors(true);
+    cmpVl->addWidget(UI::makeSectionHeader(tr("Comparison ROM"), cmpPane));
     cmpVl->addWidget(m_cmpCells, 1);
     m_mapSplit->addWidget(cmpPane);
 
     auto *topBottom = new QSplitter(Qt::Vertical);
+    topBottom->setHandleWidth(7);
+    topBottom->setObjectName("romMapDiffSplit");
+    Theme::setLocalStyleSheet(topBottom,
+        "#romMapDiffSplit::handle:vertical { background:${uiBorder}; margin:3px 0; }"
+        "#romMapDiffSplit::handle:vertical:hover { background:${uiAccent}; }");
     topBottom->addWidget(m_mapTable);
-    topBottom->addWidget(m_mapSplit);
-    topBottom->setSizes({300, 300});
+    detailLayout->addWidget(m_mapSplit, 1);
+    topBottom->addWidget(detail);
+    topBottom->setSizes({160, 440});
+    topBottom->setStretchFactor(0, 0);
+    topBottom->setStretchFactor(1, 1);
     vl->addWidget(topBottom, 1);
 
     populateMapTable(m_mapDiffs);
+    if (m_mapTable->rowCount() > 0) {
+        m_mapTable->setCurrentCell(0, 0);
+    } else {
+        m_mapContext->setText(m_requireCompareOffset && m_cmpOffsets.isEmpty()
+            ? tr("No linked map has an adopted address. Open Byte Diff to view the raw bytes.")
+            : tr("No changed calibration maps to show. Open Byte Diff to review changes outside the map definitions."));
+        m_mapSplit->hide();
+    }
 
     m_tabs->addTab(page, tr("Map Differences  (%1)").arg(m_mapDiffs.size()));
 }
@@ -275,9 +301,11 @@ void RomCompareDlg::populateMapTable(const QVector<MapDiff> &diffs)
 
     for (int i = 0; i < diffs.size(); ++i) {
         const auto &md = diffs[i];
-        const QString &unit = md.map.hasScaling ? md.map.scaling.unit : QString();
+        const QString unit = md.map.hasScaling ? md.map.scaling.unit : QString();
 
         auto *nameItem = new QTableWidgetItem(md.map.name);
+        nameItem->setData(Qt::UserRole, i);
+        nameItem->setToolTip(md.map.name);
         auto *typeItem = new QTableWidgetItem(md.map.type);
         auto *chgItem  = new QTableWidgetItem();
         chgItem->setData(Qt::DisplayRole,
@@ -285,24 +313,23 @@ void RomCompareDlg::populateMapTable(const QVector<MapDiff> &diffs)
                 .arg(md.map.dimensions.x * md.map.dimensions.y));
         chgItem->setData(Qt::UserRole, md.changedCells);
 
-        auto *maxItem  = new QTableWidgetItem();
-        maxItem->setData(Qt::DisplayRole,
-            QString("%1%2").arg(md.maxAbsDelta, 0, 'f', 3)
-                .arg(unit.isEmpty() ? "" : " " + unit));
-        maxItem->setData(Qt::UserRole, md.maxAbsDelta);
-
-        auto *avgItem  = new QTableWidgetItem();
-        avgItem->setData(Qt::DisplayRole,
-            QString("%1%2").arg(md.avgAbsDelta, 0, 'f', 3)
-                .arg(unit.isEmpty() ? "" : " " + unit));
-        avgItem->setData(Qt::UserRole, md.avgAbsDelta);
-
-        // Colour code by change severity
-        if (md.changedCells > 0) {
-            QColor rowColor = md.maxAbsDelta > 5.0
-                ? QColor(0xff, 0x7b, 0x72)   // red — big changes
-                : QColor(0xd2, 0x9a, 0x22);  // yellow — small changes
-            nameItem->setForeground(rowColor);
+        const bool numericChange = md.changedCells > md.unavailableChanges;
+        const auto deltaItem = [&](double magnitude) {
+            const QString text = !numericChange ? QStringLiteral("—")
+                : QString::number(magnitude, 'g', 10) + (unit.isEmpty() ? QString() : QStringLiteral(" ") + unit);
+            auto *item = new QTableWidgetItem(text);
+            item->setData(Qt::UserRole, numericChange ? QVariant(magnitude) : QVariant());
+            item->setToolTip(md.unavailableChanges
+                ? tr("No numeric delta could be read for %1 changed cells.").arg(md.unavailableChanges)
+                : text);
+            return item;
+        };
+        auto *maxItem = deltaItem(md.maxAbsDelta);
+        auto *avgItem = deltaItem(md.avgAbsDelta);
+        chgItem->setToolTip(chgItem->text());
+        for (auto *item : {chgItem, maxItem, avgItem}) {
+            item->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
+            item->setFont(UI::fixedFont());
         }
 
         m_mapTable->setItem(i, 0, nameItem);
@@ -315,14 +342,15 @@ void RomCompareDlg::populateMapTable(const QVector<MapDiff> &diffs)
     m_mapTable->setSortingEnabled(true);
     m_mapTable->sortByColumn(3, Qt::DescendingOrder);  // sort by max delta
 
-    int totalMaps    = m_project->maps.size();
-    int changedMaps  = m_mapDiffs.size();
-    m_mapSummary->setText(tr(
-        "<b>%1</b> of <b>%2</b> maps have differences.  "
-        "Reference: <span style='color:#58a6ff;'>%3</span>   "
-        "Compare: <span style='color:#d29a22;'>%4</span>")
-        .arg(changedMaps).arg(totalMaps)
-        .arg(m_project->fullTitle()).arg(m_cmpLabel));
+    if (m_requireCompareOffset) {
+        const auto linkedMaps = std::count_if(m_project->maps.cbegin(), m_project->maps.cend(),
+            [this](const MapInfo &map) { return m_cmpOffsets.contains(map.name); });
+        m_mapSummary->setText(tr("%1 of %2 linked maps changed · Only adopted addresses are compared")
+            .arg(m_mapDiffs.size()).arg(linkedMaps));
+    } else {
+        m_mapSummary->setText(tr("%1 of %2 calibration maps changed")
+            .arg(m_mapDiffs.size()).arg(m_project->maps.size()));
+    }
 }
 
 void RomCompareDlg::onMapRowClicked(int row, int /*col*/)
@@ -330,188 +358,107 @@ void RomCompareDlg::onMapRowClicked(int row, int /*col*/)
     // Find the MapDiff corresponding to this (sorted) row
     auto *nameItem = m_mapTable->item(row, 0);
     if (!nameItem) return;
-    QString mapName = nameItem->text();
-    for (const auto &md : m_mapDiffs) {
-        if (md.map.name == mapName) {
-            showMapCells(md);
-            return;
-        }
-    }
+    const int index = nameItem->data(Qt::UserRole).toInt();
+    if (index >= 0 && index < m_mapDiffs.size())
+        showMapCells(m_mapDiffs.at(index));
 }
 
 void RomCompareDlg::showMapCells(const MapDiff &md)
 {
-    const int rows   = qMax(1, md.map.dimensions.y);
-    const int cols   = qMax(1, md.map.dimensions.x);
-    const int cells  = rows * cols;
-    const int dSize  = md.map.dataSize;
-    const ByteOrder bo     = m_project->byteOrder;
-    const bool      colMaj = md.map.columnMajor;
-    const QString   unit   = md.map.hasScaling ? md.map.scaling.unit : QString();
+    const int rows = md.map.dimensions.y;
+    const int cols = md.map.dimensions.x;
+    const int width = MapValueCodec::cellWidth(md.map);
+    const QString unit = md.map.hasScaling ? md.map.scaling.unit : QString();
+    const QString unitSuffix = unit.isEmpty() ? QString() : QStringLiteral(" ") + unit;
 
-    // Memory index for display cell (r,c) respecting storage order
-    auto memIdx = [&](int r, int c) -> int {
-        return colMaj ? c * rows + r : r * cols + c;
-    };
-
-    // Axis header labels — read from refRom using absolute ptsAddress
-    const QByteArray &refRom = m_project->currentData;
-    auto readAxisLabels = [&](const AxisInfo &ax, int count) -> QStringList {
-        // Unit suffix appended to every label, e.g. "512 rpm", "25 %"
-        const QString suffix = (ax.hasScaling && !ax.scaling.unit.isEmpty())
-                               ? (" " + ax.scaling.unit) : QString();
-        QStringList out;
-        if (!ax.fixedValues.isEmpty()) {
-            for (int i = 0; i < count && i < ax.fixedValues.size(); ++i) {
-                double v = ax.fixedValues[i];
-                out << (ax.hasScaling ? ax.scaling.formatValue(v) : QString::number(v))
-                       + suffix;
-            }
-        } else if (ax.hasPtsAddress && ax.ptsDataSize > 0) {
-            // ptsCount == 0 for COM_AXIS — use display 'count' as fallback
-            int readCount = ax.ptsCount > 0 ? ax.ptsCount : count;
-            int len = readCount * ax.ptsDataSize;
-            if ((int)(ax.ptsAddress + len) <= refRom.size()) {
-                const uint8_t *dp = (const uint8_t *)refRom.constData() + ax.ptsAddress;
-                for (int i = 0; i < readCount && out.size() < count; ++i) {
-                    uint32_t raw = readRomValue(dp, len,
-                                               (uint32_t)(i * ax.ptsDataSize),
-                                               ax.ptsDataSize, bo);
-                    double phys = ax.hasScaling ? ax.scaling.toPhysical(signExtendRaw(raw, ax.ptsDataSize, ax.ptsSigned))
-                                               : signExtendRaw(raw, ax.ptsDataSize, ax.ptsSigned);
-                    out << (ax.hasScaling ? ax.scaling.formatValue(phys)
-                                         : QString::number(raw))
-                           + suffix;
-                }
-            }
+    const auto axisLabels = [&](const AxisInfo &axis, int count) {
+        QStringList labels;
+        const QString suffix = axis.hasScaling && !axis.scaling.unit.isEmpty()
+            ? QStringLiteral(" ") + axis.scaling.unit : QString();
+        for (int i = 0; i < count; ++i) {
+            const auto value = MapValueCodec::axisValue(m_refRom, axis, i, m_byteOrder);
+            labels.append(value ? MapValueCodec::formatAxisValue(axis, *value) + suffix
+                                : QString::number(i));
         }
-        while (out.size() < count) out << QString::number(out.size());
-        return out;
+        return labels;
+    };
+    const auto axisTitle = [](const AxisInfo &axis) {
+        return axis.hasScaling && !axis.scaling.unit.isEmpty()
+            ? QStringLiteral("%1 [%2]").arg(axis.inputName, axis.scaling.unit) : axis.inputName;
+    };
+    const QString xTitle = axisTitle(md.map.xAxis);
+    const QString yTitle = axisTitle(md.map.yAxis);
+    const QString axes = xTitle.isEmpty() && yTitle.isEmpty() ? QString()
+        : QStringLiteral(" · X: %1   Y: %2").arg(xTitle, yTitle);
+    const QString mapDesc = QStringLiteral("%1  (%2  %3×%4)%5%6").arg(md.map.name, md.map.type)
+        .arg(cols).arg(rows).arg(axes, unit.isEmpty() ? QString() : QStringLiteral(" · ") + unit);
+    m_mapContext->setText(mapDesc);
+    m_mapContext->setToolTip(mapDesc);
+
+    const QStringList xLabels = axisLabels(md.map.xAxis, cols);
+    const QStringList yLabels = axisLabels(md.map.yAxis, rows);
+    const int rowHeight = QFontMetrics(m_refCells->font()).height() * 2 + 8;
+    for (auto *table : {m_refCells, m_cmpCells}) {
+        table->clear();
+        table->setRowCount(rows);
+        table->setColumnCount(cols);
+        table->setHorizontalHeaderLabels(xLabels);
+        table->setVerticalHeaderLabels(yLabels);
+        table->verticalHeader()->setDefaultSectionSize(rowHeight);
+    }
+
+    const auto &colors = AppConfig::instance().colors;
+    const auto blend = [background = colors.uiBg](const QColor &tone, double norm) {
+        const double t = 0.18 + 0.30 * qBound(0.0, norm, 1.0);
+        return QColor::fromRgbF(background.redF() * (1 - t) + tone.redF() * t,
+                                background.greenF() * (1 - t) + tone.greenF() * t,
+                                background.blueF() * (1 - t) + tone.blueF() * t);
+    };
+    const QColor positive(Theme::resolveStyleSheet(QStringLiteral("${uiSuccess}")));
+    const QColor negative(Theme::resolveStyleSheet(QStringLiteral("${uiDanger}")));
+    const auto makeCell = [&](const CodecResult &value) {
+        const QString displayed = value.isUsable() || value.status == CodecStatus::NonFinite
+            ? MapValueCodec::formatPhysical(value, md.map) : QStringLiteral("—");
+        auto *item = new QTableWidgetItem(displayed);
+        item->setTextAlignment(Qt::AlignCenter);
+        item->setToolTip(tr("Stored bytes: %1").arg(QString::fromLatin1(value.rawBytes.toHex(' ').toUpper())));
+        return item;
+    };
+    const auto markChange = [&](QTableWidgetItem *item, const QColor &tone, double norm) {
+        const QColor bg = blend(tone, norm);
+        item->setBackground(bg);
+        item->setForeground(Theme::contrastingText(bg));
     };
 
-    // Axis name + unit for labels — e.g.  "nmot_w [1/min]"
-    auto axTitle = [](const AxisInfo &ax) -> QString {
-        QString s = ax.inputName;
-        if (ax.hasScaling && !ax.scaling.unit.isEmpty())
-            s += "  [" + ax.scaling.unit + "]";
-        return s;
-    };
-
-    QStringList xLabels = readAxisLabels(md.map.xAxis, cols);
-    QStringList yLabels = readAxisLabels(md.map.yAxis, rows);
-
-    // Update panel labels to show the selected map + axis context
-    QString axInfo;
-    QString xTitle = axTitle(md.map.xAxis);
-    QString yTitle = axTitle(md.map.yAxis);
-    if (!xTitle.trimmed().isEmpty() || !yTitle.trimmed().isEmpty())
-        axInfo = QString("   ·   X: %1   Y: %2").arg(xTitle).arg(yTitle);
-    QString mapDesc = QString("%1  (%2  %3×%4)%5")
-                      .arg(md.map.name).arg(md.map.type)
-                      .arg(cols).arg(rows).arg(axInfo);
-    m_refLabel->setText(tr("Reference: %1   —   %2").arg(m_project->fullTitle()).arg(mapDesc));
-    m_cmpLabel2->setText(tr("Compare: %1   —   %2").arg(m_cmpLabel).arg(mapDesc));
-
-    // Populate a table with plain values (no coloring yet)
-    auto setupTable = [&](QTableWidget *t, const QByteArray &romData, uint32_t romOff) {
-        t->clear();
-        t->setRowCount(rows);
-        t->setColumnCount(cols);
-        t->setHorizontalHeaderLabels(xLabels);
-        t->setVerticalHeaderLabels(yLabels);
-
-        int dataOff = (int)md.map.mapDataOffset;
-        int dataLen = cells * dSize;
-        if ((int)(romOff + dataOff + dataLen) > romData.size()) return;
-        const uint8_t *dp = (const uint8_t *)romData.constData() + romOff + dataOff;
-
-        for (int r = 0; r < rows; ++r) {
-            for (int c = 0; c < cols; ++c) {
-                int      mi  = memIdx(r, c);
-                uint32_t raw = readRomValue(dp, dataLen, (uint32_t)(mi * dSize), dSize, bo);
-                double   phy = md.map.hasScaling ? md.map.scaling.toPhysical(signExtendRaw(raw, dSize, md.map.dataSigned))
-                                                 : signExtendRaw(raw, dSize, md.map.dataSigned);
-                QString  txt = md.map.hasScaling ? md.map.scaling.formatValue(phy)
-                                                 : QString::number(raw);
-                auto *item = new QTableWidgetItem(txt);
-                item->setTextAlignment(Qt::AlignCenter);
-                t->setItem(r, c, item);
-            }
-        }
-    };
-
-    setupTable(m_refCells, m_project->currentData, md.refOffset);
-    setupTable(m_cmpCells, m_cmpRom,               md.cmpOffset);
-
-    // ── Per-cell coloring + delta annotation ─────────────────────────────────
-    // Fully-opaque colours blended from the dark bg toward a target colour.
-    // norm 0→1 maps to t 0.35→1.0 so even the smallest change is clearly visible.
-    auto blend = [](int r0, int g0, int b0, double norm) -> QColor {
-        double t = 0.35 + 0.65 * norm;
-        const int bgR = 13, bgG = 17, bgB = 23;
-        return QColor(bgR + (int)((r0 - bgR) * t),
-                      bgG + (int)((g0 - bgG) * t),
-                      bgB + (int)((b0 - bgB) * t));
-    };
-
-    int dataOff = (int)md.map.mapDataOffset;
-    int dataLen = cells * dSize;
-    const uint8_t *rp = (const uint8_t *)refRom.constData()   + md.refOffset + dataOff;
-    const uint8_t *cp = (const uint8_t *)m_cmpRom.constData() + md.cmpOffset + dataOff;
-
+    const quint64 refStart = quint64(md.refOffset) + md.map.mapDataOffset;
+    const quint64 cmpStart = quint64(md.cmpOffset) + md.map.mapDataOffset;
     for (int r = 0; r < rows; ++r) {
         for (int c = 0; c < cols; ++c) {
-            int      mi = memIdx(r, c);
-            uint32_t rv = readRomValue(rp, dataLen, (uint32_t)(mi * dSize), dSize, bo);
-            uint32_t cv = readRomValue(cp, dataLen, (uint32_t)(mi * dSize), dSize, bo);
-            if (rv == cv) continue;
+            const int cell = md.map.columnMajor ? c * rows + r : r * cols + c;
+            const quint64 offset = quint64(cell) * width;
+            const auto reference = MapValueCodec::decode(m_refRom, uint32_t(refStart + offset), md.map, m_byteOrder);
+            const auto comparison = MapValueCodec::decode(m_cmpRom, uint32_t(cmpStart + offset), md.map, m_byteOrder);
+            auto *referenceItem = makeCell(reference);
+            auto *comparisonItem = makeCell(comparison);
+            m_refCells->setItem(r, c, referenceItem);
+            m_cmpCells->setItem(r, c, comparisonItem);
+            if (reference.rawBits == comparison.rawBits) continue;
 
-            double delta = md.cellDeltas.value(mi, 0.0);
-            double norm  = (md.maxAbsDelta > 0)
-                           ? std::fabs(delta) / md.maxAbsDelta : 0.0;
-
-            // Ref — blue tint: minimum (35%) = rgb(27,42,81), max = rgb(55,95,175)
-            if (auto *item = m_refCells->item(r, c))
-                item->setBackground(blend(55, 95, 175, norm));
-
-            // Cmp — green (up) or red (down)
-            if (auto *item = m_cmpCells->item(r, c)) {
-                bool up = delta > 0;
-                // green min = rgb(24,53,30) max = rgb(40,140,55)
-                // red   min = rgb(64,22,22) max = rgb(180,40,40)
-                item->setBackground(up ? blend(40, 140, 55, norm)
-                                       : blend(180, 40, 40, norm));
-                item->setForeground(QColor(220, 230, 240));
-
-                // Delta: compact percentage under the value in the cell text
-                double refPhys = md.map.hasScaling
-                                 ? md.map.scaling.toPhysical(signExtendRaw(rv, dSize, md.map.dataSigned))
-                                 : signExtendRaw(rv, dSize, md.map.dataSigned);
-                QString deltaStr;
-                if (std::fabs(refPhys) > 1e-9) {
-                    double pct = (delta / std::fabs(refPhys)) * 100.0;
-                    deltaStr = QString("%1%2%")
-                               .arg(pct >= 0 ? "+" : "")
-                               .arg(pct, 0, 'f', std::fabs(pct) < 10.0 ? 1 : 0);
-                } else {
-                    QString absStr = md.map.hasScaling
-                                  ? md.map.scaling.formatValue(std::fabs(delta))
-                                  : QString::number((long long)std::round(std::fabs(delta)));
-                    deltaStr = (delta >= 0 ? "+" : "-") + absStr;
-                }
-                item->setText(item->text() + "\n" + deltaStr);
-            }
+            const double delta = md.cellDeltas.at(cell);
+            const bool available = std::isfinite(delta);
+            const double norm = available && md.maxAbsDelta > 0 ? std::fabs(delta) / md.maxAbsDelta : 0.0;
+            markChange(referenceItem, colors.uiAccent, norm);
+            const QColor tone = !available || delta == 0 ? colors.uiAccent : delta > 0 ? positive : negative;
+            markChange(comparisonItem, tone, norm);
+            const QString change = !available ? QStringLiteral("—")
+                : (delta > 0 ? QStringLiteral("+") : QString()) + QString::number(delta, 'g', 10) + unitSuffix;
+            comparisonItem->setText(comparisonItem->text() + QStringLiteral("\n") + tr("Δ %1").arg(change));
+            const QString help = available ? tr("Change from the reference value: %1").arg(change)
+                                            : tr("A numeric change is unavailable for these bytes.");
+            comparisonItem->setToolTip(comparisonItem->toolTip() + QLatin1Char('\n') + help);
         }
     }
 
-    // Uniform row height — tall enough for value + delta line
-    // Use the table's own font metrics so it scales with screen DPI / zoom
-    {
-        int lineH  = QFontMetrics(m_refCells->font()).height();
-        int rowH   = lineH * 3 + 6;   // ~2 text lines + padding
-        m_refCells->verticalHeader()->setDefaultSectionSize(rowH);
-        m_cmpCells->verticalHeader()->setDefaultSectionSize(rowH);
-    }
     m_refCells->resizeColumnsToContents();
     m_cmpCells->resizeColumnsToContents();
 }
@@ -522,17 +469,20 @@ void RomCompareDlg::buildByteTab()
 {
     auto *page = new QWidget();
     auto *vl   = new QVBoxLayout(page);
-    vl->setContentsMargins(4, 4, 4, 4);
-
-    auto *info = new QLabel(tr("Byte-level differences between the two ROMs (same-length comparison):"));
-    info->setStyleSheet("color:#8b949e; font-size:8pt;");
-    vl->addWidget(info);
+    vl->setContentsMargins(Theme::spaceM, Theme::spaceM, Theme::spaceM, Theme::spaceM);
+    vl->setSpacing(Theme::spaceS);
+    auto *byteIntro = UI::makeCard();
+    auto *byteIntroLayout = new QVBoxLayout(byteIntro);
+    byteIntroLayout->setContentsMargins(Theme::spaceM, Theme::spaceS, Theme::spaceM, Theme::spaceS);
+    byteIntroLayout->addWidget(UI::makeHelpLabel(
+        tr("Orange marks different values at the same address. The accent color marks bytes present in only one ROM. Scroll to move both views.")));
+    vl->addWidget(byteIntro);
 
     m_byteDiff = new ByteDiffWidget();
-    m_byteDiff->setData(m_project->currentData, m_cmpRom);
+    m_byteDiff->setData(m_refRom, m_cmpRom);
     vl->addWidget(m_byteDiff, 1);
 
     const qint64 diffCount =
-        RomCompare::diffBytesSummary(m_project->currentData, m_cmpRom).count;
+        RomCompare::diffBytesSummary(m_refRom, m_cmpRom).count;
     m_tabs->addTab(page, tr("Byte Diff  (%1 bytes)").arg(diffCount));
 }

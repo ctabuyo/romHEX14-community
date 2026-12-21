@@ -5,15 +5,18 @@
  */
 
 #include "edit/SliderEditDlg.h"
+#include "uiwidgets.h"
 
 #include "waveformeditor.h"
 
 #include <QDialogButtonBox>
+#include <QPushButton>
 #include <QDoubleSpinBox>
 #include <QHBoxLayout>
 #include <QLabel>
 #include <QSlider>
 #include <QVBoxLayout>
+#include <QFrame>
 
 namespace {
 constexpr int kSliderTicks = 1000;   // resolution: maxVal-minVal split into 1000
@@ -48,31 +51,57 @@ SliderEditDlg::SliderEditDlg(WaveformEditor *editor, int start, int end,
 void SliderEditDlg::buildUi(double initialValue, double minVal, double maxVal)
 {
     auto *root = new QVBoxLayout(this);
+    root->setContentsMargins(Theme::spaceL, Theme::spaceL, Theme::spaceL, Theme::spaceL);
+    root->setSpacing(Theme::spaceM);
 
-    m_summary = new QLabel(tr("Drag the slider — the selection updates live."));
-    m_summary->setStyleSheet("color:#8b949e; font-size:9pt;");
-    root->addWidget(m_summary);
+    root->addWidget(UI::makeDialogIntro(windowTitle(),
+        tr("Drag the slider or enter an exact value. The selection updates as you work. Cancel restores the previous values.")));
+
+    auto *inputs = UI::makeCard();
+    auto *inputsLayout = new QVBoxLayout(inputs);
+    inputsLayout->setContentsMargins(Theme::spaceM, Theme::spaceM, Theme::spaceM, Theme::spaceM);
+    inputsLayout->setSpacing(Theme::spaceS);
+    auto *valueRow = new QHBoxLayout();
+    auto *valueLabel = UI::makeSectionHeader(tr("Exact value"));
 
     auto *row = new QHBoxLayout();
-    row->addWidget(new QLabel(QString::number(minVal)));
+    row->setSpacing(Theme::spaceS);
+    auto *minimum = new QLabel(QString::number(minVal));
+    minimum->setFont(UI::fixedFont());
+    minimum->setProperty("dialogRole", "help");
+    minimum->setToolTip(tr("Minimum allowed value"));
+    row->addWidget(minimum);
     m_slider = new QSlider(Qt::Horizontal);
     m_slider->setRange(0, kSliderTicks);
     m_slider->setValue(valueToSlider(initialValue, minVal, maxVal));
+    m_slider->setAccessibleName(tr("Preview value for selected points"));
     connect(m_slider, &QSlider::valueChanged,
             this, &SliderEditDlg::onSliderChanged);
     row->addWidget(m_slider, 1);
-    row->addWidget(new QLabel(QString::number(maxVal)));
-    root->addLayout(row);
+    auto *maximum = new QLabel(QString::number(maxVal));
+    maximum->setFont(UI::fixedFont());
+    maximum->setProperty("dialogRole", "help");
+    maximum->setToolTip(tr("Maximum allowed value"));
+    row->addWidget(maximum);
 
     m_spin = new QDoubleSpinBox();
+    m_spin->setFont(UI::fixedFont());
+    m_spin->setAlignment(Qt::AlignRight);
     m_spin->setRange(minVal, maxVal);
     m_spin->setDecimals(3);
     m_spin->setValue(initialValue);
+    UI::setFieldHelp(m_spin, tr("Enter the same value for every point in the selection."));
     connect(m_spin, QOverload<double>::of(&QDoubleSpinBox::valueChanged),
             this, &SliderEditDlg::onSpinChanged);
-    root->addWidget(m_spin);
+    valueLabel->setBuddy(m_spin);
+    valueRow->addWidget(valueLabel);
+    valueRow->addWidget(m_spin, 1);
+    inputsLayout->addLayout(valueRow);
+    inputsLayout->addLayout(row);
+    root->addWidget(inputs);
 
     auto *bb = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
+    bb->button(QDialogButtonBox::Ok)->setObjectName("primary");
     connect(bb, &QDialogButtonBox::accepted, this, &QDialog::accept);
     connect(bb, &QDialogButtonBox::rejected, this, &QDialog::reject);
     root->addWidget(bb);

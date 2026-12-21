@@ -18,8 +18,11 @@
 #include "map3dwidget.h"
 #include "project.h"
 
+class QBoxLayout;
+class QGridLayout;
+
 // ProjectView — the MDI content widget for one project.
-// Contains: version bar, hex/waveform/3D view stack, bottom tab bar.
+// Contains the version controls, view controls, and the hex/waveform/3D stack.
 // Map selection is handled externally by MainWindow's left panel.
 
 class ProjectView : public QWidget {
@@ -90,8 +93,16 @@ private slots:
 private:
     void rebuildVersionCombo();
     void rebuildComparisonCombo();
+    void updateHeaderLayout();
+    void updateVersionTooltips();
+    void showAddressHelp(const QString &message);
+    void updateWaveformUndo();
 
     // Top bar
+    QBoxLayout  *m_headerLayout = nullptr;
+    QBoxLayout  *m_versionLayout = nullptr;
+    QWidget     *m_workingControls = nullptr;
+    QWidget     *m_referenceControls = nullptr;
     QLabel      *m_titleLabel   = nullptr;
     QLabel      *m_versionLabel = nullptr;
     QPushButton *m_btnAddVer    = nullptr;
@@ -116,14 +127,18 @@ private:
     QLabel         *m_emptyTitle     = nullptr;
     QLabel         *m_emptyBody      = nullptr;
     QPushButton    *m_emptyImportBtn = nullptr;
-    QPushButton    *m_emptyAutoBtn   = nullptr;
     void buildEmptyState();
     void updateEmptyState();
     void positionEmptyState();
     void triggerMainWindowAction(const char *slotName, const QStringList &fallbackTextHints);
 
-    // bottom tab bar
+    // View and address navigation
+    QGridLayout *m_viewControls = nullptr;
+    QWidget *m_addressControl = nullptr;
     QTabBar *m_tabBar = nullptr;
+    QWidget *m_viewHelpRow = nullptr;
+    QLabel *m_viewHint = nullptr;
+    QPushButton *m_waveUndo = nullptr;
 
     Project    *m_project = nullptr;
     MapInfo     m_selectedMap;

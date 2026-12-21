@@ -35,13 +35,14 @@ private slots:
     void validateRequiredFields();
 
 private:
-    QWidget *buildSection(const QString &label, const QColor &color, QWidget *content);
+    QWidget *buildSection(const QString &label, QWidget *content);
     QLineEdit *field(const QString &placeholder = {});
     void setupCompleter(QComboBox *combo);
 
     void populate();
     void collect();
     QPushButton *m_okBtn = nullptr;
+    QLabel *m_requiredHelp = nullptr;
 
     // Auto-fill helpers
     QString detectProducer(const QString &ecuFamily) const;

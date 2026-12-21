@@ -36,7 +36,7 @@ UnitInfo normalizeUnit(const QString &rawUnit)
 
     auto eq = [&](std::initializer_list<const char *> opts) {
         for (auto o : opts) {
-            if (u == QString::fromLatin1(o)) return true;
+            if (u == QString::fromUtf8(o)) return true;
         }
         return false;
     };
@@ -45,7 +45,7 @@ UnitInfo normalizeUnit(const QString &rawUnit)
         return { CanonicalUnit::Dimensionless, 1.0, QString() };
 
     // angle (crank)
-    if (eq({"°", "°kw", "° kw", "°crk", "grad", "grad kw", "°ckr", "° crk"}))
+    if (eq({"°", "deg", "°kw", "° kw", "°crk", "grad", "grad kw", "°ckr", "° crk"}))
         return { CanonicalUnit::AngleCrankDeg, 1.0, QStringLiteral("°") };
 
     // temperature

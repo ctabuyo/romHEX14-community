@@ -65,10 +65,10 @@ QVector<TocEntry>   readToc(QIODevice *in, const FileHeader &hdr, QString *err =
 BlockHeader         readBlockHeader(QIODevice *in, QString *err = nullptr);
 
 // ── Writer helpers ──────────────────────────────────────────────────────────
-void writeHeader(QIODevice *out, const FileHeader &hdr);
-void writeBlockHeader(QIODevice *out, const BlockHeader &hdr);
-void writeTocEntry(QIODevice *out, const TocEntry &entry);
-void writeTocMagic(QIODevice *out);
+bool writeHeader(QIODevice *out, const FileHeader &hdr);
+QByteArray encodeBlockHeader(const BlockHeader &hdr);
+bool writeTocEntry(QIODevice *out, const TocEntry &entry);
+bool writeTocMagic(QIODevice *out);
 
 // ── Utility ─────────────────────────────────────────────────────────────────
 /// Convert a 4-char ASCII tag to its uint32_t magic value.

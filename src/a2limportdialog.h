@@ -12,6 +12,7 @@
 #include <QLineEdit>
 #include <QVector>
 #include <QSet>
+#include <optional>
 #include "romdata.h"
 #include "a2lparser.h"
 
@@ -25,7 +26,11 @@ public:
     explicit A2LImportDialog(const QVector<MapInfo>   &maps,
                              const QVector<A2LGroup>  &groups,
                              uint32_t                  baseAddress,
-                             QWidget                  *parent = nullptr);
+                             QWidget                  *parent = nullptr,
+                             bool                       verifiedSourceBase = false);
+
+    static std::optional<uint32_t> confirmUnverifiedBase(const A2LParser &parser,
+                                  int romSize, uint32_t projectBase, QWidget *parent);
 
     // Returns only the maps the user left checked
     QVector<MapInfo> selectedMaps() const;

@@ -5,8 +5,11 @@
  */
 
 #include "TuneReport.h"
+#include "mapvaluecodec.h"
 
+#include <QCoreApplication>
 #include <QLocale>
+#include <algorithm>
 #include <cmath>
 #include <limits>
 
@@ -14,71 +17,48 @@ namespace tunereport {
 
 namespace {
 
-double applyScale(const MapInfo &m, double raw)
+QPair<qsizetype, qsizetype> cellRange(const MapInfo &map, qsizetype imageSize)
 {
-    if (!m.hasScaling) return raw;
-    const CompuMethod &cm = m.scaling;
-    switch (cm.type) {
-    case CompuMethod::Type::Linear:
-        return cm.linA * raw + cm.linB;
-    case CompuMethod::Type::RationalFunction: {
-        // Stored coeffs describe phys->raw; invert the common linear case
-        // (a==d==0) so the report shows physical units.
-        const double a = cm.rfA, b = cm.rfB, c = cm.rfC,
-                     d = cm.rfD, e = cm.rfE, f = cm.rfF;
-        if (a == 0 && d == 0 && b != 0)
-            return (raw * f - c) / (b - raw * e);
-        return raw;
-    }
-    default:
-        return raw;
-    }
-}
-
-long readCell(const QByteArray &rom, int pos, int sz, bool bigEndian, bool sgn)
-{
-    if (pos < 0 || pos + sz > rom.size() || sz <= 0) return 0;
-    const auto *p = reinterpret_cast<const unsigned char *>(rom.constData()) + pos;
-    unsigned long v = 0;
-    if (bigEndian) for (int i = 0; i < sz; i++)      v = (v << 8) | p[i];
-    else           for (int i = sz - 1; i >= 0; i--) v = (v << 8) | p[i];
-    if (sgn) {
-        const unsigned long signBit = 1UL << (sz * 8 - 1);
-        if (v & signBit) return static_cast<long>(v) - static_cast<long>(signBit << 1);
-    }
-    return static_cast<long>(v);
+    const quint64 start = quint64(map.address) + map.mapDataOffset;
+    if (start >= quint64(imageSize) || start > std::numeric_limits<uint32_t>::max())
+        return {};
+    const int width = MapValueCodec::cellWidth(map);
+    const quint64 cells = quint64(qMax(1, map.dimensions.x)) * qMax(1, map.dimensions.y);
+    const quint64 available = (quint64(imageSize) - start) / width;
+    return {qsizetype(start), qsizetype(start + qMin(cells, available) * width)};
 }
 
 QString fmt(double v)
 {
+    if (!std::isfinite(v)) return QStringLiteral("—");
     // Compact but readable: integers stay integer, else up to 3 decimals.
-    if (std::abs(v - std::llround(v)) < 1e-9)
+    if (std::abs(v) < 1e15 && std::abs(v - std::llround(v)) < 1e-9)
         return QString::number(static_cast<long long>(std::llround(v)));
-    return QLocale::c().toString(v, 'f', 3);
+    return std::abs(v) >= 1e15 ? QLocale::c().toString(v, 'g', 8)
+                               : QLocale::c().toString(v, 'f', 3);
 }
 
-QString esc(const QString &s)
+QString translated(const char *source)
 {
-    QString o = s;
-    o.replace('&', "&amp;").replace('<', "&lt;").replace('>', "&gt;");
-    return o;
+    return QCoreApplication::translate("TuneReport", source);
 }
 
 } // namespace
 
 QVector<MapChange> analyze(const QVector<MapInfo> &maps,
                            const QByteArray &stock,
-                           const QByteArray &tuned)
+                           const QByteArray &tuned,
+                           ByteOrder projectByteOrder)
 {
     QVector<MapChange> out;
     out.reserve(maps.size());
 
     for (const auto &m : maps) {
-        const int ds = m.dataSize > 0 ? m.dataSize : 1;
+        const int ds = MapValueCodec::cellWidth(m);
         const int cols = qMax(1, m.dimensions.x);
         const int rows = qMax(1, m.dimensions.y);
-        const int cells = cols * rows;
-        const int base = static_cast<int>(m.address) + static_cast<int>(m.mapDataOffset);
+        const auto [start, end] = cellRange(m, qMin(stock.size(), tuned.size()));
+        if (start == end) continue;
 
         MapChange c;
         c.name       = m.name;
@@ -88,146 +68,225 @@ QVector<MapChange> analyze(const QVector<MapInfo> &maps,
         c.address    = m.address;
         c.cols       = cols;
         c.rows       = rows;
-        c.totalCells = cells;
+        c.totalCells = (end - start) / ds;
 
         double sMin =  std::numeric_limits<double>::infinity();
         double sMax = -std::numeric_limits<double>::infinity();
         double tMin =  std::numeric_limits<double>::infinity();
         double tMax = -std::numeric_limits<double>::infinity();
-        double sSum = 0, tSum = 0;
+        double stockMean = 0, tunedMean = 0;
         int counted = 0, changed = 0;
 
-        for (int i = 0; i < cells; i++) {
-            const int pos = base + i * ds;
-            if (pos + ds > stock.size() || pos + ds > tuned.size()) break;
-            const long rs = readCell(stock, pos, ds, m.cellBigEndian, m.dataSigned);
-            const long rt = readCell(tuned, pos, ds, m.cellBigEndian, m.dataSigned);
-            const double ps = applyScale(m, static_cast<double>(rs));
-            const double pt = applyScale(m, static_cast<double>(rt));
-            sMin = qMin(sMin, ps); sMax = qMax(sMax, ps); sSum += ps;
-            tMin = qMin(tMin, pt); tMax = qMax(tMax, pt); tSum += pt;
-            if (rs != rt) changed++;
-            counted++;
+        for (qsizetype pos = start; pos < end; pos += ds) {
+            const auto before = MapValueCodec::decode(stock, uint32_t(pos), m, projectByteOrder);
+            const auto after = MapValueCodec::decode(tuned, uint32_t(pos), m, projectByteOrder);
+            if (before.rawBytes != after.rawBytes) changed++;
+            if (!before.isUsable() || !after.isUsable()) continue;
+            const double ps = before.physicalValue;
+            const double pt = after.physicalValue;
+            sMin = qMin(sMin, ps); sMax = qMax(sMax, ps);
+            tMin = qMin(tMin, pt); tMax = qMax(tMax, pt);
+            const double weight = 1.0 / ++counted;
+            stockMean = stockMean * (1.0 - weight) + ps * weight;
+            tunedMean = tunedMean * (1.0 - weight) + pt * weight;
         }
 
-        if (counted == 0) continue;
         c.changedCells = changed;
         c.changed      = changed > 0;
-        c.stockMin = sMin; c.stockMax = sMax; c.stockMean = sSum / counted;
-        c.tunedMin = tMin; c.tunedMax = tMax; c.tunedMean = tSum / counted;
+        c.decodedCells = counted;
+        if (counted) {
+            c.stockMin = sMin; c.stockMax = sMax; c.stockMean = stockMean;
+            c.tunedMin = tMin; c.tunedMax = tMax; c.tunedMean = tunedMean;
+        }
         out.append(c);
     }
     return out;
 }
 
-QString renderHtml(const QVector<MapChange> &changes, const Options &opt)
+ByteChanges analyzeBytes(const QVector<MapInfo> &maps,
+                         const QByteArray &stock, const QByteArray &tuned)
 {
-    int changedMaps = 0, changedCells = 0;
-    for (const auto &c : changes)
-        if (c.changed) { changedMaps++; changedCells += c.changedCells; }
-
-    QString rows;
-    for (const auto &c : changes) {
-        if (!c.changed && !opt.includeUnchanged) continue;
-        const QString unit = c.unit.isEmpty() ? QString() : QStringLiteral(" ") + esc(c.unit);
-        const QString dims = c.rows > 1 ? QStringLiteral("%1×%2").arg(c.cols).arg(c.rows)
-                                        : QString::number(c.cols);
-        const double meanDelta = c.tunedMean - c.stockMean;
-        const QString deltaCls = c.changed
-            ? (meanDelta > 0 ? QStringLiteral("up") : meanDelta < 0 ? QStringLiteral("dn")
-                                                                    : QStringLiteral(""))
-            : QStringLiteral("");
-        rows += QStringLiteral(
-            "<tr class=\"%1\">"
-            "<td class=\"name\">%2%3</td>"
-            "<td>%4</td><td class=\"mono\">0x%5</td><td class=\"num\">%6</td>"
-            "<td class=\"num\">%7 / %8</td>"
-            "<td class=\"num\">%9 / %10</td>"
-            "<td class=\"num %11\">%12</td>"
-            "<td class=\"num\">%13/%14</td></tr>\n")
-            .arg(c.changed ? QStringLiteral("chg") : QStringLiteral("same"))
-            .arg(c.folderPath.isEmpty() ? QString()
-                 : QStringLiteral("<span class=\"folder\">%1 / </span>").arg(esc(c.folderPath)))
-            .arg(esc(c.name))
-            .arg(esc(c.type)).arg(c.address, 0, 16).arg(dims)
-            .arg(fmt(c.stockMin) + unit).arg(fmt(c.stockMax) + unit)
-            .arg(fmt(c.tunedMin) + unit).arg(fmt(c.tunedMax) + unit)
-            .arg(deltaCls)
-            .arg((meanDelta >= 0 ? QStringLiteral("+") : QString()) + fmt(meanDelta) + unit)
-            .arg(c.changedCells).arg(c.totalCells);
+    QVector<QPair<qsizetype, qsizetype>> covered;
+    const qsizetype comparableSize = qMin(stock.size(), tuned.size());
+    for (const auto &map : maps) {
+        const auto range = cellRange(map, comparableSize);
+        if (range.first != range.second) covered.append(range);
     }
+    std::sort(covered.begin(), covered.end());
 
-    auto metaRow = [](const QString &k, const QString &v) {
-        return v.isEmpty() ? QString()
-             : QStringLiteral("<div><dt>%1</dt><dd>%2</dd></div>").arg(k, esc(v));
-    };
-
-    QString head;
-    head += metaRow(QStringLiteral("Project"),  opt.projectName);
-    head += metaRow(QStringLiteral("Vehicle"),  opt.vehicle);
-    head += metaRow(QStringLiteral("ECU"),      opt.ecuName);
-    head += metaRow(QStringLiteral("Software"), opt.softwareVersion);
-    head += metaRow(QStringLiteral("Author"),   opt.author);
-    head += metaRow(QStringLiteral("Generated"),opt.generatedAt);
-
-    const QString title = opt.projectName.isEmpty()
-        ? QStringLiteral("Tuning Report") : opt.projectName + QStringLiteral(" — Tuning Report");
-
-    return QStringLiteral(R"HTML(<!doctype html>
-<html><head><meta charset="utf-8"><title>%1</title>
-<style>
- body{font:13px/1.5 -apple-system,Segoe UI,Roboto,sans-serif;color:#1a1a1a;margin:32px;}
- h1{font-size:20px;margin:0 0 4px;} .sub{color:#666;margin:0 0 18px;}
- dl.meta{display:flex;flex-wrap:wrap;gap:4px 28px;margin:0 0 18px;padding:12px 16px;
-   background:#f6f7f9;border:1px solid #e3e6ea;border-radius:8px;}
- dl.meta div{display:flex;gap:8px;} dl.meta dt{font-weight:600;color:#555;margin:0;}
- dl.meta dd{margin:0;}
- .summary{display:flex;gap:24px;margin:0 0 18px;}
- .summary .card{flex:1;padding:12px 16px;border:1px solid #e3e6ea;border-radius:8px;text-align:center;}
- .summary .n{font-size:24px;font-weight:700;} .summary .l{color:#666;font-size:12px;}
- table{border-collapse:collapse;width:100%;font-size:12px;}
- th,td{border-bottom:1px solid #ececec;padding:5px 8px;text-align:left;vertical-align:top;}
- th{background:#fafbfc;font-weight:600;border-bottom:2px solid #e3e6ea;position:sticky;top:0;}
- td.num{text-align:right;white-space:nowrap;} td.mono{font-family:ui-monospace,Consolas,monospace;}
- td.name{font-weight:600;} .folder{color:#888;font-weight:400;}
- tr.chg{background:#fffdf5;} .up{color:#0a7d29;} .dn{color:#b32020;}
- .note{margin:18px 0;padding:10px 14px;background:#eef6ff;border:1px solid #cfe3fb;border-radius:8px;}
- footer{margin-top:24px;color:#999;font-size:11px;}
- @media print{body{margin:0;} th{position:static;}}
-</style></head><body>
-<h1>%1</h1>
-<p class="sub">%2 changed of %3 maps compared &middot; %4 cells modified</p>
-<dl class="meta">%5</dl>
-<div class="summary">
- <div class="card"><div class="n">%2</div><div class="l">maps changed</div></div>
- <div class="card"><div class="n">%4</div><div class="l">cells modified</div></div>
- <div class="card"><div class="n">%3</div><div class="l">maps compared</div></div>
-</div>
-%6
-<table><thead><tr>
- <th>Map</th><th>Type</th><th>Address</th><th>Dims</th>
- <th>%7 (min/max)</th><th>%8 (min/max)</th><th>Δ mean</th><th>Cells</th>
-</tr></thead><tbody>
-%9
-</tbody></table>
-<footer>Generated by romHEX14.</footer>
-</body></html>
-)HTML")
-        .arg(esc(title))
-        .arg(changedMaps).arg(changes.size()).arg(changedCells)
-        .arg(head)
-        .arg(opt.checksumNote.isEmpty() ? QString()
-             : QStringLiteral("<div class=\"note\">%1</div>").arg(esc(opt.checksumNote)))
-        .arg(esc(opt.stockLabel)).arg(esc(opt.tunedLabel))
-        .arg(rows);
+    ByteChanges result;
+    qsizetype coveredUntil = 0;
+    qsizetype previousOutside = -2;
+    auto nextCoverage = covered.begin();
+    const qsizetype size = qMax(stock.size(), tuned.size());
+    for (qsizetype offset = 0; offset < size; ++offset) {
+        if (offset < comparableSize && stock.at(offset) == tuned.at(offset)) continue;
+        ++result.changed;
+        while (nextCoverage != covered.end() && nextCoverage->first <= offset) {
+            coveredUntil = qMax(coveredUntil, nextCoverage->second);
+            ++nextCoverage;
+        }
+        if (offset < coveredUntil) continue;
+        ++result.outsideMapCells;
+        if (offset != previousOutside + 1) {
+            ++result.outsideRangeCount;
+            if (result.outsideRangeCount <= 12)
+                result.outsideRanges.append({offset, offset});
+        } else if (result.outsideRangeCount <= 12) {
+            result.outsideRanges.last().second = offset;
+        }
+        previousOutside = offset;
+    }
+    return result;
 }
 
-QString generateHtml(const QVector<MapInfo> &maps,
-                     const QByteArray &stock,
-                     const QByteArray &tuned,
-                     const Options &opt)
+QString renderHtml(const QVector<MapChange> &changes, const ByteChanges &bytes, const Options &opt)
 {
-    return renderHtml(analyze(maps, stock, tuned), opt);
+    qsizetype changedMaps = 0;
+    qint64 changedCells = 0;
+    QString rows;
+    for (const auto &change : changes) {
+        if (change.changed) {
+            ++changedMaps;
+            changedCells += change.changedCells;
+        } else if (!opt.includeUnchanged) {
+            continue;
+        }
+
+        const QString unit = change.unit.isEmpty() ? QString()
+            : QStringLiteral(" ") + change.unit.toHtmlEscaped();
+        const QString dims = change.rows > 1 ? QStringLiteral("%1×%2").arg(change.cols).arg(change.rows)
+            : QString::number(change.cols);
+        const QString folder = change.folderPath.isEmpty() ? QString()
+            : QStringLiteral("<span class=\"folder\">%1 / </span>").arg(change.folderPath.toHtmlEscaped());
+        const auto range = [&](double min, double max) {
+            return change.decodedCells ? QStringLiteral("%1 / %2").arg(fmt(min) + unit, fmt(max) + unit)
+                : QStringLiteral("—");
+        };
+        const double delta = change.tunedMean - change.stockMean;
+        const bool showDelta = change.decodedCells && std::isfinite(delta);
+        const auto deltaClass = showDelta ? (delta > 0 ? QStringLiteral("up") : delta < 0
+            ? QStringLiteral("dn") : QString()) : QString();
+        const QString deltaValue = showDelta ? (delta >= 0 ? QStringLiteral("+") : QString()) + fmt(delta) + unit
+            : QStringLiteral("—");
+        rows += QStringLiteral(
+            "<tr class=\"%1\"><th scope=\"row\" class=\"mapname\">%2%3</th>"
+            "<td>%4</td><td class=\"mono\">0x%5</td><td class=\"num\">%6</td>"
+            "<td class=\"num\">%7</td><td class=\"num\">%8</td><td class=\"num %9\">%10</td>"
+            "<td class=\"num\">%11</td><td class=\"num\">%12</td></tr>\n")
+            .arg(change.changed ? QStringLiteral("chg") : QString(),
+                 folder, change.name.toHtmlEscaped(), change.type.toHtmlEscaped(),
+                 QString::number(change.address, 16), dims,
+                 range(change.stockMin, change.stockMax), range(change.tunedMin, change.tunedMax),
+                 deltaClass, deltaValue,
+                 QStringLiteral("%1/%2").arg(change.changedCells).arg(change.totalCells),
+                 QStringLiteral("%1/%2").arg(change.decodedCells).arg(change.totalCells));
+    }
+
+    QString head;
+    const auto addMetadata = [&](const char *label, const QString &value) {
+        if (!value.isEmpty())
+            head += QStringLiteral("<div><dt>%1</dt><dd>%2</dd></div>")
+                .arg(translated(label).toHtmlEscaped(), value.toHtmlEscaped());
+    };
+    addMetadata("Project", opt.projectName);
+    addMetadata("Vehicle", opt.vehicle);
+    addMetadata("ECU", opt.ecuName);
+    addMetadata("Project software ID", opt.softwareVersion);
+    addMetadata("Project hardware ID", opt.hardwareNumber);
+    addMetadata("Target calibration ID (entered by operator)", opt.calibrationId);
+    addMetadata("Author", opt.author);
+    addMetadata("Generated", opt.generatedAt);
+    addMetadata("Baseline SHA-256", opt.stockSha256);
+    addMetadata("Output SHA-256", opt.tunedSha256);
+    if (!opt.tunedSha256.isEmpty()) addMetadata("Output size (bytes)", QLocale().toString(opt.tunedSize));
+    addMetadata("Rollback source", opt.rollbackSource);
+
+    QStringList outsideRanges;
+    for (const auto &[first, last] : bytes.outsideRanges) {
+        const QString from = QStringLiteral("0x%1").arg(first, 0, 16);
+        outsideRanges.append(first == last ? from
+            : QStringLiteral("%1–0x%2").arg(from).arg(last, 0, 16));
+    }
+    const QString byteNote = translated(
+        "%1 bytes differ from the baseline. %2 bytes in %3 ranges are outside known map cells.")
+        .arg(bytes.changed).arg(bytes.outsideMapCells).arg(bytes.outsideRangeCount);
+    QString details = QStringLiteral("<section class=\"note\"><h2>%1</h2><p>%2</p>")
+        .arg(translated("File comparison").toHtmlEscaped(), byteNote.toHtmlEscaped());
+    if (!outsideRanges.isEmpty()) {
+        details += QStringLiteral("<p class=\"mono\">%1%2</p><p>%3</p>")
+            .arg(outsideRanges.join(QStringLiteral(", ")),
+                 bytes.outsideRangeCount > outsideRanges.size() ? QStringLiteral(", …") : QString(),
+                 translated("These offsets can include axes, headers, checksum areas, or undefined data.").toHtmlEscaped());
+    }
+    if (!opt.checksumNote.isEmpty()) {
+        details += QStringLiteral("<h2>%1</h2><p class=\"multiline\">%2</p>")
+            .arg(translated("Checksum").toHtmlEscaped(), opt.checksumNote.toHtmlEscaped());
+    }
+    details += QStringLiteral("<h2>%1</h2>").arg(translated("Log evidence").toHtmlEscaped());
+    if (opt.logEvidence.isEmpty()) {
+        details += QStringLiteral("<p>%1</p>").arg(translated("No evidence is linked to this ROM.").toHtmlEscaped());
+    } else {
+        details += QStringLiteral("<ul>");
+        for (const auto &evidence : opt.logEvidence)
+            details += QStringLiteral("<li>%1</li>").arg(evidence.toHtmlEscaped());
+        details += QStringLiteral("</ul>");
+    }
+    details += QStringLiteral("</section>");
+
+    QString mapTable;
+    if (rows.isEmpty()) {
+        mapTable = QStringLiteral("<p>%1</p>").arg(translated("No mapped cell differences to display.").toHtmlEscaped());
+    } else {
+        mapTable = QStringLiteral(
+            "<div class=\"table-wrap\"><table><thead><tr>"
+            "<th scope=\"col\">%1</th><th scope=\"col\">%2</th><th scope=\"col\">%3</th><th scope=\"col\">%4</th>"
+            "<th scope=\"col\">%5</th><th scope=\"col\">%6</th><th scope=\"col\">%7</th><th scope=\"col\">%8</th>"
+            "<th scope=\"col\">%9</th></tr></thead><tbody>%10</tbody></table></div><p class=\"sub\">%11</p>")
+            .arg(translated("Map").toHtmlEscaped(), translated("Type").toHtmlEscaped(),
+                 translated("Address").toHtmlEscaped(), translated("Dimensions").toHtmlEscaped(),
+                 translated("%1 (min/max)").arg(opt.stockLabel).toHtmlEscaped(),
+                 translated("%1 (min/max)").arg(opt.tunedLabel).toHtmlEscaped(),
+                 translated("Mean difference").toHtmlEscaped(), translated("Changed cells").toHtmlEscaped(),
+                 translated("Decoded pairs").toHtmlEscaped(), rows,
+                 translated("Ranges and means use cells that could be decoded in both files. Changed cells count byte differences.").toHtmlEscaped());
+    }
+    const QString title = opt.projectName.isEmpty() ? translated("Tuning Report")
+        : translated("%1 — Tuning Report").arg(opt.projectName);
+    const QString summary = translated("%1 of %2 maps changed, with %3 modified cells.")
+        .arg(changedMaps).arg(changes.size()).arg(changedCells);
+
+    return QStringLiteral(R"HTML(<!doctype html>
+<html lang="%1"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>%2</title>
+<style>
+ body{font:14px/1.55 -apple-system,Segoe UI,Roboto,sans-serif;color:#17212a;margin:32px auto;max-width:1120px;padding:0 22px;}
+ h1{font-size:25px;margin:0 0 4px;} h2{font-size:15px;margin:12px 0 4px;} p{margin:0 0 9px;} .sub{color:#52606d;margin:0 0 18px;}
+ dl.meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:8px 24px;margin:0 0 18px;padding:12px 16px;
+   background:#f6f7f9;border:1px solid #e3e6ea;border-radius:8px;}
+ dl.meta dt{font-weight:600;color:#475461;} dl.meta dd{margin:0;overflow-wrap:anywhere;}
+ .table-wrap{overflow-x:auto;margin-bottom:10px;} table{border-collapse:collapse;width:100%;font-size:13px;}
+ th,td{border-bottom:1px solid #ececec;padding:6px 8px;text-align:left;vertical-align:top;}
+ thead th{background:#f6f7f9;font-weight:600;border-bottom:2px solid #e3e6ea;}
+ td.num{text-align:right;white-space:nowrap;} .mono{font-family:ui-monospace,Consolas,monospace;}
+ .mapname{font-weight:600;} .folder{color:#52606d;font-weight:400;}
+ tr.chg{background:#fffdf5;} .up{color:#0a7d29;} .dn{color:#b32020;}
+ .note{margin:18px 0;padding:10px 14px;background:#eef6ff;border:1px solid #cfe3fb;border-radius:8px;}
+ p.multiline{white-space:pre-line;} .note li,p{overflow-wrap:anywhere;}
+ footer{margin-top:24px;color:#596775;font-size:12px;}
+ @media print{body{margin:0;max-width:none;padding:0;} .table-wrap{overflow:visible;}}
+</style></head><body>
+<h1>%2</h1>
+<p class="sub">%3</p>
+<dl class="meta">%4</dl>
+%5
+<h2>%6</h2>
+%7
+<footer>%8</footer>
+</body></html>
+)HTML")
+        .arg(translated("en").toHtmlEscaped(), title.toHtmlEscaped(), summary.toHtmlEscaped(), head, details,
+             translated("Calibration maps").toHtmlEscaped(), mapTable, translated("Generated by romHEX14.").toHtmlEscaped());
 }
 
 } // namespace tunereport

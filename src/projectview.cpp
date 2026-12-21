@@ -6,8 +6,12 @@
 
 #include "projectview.h"
 #include "createmapdlg.h"
+#include "uiwidgets.h"
+#include "uiicons.h"
 #include <QVBoxLayout>
 #include <QHBoxLayout>
+#include <QGridLayout>
+#include <QStylePainter>
 #include <QPushButton>
 #include <QInputDialog>
 #include <QMenu>
@@ -20,8 +24,30 @@
 #include <QMetaObject>
 #include <QApplication>
 #include <QMainWindow>
+#include <QSignalBlocker>
+#include <QToolTip>
 #include <climits>
 #include <cstring>
+
+namespace {
+QString hexAddress(uint32_t address)
+{
+    return QStringLiteral("0x%1").arg(QString::number(address, 16).toUpper().rightJustified(8, QLatin1Char('0')));
+}
+
+class ProjectTitleLabel final : public QLabel
+{
+protected:
+    void paintEvent(QPaintEvent *) override
+    {
+        QStylePainter painter(this);
+        const QRect area = contentsRect();
+        const QString title = fontMetrics().elidedText(text(), Qt::ElideRight, area.width());
+        painter.drawItemText(area, Qt::AlignVCenter | Qt::TextSingleLine, palette(), isEnabled(), title,
+                             QPalette::WindowText);
+    }
+};
+}
 
 ProjectView::ProjectView(QWidget *parent)
     : QWidget(parent)
@@ -30,59 +56,82 @@ ProjectView::ProjectView(QWidget *parent)
     root->setContentsMargins(0, 0, 0, 0);
     root->setSpacing(0);
 
-    // ── Top bar: title, version, address ──────────────────────────────
-    auto *topBar = new QWidget();
+    auto *topBar = new QWidget(this);
     topBar->setObjectName("pvTopBar");
-    topBar->setStyleSheet(
-        "#pvTopBar { background:#161b22; border-bottom:1px solid #30363d; }");
-    auto *topLay = new QHBoxLayout(topBar);
-    topLay->setContentsMargins(8, 4, 8, 4);
-    topLay->setSpacing(8);
+    topBar->setSizePolicy(QSizePolicy::Preferred, QSizePolicy::Fixed);
+    m_headerLayout = new QBoxLayout(QBoxLayout::TopToBottom, topBar);
+    m_headerLayout->setContentsMargins(12, 7, 12, 7);
+    m_headerLayout->setSpacing(6);
 
-    m_titleLabel = new QLabel(tr("No project"));
-    m_titleLabel->setStyleSheet(
-        "color:#58a6ff; font-weight:bold; font-size:10pt; background:transparent;");
-    topLay->addWidget(m_titleLabel);
-    topLay->addStretch();
+    m_titleLabel = new ProjectTitleLabel();
+    m_titleLabel->setObjectName("pvTitle");
+    m_titleLabel->setTextFormat(Qt::PlainText);
+    m_titleLabel->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+    m_headerLayout->addWidget(m_titleLabel, 1);
 
-    auto mkLbl = [](const QString &t) {
-        auto *l = new QLabel(t);
-        l->setStyleSheet("color:#8b949e; background:transparent;");
-        return l;
-    };
+    auto *versionControls = new QWidget(topBar);
+    versionControls->setObjectName("pvVersionControls");
+    versionControls->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+    m_versionLayout = new QBoxLayout(QBoxLayout::LeftToRight, versionControls);
+    m_versionLayout->setContentsMargins(0, 0, 0, 0);
+    m_versionLayout->setSpacing(8);
+    m_headerLayout->addWidget(versionControls);
 
-    m_versionLabel = new QLabel(tr("Version:"));
-    m_versionLabel->setStyleSheet("color:#8b949e; background:transparent;");
-    topLay->addWidget(m_versionLabel);
+    m_workingControls = new QWidget(versionControls);
+    m_workingControls->setObjectName("pvVersionGroup");
+    auto *versionRow = new QHBoxLayout(m_workingControls);
+    versionRow->setContentsMargins(0, 0, 0, 0);
+    versionRow->setSpacing(6);
+    m_versionLayout->addWidget(m_workingControls, 3);
+
+    m_versionLabel = new QLabel();
+    versionRow->addWidget(m_versionLabel);
     m_versionCombo = new QComboBox();
-    m_versionCombo->setMinimumWidth(190);
-    m_versionCombo->setToolTip(tr("Switch between saved ROM version snapshots"));
-    topLay->addWidget(m_versionCombo);
+    m_versionCombo->setObjectName("pvWorkingVersion");
+    m_versionCombo->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    m_versionCombo->setMinimumContentsLength(6);
+    m_versionCombo->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
+    m_versionCombo->setMinimumWidth(88);
+    m_versionCombo->setMaximumWidth(260);
+    m_versionLabel->setBuddy(m_versionCombo);
+    versionRow->addWidget(m_versionCombo, 1);
 
-    m_btnAddVer = new QPushButton(tr("+ Version"));
-    m_btnAddVer->setToolTip(tr("Snapshot the current ROM state as a named version"));
-    topLay->addWidget(m_btnAddVer);
+    m_btnAddVer = new QPushButton();
+    m_btnAddVer->setObjectName("pvSnapshot");
+    m_btnAddVer->setIcon(UI::icon(UI::Glyph::Snapshot, 14));
+    m_btnAddVer->setIconSize(QSize(14, 14));
+    versionRow->addWidget(m_btnAddVer);
 
-    topLay->addWidget(mkLbl("|"));
-
-    m_cmpLabel = new QLabel(tr("Compare with:"));
-    m_cmpLabel->setStyleSheet("color:#8b949e; background:transparent;");
-    topLay->addWidget(m_cmpLabel);
+    m_referenceControls = new QWidget(versionControls);
+    m_referenceControls->setObjectName("pvVersionGroup");
+    auto *compareRow = new QHBoxLayout(m_referenceControls);
+    compareRow->setContentsMargins(0, 0, 0, 0);
+    compareRow->setSpacing(6);
+    m_versionLayout->addWidget(m_referenceControls, 2);
+    auto *versionDivider = new QFrame(m_referenceControls);
+    versionDivider->setObjectName("pvVersionDivider");
+    versionDivider->setFixedWidth(1);
+    compareRow->addWidget(versionDivider);
+    m_cmpLabel = new QLabel();
+    compareRow->addWidget(m_cmpLabel);
 
     m_cmpCombo = new QComboBox();
-    m_cmpCombo->setMinimumWidth(160);
-    m_cmpCombo->setToolTip(tr("Select ROM to compare against current data"));
-    topLay->addWidget(m_cmpCombo);
+    m_cmpCombo->setObjectName("pvReferenceVersion");
+    m_cmpCombo->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+    m_cmpCombo->setMinimumContentsLength(6);
+    m_cmpCombo->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Fixed);
+    m_cmpCombo->setMinimumWidth(76);
+    m_cmpCombo->setMaximumWidth(260);
+    m_cmpLabel->setBuddy(m_cmpCombo);
+    compareRow->addWidget(m_cmpCombo, 1);
 
-    topLay->addWidget(mkLbl("|"));
-    m_gotoLabel = new QLabel(tr("Go to:"));
-    m_gotoLabel->setStyleSheet("color:#8b949e; background:transparent;");
-    topLay->addWidget(m_gotoLabel);
+    m_gotoLabel = new QLabel();
     m_addressInput = new QLineEdit();
     m_addressInput->setPlaceholderText("0x00000000");
+    m_addressInput->setFont(UI::fixedFont(10));
     m_addressInput->setFixedWidth(110);
-    m_addressInput->setFont(QFont("Consolas", 9));
-    topLay->addWidget(m_addressInput);
+    m_addressInput->setObjectName("pvAddress");
+    m_gotoLabel->setBuddy(m_addressInput);
 
     root->addWidget(topBar);
 
@@ -90,42 +139,109 @@ ProjectView::ProjectView(QWidget *parent)
     m_viewStack  = new QStackedWidget();
     m_hexWidget  = new HexWidget();
     m_waveWidget = new WaveformWidget();
+    m_waveWidget->setSizePolicy(QSizePolicy::Ignored, m_waveWidget->sizePolicy().verticalPolicy());
     m_map3d      = new Map3DWidget();
     m_viewStack->addWidget(m_hexWidget);   // 0 – Text
     m_viewStack->addWidget(m_waveWidget);  // 1 – 2D
     m_viewStack->addWidget(m_map3d);       // 2 – 3D
-    root->addWidget(m_viewStack, 1);
 
-    // ── OLS-style bottom tab bar ───────────────────────────────────
+    auto *tabStrip = new QWidget(this);
+    tabStrip->setObjectName("pvTabStrip");
+    m_viewControls = new QGridLayout(tabStrip);
+    m_viewControls->setContentsMargins(10, 4, 10, 5);
+    m_viewControls->setHorizontalSpacing(8);
+    m_viewControls->setVerticalSpacing(5);
+    m_viewControls->setColumnStretch(0, 1);
+
     m_tabBar = new QTabBar();
     m_tabBar->setObjectName("viewTabBar");
-    m_tabBar->setStyleSheet(
-        "QTabBar          { background:#161b22; border-top:1px solid #30363d; }"
-        "QTabBar::tab     { background:#161b22; color:#8b949e;"
-        "                   border:none; border-right:1px solid #30363d;"
-        "                   padding:4px 20px; font-size:9pt; }"
-        "QTabBar::tab:selected     { background:#0d1117; color:#58a6ff;"
-        "                           border-top:2px solid #1f6feb; }"
-        "QTabBar::tab:hover:!selected { background:#21262d; color:#c9d1d9; }");
-    m_tabBar->addTab(tr("Text"));
-    m_tabBar->addTab(tr("2d"));
-    m_tabBar->addTab(tr("3d"));
-    m_tabBar->addTab("—");
-    root->addWidget(m_tabBar);
+    m_tabBar->setExpanding(false);
+    m_tabBar->setElideMode(Qt::ElideRight);
+    m_tabBar->setDrawBase(false);
+    m_tabBar->setIconSize(QSize(14, 14));
+    m_tabBar->addTab(UI::icon(UI::Glyph::Document, 14), QString());
+    m_tabBar->addTab(UI::icon(UI::Glyph::Curve, 14), QString());
+    m_tabBar->addTab(UI::icon(UI::Glyph::Cube, 14), QString());
+    m_viewControls->addWidget(m_tabBar, 0, 0, Qt::AlignLeft);
+
+    m_addressControl = new QWidget(tabStrip);
+    m_addressControl->setObjectName("pvAddressControl");
+    auto *addressLayout = new QHBoxLayout(m_addressControl);
+    addressLayout->setContentsMargins(0, 0, 0, 0);
+    addressLayout->setSpacing(6);
+    addressLayout->addWidget(m_gotoLabel);
+    addressLayout->addWidget(m_addressInput);
+    m_viewControls->addWidget(m_addressControl, 0, 1, Qt::AlignRight);
+
+    m_viewHelpRow = new QWidget(tabStrip);
+    auto *viewHelpLayout = new QHBoxLayout(m_viewHelpRow);
+    viewHelpLayout->setContentsMargins(0, 0, 0, 0);
+    viewHelpLayout->setSpacing(6);
+    m_viewHint = UI::makeHelpLabel(QString(), m_viewHelpRow);
+    viewHelpLayout->addWidget(m_viewHint, 1);
+    m_waveUndo = new QPushButton(m_viewHelpRow);
+    m_waveUndo->setObjectName(QStringLiteral("waveformUndoRomEdit"));
+    m_waveUndo->hide();
+    viewHelpLayout->addWidget(m_waveUndo, 0, Qt::AlignVCenter);
+    connect(m_waveUndo, &QPushButton::clicked, this, [this] {
+        if (m_project) m_project->undoRomEdit();
+    });
+    m_viewControls->addWidget(m_viewHelpRow, 1, 0, 1, 2);
+    root->addWidget(tabStrip);
+    root->addWidget(m_viewStack, 1);
 
     // Friendly empty-state card — overlays the view stack while the active
     // project has no maps. Built once and parented to m_viewStack so it floats
     // above the hex/2D/3D widgets without occupying a layout slot.
     buildEmptyState();
+    retranslateUi();
+
+    auto applyTheme = [this]() {
+        setStyleSheet(QStringLiteral(
+            "#pvTopBar { background:%1; border-bottom:1px solid %2; }"
+            "#pvTabStrip { background:%1; border-bottom:1px solid %2; }"
+            "#pvTopBar QLabel, #pvTabStrip QLabel { color:%3; background:transparent; }"
+            "#pvVersionControls, #pvVersionGroup, #pvAddressControl { background:transparent; }"
+            "#pvTopBar #pvTitle { color:%4; font-size:11pt; font-weight:700; }"
+            "#pvVersionDivider { background:%2; }"
+            "#pvSnapshot { padding-left:8px; padding-right:8px; }"
+            "#pvTopBar QComboBox { min-height:24px; }"
+            "#pvAddress { font-family:Menlo, Consolas, monospace; }"
+            "#viewTabBar { background:transparent; }"
+            "#viewTabBar::tab { background:transparent; color:%3; padding:5px 11px;"
+            " border:1px solid transparent; border-bottom-width:2px; border-radius:5px; }"
+            "#viewTabBar::tab:selected { background:%5; color:%4;"
+            " border-bottom-color:%6; font-weight:600; }"
+            "#viewTabBar::tab:hover:!selected { background:%5; color:%4; }"
+            "#viewTabBar::tab:focus { border-bottom-color:%6; }"
+            "#pvEmptyState { background:%1; border:1px solid %2; border-radius:10px; }"
+            "#pvEmptyState QLabel { background:transparent; color:%3; font-size:10pt; }"
+            "#pvEmptyState #pvEmptyTitle { color:%4; font-size:13pt; font-weight:700; }"
+            "#pvDismiss { background:transparent; color:%3; border:1px solid transparent;"
+            " padding:0; min-width:0; min-height:0; font-size:12pt; }"
+            "#pvDismiss:hover, #pvDismiss:focus { background:%5; color:%4; border-color:%2; }")
+            .arg(Theme::bgCard(), Theme::border(), Theme::textMuted(),
+                 Theme::textPrimary(), Theme::bgHover(),
+                 Theme::resolveStyleSheet(QStringLiteral("${uiAccentInk}"))));
+        updateHeaderLayout();
+        if (m_emptyState->isVisible()) positionEmptyState();
+    };
+    applyTheme();
+    connect(&AppConfig::instance(), &AppConfig::colorsChanged, this, applyTheme);
 
     // ── Connections ───────────────────────────────────────────────────
     connect(m_tabBar, &QTabBar::currentChanged, this, [this](int idx) {
-        if (idx < 3) { switchView(idx); emit viewSwitched(idx); }
+        if (idx >= 0 && idx < 3) {
+            switchView(idx);
+            emit viewSwitched(idx);
+        }
     });
 
     connect(m_versionCombo,
             QOverload<int>::of(&QComboBox::currentIndexChanged),
             this, &ProjectView::onVersionChanged);
+    connect(m_versionCombo, &QComboBox::currentTextChanged, this, &ProjectView::updateVersionTooltips);
+    connect(m_cmpCombo, &QComboBox::currentTextChanged, this, &ProjectView::updateVersionTooltips);
 
     // Sprint H: right-click the Version combo to open any version
     // (incl. "Current") side-by-side in a new MDI subwindow.
@@ -134,10 +250,6 @@ ProjectView::ProjectView(QWidget *parent)
             this, [this](const QPoint &pos) {
         if (!m_project) return;
         QMenu menu(m_versionCombo);
-        menu.setStyleSheet(
-            "QMenu { background:#21262d; color:#e6edf3; "
-            "  border:1px solid #30363d; }"
-            "QMenu::item:selected { background:#1f6feb; }");
         // -1 == Current (working).  0..N-1 map onto Project::versions[i].
         const int n = m_project->versions.size();
         if (n > 0) {
@@ -230,17 +342,15 @@ ProjectView::ProjectView(QWidget *parent)
 
     connect(m_addressInput, &QLineEdit::returnPressed, this, [this]() {
         QString val = m_addressInput->text().trimmed();
-        if (val.isEmpty()) return;
-        // Strip optional "0x" / "0X" prefix; always parse as hex — this is an
-        // address field, hex is the natural base. Bare "1A000" or "0x1A000"
-        // should both work. Fall back to decimal only if hex parse fails (e.g.
-        // the user typed a pure-decimal byte offset like "4096").
+        // ROM addresses are entered in hexadecimal, with or without the prefix.
         if (val.startsWith("0x", Qt::CaseInsensitive))
             val = val.mid(2);
         bool ok = false;
-        uint32_t rawAddr = val.toUInt(&ok, 16);
-        if (!ok) rawAddr = val.toUInt(&ok, 10);
-        if (!ok) return;
+        const uint32_t rawAddr = val.toUInt(&ok, 16);
+        if (!ok) {
+            showAddressHelp(tr("Enter a hexadecimal address, for example 0x1A0."));
+            return;
+        }
         switchView(0);   // ensure hex/text view is visible
         goToAddress(rawAddr);
     });
@@ -269,15 +379,22 @@ void ProjectView::loadProject(Project *project)
     m_project = project;
     if (!project) {
         m_titleLabel->setText(tr("No project"));
+        m_titleLabel->setToolTip(QString());
         updateEmptyState();
         return;
     }
 
     m_titleLabel->setText(project->fullTitle());
+    m_titleLabel->setToolTip(m_titleLabel->text());
     m_hexWidget->setProject(project);
     m_waveWidget->setProject(project);
-    m_hexWidget->loadData(project->currentData, project->originalData,
-                          project->baseAddress);
+    {
+        // Initial rendering compares against the original ROM for coloring.
+        // The count is independent of whether the project has been saved.
+        const QSignalBlocker loading(m_hexWidget);
+        m_hexWidget->loadData(project->currentData, project->originalData,
+                              project->baseAddress);
+    }
     m_hexWidget->setAnnotationStore(project->annotations());
     m_waveWidget->setAnnotationStore(project->annotations());
 
@@ -314,6 +431,7 @@ void ProjectView::loadProject(Project *project)
         if (m_project) {
             m_hexWidget->refreshData(m_project->currentData);
             m_titleLabel->setText(m_project->fullTitle());
+            m_titleLabel->setToolTip(m_titleLabel->text());
             QVector<MapRegion> regions;
             regions.reserve(m_project->maps.size());
             for (const auto &map : m_project->maps)
@@ -339,12 +457,14 @@ void ProjectView::loadProject(Project *project)
                               + uint64_t(m_selectedMap.cellDataLength());
         if (m_map3d && m_selectedMap.cellDataLength() > 0
             && start < mapEnd && end > int(mapStart))
-            m_map3d->showMap(m_project->currentData, m_selectedMap);
+            m_map3d->showMap(m_project->currentData, m_selectedMap, m_project->byteOrder);
     });
     connect(project, &Project::versionsChanged,
             this, &ProjectView::rebuildVersionCombo);
     connect(project, &Project::versionsChanged,
             this, &ProjectView::rebuildComparisonCombo);
+    connect(project, &Project::romUndoStateChanged, this, &ProjectView::updateWaveformUndo);
+    updateWaveformUndo();
 }
 
 void ProjectView::showMap(const MapInfo &map)
@@ -364,8 +484,7 @@ void ProjectView::showMap(const MapInfo &map)
 
     const uint32_t displayAddress = map.rawAddress ? map.rawAddress
         : (m_project ? m_project->baseAddress + dataOffset : dataOffset);
-    m_addressInput->setText(
-        QString("0x%1").arg(displayAddress, 8, 16, QChar('0')).toUpper());
+    m_addressInput->setText(hexAddress(displayAddress));
 }
 
 void ProjectView::goToAddress(uint32_t addr)
@@ -376,8 +495,19 @@ void ProjectView::goToAddress(uint32_t addr)
     // HexWidget::goToAddress silently returns — the "Go to" appears broken.
     const uint32_t base = m_project ? m_project->baseAddress : 0;
     const uint32_t fileOffset = (addr >= base && base > 0) ? addr - base : addr;
+    const qsizetype romSize = m_hexWidget->romData().size();
+    if (romSize == 0) {
+        showAddressHelp(tr("Open a ROM with data before going to an address."));
+        return;
+    }
+    if (qint64(fileOffset) >= romSize) {
+        showAddressHelp(tr("Address %1 is outside this ROM. The last file offset is %2.")
+                            .arg(hexAddress(addr), hexAddress(uint32_t(romSize - 1))));
+        return;
+    }
+    QToolTip::hideText();
     m_hexWidget->goToAddress(fileOffset);
-    m_addressInput->setText(QString("0x%1").arg(addr, 8, 16, QChar('0')).toUpper());
+    onOffsetSelected(fileOffset, 0);
 }
 
 void ProjectView::switchToView(int index)
@@ -428,9 +558,10 @@ void ProjectView::rebuildVersionCombo()
         m_versionCombo->addItem(
             QString("%1  (%2)").arg(v.name)
                 .arg(v.created.toString("yyyy-MM-dd HH:mm")));
-    m_versionCombo->addItem(tr("★  Current (working)"));
+    m_versionCombo->addItem(UI::icon(UI::Glyph::Star, 14), tr("Current (working)"));
     m_versionCombo->setCurrentIndex(m_versionCombo->count() - 1);
     m_versionCombo->blockSignals(false);
+    updateVersionTooltips();
 }
 
 void ProjectView::onVersionChanged(int index)
@@ -453,6 +584,7 @@ void ProjectView::onVersionChanged(int index)
         m_versionCombo->blockSignals(true);
         m_versionCombo->setCurrentIndex(m_versionCombo->count() - 1);
         m_versionCombo->blockSignals(false);
+        updateVersionTooltips();
         return;
     }
     m_project->restoreVersion(index);
@@ -462,12 +594,10 @@ void ProjectView::onAddVersion()
 {
     if (!m_project) return;
     bool ok;
-    QString name = QInputDialog::getText(
-        this, tr("Save Version"),
+    QString name = UI::promptText(this, tr("Save Version"),
         tr("Enter a name for this snapshot:"),
-        QLineEdit::Normal,
-        QString("v%1").arg(m_project->versions.size() + 1),
-        &ok);
+        tr("A version snapshot preserves the current ROM for later comparison."),
+        QString("v%1").arg(m_project->versions.size() + 1), &ok);
     if (ok && !name.trimmed().isEmpty())
         m_project->snapshotVersion(name.trimmed());
 }
@@ -476,12 +606,19 @@ void ProjectView::onAddVersion()
 
 void ProjectView::onOffsetSelected(uint32_t offset, uint8_t /*value*/)
 {
-    m_addressInput->setText(
-        QString("0x%1").arg(offset, 8, 16, QChar('0')).toUpper());
-    emit statusMessage(
-        QString("Cursor: 0x%1  |  %2")
-            .arg(offset, 8, 16, QChar('0')).toUpper()
-            .arg(m_project ? m_project->fullTitle() : ""));
+    const uint32_t base = m_hexWidget->baseAddress();
+    const QString address = hexAddress(base + offset);
+    m_addressInput->setText(address);
+    emit statusMessage(base == 0 ? tr("Address %1").arg(address)
+                                : tr("Address %1 · file offset %2").arg(address, hexAddress(offset)));
+}
+
+void ProjectView::showAddressHelp(const QString &message)
+{
+    if (m_addressInput->isVisible())
+        QToolTip::showText(m_addressInput->mapToGlobal(m_addressInput->rect().bottomLeft()), message,
+                           m_addressInput);
+    emit statusMessage(message);
 }
 
 void ProjectView::onDataModified(int count)
@@ -491,6 +628,7 @@ void ProjectView::onDataModified(int count)
     m_titleLabel->setText(count > 0
         ? tr("%1  [%2 modified]").arg(m_project->fullTitle()).arg(count)
         : m_project->fullTitle());
+    m_titleLabel->setToolTip(m_titleLabel->text());
 }
 
 void ProjectView::rebuildComparisonCombo()
@@ -508,6 +646,7 @@ void ProjectView::rebuildComparisonCombo()
 
     if (!m_project) {
         m_cmpCombo->blockSignals(false);
+        updateVersionTooltips();
         return;
     }
 
@@ -551,6 +690,7 @@ void ProjectView::rebuildComparisonCombo()
     m_cmpCombo->setCurrentIndex(restoreIdx);
 
     m_cmpCombo->blockSignals(false);
+    updateVersionTooltips();
     updateComparisonSource();   // Apply comparison data
 }
 
@@ -603,32 +743,92 @@ void ProjectView::retranslateUi()
 {
     if (!m_project)
         m_titleLabel->setText(tr("No project"));
-    if (m_versionLabel) m_versionLabel->setText(tr("Version:"));
-    if (m_btnAddVer)    m_btnAddVer->setText(tr("+ Version"));
-    if (m_cmpLabel)     m_cmpLabel->setText(tr("Compare with:"));
-    if (m_gotoLabel)    m_gotoLabel->setText(tr("Go to:"));
-    if (m_tabBar) {
-        m_tabBar->setTabText(0, tr("Text"));
-        m_tabBar->setTabText(1, tr("2d"));
-        m_tabBar->setTabText(2, tr("3d"));
-        // tab 3 "—" is a decorative separator, no translation
-    }
-    if (m_emptyTitle)     m_emptyTitle->setText(tr("No maps in this project yet"));
-    if (m_emptyBody)      m_emptyBody->setText(
-        tr("Import an A2L file to get characteristic-named maps, or run "
-           "Auto-detect Maps to scan the ROM for likely candidates."));
-    if (m_emptyImportBtn) m_emptyImportBtn->setText(tr("Import A2L…"));
-    if (m_emptyBody)
+    m_versionLabel->setText(tr("Working ROM:"));
+    m_btnAddVer->setText(tr("Save snapshot…"));
+    m_btnAddVer->setToolTip(tr("Snapshot the current ROM state as a named version"));
+    m_cmpLabel->setText(tr("Compare to:"));
+    updateVersionTooltips();
+    m_gotoLabel->setText(tr("Go to:"));
+    m_addressInput->setAccessibleName(tr("Go to ROM address"));
+    UI::setFieldHelp(m_addressInput, tr(
+        "Enter a hexadecimal address or file offset, for example 0x1A0, then press Enter. A file offset counts bytes from the start of the file."));
+    m_tabBar->setTabText(0, tr("Hex"));
+    m_tabBar->setTabText(1, tr("2D Waveform"));
+    m_tabBar->setTabText(2, tr("3D Map"));
+    m_tabBar->setTabToolTip(0, tr("Each address identifies bytes in the ROM. Drag the overview strip on the right to move through the file."));
+    m_tabBar->setTabToolTip(1, tr("Middle-drag to pan. Left-drag to select. Shift + left-drag changes the working ROM as you draw."));
+    m_waveUndo->setText(tr("Undo ROM Edit"));
+    UI::setFieldHelp(m_waveUndo, tr("Undo the latest change to this ROM, including a drawn stroke."));
+    m_tabBar->setTabToolTip(2, tr("Drag to rotate the calibration surface. Scroll to zoom."));
+    m_viewHint->setText(m_tabBar->tabToolTip(m_tabBar->currentIndex()));
+    m_viewHint->setToolTip(m_viewHint->text());
+    updateHeaderLayout();
+    if (m_emptyState) {
+        m_emptyTitle->setText(tr("No maps in this project yet"));
+        m_emptyImportBtn->setText(tr("Import A2L…"));
+        m_emptyImportBtn->setToolTip(tr("A2L describes the names, addresses, axes, and units of calibration maps."));
         m_emptyBody->setText(tr(
-            "Import an A2L file to get characteristic-named maps. "
-            "Auto-detection is already running in the background — its "
-            "results will appear here as they're found."));
-    // m_emptyAutoBtn intentionally null — the auto-detect prompt was
-    // removed; nothing to retranslate.
+            "Import an A2L file to give maps their names, axes, and units. "
+            "Candidate maps appear as the background scan finds them."));
+        if (auto *dismiss = m_emptyState->findChild<QPushButton *>("pvDismiss")) {
+            dismiss->setToolTip(tr("Dismiss — don't show this hint again for this project"));
+            dismiss->setAccessibleName(dismiss->toolTip());
+        }
+    }
     if (m_emptyState && m_emptyState->isVisible())
         positionEmptyState();
     if (m_waveWidget) m_waveWidget->retranslateUi();
     if (m_hexWidget) m_hexWidget->retranslateUi();
+}
+
+void ProjectView::updateVersionTooltips()
+{
+    auto setTooltip = [](QComboBox *combo, const QString &description) {
+        const QString current = combo->currentText();
+        combo->setAccessibleDescription(description);
+        combo->setToolTip(current.isEmpty() ? description : QStringLiteral("<b>%1</b><br>%2")
+            .arg(current.toHtmlEscaped(), description.toHtmlEscaped()));
+    };
+    setTooltip(m_versionCombo,
+               tr("Selecting a saved snapshot asks to restore it as the working ROM."));
+    setTooltip(m_cmpCombo,
+               tr("Choose a reference to highlight differences without modifying the working ROM."));
+}
+
+void ProjectView::updateHeaderLayout()
+{
+    const auto margins = m_headerLayout->contentsMargins();
+    const int availableWidth = width() - margins.left() - margins.right();
+    const int versionMinWidth = m_workingControls->minimumSizeHint().width()
+                              + m_referenceControls->minimumSizeHint().width() + m_versionLayout->spacing();
+    const bool inlineTitle = availableWidth >= qMax(740, (5 * versionMinWidth + 2) / 3 + m_headerLayout->spacing());
+    m_headerLayout->setDirection(inlineTitle ? QBoxLayout::LeftToRight : QBoxLayout::TopToBottom);
+    m_headerLayout->setStretch(0, inlineTitle ? 2 : 0);
+    m_headerLayout->setStretch(1, inlineTitle ? 3 : 0);
+
+    const bool inlineVersions = availableWidth >= versionMinWidth;
+    m_versionLayout->setDirection(inlineVersions ? QBoxLayout::LeftToRight : QBoxLayout::TopToBottom);
+
+    const bool inlineAddress = width() >= m_tabBar->sizeHint().width()
+                             + m_addressControl->sizeHint().width() + 28;
+    int addressRow, column, rowSpan, columnSpan;
+    m_viewControls->getItemPosition(m_viewControls->indexOf(m_addressControl),
+                                   &addressRow, &column, &rowSpan, &columnSpan);
+    const int requiredRow = inlineAddress ? 0 : 1;
+    if (addressRow == requiredRow) return;
+
+    m_viewControls->removeWidget(m_tabBar);
+    m_viewControls->removeWidget(m_addressControl);
+    m_viewControls->removeWidget(m_viewHelpRow);
+    m_viewControls->addWidget(m_tabBar, 0, 0, 1, inlineAddress ? 1 : 2, Qt::AlignLeft);
+    m_viewControls->addWidget(m_addressControl, requiredRow, 1, Qt::AlignRight | Qt::AlignVCenter);
+    m_viewControls->addWidget(m_viewHelpRow, 1, 0, 1, inlineAddress ? 2 : 1);
+}
+
+void ProjectView::updateWaveformUndo()
+{
+    m_waveUndo->setVisible(m_viewStack->currentIndex() == 1);
+    m_waveUndo->setEnabled(m_project && m_project->canUndoRomEdit());
 }
 
 // ── View switching ────────────────────────────────────────────────────────────
@@ -655,9 +855,12 @@ void ProjectView::switchView(int index)
     }
 
     m_viewStack->setCurrentIndex(index);
+    updateWaveformUndo();
     m_tabBar->blockSignals(true);
     m_tabBar->setCurrentIndex(index);
     m_tabBar->blockSignals(false);
+    m_viewHint->setText(m_tabBar->tabToolTip(index));
+    m_viewHint->setToolTip(m_viewHint->text());
 
     if (index == 1 && m_project && !m_project->currentData.isEmpty()) {
         // Only reload ROM if we haven't already done it in the sync block above
@@ -666,7 +869,7 @@ void ProjectView::switchView(int index)
     }
     if (index == 2 && m_selectedMap.dimensions.x > 0 && m_project) {
         m_map3d->setOriginalData(m_project->originalData);
-        m_map3d->showMap(m_project->currentData, m_selectedMap);
+        m_map3d->showMap(m_project->currentData, m_selectedMap, m_project->byteOrder);
     }
 }
 
@@ -674,9 +877,8 @@ void ProjectView::switchView(int index)
 //
 // Shown over the view stack while the active project has no maps. The card is
 // parented to m_viewStack (not added to a layout) so it floats above whichever
-// view is current; positionEmptyState() keeps it centred on resize. The two
-// buttons trigger MainWindow's existing actImportA2L / actAutoDetectMaps slots
-// via QMetaObject — projectview.h must not depend on mainwindow.h.
+// view is current; positionEmptyState() keeps it centred on resize. The import
+// button invokes MainWindow's existing actImportA2L slot via QMetaObject.
 
 void ProjectView::buildEmptyState()
 {
@@ -684,98 +886,46 @@ void ProjectView::buildEmptyState()
 
     m_emptyState = new QWidget(m_viewStack);
     m_emptyState->setObjectName("pvEmptyState");
-    m_emptyState->setStyleSheet(
-        "#pvEmptyState { background:#161b22; border:1px solid #30363d; border-radius:10px; }"
-        "QLabel { background:transparent; }");
     m_emptyState->setAttribute(Qt::WA_StyledBackground, true);
     m_emptyState->hide();
 
     auto *card = new QVBoxLayout(m_emptyState);
-    card->setContentsMargins(28, 28, 28, 28);
-    card->setSpacing(12);
-    card->setAlignment(Qt::AlignCenter);
+    card->setContentsMargins(20, 14, 16, 18);
+    card->setSpacing(8);
 
-    // Top row: optional × dismiss button anchored top-right.
-    // Clicking it sets project->noMapsHintDismissed = true and persists
-    // on the next save, so the prompt won't reappear for this project.
-    {
-        auto *topRow = new QHBoxLayout();
-        topRow->setContentsMargins(0, 0, 0, 0);
-        topRow->addStretch(1);
-        auto *closeBtn = new QPushButton(QStringLiteral("\u2715"));
-        closeBtn->setToolTip(tr("Dismiss — don't show this hint again for this project"));
-        closeBtn->setCursor(Qt::PointingHandCursor);
-        closeBtn->setFixedSize(24, 24);
-        closeBtn->setStyleSheet(
-            "QPushButton { background:transparent; color:#7d8590; border:none;"
-            "  border-radius:12px; font-size:11pt; font-weight:bold; padding:0; }"
-            "QPushButton:hover { background:#30363d; color:#e6edf3; }");
-        connect(closeBtn, &QPushButton::clicked, this, [this]() {
-            if (!m_project) return;
-            m_project->noMapsHintDismissed = true;
-            m_project->modified = true;
-            emit m_project->dataChanged();   // triggers debounced autosave
-            updateEmptyState();
-        });
-        topRow->addWidget(closeBtn);
-        card->addLayout(topRow);
-    }
+    auto *topRow = new QHBoxLayout();
+    m_emptyTitle = new QLabel();
+    m_emptyTitle->setObjectName("pvEmptyTitle");
+    m_emptyTitle->setWordWrap(true);
+    topRow->addWidget(m_emptyTitle, 1);
+    auto *closeBtn = new QPushButton(UI::icon(UI::Glyph::Close, 14), QString());
+    closeBtn->setIconSize(QSize(14, 14));
+    closeBtn->setObjectName("pvDismiss");
+    closeBtn->setCursor(Qt::PointingHandCursor);
+    closeBtn->setFixedSize(26, 26);
+    connect(closeBtn, &QPushButton::clicked, this, [this]() {
+        if (!m_project) return;
+        m_project->noMapsHintDismissed = true;
+        m_project->modified = true;
+        emit m_project->dataChanged();   // triggers debounced autosave
+        updateEmptyState();
+    });
+    topRow->addWidget(closeBtn, 0, Qt::AlignTop);
+    card->addLayout(topRow);
 
-    auto *icon = new QLabel(QStringLiteral("\u2B22"));   // hexagon
-    icon->setAlignment(Qt::AlignCenter);
-    {
-        QFont f = icon->font();
-        f.setPointSize(36);
-        icon->setFont(f);
-    }
-    icon->setStyleSheet("color:#8b949e; background:transparent;");
-    card->addWidget(icon);
-
-    m_emptyTitle = new QLabel(tr("No maps in this project yet"));
-    m_emptyTitle->setAlignment(Qt::AlignCenter);
-    {
-        QFont f = m_emptyTitle->font();
-        f.setPointSize(13);
-        f.setBold(true);
-        m_emptyTitle->setFont(f);
-    }
-    m_emptyTitle->setStyleSheet("color:#e6edf3; background:transparent;");
-    card->addWidget(m_emptyTitle);
-
-    m_emptyBody = new QLabel(
-        tr("Import an A2L file to get characteristic-named maps. "
-           "Auto-detection is already running in the background — its "
-           "results will appear here as they're found."));
-    m_emptyBody->setAlignment(Qt::AlignCenter);
+    m_emptyBody = new QLabel();
     m_emptyBody->setWordWrap(true);
-    m_emptyBody->setStyleSheet("color:#8b949e; background:transparent; font-size:10pt;");
     card->addWidget(m_emptyBody);
 
-    auto *btnRow = new QHBoxLayout();
-    btnRow->setSpacing(10);
-    btnRow->setAlignment(Qt::AlignCenter);
-
-    m_emptyImportBtn = new QPushButton(tr("Import A2L…"));
+    m_emptyImportBtn = new QPushButton();
+    m_emptyImportBtn->setObjectName("primary");
     m_emptyImportBtn->setCursor(Qt::PointingHandCursor);
-    m_emptyImportBtn->setMinimumHeight(34);
-    m_emptyImportBtn->setMinimumWidth(150);
-    m_emptyImportBtn->setStyleSheet(
-        "QPushButton { background:#1f6feb; color:#fff; border:none;"
-        "  border-radius:6px; padding:8px 18px; font-weight:bold; font-size:10pt; }"
-        "QPushButton:hover { background:#388bfd; }");
     connect(m_emptyImportBtn, &QPushButton::clicked, this, [this]() {
         triggerMainWindowAction("actImportA2L",
             QStringList{ tr("Import A2L…"), QStringLiteral("Import A2L…") });
     });
-    btnRow->addWidget(m_emptyImportBtn);
-
-    // Auto-detect button removed per UX feedback: the scan kicks off
-    // automatically on raw-ROM import (see runMapAutoDetectOnImport in
-    // mainwindow.cpp). Asking the user to trigger it again from here was
-    // redundant and confusing — the empty state now just offers A2L.
-    m_emptyAutoBtn = nullptr;
-
-    card->addLayout(btnRow);
+    card->addSpacing(4);
+    card->addWidget(m_emptyImportBtn, 0, Qt::AlignLeft);
 
     m_emptyState->adjustSize();
     positionEmptyState();
@@ -852,6 +1002,7 @@ void ProjectView::triggerMainWindowAction(const char *slotName,
 void ProjectView::resizeEvent(QResizeEvent *event)
 {
     QWidget::resizeEvent(event);
+    updateHeaderLayout();
     if (m_emptyState && m_emptyState->isVisible())
         positionEmptyState();
 }

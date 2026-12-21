@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+#include "uiwidgets.h"
 #include "io/winols/SimilarFilesDlg.h"
 #include "io/winols/BuildIndexProgressDlg.h"
 #include "io/winols/SimilarityIndex.h"
@@ -24,6 +25,7 @@
 #include <QElapsedTimer>
 #include <QFile>
 #include <QFileInfo>
+#include <QFrame>
 #include <QFutureWatcher>
 #include <QHBoxLayout>
 #include <QHeaderView>
@@ -64,34 +66,34 @@ public:
         setWindowTitle(QObject::tr("Building similarity index"));
         setModal(true);
         setMinimumSize(720, 540);
-        setStyleSheet(
-            "QDialog { background:#0d1117; color:#e6edf3; }"
-            "QLabel { color:#c9d1d9; }"
-            "QLabel#header  { color:#58a6ff; font-size:14pt; font-weight:600; }"
-            "QLabel#caption { color:#8b949e; font-size:9pt; "
+        Theme::setLocalStyleSheet(this,
+            "QDialog { background:${uiBg}; color:${uiText}; }"
+            "QLabel { color:${uiText}; }"
+            "QLabel#header  { color:${uiAccentInk}; font-size:14pt; font-weight:600; }"
+            "QLabel#caption { color:${uiTextDim}; font-size:9pt; "
             "  text-transform:uppercase; letter-spacing:1px; }"
-            "QLabel#big     { color:#e6edf3; font-size:18pt; "
+            "QLabel#big     { color:${uiText}; font-size:18pt; "
             "  font-family:'Consolas','Courier New',monospace; }"
-            "QLabel#tiny    { color:#8b949e; font-size:8pt; }"
-            "QPushButton { background:#21262d; color:#e6edf3;"
-            "  border:1px solid #30363d; border-radius:4px;"
+            "QLabel#tiny    { color:${uiTextDim}; font-size:8pt; }"
+            "QPushButton { background:${buttonBg}; color:${uiText};"
+            "  border:1px solid ${uiBorder}; border-radius:4px;"
             "  padding:6px 18px; min-width:80px; }"
-            "QPushButton:hover { background:#2d333b; }"
-            "QPushButton:disabled { color:#484f58; border-color:#21262d; }"
-            "QPushButton#pause { border-color:#d29922; color:#e3b341; }"
-            "QPushButton#cancel { border-color:#da3633; color:#f85149; }"
+            "QPushButton:hover { background:${buttonBg}; }"
+            "QPushButton:disabled { color:${uiTextDim}; border-color:${buttonBg}; }"
+            "QPushButton#pause { border-color:${uiWarning}; color:#e3b341; }"
+            "QPushButton#cancel { border-color:#da3633; color:${uiDanger}; }"
             "QProgressBar {"
-            "  background:#161b22; border:1px solid #30363d;"
+            "  background:${uiPanel}; border:1px solid ${uiBorder};"
             "  border-radius:4px; height:18px; text-align:center;"
-            "  color:#e6edf3; font-weight:600;"
+            "  color:${uiText}; font-weight:600;"
             "}"
             "QProgressBar::chunk {"
             "  background: qlineargradient(x1:0,y1:0,x2:1,y2:0,"
-            "    stop:0 #1f6feb, stop:1 #58a6ff);"
+            "    stop:0 ${uiAccent}, stop:1 ${uiAccentInk});"
             "  border-radius:3px;"
             "}"
-            "QPlainTextEdit { background:#161b22; color:#8b949e;"
-            "  border:1px solid #30363d; border-radius:4px;"
+            "QPlainTextEdit { background:${uiPanel}; color:${uiTextDim};"
+            "  border:1px solid ${uiBorder}; border-radius:4px;"
             "  font-family:'Consolas','Courier New',monospace; "
             "  font-size:8pt; }");
 
@@ -109,7 +111,7 @@ public:
             "below the configured WinOLS roots.  This is a one-time scan; "
             "subsequent searches will be instant."));
         m_subhead->setWordWrap(true);
-        m_subhead->setStyleSheet("color:#8b949e;");
+        Theme::setLocalStyleSheet(m_subhead, "color:${uiTextDim};");
         root->addWidget(m_subhead);
 
         // ── Big progress bar ──
@@ -131,6 +133,7 @@ public:
             (*value)->setObjectName("big");
             grid->addWidget(c,      0, col);
             grid->addWidget(*value, 1, col);
+            grid->setColumnStretch(col, 1);
         };
         addStat(0, QObject::tr("Files"),    &m_lblFiles);
         addStat(1, QObject::tr("Rate"),     &m_lblRate);
@@ -143,8 +146,9 @@ public:
         curCap->setObjectName("caption");
         root->addWidget(curCap);
         m_lblCurrent = new QLabel(QObject::tr("preparing scan…"));
-        m_lblCurrent->setStyleSheet(
-            "color:#e6edf3; font-family:Consolas,monospace; font-size:9pt;");
+        m_lblCurrent->setTextFormat(Qt::PlainText);
+        Theme::setLocalStyleSheet(m_lblCurrent,
+            "color:${uiText}; font-family:Consolas,monospace; font-size:9pt;");
         m_lblCurrent->setTextInteractionFlags(Qt::TextSelectableByMouse);
         m_lblCurrent->setWordWrap(true);
         root->addWidget(m_lblCurrent);
@@ -292,8 +296,8 @@ private:
                   .arg(processed)
             : QObject::tr("Done — %1 files indexed and ready to query.")
                   .arg(processed));
-        m_subhead->setStyleSheet(cancelled
-            ? "color:#f85149;" : "color:#3fb950;");
+        Theme::setLocalStyleSheet(m_subhead, cancelled
+            ? "color:${uiDanger};" : "color:${uiSuccess};");
         m_lblCurrent->setText(QStringLiteral("—"));
         m_lblHint->setText(QObject::tr("You can close this dialog."));
         m_pause->setEnabled(false);
@@ -337,7 +341,8 @@ SimilarFilesDlg::SimilarFilesDlg(const QString &sourcePath,
     qCInfo(catFind) << "ctor sourcePath=" << sourcePath
                     << "romBytes=" << romBytes.size() << "B";
     setWindowTitle(tr("Find similar files / projects"));
-    setMinimumSize(880, 520);
+    setMinimumSize(820, 520);
+    resize(900, 540);
     buildUi();
     QString err;
     if (!m_index->open(&err)) {
@@ -377,37 +382,43 @@ SimilarFilesDlg::~SimilarFilesDlg()
 
 void SimilarFilesDlg::buildUi()
 {
-    setStyleSheet(
-        "QDialog { background:#1c2128; color:#e6edf3; }"
-        "QTreeWidget { background:#0d1117; color:#e6edf3; "
-        "  alternate-background-color:#111820; border:1px solid #30363d; "
-        "  selection-background-color:#1f6feb; }"
-        "QHeaderView::section { background:#161b22; color:#8b949e; "
-        "  border:none; border-right:1px solid #30363d; "
-        "  border-bottom:1px solid #30363d; padding:4px 8px; }"
-        "QPushButton { background:#21262d; color:#e6edf3; "
-        "  border:1px solid #30363d; border-radius:4px; padding:5px 14px; }"
-        "QPushButton:hover { background:#2d333b; }"
-        "QPushButton#openBtn { border-color:#238636; color:#3fb950; }"
-        "QLabel { color:#8b949e; }"
-        "QSlider::groove:horizontal { height:6px; background:#30363d; "
+    Theme::setLocalStyleSheet(this,
+        "QDialog { background:${uiBg}; color:${uiText}; }"
+        "QTreeWidget { background:${uiBg}; color:${uiText}; "
+        "  alternate-background-color:${uiPanel}; border:1px solid ${uiBorder}; "
+        "  selection-background-color:${uiAccent}; selection-color:${uiOnAccent}; }"
+        "QTreeWidget::item { min-height:24px; padding:3px 5px; }"
+        "QHeaderView::section { background:${uiPanel}; color:${uiTextDim}; "
+        "  border:none; border-right:1px solid ${uiBorder}; "
+        "  border-bottom:1px solid ${uiBorder}; padding:4px 8px; }"
+        "QSlider::groove:horizontal { height:6px; background:${uiBorder}; "
         "  border-radius:3px; }"
-        "QSlider::handle:horizontal { background:#58a6ff; width:12px; "
+        "QSlider::handle:horizontal { background:${uiAccentInk}; width:12px; "
         "  margin:-4px 0; border-radius:6px; }");
 
     auto *root = new QVBoxLayout(this);
-    root->setContentsMargins(12, 12, 12, 12);
-    root->setSpacing(8);
+    root->setContentsMargins(16, 16, 16, 16);
+    root->setSpacing(10);
 
+    root->addWidget(UI::makeDialogIntro(windowTitle(),
+        tr("The minimum similarity filters the results. % Match summarizes fingerprint similarity. Byte% is the share of bytes compared that match when available.")));
+
+    auto *filters = UI::makeCard();
+    auto *filterLayout = new QVBoxLayout(filters);
+    filterLayout->setContentsMargins(12, 9, 12, 10);
+    filterLayout->setSpacing(7);
     auto *srcRow = new QHBoxLayout();
-    auto *srcLbl = new QLabel(tr("Source:"));
-    auto *srcVal = new QLabel(QFileInfo(m_sourcePath).fileName().isEmpty()
-        ? tr("<active project>") : m_sourcePath);
-    srcVal->setStyleSheet("color:#e6edf3;");
-    srcVal->setToolTip(m_sourcePath);
+    auto *srcLbl = UI::makeHelpLabel(tr("Source:"));
+    const QString sourceName = QFileInfo(m_sourcePath).fileName();
+    auto *srcVal = new QLabel(sourceName.isEmpty() ? tr("<active project>") : sourceName);
+    srcVal->setTextFormat(Qt::PlainText);
+    srcVal->setWordWrap(true);
+    srcVal->setFont(UI::fixedFont());
+    if (!m_sourcePath.isEmpty())
+        srcVal->setToolTip(m_sourcePath);
     srcRow->addWidget(srcLbl);
     srcRow->addWidget(srcVal, 1);
-    root->addLayout(srcRow);
+    filterLayout->addLayout(srcRow);
 
     auto *minRow = new QHBoxLayout();
     auto *minTxt = new QLabel(tr("Min similarity:"));
@@ -417,10 +428,15 @@ void SimilarFilesDlg::buildUi()
         .value(QStringLiteral("similarFiles/minPct"), 30).toInt());
     m_minLabel = new QLabel(QString::number(m_minSlide->value()) + "%");
     m_minLabel->setMinimumWidth(40);
+    m_minLabel->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+    m_minLabel->setFont(UI::fixedFont(9));
+    minTxt->setBuddy(m_minSlide);
+    UI::setFieldHelp(m_minSlide, tr("Raise this percentage to show only closer matches."));
     minRow->addWidget(minTxt);
     minRow->addWidget(m_minSlide, 1);
     minRow->addWidget(m_minLabel);
-    root->addLayout(minRow);
+    filterLayout->addLayout(minRow);
+    root->addWidget(filters);
 
     m_tree = new QTreeWidget();
     m_tree->setColumnCount(8);
@@ -431,26 +447,39 @@ void SimilarFilesDlg::buildUi()
     m_tree->setAlternatingRowColors(true);
     m_tree->setSortingEnabled(true);
     m_tree->setSelectionMode(QAbstractItemView::SingleSelection);
-    m_tree->header()->setStretchLastSection(true);
+    auto *header = m_tree->header();
+    header->setStretchLastSection(true);
+    const QList<int> preferredWidths{74, 70, 86, 75, 100, 82, 90};
+    for (int column = 0; column < preferredWidths.size(); ++column) {
+        const QString heading = m_tree->headerItem()->text(column);
+        const int textWidth = header->fontMetrics().horizontalAdvance(heading) + 28;
+        header->resizeSection(column, qMax(preferredWidths.at(column), textWidth));
+    }
+    m_tree->headerItem()->setToolTip(0, tr("Similarity of the files’ fingerprints. A fingerprint is a compact summary for comparisons."));
+    m_tree->headerItem()->setToolTip(1, tr("Percentage of the compared bytes that contain the same value."));
     root->addWidget(m_tree, 1);
 
     m_busyBar = new QProgressBar();
     m_busyBar->setRange(0, 0);
-    m_busyBar->setMaximumHeight(3);
+    m_busyBar->setMaximumHeight(6);
     m_busyBar->setTextVisible(false);
     m_busyBar->hide();
     root->addWidget(m_busyBar);
 
-    m_status = new QLabel();
-    root->addWidget(m_status);
+    auto *searchStatus = UI::makeCard();
+    auto *statusLayout = new QVBoxLayout(searchStatus);
+    statusLayout->setContentsMargins(10, 6, 10, 6);
+    m_status = UI::makeHelpLabel(QString());
+    statusLayout->addWidget(m_status);
+    root->addWidget(searchStatus);
 
     auto *btnRow = new QHBoxLayout();
     m_syncBtn = new QPushButton(tr("Sync WinOLS"));
     m_syncBtn->setToolTip(tr("Copy the WinOLS catalog into a local database "
                              "(read-only, one-time; survives WinOLS format changes)"));
     m_rebuild = new QPushButton(tr("Rebuild index"));
-    m_openBtn = new QPushButton(tr("Open"));
-    m_openBtn->setObjectName("openBtn");
+    UI::setFieldHelp(m_rebuild, tr("Rebuild the index of ROM fingerprints used to find similar files."));
+    m_openBtn = UI::makePrimaryButton(tr("Open"));
     m_openBtn->setEnabled(false);
     m_cmpBtn  = new QPushButton(tr("Open as comparison"));
     m_cmpBtn->setEnabled(false);
@@ -696,6 +725,14 @@ void SimilarFilesDlg::syncWolsCatalog()
         tr("Copying WinOLS catalog locally (one-time)…"),
         QString() /* no cancel button */, 0, 0, this);
     prog->setWindowTitle(tr("Sync WinOLS catalog"));
+    prog->setLabel(UI::makeHelpLabel(
+        tr("Reading the WinOLS catalog and copying its entries to RX14’s local database. The original catalog stays unchanged.")));
+    Theme::setLocalStyleSheet(prog,
+        "QProgressDialog { background:${uiBg}; }"
+        "QProgressBar { background:${uiPanel}; border:1px solid ${uiBorder}; border-radius:5px; min-height:12px; }"
+        "QProgressBar::chunk { background:${uiAccent}; border-radius:4px; }");
+    prog->setMinimumWidth(430);
+    prog->resize(500, 140);
     prog->setWindowModality(Qt::WindowModal);
     prog->setMinimumDuration(0);
     prog->setAutoClose(false);

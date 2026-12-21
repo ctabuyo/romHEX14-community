@@ -5,12 +5,13 @@
  */
 
 #include "frfimportdlg.h"
-#include "appconfig.h"
+#include "uiwidgets.h"
 #include "io/vag/FrfExtractor.h"
 
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QGridLayout>
+#include <QGroupBox>
 #include <QLabel>
 #include <QLineEdit>
 #include <QPushButton>
@@ -21,6 +22,7 @@
 #include <QFileInfo>
 #include <QMessageBox>
 #include <QSettings>
+#include <QLocale>
 
 FrfImportDlg::FrfImportDlg(const QString &containerPath, QWidget *parent)
     : QDialog(parent)
@@ -28,47 +30,56 @@ FrfImportDlg::FrfImportDlg(const QString &containerPath, QWidget *parent)
 {
     setWindowTitle(tr("Import VAG FRF / ODX"));
     setModal(true);
-    resize(620, 460);
+    resize(660, 550);
 
     QFile f(m_path);
     if (f.open(QIODevice::ReadOnly)) m_container = f.readAll();
 
-    const AppColors &c = AppConfig::instance().colors;
-    setStyleSheet("QDialog{background:" + c.uiBg.name() + ";}"
-                  "QLabel{color:" + c.uiText.name() + ";}");
-
     auto *root = new QVBoxLayout(this);
-    root->setContentsMargins(14, 14, 14, 12);
-    root->setSpacing(10);
+    root->setContentsMargins(Theme::spaceL, Theme::spaceL, Theme::spaceL, Theme::spaceL);
+    root->setSpacing(Theme::spaceM);
 
-    m_fileLabel = new QLabel(tr("Container: %1  (%2 bytes)")
-                                 .arg(QFileInfo(m_path).fileName())
-                                 .arg(m_container.size()));
-    m_fileLabel->setStyleSheet("font-weight:bold;");
-    root->addWidget(m_fileLabel);
+    auto *intro = UI::makeDialogIntro(windowTitle(), {}, this);
+    auto *source = new QWidget(intro);
+    auto *sourceRow = new QHBoxLayout(source);
+    sourceRow->setContentsMargins(0, 0, 0, 0);
+    auto *sourceLabel = UI::makeHelpLabel(tr("Source file"), source);
+    auto *sourceName = new QLineEdit(QFileInfo(m_path).fileName(), source);
+    sourceName->setReadOnly(true);
+    sourceName->setCursorPosition(0);
+    sourceLabel->setBuddy(sourceName);
+    UI::setFieldHelp(sourceName, m_path);
+    sourceRow->addWidget(sourceLabel);
+    sourceRow->addWidget(sourceName, 1);
+    sourceRow->addWidget(UI::makeHelpLabel(tr("%1 bytes").arg(QLocale().toString(m_container.size())), source));
+    intro->layout()->addWidget(source);
+    root->addWidget(intro);
 
-    auto *note = new QLabel(tr(
+    auto *note = UI::makeHelpLabel(tr(
         "Keys are never shipped with romHEX14. For a raw .frf, supply the VW "
         "frf.key (XOR). Encrypted blocks additionally need a 32-byte AES file "
         "(16-byte key followed by 16-byte IV)."));
-    note->setWordWrap(true);
-    note->setStyleSheet("color:#8b949e; font-size:8pt;");
-    root->addWidget(note);
-
+    auto *keyPanel = new QGroupBox(tr("Key files"));
+    auto *panelLayout = new QVBoxLayout(keyPanel);
+    panelLayout->setSpacing(Theme::spaceS);
+    panelLayout->addWidget(note);
     auto *grid = new QGridLayout();
-    grid->setHorizontalSpacing(8);
-    grid->setVerticalSpacing(6);
-
-    const QString editStyle =
-        "QLineEdit{background:" + c.inputBg.name() + ";color:" + c.uiText.name() +
-        ";border:1px solid " + c.inputBorder.name() + ";border-radius:4px;padding:3px 6px;}";
+    grid->setHorizontalSpacing(Theme::spaceS);
+    grid->setVerticalSpacing(Theme::spaceS);
+    grid->setColumnStretch(1, 1);
 
     auto addKeyRow = [&](int row, const QString &label, QLineEdit *&edit,
                          void (FrfImportDlg::*slot)()) {
         auto *lbl = new QLabel(label);
         edit = new QLineEdit();
         edit->setReadOnly(true);
-        edit->setStyleSheet(editStyle);
+        edit->setFont(UI::fixedFont());
+        edit->setPlaceholderText(tr("No file selected"));
+        connect(edit, &QLineEdit::textChanged, edit, [edit](const QString &path) {
+            edit->setToolTip(path);
+            edit->setCursorPosition(0);
+        });
+        lbl->setBuddy(edit);
         auto *btn = new QPushButton(tr("Browse…"));
         connect(btn, &QPushButton::clicked, this, slot);
         grid->addWidget(lbl,  row, 0);
@@ -77,54 +88,63 @@ FrfImportDlg::FrfImportDlg(const QString &containerPath, QWidget *parent)
     };
     addKeyRow(0, tr("frf.key (XOR):"), m_xorKeyEdit, &FrfImportDlg::browseXorKey);
     addKeyRow(1, tr("AES key+IV:"),    m_aesKeyEdit, &FrfImportDlg::browseAesKey);
-    root->addLayout(grid);
+    panelLayout->addLayout(grid);
 
     // Restore remembered key paths.
     QSettings s("CT14", "RX14");
     m_xorKeyEdit->setText(s.value("vag/frfKeyPath").toString());
     m_aesKeyEdit->setText(s.value("vag/aesKeyPath").toString());
 
-    auto *btnExtract = new QPushButton(tr("Extract"));
-    btnExtract->setStyleSheet(
-        "QPushButton{background:" + c.uiAccent.name() + ";color:#fff;border:none;"
-        "border-radius:4px;padding:5px 16px;font-weight:bold;}"
-        "QPushButton:hover{background:" + c.uiAccent.lighter(120).name() + ";}");
+    auto *btnExtract = UI::makePrimaryButton(tr("Extract"));
     connect(btnExtract, &QPushButton::clicked, this, &FrfImportDlg::runExtract);
     auto *extractRow = new QHBoxLayout();
     extractRow->addStretch();
     extractRow->addWidget(btnExtract);
-    root->addLayout(extractRow);
-
-    m_statusLabel = new QLabel();
-    m_statusLabel->setWordWrap(true);
-    m_statusLabel->setStyleSheet("color:#8b949e; font-size:8pt;");
-    root->addWidget(m_statusLabel);
+    panelLayout->addLayout(extractRow);
+    root->addWidget(keyPanel);
+    auto *resultsCard = UI::makeCard();
+    auto *resultsLayout = new QVBoxLayout(resultsCard);
+    resultsLayout->setContentsMargins(Theme::spaceS, Theme::spaceS, Theme::spaceS, Theme::spaceS);
+    resultsLayout->setSpacing(Theme::spaceXS);
+    resultsLayout->addWidget(UI::makeSectionHeader(tr("Extracted blocks")));
+    m_statusLabel = UI::makeHelpLabel(tr("After extracting, select a decoded block to save it or open it as a project."));
+    resultsLayout->addWidget(m_statusLabel);
 
     m_table = new QTableWidget(0, 4);
-    m_table->setHorizontalHeaderLabels(
-        {tr("Block"), tr("Address"), tr("Size"), tr("Status")});
-    m_table->horizontalHeader()->setStretchLastSection(true);
+    const QStringList headers{tr("Block"), tr("Address"), tr("Size"), tr("Status")};
+    m_table->setHorizontalHeaderLabels(headers);
+    auto *header = m_table->horizontalHeader();
+    header->setSectionResizeMode(QHeaderView::Interactive);
+    header->setSectionResizeMode(3, QHeaderView::Stretch);
+    m_table->setColumnWidth(0, 226);
+    m_table->setColumnWidth(1, 113);
+    m_table->setColumnWidth(2, 115);
+    m_table->setAlternatingRowColors(true);
+    Theme::setLocalStyleSheet(m_table, "QTableWidget { alternate-background-color:${uiPanel}; }");
+    m_table->horizontalHeaderItem(1)->setToolTip(tr("Hexadecimal location assigned to the block in the ECU."));
     m_table->setEditTriggers(QAbstractItemView::NoEditTriggers);
     m_table->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_table->setSelectionMode(QAbstractItemView::SingleSelection);
+    m_table->setTextElideMode(Qt::ElideMiddle);
+    m_table->verticalHeader()->setDefaultSectionSize(27);
     m_table->verticalHeader()->setVisible(false);
-    m_table->setStyleSheet(
-        "QTableWidget{background:" + c.inputBg.name() + ";color:" + c.uiText.name() +
-        ";gridline-color:" + c.uiBorder.name() + ";border:1px solid " + c.uiBorder.name() + ";}"
-        "QHeaderView::section{background:" + c.uiPanel.name() + ";color:" + c.uiTextDim.name() +
-        ";border:none;padding:4px;}");
-    connect(m_table, &QTableWidget::itemSelectionChanged, this, [this] {
-        const int r = selectedDecodedRow();
-        m_btnOpen->setEnabled(r >= 0);
-        m_btnSave->setEnabled(r >= 0);
-    });
-    root->addWidget(m_table, 1);
+    resultsLayout->addWidget(m_table, 1);
+    m_selectionHint = UI::makeHelpLabel(tr("Select a decoded block to enable Save and Open."), resultsCard);
+    m_selectionHint->hide();
+    resultsLayout->addWidget(m_selectionHint);
+    root->addWidget(resultsCard, 1);
 
     auto *btnRow = new QHBoxLayout();
     m_btnSave = new QPushButton(tr("Save Block…"));
     m_btnOpen = new QPushButton(tr("Open as Project"));
     m_btnSave->setEnabled(false);
     m_btnOpen->setEnabled(false);
+    connect(m_table, &QTableWidget::itemSelectionChanged, this, [this] {
+        const bool selected = selectedDecodedRow() >= 0;
+        m_btnOpen->setEnabled(selected);
+        m_btnSave->setEnabled(selected);
+        m_selectionHint->setVisible(!selected && m_table->rowCount() > 0);
+    });
     connect(m_btnSave, &QPushButton::clicked, this, &FrfImportDlg::saveSelected);
     connect(m_btnOpen, &QPushButton::clicked, this, &FrfImportDlg::openSelected);
     auto *btnClose = new QPushButton(tr("Close"));
@@ -161,6 +181,7 @@ void FrfImportDlg::runExtract()
     m_rowName.clear();
     m_btnOpen->setEnabled(false);
     m_btnSave->setEnabled(false);
+    m_selectionHint->hide();
 
     if (m_container.isEmpty()) {
         m_statusLabel->setText(tr("Could not read the container file."));
@@ -190,25 +211,31 @@ void FrfImportDlg::runExtract()
     for (const vag::FrfBlock &b : res.blocks) {
         const int row = m_table->rowCount();
         m_table->insertRow(row);
-        m_table->setItem(row, 0, new QTableWidgetItem(b.id));
-        m_table->setItem(row, 1, new QTableWidgetItem(
-            b.address ? QStringLiteral("0x%1").arg(b.address, 0, 16) : QStringLiteral("—")));
-        m_table->setItem(row, 2, new QTableWidgetItem(
-            b.decoded ? tr("%1 bytes").arg(b.data.size()) : QStringLiteral("—")));
+        auto *name = new QTableWidgetItem(b.id);
+        name->setToolTip(b.id);
+        m_table->setItem(row, 0, name);
+        auto *address = new QTableWidgetItem(
+            b.address ? QStringLiteral("0x%1").arg(b.address, 0, 16) : QStringLiteral("—"));
+        address->setFont(UI::fixedFont());
+        address->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
+        m_table->setItem(row, 1, address);
+        auto *size = new QTableWidgetItem(
+            b.decoded ? tr("%1 bytes").arg(b.data.size()) : QStringLiteral("—"));
+        size->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
+        m_table->setItem(row, 2, size);
         QString status = b.decoded
             ? tr("Decoded%1%2")
                   .arg(b.encrypted ? tr(" · AES") : QString())
                   .arg(b.compressed ? tr(" · LZSS") : QString())
             : (b.needsKey ? tr("Needs AES key") : (b.note.isEmpty() ? tr("Skipped") : b.note));
-        m_table->setItem(row, 3, new QTableWidgetItem(status));
+        auto *statusItem = new QTableWidgetItem(status);
+        statusItem->setToolTip(status);
+        m_table->setItem(row, 3, statusItem);
 
         m_rowData.append(b.decoded ? b.data : QByteArray());
         m_rowName.append(b.id.isEmpty() ? QStringLiteral("block%1").arg(row) : b.id);
         if (b.decoded) ++decoded;
     }
-    m_table->resizeColumnsToContents();
-    m_table->horizontalHeader()->setStretchLastSection(true);
-
     QString summary = tr("%n block(s) found", nullptr, res.blocks.size());
     summary += tr(" · %n decoded", nullptr, decoded);
     if (res.anyNeedsKey)
@@ -218,6 +245,7 @@ void FrfImportDlg::runExtract()
     // Auto-select the primary (largest) decoded block.
     const int primary = res.primaryBlockIndex();
     if (primary >= 0) m_table->selectRow(primary);
+    else m_selectionHint->setVisible(m_table->rowCount() > 0);
 }
 
 int FrfImportDlg::selectedDecodedRow() const

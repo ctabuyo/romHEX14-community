@@ -12,6 +12,8 @@
 #include <QTimer>
 #include "romdata.h"
 
+class QPushButton;
+
 class Map3DSimWidget : public QWidget {
     Q_OBJECT
 
@@ -21,9 +23,13 @@ public:
     void showMap(const QByteArray &romData, const MapInfo &map,
                  ByteOrder byteOrder);
     void clear();
+    bool hasSimulation() const { return m_hasData; }
+    QString unavailableReason() const;
 
 signals:
     void cellHovered(int row, int col, double value);
+    void sliderReadoutChanged(Qt::Orientation axis);
+    void returnToTableRequested();
 
 protected:
     void paintEvent(QPaintEvent *event) override;
@@ -32,6 +38,8 @@ protected:
     void mouseReleaseEvent(QMouseEvent *event) override;
     void wheelEvent(QWheelEvent *event) override;
     void resizeEvent(QResizeEvent *event) override;
+    void changeEvent(QEvent *event) override;
+    bool eventFilter(QObject *watched, QEvent *event) override;
     void keyPressEvent(QKeyEvent *event) override;
     void leaveEvent(QEvent *event) override;
 
@@ -41,7 +49,6 @@ private:
 
     void rebuildGrid();
     Pt2  project(double x, double y, double z) const;
-    QColor heatColor(double t) const;
 
     void drawSurface(QPainter &p);
     void drawGlassWalls(QPainter &p);
@@ -52,7 +59,12 @@ private:
     void drawAxes(QPainter &p);
     void drawValueLabel(QPainter &p);
     void drawMiniHeatmap(QPainter &p);
-    void updateValueLabel();
+    void retranslateReadout();
+    void updateAvailability();
+    void updateValueLabel(bool notify = true);
+    QString formatZ(int row, int column) const;
+    int plotHeight() const;
+    QRect surfaceRect() const;
 
     double interpZ(double normX, double normY) const;
 
@@ -72,12 +84,16 @@ private:
     MapInfo    m_map;
     ByteOrder  m_byteOrder = ByteOrder::BigEndian;
     bool       m_hasData = false;
+    enum class Unavailable { NoMap, TooFewCells, TooLarge, CellOutsideFile, InvalidCell, ValueRange };
+    Unavailable m_unavailable = Unavailable::NoMap;
+    int m_failedRow = 0;
+    int m_failedColumn = 0;
 
     // Grid of physical values
     int m_cols = 0, m_rows = 0;
     QVector<QVector<double>> m_grid;   // [row][col]
     double m_minVal = 0, m_maxVal = 1;
-    QVector<double> m_xAxis, m_yAxis;  // axis breakpoints
+    QVector<QString> m_xAxis, m_yAxis; // formatted axis breakpoints or cell indices
 
     // View parameters
     double m_rotX = -30;   // tilt angle (negative = looking down)
@@ -108,9 +124,15 @@ private:
     mutable bool m_projDirty = true;
 
     // Controls
+    QWidget *m_controlBar = nullptr;
     QSlider *m_sliderX = nullptr;
     QSlider *m_sliderY = nullptr;
     QLabel  *m_labelValue = nullptr;
+    QLabel  *m_readoutHelp = nullptr;
     QLabel  *m_labelX = nullptr;
     QLabel  *m_labelY = nullptr;
+    QWidget *m_unavailablePanel = nullptr;
+    QLabel  *m_unavailableTitle = nullptr;
+    QLabel  *m_unavailableDetail = nullptr;
+    QPushButton *m_returnToTable = nullptr;
 };

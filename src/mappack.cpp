@@ -5,6 +5,7 @@
  */
 
 #include "mappack.h"
+#include <QCoreApplication>
 #include <QDateTime>
 #include <QFile>
 #include <QFileInfo>
@@ -13,6 +14,7 @@
 #include <QJsonObject>
 #include <QRegularExpression>
 #include <QTextStream>
+#include <algorithm>
 
 // ── Helpers ───────────────────────────────────────────────────────────────────
 
@@ -88,7 +90,7 @@ MapPack MapPack::fromDiffs(const QVector<MapDiff> &diffs,
         e.cols          = cols;
         e.rows          = rows;
         e.dataSize      = md.map.dataSize;
-        e.bigEndian     = (bo == ByteOrder::BigEndian);
+        e.bigEndian     = (cellByteOrder(md.map, bo) == ByteOrder::BigEndian);
         e.columnMajor   = md.map.columnMajor;
         // Store the reference (ORI) address — this is where we write on import.
         // cmpOffset is only used here to READ the Stage3 data.
@@ -126,7 +128,7 @@ MapPack MapPack::fromMaps(const QByteArray &rom,
         e.cols          = cols;
         e.rows          = rows;
         e.dataSize      = mi.dataSize;
-        e.bigEndian     = (bo == ByteOrder::BigEndian);
+        e.bigEndian     = (cellByteOrder(mi, bo) == ByteOrder::BigEndian);
         e.columnMajor   = mi.columnMajor;
         e.address       = mi.address;
         e.mapDataOffset = mi.mapDataOffset;
@@ -471,50 +473,67 @@ QStringList MapPack::apply(QByteArray &rom,
                             const QMap<QString, uint32_t> &mapOffsets) const
 {
     QStringList warnings;
-    int romLen = rom.size();
+    const auto romLen = static_cast<quint64>(rom.size());
 
     for (const MapPackEntry &e : maps) {
         if (e.data.isEmpty())
             continue;  // definition-only entry (CSV map list): nothing to write
 
         const MapInfo *mi = nullptr;
-        for (const MapInfo &m : projectMaps)
-            if (m.name == e.name) { mi = &m; break; }
+        bool ambiguous = false;
+        for (const MapInfo &m : projectMaps) {
+            if (m.name != e.name)
+                continue;
+            if (m.address == e.address && m.mapDataOffset == e.mapDataOffset) {
+                mi = &m;
+                ambiguous = false;
+                break;
+            }
+            ambiguous = mi != nullptr;
+            mi = &m;
+        }
+        if (ambiguous) {
+            warnings << QCoreApplication::translate("MapPack", "Map name matches more than one address: %1").arg(e.name);
+            continue;
+        }
 
         // Resolve base address and data offset.
         // Priority: explicit offset override → project map → self-contained address in pack entry.
         uint32_t base;
-        int      dataOff;
+        uint32_t dataOff;
         if (mapOffsets.contains(e.name)) {
             base    = mapOffsets[e.name];
-            dataOff = mi ? (int)mi->mapDataOffset : (int)e.mapDataOffset;
+            dataOff = mi ? mi->mapDataOffset : e.mapDataOffset;
         } else if (mi) {
             base    = mi->address;
-            dataOff = (int)mi->mapDataOffset;
+            dataOff = mi->mapDataOffset;
         } else if (e.address != 0 || e.mapDataOffset != 0) {
             // No project map found — use the address embedded in the pack itself
             base    = e.address;
-            dataOff = (int)e.mapDataOffset;
+            dataOff = e.mapDataOffset;
         } else {
             warnings << QStringLiteral("Map not found and no address in pack: %1").arg(e.name);
             continue;
         }
 
-        if (e.cols <= 0 || e.rows <= 0 || e.cols > 10000 || e.rows > 10000 || e.dataSize <= 0) {
+        if (e.cols <= 0 || e.rows <= 0 || e.cols > 10000 || e.rows > 10000
+            || (e.dataSize != 1 && e.dataSize != 2 && e.dataSize != 4 && e.dataSize != 8)) {
             warnings << QStringLiteral("Invalid map dimensions: %1").arg(e.name);
             continue;
         }
-        int dataLen = e.cols * e.rows * e.dataSize;
-        if (dataLen > 10000000 || dataLen <= 0) {
+        const qint64 dataLength = qint64(e.cols) * e.rows * e.dataSize;
+        if (dataLength > 10000000) {
             warnings << QStringLiteral("Map data length out of bounds: %1").arg(e.name);
             continue;
         }
+        const int dataLen = static_cast<int>(dataLength);
 
         if (e.data.size() < dataLen) {
             warnings << QStringLiteral("Map pack data too short for: %1").arg(e.name);
             continue;
         }
-        if ((int)(base + dataOff + dataLen) > romLen) {
+        const quint64 start = quint64(base) + dataOff;
+        if (start + dataLen > romLen) {
             warnings << QStringLiteral("Map out of ROM bounds: %1").arg(e.name);
             continue;
         }
@@ -526,27 +545,27 @@ QStringList MapPack::apply(QByteArray &rom,
                         .arg(mi->dimensions.x).arg(qMax(1, mi->dimensions.y));
             continue;
         }
+        if (mi && (e.dataSize != mi->dataSize
+                   || (e.cols > 1 && e.rows > 1 && e.columnMajor != mi->columnMajor)
+                   || dataLen > mi->cellDataLength())) {
+            warnings << QCoreApplication::translate("MapPack", "Map %1: cell width or layout mismatch — skipped").arg(e.name);
+            continue;
+        }
 
         // Byte-order conversion if pack was stored with different endianness
-        bool packBE    = e.bigEndian;
-        bool projectBE = (bo == ByteOrder::BigEndian);
+        const auto targetOrder = mi ? cellByteOrder(*mi, bo) : bo;
+        const bool packBE = e.bigEndian;
+        const bool projectBE = targetOrder == ByteOrder::BigEndian;
 
         if (packBE == projectBE || e.dataSize == 1) {
             // Same byte order — direct copy
-            memcpy(rom.data() + base + dataOff, e.data.constData(), dataLen);
+            memcpy(rom.data() + start, e.data.constData(), dataLen);
         } else {
             // Byte-swap each cell
-            const uint8_t *src = (const uint8_t *)e.data.constData();
-            uint8_t       *dst = (uint8_t *)rom.data() + base + dataOff;
-            ByteOrder srcBO = packBE ? ByteOrder::BigEndian : ByteOrder::LittleEndian;
-            for (int i = 0; i < e.cols * e.rows; ++i) {
-                uint32_t val = readRomValue(src, dataLen,
-                                           (uint32_t)(i * e.dataSize),
-                                           e.dataSize, srcBO);
-                writeRomValue(dst, dataLen,
-                              (uint32_t)(i * e.dataSize),
-                              e.dataSize, bo, val);
-            }
+            const char *src = e.data.constData();
+            char *dst = rom.data() + start;
+            for (int offset = 0; offset < dataLen; offset += e.dataSize)
+                std::reverse_copy(src + offset, src + offset + e.dataSize, dst + offset);
         }
     }
     return warnings;

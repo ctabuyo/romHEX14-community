@@ -40,10 +40,10 @@ private:
     QByteArray m_container;
     QByteArray m_lastDecoded;   // cache for the currently-selected block
 
-    QLabel      *m_fileLabel   = nullptr;
     QLineEdit   *m_xorKeyEdit  = nullptr;
     QLineEdit   *m_aesKeyEdit  = nullptr;
     QLabel      *m_statusLabel = nullptr;
+    QLabel      *m_selectionHint = nullptr;
     QTableWidget*m_table       = nullptr;
     QPushButton *m_btnOpen     = nullptr;
     QPushButton *m_btnSave     = nullptr;

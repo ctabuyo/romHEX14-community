@@ -19,8 +19,8 @@ public:
     // plus encoding (utf-8 with BOM / utf-8 / cp1252 fallback) and
     // delimiter (',' / '\t' / ';').
     //
-    // Numeric parsing tolerates empty cells (treated as 0.0). The returned
-    // table always has "Time" in milliseconds as column 0.
+    // Empty or invalid channel values are NaN. The returned table always
+    // has a monotonic "Time" column in milliseconds.
     static LogTable read(const QString &path, QString *err = nullptr);
 };
 

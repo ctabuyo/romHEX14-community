@@ -5,11 +5,16 @@
  */
 
 #include "commandpalette.h"
+#include "uiicons.h"
+#include "uiwidgets.h"
 
 #include <QAbstractItemView>
+#include <QAction>
 #include <QApplication>
+#include <QFrame>
 #include <QGraphicsDropShadowEffect>
 #include <QKeyEvent>
+#include <QLabel>
 #include <QLineEdit>
 #include <QListView>
 #include <QShowEvent>
@@ -17,6 +22,7 @@
 #include <QStandardItem>
 #include <QStandardItemModel>
 #include <QStyledItemDelegate>
+#include <QStringList>
 #include <QPainter>
 #include <QVBoxLayout>
 #include <QWidget>
@@ -30,76 +36,83 @@ constexpr int RoleKindLabel  = Qt::UserRole + 1;  // "[Map]" etc.
 constexpr int RoleSubtitle   = Qt::UserRole + 2;
 constexpr int RoleShortcut   = Qt::UserRole + 3;
 constexpr int RoleEntryIndex = Qt::UserRole + 4;  // index into m_entries
+constexpr int RoleSearchText = Qt::UserRole + 5;
 
-// VSCode-ish 24px row delegate. Paints:
-//   [Kind] Name   subtitle                       shortcut
-//   ──────────────────────────────────────────────────────────
 class PaletteDelegate : public QStyledItemDelegate {
 public:
     using QStyledItemDelegate::QStyledItemDelegate;
 
     QSize sizeHint(const QStyleOptionViewItem &opt,
                    const QModelIndex &) const override {
-        return QSize(opt.rect.width(), 24);
+        return QSize(opt.rect.width(), qMax(46, 2 * opt.fontMetrics.height() + 10));
     }
 
     void paint(QPainter *p, const QStyleOptionViewItem &opt,
                const QModelIndex &idx) const override
     {
-        p->save();
-
+        const auto &colors = AppConfig::instance().colors;
         const bool selected = opt.state & QStyle::State_Selected;
-        if (selected) {
-            p->fillRect(opt.rect, QColor("#2a3f5f"));
-        } else if (opt.state & QStyle::State_MouseOver) {
-            p->fillRect(opt.rect, QColor("#1f2a3a"));
+        p->save();
+        const QRect cell = opt.rect.adjusted(1, 1, -1, -1);
+        if (selected || (opt.state & QStyle::State_MouseOver)) {
+            p->setRenderHint(QPainter::Antialiasing);
+            p->setPen(Qt::NoPen);
+            p->setBrush(selected ? colors.uiAccent : colors.buttonBg);
+            p->drawRoundedRect(cell, 5, 5);
+        } else {
+            p->setPen(colors.uiBorder);
+            p->drawLine(cell.left() + 9, cell.bottom(), cell.right() - 9, cell.bottom());
         }
 
         const QString kind     = idx.data(RoleKindLabel).toString();
         const QString name     = idx.data(Qt::DisplayRole).toString();
         const QString subtitle = idx.data(RoleSubtitle).toString();
         const QString shortcut = idx.data(RoleShortcut).toString();
+        const QRect row = cell.adjusted(10, 4, -10, -4);
 
-        const int padX = 10;
-        QRect r = opt.rect.adjusted(padX, 0, -padX, 0);
+        QFont titleFont = opt.font;
+        titleFont.setWeight(QFont::DemiBold);
+        QFont metaFont = opt.font;
+        if (metaFont.pointSize() > 8)
+            metaFont.setPointSize(metaFont.pointSize() - 1);
+        const QFontMetrics titleMetrics(titleFont);
+        const QFontMetrics metaMetrics(metaFont);
 
-        QFont kindFont = opt.font;
-        kindFont.setBold(true);
-        QFontMetrics kfm(kindFont);
-        QFontMetrics fm(opt.font);
+        const auto textWidth = [&metaMetrics](const QString &text) {
+            return qMax(metaMetrics.horizontalAdvance(text), metaMetrics.boundingRect(text).width()) + 4;
+        };
+        const int rightWidth = qBound(0,
+            qMax(textWidth(kind), textWidth(shortcut)),
+            qMax(0, row.width() / 3));
+        const int leftWidth = qMax(0, row.width() - rightWidth - 12);
+        const int rowHeight = row.height() / 2;
+        const int rightX = row.right() - rightWidth + 1;
+        const QColor secondary = selected
+            ? QColor(Theme::resolveStyleSheet(QStringLiteral("${uiOnAccent}"))) : colors.uiTextDim;
 
-        // Kind label (e.g. "[Map]") in muted blue
-        p->setFont(kindFont);
-        p->setPen(QColor("#58a6ff"));
-        const int kindW = kfm.horizontalAdvance(kind);
-        p->drawText(r, Qt::AlignVCenter | Qt::AlignLeft, kind);
+        p->setFont(titleFont);
+        p->setPen(selected ? secondary : colors.uiText);
+        const QRect title(row.x(), row.y(), leftWidth,
+                          subtitle.isEmpty() ? row.height() : rowHeight);
+        p->drawText(title, Qt::AlignVCenter | Qt::AlignLeft,
+                    titleMetrics.elidedText(name, Qt::ElideRight, leftWidth));
 
-        // Name in primary text color
-        p->setFont(opt.font);
-        p->setPen(selected ? QColor("#ffffff") : QColor("#e6edf3"));
-        QRect nameRect = r.adjusted(kindW + 8, 0, 0, 0);
-        const int nameW = fm.horizontalAdvance(name);
-        p->drawText(nameRect, Qt::AlignVCenter | Qt::AlignLeft, name);
-
-        // Shortcut hint flush right (dim)
-        int rightInset = 0;
+        p->setFont(metaFont);
+        p->setPen(secondary);
+        const QRect kindRect(rightX, row.y(), rightWidth,
+                             shortcut.isEmpty() ? row.height() : rowHeight);
+        p->drawText(kindRect, Qt::AlignVCenter | Qt::AlignRight,
+                    metaMetrics.elidedText(kind, Qt::ElideRight, rightWidth));
         if (!shortcut.isEmpty()) {
-            p->setPen(QColor("#7d8590"));
-            const int scW = fm.horizontalAdvance(shortcut);
-            QRect scRect = r.adjusted(0, 0, 0, 0);
-            p->drawText(scRect, Qt::AlignVCenter | Qt::AlignRight, shortcut);
-            rightInset = scW + 12;
+            const QRect shortcutRect(rightX, row.y() + rowHeight, rightWidth, rowHeight);
+            p->drawText(shortcutRect, Qt::AlignVCenter | Qt::AlignRight,
+                        metaMetrics.elidedText(shortcut, Qt::ElideRight, rightWidth));
         }
-
-        // Subtitle in middle, dimmed, between name and shortcut
         if (!subtitle.isEmpty()) {
-            p->setPen(QColor("#8b949e"));
-            QRect subRect = nameRect.adjusted(nameW + 12, 0, -rightInset, 0);
-            const QString shown = fm.elidedText(subtitle, Qt::ElideRight,
-                                                subRect.width());
-            p->drawText(subRect, Qt::AlignVCenter | Qt::AlignLeft, shown);
+            const QRect subtitleRect(row.x(), row.y() + rowHeight, leftWidth, rowHeight);
+            p->drawText(subtitleRect, Qt::AlignVCenter | Qt::AlignLeft,
+                        metaMetrics.elidedText(subtitle, Qt::ElideRight, leftWidth));
         }
-
         p->restore();
     }
 };
@@ -113,21 +126,10 @@ CommandPalette::CommandPalette(QWidget *parent)
     setWindowFlags(Qt::Popup | Qt::FramelessWindowHint);
     setAttribute(Qt::WA_TranslucentBackground);
     setModal(true);
-    resize(640, 420);
+    resize(660, 488);
 
     auto *root = new QWidget(this);
     root->setObjectName("PaletteRoot");
-    root->setStyleSheet(
-        "#PaletteRoot { background: #161b22; border: 1px solid #30363d; "
-        "               border-radius: 8px; }"
-        "QLineEdit { background: #0d1117; color: #e6edf3; border: none; "
-        "            border-bottom: 1px solid #30363d; padding: 10px 12px; "
-        "            font-size: 14px; }"
-        "QListView { background: #161b22; color: #e6edf3; border: none; "
-        "            outline: 0; }"
-        "QListView::item { border: none; }"
-    );
-
     auto *outer = new QVBoxLayout(this);
     outer->setContentsMargins(8, 8, 8, 8);
     outer->addWidget(root);
@@ -139,12 +141,17 @@ CommandPalette::CommandPalette(QWidget *parent)
     root->setGraphicsEffect(shadow);
 
     auto *vbox = new QVBoxLayout(root);
-    vbox->setContentsMargins(0, 0, 0, 0);
-    vbox->setSpacing(0);
+    vbox->setContentsMargins(14, 12, 14, 12);
+    vbox->setSpacing(9);
+    auto *heading = UI::makeSectionHeader(tr("Command Palette"), root);
+    heading->setProperty("dialogRole", "title");
+    vbox->addWidget(heading);
 
     m_search = new QLineEdit(root);
     m_search->setPlaceholderText(
-        tr("Search projects, maps, settings, actions…"));
+        tr("Search projects, calibration maps, settings, and actions…"));
+    m_search->setAccessibleName(tr("Search commands and projects"));
+    m_searchIcon = m_search->addAction(QIcon(), QLineEdit::LeadingPosition);
     m_search->installEventFilter(this);
     vbox->addWidget(m_search);
 
@@ -155,13 +162,23 @@ CommandPalette::CommandPalette(QWidget *parent)
     m_list->setMouseTracking(true);
     m_list->setItemDelegate(new PaletteDelegate(m_list));
     vbox->addWidget(m_list, 1);
+    m_emptyLabel = UI::makeHelpLabel(tr("No matches. Try a parameter name, a Chinese or English term, or a file offset."), root);
+    m_emptyLabel->setAlignment(Qt::AlignCenter);
+    m_emptyLabel->hide();
+    vbox->addWidget(m_emptyLabel, 1);
+    auto *divider = new QFrame(root);
+    divider->setObjectName("PaletteFooterRule");
+    divider->setFixedHeight(1);
+    vbox->addWidget(divider);
+    auto *keys = UI::makeHelpLabel(tr("↑ ↓ Navigate  ·  Enter Open  ·  Esc Close"), root);
+    keys->setAlignment(Qt::AlignCenter);
+    vbox->addWidget(keys);
 
     m_model = new QStandardItemModel(this);
     m_proxy = new QSortFilterProxyModel(this);
     m_proxy->setSourceModel(m_model);
     m_proxy->setFilterCaseSensitivity(Qt::CaseInsensitive);
-    // Match against the DisplayRole (the name field) — fuzzy enough for now.
-    m_proxy->setFilterRole(Qt::DisplayRole);
+    m_proxy->setFilterRole(RoleSearchText);
     m_list->setModel(m_proxy);
 
     connect(m_search, &QLineEdit::textChanged,
@@ -194,6 +211,13 @@ void CommandPalette::setEntries(const QVector<PaletteEntry> &entries)
         it->setData(e.subtitle,        RoleSubtitle);
         it->setData(e.shortcut,        RoleShortcut);
         it->setData(i,                 RoleEntryIndex);
+        it->setData(QStringList{e.name, e.subtitle, e.searchAliases, e.shortcut}
+                        .join(QLatin1Char('\n')), RoleSearchText);
+        it->setAccessibleDescription(e.subtitle);
+        QString tip = e.name.toHtmlEscaped();
+        if (!e.subtitle.isEmpty())
+            tip += QStringLiteral("<br>") + e.subtitle.toHtmlEscaped();
+        it->setToolTip(QStringLiteral("<qt>%1</qt>").arg(tip));
         it->setEditable(false);
         m_model->appendRow(it);
     }
@@ -204,15 +228,19 @@ void CommandPalette::setEntries(const QVector<PaletteEntry> &entries)
 
 void CommandPalette::onTextChanged(const QString &text)
 {
-    // Case-insensitive substring on the name field. Real fuzzy is overkill
-    // for a few hundred rows; "contains" handles 99% of palette use cases.
-    m_proxy->setFilterFixedString(text);
+    m_proxy->setFilterFixedString(text.trimmed());
     selectFirstRow();
 }
 
 void CommandPalette::selectFirstRow()
 {
-    if (m_proxy->rowCount() == 0) return;
+    const bool hasResults = m_proxy->rowCount() > 0;
+    m_list->setVisible(hasResults);
+    m_emptyLabel->setVisible(!hasResults);
+    if (!hasResults) {
+        m_list->setCurrentIndex({});
+        return;
+    }
     const QModelIndex first = m_proxy->index(0, 0);
     m_list->setCurrentIndex(first);
 }
@@ -221,8 +249,7 @@ void CommandPalette::activateCurrent()
 {
     const QModelIndex idx = m_list->currentIndex();
     if (!idx.isValid()) {
-        // No matches → just close.
-        reject();
+        m_search->setFocus();
         return;
     }
     const QModelIndex src = m_proxy->mapToSource(idx);
@@ -238,6 +265,14 @@ void CommandPalette::activateCurrent()
 
 void CommandPalette::showEvent(QShowEvent *ev)
 {
+    m_searchIcon->setIcon(UI::icon(UI::Glyph::Search, QColor(Theme::textDim()), 16));
+    setStyleSheet(QStringLiteral(
+        "QWidget#PaletteRoot { background:%1; border:1px solid %2; border-radius:8px; }"
+        "QListView { background:%1; color:%3; border:none; }"
+        "QListView::item { border:none; }"
+        "QFrame#PaletteFooterRule { background:%2; border:none; }"
+        "QLineEdit { padding:7px 10px; font-size:11pt; }")
+        .arg(Theme::bgCard(), Theme::border(), Theme::textPrimary()));
     QDialog::showEvent(ev);
     // Center on parent (or screen if no parent).
     if (auto *p = parentWidget()) {
@@ -254,6 +289,10 @@ bool CommandPalette::eventFilter(QObject *obj, QEvent *ev)
     if (obj == m_search && ev->type() == QEvent::KeyPress) {
         auto *ke = static_cast<QKeyEvent *>(ev);
         switch (ke->key()) {
+            case Qt::Key_Return:
+            case Qt::Key_Enter:
+                if (m_proxy->rowCount() == 0) return true;
+                break;
             case Qt::Key_Down: {
                 const int rows = m_proxy->rowCount();
                 if (rows == 0) return true;

@@ -11,6 +11,8 @@
  * groups and verdicts to the user.
  */
 
+#include "uiwidgets.h"
+#include "uiicons.h"
 #include "io/legion/LegionDlg.h"
 #include "io/legion/Legion.h"
 #include "io/legion/LegionHarvestWorker.h"
@@ -23,6 +25,7 @@
 #include <QHBoxLayout>
 #include <QHeaderView>
 #include <QLabel>
+#include <QFrame>
 #include <QMessageBox>
 #include <QProgressBar>
 #include <QPushButton>
@@ -134,7 +137,10 @@ void LegionDlg::buildUi()
     m_lblTagline = new QLabel(tr("Find similar tunes in your catalog and "
                                  "review the changes they share."));
     m_lblTagline->setWordWrap(true);
-    root->addWidget(m_lblTagline);
+    auto *intro = UI::makeDialogIntro(windowTitle(), QString());
+    intro->layout()->addWidget(m_lblTagline);
+    m_lblTagline->setProperty("dialogRole", "help");
+    root->addWidget(intro);
 
     m_stack = new QStackedWidget();
     root->addWidget(m_stack, 1);
@@ -145,47 +151,66 @@ void LegionDlg::buildUi()
     p1->setContentsMargins(0, 0, 0, 0);
     p1->setSpacing(8);
 
+    auto *scanCard = UI::makeCard();
+    auto *scanLayout = new QVBoxLayout(scanCard);
+    scanLayout->setContentsMargins(12, 9, 12, 10);
+    scanLayout->setSpacing(7);
+    scanLayout->addWidget(UI::makeSectionHeader(tr("Scan and choose a group")));
     m_lblSummary = new QLabel(tr("Scan the catalog for similar tunes "
-                                 "(≥%1%% match) and group them by intent.")
+                                 "(at least %1% match) and group them by purpose.")
                               .arg(kMinPercent));
     m_lblSummary->setWordWrap(true);
-    p1->addWidget(m_lblSummary);
+    m_lblSummary->setProperty("dialogRole", "help");
 
     auto *p1Btn = new QHBoxLayout();
-    m_btnHarvest = new QPushButton(tr("Scan catalog"));
+    p1Btn->addWidget(m_lblSummary, 1);
+    m_btnHarvest = UI::makePrimaryButton(tr("Scan catalog"));
     m_btnCancel = new QPushButton(tr("Cancel"));
     m_btnCancel->hide();
     p1Btn->addWidget(m_btnHarvest);
     p1Btn->addWidget(m_btnCancel);
-    p1Btn->addStretch();
-    p1->addLayout(p1Btn);
+    scanLayout->addLayout(p1Btn);
 
     m_progress = new QProgressBar();
     m_progress->setRange(0, 0);
     m_progress->setMaximumHeight(8);
     m_progress->setTextVisible(false);
     m_progress->hide();
-    p1->addWidget(m_progress);
+    scanLayout->addWidget(m_progress);
 
     m_lblProgress = new QLabel();
     m_lblProgress->setWordWrap(true);
     m_lblProgress->hide();
-    p1->addWidget(m_lblProgress);
+    scanLayout->addWidget(m_lblProgress);
+    p1->addWidget(scanCard);
 
     m_treeCluster = new QTreeWidget();
+    m_treeCluster->setObjectName("catalogGroupTree");
     m_treeCluster->setColumnCount(5);
     m_treeCluster->setHeaderLabels({tr("Files"), tr("Label"),
                                     tr("Range"), tr("Common addresses"),
                                     tr("Keywords")});
+    auto *groupHeader = m_treeCluster->header();
+    groupHeader->resizeSection(0, 64);
+    groupHeader->resizeSection(1, 132);
+    groupHeader->resizeSection(2, 145);
+    groupHeader->resizeSection(3, groupHeader->fontMetrics().horizontalAdvance(tr("Common addresses")) + 30);
+    groupHeader->setStretchLastSection(true);
     m_treeCluster->setRootIsDecorated(false);
     m_treeCluster->setAlternatingRowColors(true);
     m_treeCluster->setSortingEnabled(false);
     m_treeCluster->setSelectionMode(QAbstractItemView::SingleSelection);
+    Theme::setLocalStyleSheet(m_treeCluster,
+        "QTreeWidget#catalogGroupTree { alternate-background-color:${uiPanel}; }"
+        "QTreeWidget#catalogGroupTree::item { min-height:25px; padding:2px 4px; }");
+    UI::setFieldHelp(m_treeCluster, tr("Files is the number of catalog entries in a group. Common addresses are positions that appear in multiple entries."));
     p1->addWidget(m_treeCluster, 1);
 
     auto *p1Foot = new QHBoxLayout();
     p1Foot->addStretch();
-    m_btnNext = new QPushButton(tr("Analyze group →"));
+    m_btnNext = UI::makePrimaryButton(tr("Analyze group →").remove(QChar(0x2192)).trimmed());
+    m_btnNext->setIcon(UI::icon(UI::Glyph::ArrowRight, 14));
+    m_btnNext->setIconSize(QSize(14, 14));
     m_btnNext->setEnabled(false);
     p1Foot->addWidget(m_btnNext);
     auto *p1Close = new QPushButton(tr("Close"));
@@ -200,8 +225,15 @@ void LegionDlg::buildUi()
     p2->setContentsMargins(0, 0, 0, 0);
     p2->setSpacing(8);
 
+    auto *reviewCard = UI::makeCard();
+    auto *reviewLayout = new QVBoxLayout(reviewCard);
+    reviewLayout->setContentsMargins(12, 9, 12, 10);
+    reviewLayout->setSpacing(6);
+    reviewLayout->addWidget(UI::makeSectionHeader(tr("Review and select changes")));
     m_lblCluster = new QLabel();
-    p2->addWidget(m_lblCluster);
+    m_lblCluster->setProperty("dialogRole", "help");
+    m_lblCluster->setWordWrap(true);
+    reviewLayout->addWidget(m_lblCluster);
 
     auto *p2Filter = new QHBoxLayout();
     auto *minTxt = new QLabel(tr("Min consensus:"));
@@ -214,11 +246,15 @@ void LegionDlg::buildUi()
     p2Filter->addWidget(minTxt);
     p2Filter->addWidget(m_sliderMin, 1);
     p2Filter->addWidget(m_lblMin);
-    p2->addLayout(p2Filter);
+    minTxt->setBuddy(m_sliderMin);
+    UI::setFieldHelp(m_sliderMin, tr("Raise the percentage to show only suggestions with more agreement between files."));
+    reviewLayout->addLayout(p2Filter);
+    p2->addWidget(reviewCard);
 
     auto *splitter = new QSplitter(Qt::Horizontal);
 
     m_treeVerdict = new QTreeWidget();
+    m_treeVerdict->setObjectName("catalogSuggestionTree");
     m_treeVerdict->setColumnCount(8);
     m_treeVerdict->setHeaderLabels({tr("Apply"), tr("Agreement"), tr("Address"),
                                     tr("Size"), tr("Kind"), tr("Cells"),
@@ -227,25 +263,44 @@ void LegionDlg::buildUi()
     m_treeVerdict->setAlternatingRowColors(true);
     m_treeVerdict->setSortingEnabled(true);
     m_treeVerdict->setSelectionMode(QAbstractItemView::ExtendedSelection);
-    m_treeVerdict->header()->setStretchLastSection(true);
+    auto *suggestionHeader = m_treeVerdict->header();
+    const QList<int> suggestionWidths{50, 63, 88, 44, 64, 44, 61};
+    for (int column = 0; column < suggestionWidths.size(); ++column) {
+        const QString heading = m_treeVerdict->headerItem()->text(column);
+        const int textWidth = suggestionHeader->fontMetrics().horizontalAdvance(heading) + 22;
+        suggestionHeader->resizeSection(column, qMax(suggestionWidths.at(column), textWidth));
+    }
+    suggestionHeader->setStretchLastSection(true);
+    Theme::setLocalStyleSheet(m_treeVerdict,
+        "QTreeWidget#catalogSuggestionTree { alternate-background-color:${uiPanel}; }"
+        "QTreeWidget#catalogSuggestionTree::item { min-height:24px; padding:2px 3px; }");
+    UI::setFieldHelp(m_treeVerdict, tr("Select a row to preview it. Only checked suggestions are applied."));
     splitter->addWidget(m_treeVerdict);
 
+    auto *previewCard = UI::makeCard();
+    auto *previewLayout = new QVBoxLayout(previewCard);
+    previewLayout->setContentsMargins(9, 8, 9, 9);
+    previewLayout->setSpacing(7);
+    previewLayout->addWidget(UI::makeSectionHeader(tr("Preview")));
     m_preview = new LegionPreviewWidget();
-    splitter->addWidget(m_preview);
+    previewLayout->addWidget(m_preview, 1);
+    splitter->addWidget(previewCard);
     splitter->setStretchFactor(0, 3);
     splitter->setStretchFactor(1, 2);
     splitter->setSizes({560, 340});
 
     p2->addWidget(splitter, 1);
 
-    m_lblStatus = new QLabel();
+    m_lblStatus = UI::makeHelpLabel(QString());
     p2->addWidget(m_lblStatus);
 
     auto *p2Foot = new QHBoxLayout();
-    m_btnBack = new QPushButton(tr("← Back to groups"));
+    m_btnBack = new QPushButton(tr("← Back to groups").remove(QChar(0x2190)).trimmed());
+    m_btnBack->setIcon(UI::icon(UI::Glyph::ArrowLeft, 14));
+    m_btnBack->setIconSize(QSize(14, 14));
     p2Foot->addWidget(m_btnBack);
     p2Foot->addStretch();
-    m_btnSubmit = new QPushButton(tr("Apply selected"));
+    m_btnSubmit = UI::makePrimaryButton(tr("Apply selected"));
     p2Foot->addWidget(m_btnSubmit);
     auto *p2Close = new QPushButton(tr("Close"));
     p2Foot->addWidget(p2Close);
@@ -393,6 +448,8 @@ void LegionDlg::populateClusters()
             kws << QStringLiteral("%1×%2").arg(kit.key()).arg(kit.value());
         }
         it->setText(4, kws.join(QStringLiteral(", ")));
+        it->setToolTip(1, it->text(1));
+        it->setToolTip(4, it->text(4));
         it->setData(0, Qt::UserRole, ci);
         if (c.voiceIndices.size() < 2) it->setForeground(0, QColor("#6e7681"));
     }
@@ -447,6 +504,7 @@ void LegionDlg::populateVerdicts()
     const int totalVoices = m_clusters[m_activeClusterIdx].voiceIndices.size();
     const int minPct = m_sliderMin->value();
     m_treeVerdict->setSortingEnabled(false);
+    const bool lightTheme = AppConfig::instance().colors.uiBg.lightness() > 128;
 
     int kept = 0, total = 0;
     for (const auto &v : m_verdicts) {
@@ -479,12 +537,12 @@ void LegionDlg::populateVerdicts()
 
         QColor c;
         switch (v.tag) {
-        case VerdictTag::Unanimous:       c = QColor("#3fb950"); break;
-        case VerdictTag::StrongConsensus: c = QColor("#58a6ff"); break;
-        case VerdictTag::Majority:        c = QColor("#d29922"); break;
-        case VerdictTag::Contested:       c = QColor("#f85149"); break;
-        case VerdictTag::Heretic:         c = QColor("#6e7681"); break;
-        default:                          c = QColor("#c9d1d9"); break;
+        case VerdictTag::Unanimous:       c = QColor(lightTheme ? "#21683b" : "#83d5a1"); break;
+        case VerdictTag::StrongConsensus: c = QColor(lightTheme ? "#185b96" : "#8ac2ff"); break;
+        case VerdictTag::Majority:        c = QColor(lightTheme ? "#8f5105" : "#efba74"); break;
+        case VerdictTag::Contested:       c = QColor(lightTheme ? "#ad2d27" : "#ff9288"); break;
+        case VerdictTag::Heretic:         c = AppConfig::instance().colors.uiTextDim; break;
+        default:                          c = AppConfig::instance().colors.uiText; break;
         }
         it->setForeground(1, c);
 

@@ -13,6 +13,7 @@
 #include <QPointer>
 
 class QLineEdit;
+class QLabel;
 class QListView;
 class QStandardItemModel;
 class QSortFilterProxyModel;
@@ -20,19 +21,22 @@ class QAction;
 class Project;
 
 // One row in the command palette result list. The kind drives both the
-// `[Project]` / `[Map]` / `[Action]` / `[Setting]` prefix shown in the
+// `[Project]` / `[Map]` / `[Action]` / `[Setting]` label shown in the
 // delegate and the dispatch logic in MainWindow::actShowCommandPalette.
 struct PaletteEntry {
     enum class Kind { Project, Map, Action, Setting };
     Kind     kind = Kind::Action;
-    QString  name;       // primary, fuzzy-matched
+    QString  name;       // primary title
     QString  subtitle;   // dimmed secondary line (brand/model, ECU, dims)
     QString  shortcut;   // optional hint shown on the right (may be empty)
+    QString  searchAliases;
 
     // Payloads (only one is populated, depending on `kind`):
     QString  projectPath;     // Kind::Project — registry .rx14proj path
     QPointer<Project> project; // Kind::Map     — owning project
-    QString  mapName;         // Kind::Map     — name to look up in project->maps
+    QString  mapName;         // Kind::Map     — identity within the project
+    QString  mapId;
+    quint32  mapOffset = 0;   // first value's file offset, distinguishing same-named maps
     QPointer<QAction> action; // Kind::Action  — direct trigger target
     QString  settingId;       // Kind::Setting — opaque id, see MainWindow dispatcher
 };
@@ -64,7 +68,9 @@ private:
     void selectFirstRow();
 
     QLineEdit              *m_search    = nullptr;
+    QAction                *m_searchIcon = nullptr;
     QListView              *m_list      = nullptr;
+    QLabel                 *m_emptyLabel = nullptr;
     QStandardItemModel     *m_model     = nullptr;
     QSortFilterProxyModel  *m_proxy     = nullptr;
     QVector<PaletteEntry>   m_entries;  // master list (proxy holds filtered view)

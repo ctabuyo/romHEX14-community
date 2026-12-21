@@ -16,13 +16,17 @@
 #include <QVector>
 #include <QStringList>
 
+namespace UI {
+enum class Glyph;
+}
+
 class Project;
 struct MapInfo;
 
 // ── Function descriptor ──────────────────────────────────────────────────────
 struct AIFunction {
     QString id;             // internal key
-    QString emoji;          // icon emoji
+    UI::Glyph glyph;        // function icon
     QString name;           // display name (translated)
     QString description;    // one-line description (translated)
     QStringList patterns;   // wildcard patterns for map search

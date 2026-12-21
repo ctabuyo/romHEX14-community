@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+#include "uiwidgets.h"
 #include "hexwidget.h"
 #include "project.h"
 #include "appconfig.h"
@@ -23,20 +24,27 @@
 #include <QRegularExpression>
 #include <cmath>
 
-static const int kBarW = 48;
+static constexpr int kBarW = 36;
+static constexpr int kSidebarGap = 12;
+static constexpr int kCompactBarColumnWidth = 2;
 static constexpr int kSelectionPulseDurationMs = 180;
+
+static bool isHexEditKey(const QKeyEvent *event)
+{
+    return event->matches(QKeySequence::Paste) || event->matches(QKeySequence::Cut)
+        || event->matches(QKeySequence::Undo) || event->matches(QKeySequence::Redo)
+        || event->key() == Qt::Key_Delete || event->key() == Qt::Key_Backspace
+        || event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter;
+}
 
 HexWidget::HexWidget(QWidget *parent)
     : QAbstractScrollArea(parent)
 {
-    m_monoFont = QFont("Consolas", 10);
+    m_monoFont = UI::fixedFont(10);
     m_monoFont.setStyleHint(QFont::Monospace);
     setFont(m_monoFont);
 
-    QFontMetrics fm(m_monoFont);
-    m_byteWidth = fm.horizontalAdvance("FF") + 6;
-    m_asciiCharWidth = fm.horizontalAdvance('W');
-    m_offsetWidth = fm.horizontalAdvance("0x00000000") + 20;
+    updateFontMetrics();
 
     viewport()->setFocusPolicy(Qt::StrongFocus);
     setFocusPolicy(Qt::StrongFocus);
@@ -46,6 +54,7 @@ HexWidget::HexWidget(QWidget *parent)
 
     // Vertical overview minimap on the right edge
     m_overviewBar = new HexOverviewBar(this);
+    retranslateUi();
     // Reserve space on the right for the overview bar
     setViewportMargins(0, 0, kBarW, 0);
 
@@ -67,6 +76,8 @@ HexWidget::HexWidget(QWidget *parent)
 
     connect(&AppConfig::instance(), &AppConfig::colorsChanged,
             viewport(), QOverload<>::of(&QWidget::update));
+    connect(&AppConfig::instance(), &AppConfig::colorsChanged,
+            m_overviewBar, QOverload<>::of(&QWidget::update));
 
     m_selectionPulseTimer.setInterval(16);
     connect(&m_selectionPulseTimer, &QTimer::timeout, this, [this]() {
@@ -170,6 +181,11 @@ void HexWidget::setAnnotationStore(AnnotationStore *store)
 
 bool HexWidget::event(QEvent *event)
 {
+    if (m_readOnly && event->type() == QEvent::ShortcutOverride
+        && isHexEditKey(static_cast<QKeyEvent *>(event))) {
+        event->accept();
+        return true;
+    }
     if (event->type() == QEvent::ToolTip) {
         auto *he = static_cast<QHelpEvent *>(event);
         if (isColumnResizeHandle(he->pos())) {
@@ -227,6 +243,16 @@ bool HexWidget::event(QEvent *event)
     return QAbstractScrollArea::event(event);
 }
 
+void HexWidget::setReadOnly(bool readOnly)
+{
+    m_readOnly = readOnly;
+    if (m_readOnly) {
+        m_editing = false;
+        m_editNibble = 0;
+        viewport()->update();
+    }
+}
+
 void HexWidget::setBaseAddress(uint32_t baseAddress)
 {
     m_baseAddress = baseAddress;
@@ -238,17 +264,27 @@ void HexWidget::setFontSize(int pt)
     pt = qBound(7, pt, 24);
     m_monoFont.setPointSize(pt);
     setFont(m_monoFont);
+    updateFontMetrics();
+    updateColumnLayout();
+}
 
-    QFontMetrics fm(m_monoFont);
-    const int hexChars = 2 * m_groupSize;
-    m_byteWidth     = fm.horizontalAdvance(QString(hexChars, 'F')) + 8;
-    m_asciiCharWidth = fm.horizontalAdvance('W');
+void HexWidget::updateFontMetrics()
+{
+    const QFontMetrics fm(m_monoFont);
+    int digits = 2 * m_groupSize;
+    if (m_displayFmt == 1) {
+        const int bits = 8 * m_groupSize;
+        const quint64 maxMagnitude = quint64{1} << (m_isSigned ? bits - 1 : bits);
+        digits = QString::number(m_isSigned ? maxMagnitude : maxMagnitude - 1).size();
+        if (m_isSigned) ++digits;
+    } else if (m_displayFmt == 2) {
+        digits = 8 * m_groupSize;
+    }
+    m_byteWidth = fm.horizontalAdvance(QString(digits, QLatin1Char('0'))) + 7;
+    m_asciiCharWidth = fm.horizontalAdvance(QLatin1Char('W'));
     m_offsetWidth   = fm.horizontalAdvance("0x00000000") + 20;
     m_rowHeight     = fm.height() + 6;
     m_headerHeight = m_rowHeight + 2;
-
-    updateScrollBar();
-    viewport()->update();
 }
 
 void HexWidget::setDisplayParams(int cellSize, ByteOrder bo, int displayFmt, bool isSigned)
@@ -258,17 +294,19 @@ void HexWidget::setDisplayParams(int cellSize, ByteOrder bo, int displayFmt, boo
     m_displayFmt = displayFmt;
     m_isSigned   = isSigned;
 
-    // Recalculate cell width: each group shows 2*groupSize hex digits
-    QFontMetrics fm(m_monoFont);
-    const int hexChars = 2 * m_groupSize;
-    m_byteWidth = fm.horizontalAdvance(QString(hexChars, 'F')) + 8;
-
-    setBytesPerRow(m_bytesPerRow);
+    updateFontMetrics();
+    updateColumnLayout();
 }
 
 void HexWidget::setBytesPerRow(int bytes)
 {
-    const int normalized = normalizedBytesPerRow(bytes);
+    m_requestedBytesPerRow = qMax(1, bytes);
+    updateColumnLayout();
+}
+
+void HexWidget::updateColumnLayout()
+{
+    const int normalized = normalizedBytesPerRow(m_requestedBytesPerRow);
     if (normalized == m_bytesPerRow) {
         updateScrollBar();
         viewport()->update();
@@ -277,11 +315,12 @@ void HexWidget::setBytesPerRow(int bytes)
 
     // Preserve the top memory address, rather than the old row number, while
     // the same bytes are reflowed into a different number of columns.
-    const int topOffset = verticalScrollBar()->value() * m_bytesPerRow;
+    auto *bar = verticalScrollBar();
+    const int topOffset = bar->value() * m_bytesPerRow;
+    const QSignalBlocker guard(this);
     m_bytesPerRow = normalized;
     updateScrollBar();
-    verticalScrollBar()->setValue(qBound(0, topOffset / m_bytesPerRow,
-                                         verticalScrollBar()->maximum()));
+    bar->setValue(qBound(0, topOffset / m_bytesPerRow, bar->maximum()));
     if (m_overviewBar) m_overviewBar->rebuild();
     viewport()->update();
 }
@@ -292,7 +331,7 @@ QByteArray HexWidget::exportBinary() const { return m_data; }
 
 void HexWidget::goToAddress(uint32_t offset)
 {
-    if (m_data.isEmpty() || (int)offset >= m_data.size()) return;
+    if (qint64(offset) >= m_data.size()) return;
     setSelectedOffset(offset);
     clearSelection();
     int row = offset / m_bytesPerRow;
@@ -328,6 +367,8 @@ void HexWidget::setMapRegions(const QVector<MapRegion> &regions)
 
 void HexWidget::retranslateUi()
 {
+    m_overviewBar->setAccessibleName(tr("ROM overview"));
+    UI::setFieldHelp(m_overviewBar, tr("This strip shows the entire ROM. The outlined area is the part you can see in the table. Click or drag here to move there without changing bytes."));
     viewport()->update();
 }
 
@@ -405,9 +446,12 @@ void HexWidget::updateModifications(int offset, int length)
 
 void HexWidget::updateScrollBar()
 {
-    if (m_data.isEmpty()) return;
+    if (m_data.isEmpty()) {
+        verticalScrollBar()->setRange(0, 0);
+        return;
+    }
     int totalRows = (m_data.size() + m_bytesPerRow - 1) / m_bytesPerRow;
-    int visibleRows = (viewport()->height() - m_headerHeight) / m_rowHeight;
+    int visibleRows = qMax(1, (viewport()->height() - m_headerHeight) / m_rowHeight);
     verticalScrollBar()->setRange(0, qMax(0, totalRows - visibleRows));
     verticalScrollBar()->setPageStep(visibleRows);
     verticalScrollBar()->setSingleStep(1);
@@ -418,12 +462,12 @@ void HexWidget::resizeEvent(QResizeEvent *event)
     QAbstractScrollArea::resizeEvent(event);
 
     // Position the overview bar on the right side, full height
-    int barX = width() - kBarW - verticalScrollBar()->width();
+    const int barX = viewport()->geometry().right() + 1;
     m_overviewBar->setGeometry(barX, 0, kBarW, height());
     m_overviewBar->rebuild();
     m_overviewBar->show();
 
-    updateScrollBar();
+    updateColumnLayout();
 }
 
 int HexWidget::mapRegionForOffset(uint32_t offset) const
@@ -461,6 +505,13 @@ int HexWidget::hexContentRight() const
     return byteRect(groupCount() - 1, 0).right() + 1;
 }
 
+int HexWidget::sidebarColumnWidth() const
+{
+    if (m_sidebarMode == SidebarMode::ASCII) return m_asciiCharWidth;
+    const int remaining = viewport()->width() - hexContentRight() - kSidebarGap - 2;
+    return qBound(kCompactBarColumnWidth, remaining / m_bytesPerRow, m_asciiCharWidth);
+}
+
 QRect HexWidget::columnResizeHandleRect() const
 {
     // A narrow divider after the final hex value mirrors WinOLS' Text-view
@@ -475,18 +526,11 @@ bool HexWidget::isColumnResizeHandle(const QPoint &pos) const
 
 int HexWidget::normalizedBytesPerRow(int bytes) const
 {
-    const int groupSize = qMax(1, m_groupSize);
-    constexpr int kMinGroups = 4;
-    // The Hex widget deliberately has no horizontal scrollbar.  Keep the
-    // resized byte grid inside the viewport and leave room for its sidebar.
-    const int availableWidth = qMax(kMinGroups * m_byteWidth,
-                                    viewport()->width() - m_offsetWidth - 120);
-    const int kMaxGroups = qMax(kMinGroups,
-                                (availableWidth - m_separatorWidth) / m_byteWidth);
-    const int groups = qBound(kMinGroups,
-                              (bytes + groupSize / 2) / groupSize,
-                              kMaxGroups);
-    return groups * groupSize;
+    const int requestedGroups = qMax(1, (bytes + m_groupSize / 2) / m_groupSize);
+    const int sidebarWidth = m_sidebarMode == SidebarMode::ASCII ? m_asciiCharWidth : kCompactBarColumnWidth;
+    const int available = viewport()->width() - m_offsetWidth - m_separatorWidth - kSidebarGap - 2;
+    const int maxGroups = qMax(1, available / (m_byteWidth + sidebarWidth * m_groupSize));
+    return qMin(requestedGroups, maxGroups) * m_groupSize;
 }
 
 void HexWidget::paintEvent(QPaintEvent *)
@@ -501,16 +545,10 @@ void HexWidget::paintEvent(QPaintEvent *)
     p.fillRect(0, 0, w, h, AppConfig::instance().colors.hexBg);
 
     if (m_data.isEmpty()) {
-        // Welcome screen
-        p.setPen(QColor(58, 145, 208));
-        QFont bigFont = m_monoFont;
-        bigFont.setPointSize(48);
-        bigFont.setBold(true);
-        p.setFont(bigFont);
-        p.drawText(QRect(0, 0, w, h - 60), Qt::AlignCenter, "RX14");
-        p.setFont(m_monoFont);
-        p.setPen(QColor(107, 127, 163));
-        p.drawText(QRect(0, h/2, w, 40), Qt::AlignCenter, "ECU Calibration Suite — Open a ROM file to begin");
+        p.setFont(UI::uiFont(10));
+        p.setPen(AppConfig::instance().colors.hexOffset);
+        p.drawText(viewport()->rect().adjusted(12, 0, -12, 0), Qt::AlignCenter | Qt::TextWordWrap,
+                   tr("Choose a ROM to view its bytes."));
         return;
     }
 
@@ -519,13 +557,14 @@ void HexWidget::paintEvent(QPaintEvent *)
 
     // Column header
     p.fillRect(0, 0, w, m_headerHeight, AppConfig::instance().colors.hexHeaderBg);
-    QColor headerTextCol = AppConfig::instance().colors.hexHeaderText; headerTextCol.setAlpha(150);
+    QColor headerTextCol = AppConfig::instance().colors.hexHeaderText;
+    headerTextCol.setAlpha(235);
     p.setPen(headerTextCol);
     QFont headerFont = m_monoFont;
     headerFont.setPointSize(9);
     p.setFont(headerFont);
     p.drawText(QRect(0, 0, m_offsetWidth, m_headerHeight),
-               Qt::AlignRight | Qt::AlignVCenter, "Offset  ");
+               Qt::AlignRight | Qt::AlignVCenter, tr("Address") + QStringLiteral("  "));
     const int groups = groupCount();
     for (int g = 0; g < groups; g++) {
         QRect r = byteRect(g, 0);
@@ -533,10 +572,12 @@ void HexWidget::paintEvent(QPaintEvent *)
         p.drawText(r, Qt::AlignCenter,
                    QString("%1").arg(g * m_groupSize, 2, 16, QChar('0')).toUpper());
     }
-    const int asciiX = hexContentRight() + 12;
-    const QString sidebarLabel = (m_sidebarMode == SidebarMode::Bars) ? "Bars" : "ASCII";
+    const int asciiX = hexContentRight() + kSidebarGap;
+    const QString sidebarLabel = (m_sidebarMode == SidebarMode::Bars) ? tr("Bars") : QStringLiteral("ASCII");
+    const QString visibleLabel = QFontMetrics(headerFont).elidedText(sidebarLabel, Qt::ElideRight,
+                                                                  qMax(0, w - asciiX - 2));
     p.drawText(QRect(asciiX, 0, 100, m_headerHeight),
-               Qt::AlignLeft | Qt::AlignVCenter, sidebarLabel);
+               Qt::AlignLeft | Qt::AlignVCenter, visibleLabel);
     const QRect resizeHandle = columnResizeHandleRect();
     p.setPen(headerTextCol);
     p.drawLine(resizeHandle.center().x() - 1, 7,
@@ -808,7 +849,8 @@ void HexWidget::renderRow(QPainter &p, int row, int y)
 
     // Offset column
     p.setPen(AppConfig::instance().colors.hexOffset);
-    QString addr = QString("0x%1").arg(m_baseAddress + offset, 8, 16, QChar('0')).toUpper();
+    const QString addr = QStringLiteral("0x%1").arg(
+        QString::number(m_baseAddress + offset, 16).toUpper().rightJustified(8, QLatin1Char('0')));
     p.drawText(QRect(0, y, m_offsetWidth, m_rowHeight), Qt::AlignRight | Qt::AlignVCenter, addr + "  ");
 
     // Sprint C — annotation glyph(s) in the offset gutter for any
@@ -840,7 +882,7 @@ void HexWidget::renderRow(QPainter &p, int row, int y)
     // Bytes + ASCII
     QString asciiStr;
     const int groups = groupCount();
-    const int asciiX = hexContentRight() + 12;
+    const int asciiX = hexContentRight() + kSidebarGap;
 
     for (int g = 0; g < groups; g++) {
         const int byteCol = g * m_groupSize;
@@ -915,7 +957,8 @@ void HexWidget::renderRow(QPainter &p, int row, int y)
 
         // Background: selected / editing (cursor takes priority)
         if (isSelected) {
-            p.fillRect(br, AppConfig::instance().colors.hexSelected);
+            const QColor selectedBg = AppConfig::instance().colors.hexSelected;
+            p.fillRect(br, selectedBg);
             const qreal pulse = selectionPulseStrength();
             if (pulse > 0.0) {
                 QColor glow = AppConfig::instance().colors.uiAccent;
@@ -926,7 +969,7 @@ void HexWidget::renderRow(QPainter &p, int row, int y)
             focusBorder.setAlpha(220);
             p.setPen(QPen(focusBorder, 1));
             p.drawRect(br.adjusted(0, 0, -1, -1));
-            p.setPen(Qt::white);
+            p.setPen(qGray(selectedBg.rgb()) >= 128 ? Qt::black : Qt::white);
             if (m_editing) p.drawRect(br.adjusted(0, 0, -1, -1));
         } else if (isInSelection) {
             // pen already set above
@@ -949,11 +992,10 @@ void HexWidget::renderRow(QPainter &p, int row, int y)
             p.fillRect(br, bg);
             p.setPen(fg);
         } else if (isDiff) {
-            // Side-by-side compare highlight.  Muted amber so dense-diff
-            // regions don't drown out the rest of the view, but still
-            // distinguishable from the default cell colour.
-            p.fillRect(br, QColor(120,  75,  20, 160));
-            p.setPen(QColor(255, 200, 110));
+            // Keep changed bytes legible against the amber highlight in both themes.
+            const bool light = AppConfig::instance().colors.hexBg.lightness() > 128;
+            p.fillRect(br, light ? QColor(244, 207, 156) : QColor(109, 67, 30));
+            p.setPen(light ? QColor(96, 54, 5) : QColor(255, 221, 155));
         } else if (isModified) {
             p.setPen(AppConfig::instance().colors.hexModified);
         } else {
@@ -970,11 +1012,9 @@ void HexWidget::renderRow(QPainter &p, int row, int y)
     }
 
     // ── Sidebar: ASCII text or bar chart ─────────────────────────────────
-    const int sidebarW = m_asciiCharWidth * m_bytesPerRow;
-
     if (m_sidebarMode == SidebarMode::Bars) {
         // Each byte -> a vertical bar whose height is proportional to its value (0-255)
-        const int barW    = qMax(1, sidebarW / m_bytesPerRow);
+        const int barW    = sidebarColumnWidth();
         const int padV    = 2;                          // top/bottom padding
         const int areaH   = m_rowHeight - padV * 2;    // available bar height
 
@@ -1107,12 +1147,21 @@ void HexWidget::mouseDoubleClickEvent(QMouseEvent *event)
         return;
     }
     mousePressEvent(event);
-    if (m_selectedOffset >= 0) {
+    if (!m_readOnly && event->button() == Qt::LeftButton && m_selectedOffset >= 0) {
         m_editing = true;
         m_editNibble = 0;
         m_editByteBefore = (uint8_t)m_data[m_selectedOffset];
         viewport()->update();
     }
+}
+
+void HexWidget::copySelection() const
+{
+    if (!hasSelection()) return;
+    QString hex;
+    for (int i = selStart(); i <= selEnd(); ++i)
+        hex += QString("%1 ").arg(quint8(m_data.at(i)), 2, 16, QChar('0')).toUpper();
+    QApplication::clipboard()->setText(hex.trimmed());
 }
 
 void HexWidget::keyPressEvent(QKeyEvent *event)
@@ -1124,12 +1173,15 @@ void HexWidget::keyPressEvent(QKeyEvent *event)
         return;
     }
 
-    if (m_data.isEmpty() || m_selectedOffset < 0) {
-        QAbstractScrollArea::keyPressEvent(event);
+    if (m_readOnly && isHexEditKey(event)) {
+        event->accept();
         return;
     }
 
-    uint8_t *raw = reinterpret_cast<uint8_t*>(m_data.data());
+    if (m_data.isEmpty()) {
+        QAbstractScrollArea::keyPressEvent(event);
+        return;
+    }
 
     // ── Ctrl+A: select all ───────────────────────────────────────────────
     if (event->matches(QKeySequence::SelectAll)) {
@@ -1141,10 +1193,12 @@ void HexWidget::keyPressEvent(QKeyEvent *event)
 
     // ── Ctrl+C: copy selected bytes as hex ───────────────────────────────
     if (event->matches(QKeySequence::Copy) && hasSelection()) {
-        QString hex;
-        for (int i = selStart(); i <= selEnd(); ++i)
-            hex += QString("%1 ").arg((uint8_t)m_data[i], 2, 16, QChar('0')).toUpper();
-        QApplication::clipboard()->setText(hex.trimmed());
+        copySelection();
+        return;
+    }
+
+    if (m_selectedOffset < 0) {
+        QAbstractScrollArea::keyPressEvent(event);
         return;
     }
 
@@ -1258,6 +1312,7 @@ void HexWidget::keyPressEvent(QKeyEvent *event)
     if (m_editing) {
         QString key = event->text().toLower();
         if (key.size() == 1 && QString("0123456789abcdef").contains(key[0])) {
+            auto *raw = reinterpret_cast<uint8_t *>(m_data.data());
             int nibbleVal = key[0].digitValue();
             if (nibbleVal < 0) nibbleVal = key[0].unicode() - 'a' + 10;
 
@@ -1356,7 +1411,7 @@ void HexWidget::keyPressEvent(QKeyEvent *event)
         if (row < firstVisible) verticalScrollBar()->setValue(row);
         else if (row >= firstVisible + visibleRows) verticalScrollBar()->setValue(row - visibleRows + 1);
 
-        emit offsetSelected(m_selectedOffset, raw[m_selectedOffset]);
+        emit offsetSelected(m_selectedOffset, quint8(m_data.at(m_selectedOffset)));
         viewport()->update();
     }
 }
@@ -1367,21 +1422,21 @@ void HexWidget::contextMenuEvent(QContextMenuEvent *event)
 
     const bool sel = hasSelection();
 
-    // ── Selection → Map (WinOLS-style hex-dump map definition) ──
-    QAction *actSelToMap = menu.addAction(tr("Selection → Map…"));
-    actSelToMap->setEnabled(sel && (selEnd() - selStart() + 1) >= 2);
-    connect(actSelToMap, &QAction::triggered, this, [this]() {
-        const int s = selStart();
-        const int e = selEnd();
-        emit selectionToMapRequested(static_cast<uint32_t>(s), e - s + 1);
-    });
-    menu.addSeparator();
+    if (m_readOnly) {
+        auto *copy = menu.addAction(tr("Copy selected bytes"), this, &HexWidget::copySelection);
+        copy->setEnabled(sel);
+        menu.addSeparator();
+    } else {
+        QAction *actSelToMap = menu.addAction(tr("Selection → Map…"));
+        actSelToMap->setEnabled(sel && (selEnd() - selStart() + 1) >= 2);
+        connect(actSelToMap, &QAction::triggered, this, [this]() {
+            const int s = selStart();
+            const int e = selEnd();
+            emit selectionToMapRequested(static_cast<uint32_t>(s), e - s + 1);
+        });
+        menu.addSeparator();
 
-    // ── Edit selection — same ops as the global Selection menu and the
-    //    waveform's right-click.  Op codes match MainWindow::EditOp so
-    //    MainWindow can route them straight through applyEditOp() with
-    //    a single dispatcher.
-    {
+        // Operation codes match MainWindow::EditOp.
         QMenu *editMenu = menu.addMenu(tr("Edit selection"));
         editMenu->setEnabled(sel);
         struct E { const char *label; int code; };
@@ -1418,7 +1473,7 @@ void HexWidget::contextMenuEvent(QContextMenuEvent *event)
     else if (chosen == actBars)  m_sidebarMode = SidebarMode::Bars;
     else return;
 
-    viewport()->update();
+    updateColumnLayout();
 }
 
 // ═══════════════════════════════════════════════════════════════════════════════
@@ -1474,12 +1529,10 @@ void HexOverviewBar::paintEvent(QPaintEvent *)
     QPainter p(this);
     int w = width();
     int h = height();
+    const auto &colors = AppConfig::instance().colors;
 
-    // Background
-    p.fillRect(0, 0, w, h, QColor(0x0d, 0x11, 0x17));
-
-    // Left border
-    p.setPen(QColor(0x21, 0x26, 0x2d));
+    p.fillRect(0, 0, w, h, colors.hexHeaderBg);
+    p.setPen(colors.uiBorder);
     p.drawLine(0, 0, 0, h);
 
     const QByteArray &data = m_hex->romData();
@@ -1493,17 +1546,9 @@ void HexOverviewBar::paintEvent(QPaintEvent *)
         int bw = (int)(pct * (w - 4));
         if (bw <= 0) continue;
 
-        int r, g, b;
-        if (pct < 0.5f) {
-            r = (int)(25 + pct * 2 * 30);
-            g = (int)(50 + pct * 2 * 130);
-            b = (int)(100 + pct * 2 * 100);
-        } else {
-            r = (int)(55 + (pct - 0.5f) * 2 * 200);
-            g = (int)(180 - (pct - 0.5f) * 2 * 40);
-            b = (int)(200 - (pct - 0.5f) * 2 * 160);
-        }
-        p.fillRect(2, py, bw, 1, QColor(r, g, b, 160));
+        QColor signal = pct < 0.5f ? colors.hexBarDefault : colors.uiAccent;
+        signal.setAlpha(qRound(76 + pct * 94));
+        p.fillRect(2, py, bw, 1, signal);
     }
 
     // Map region ticks (vertical marks on left edge)
@@ -1518,9 +1563,9 @@ void HexOverviewBar::paintEvent(QPaintEvent *)
             const bool isActive = m_hex->hasActiveMap()
                 && mr.start == m_hex->activeMapAddress();
             if (isActive) {
-                p.fillRect(0, py1, 6, qMax(2, py2 - py1), QColor(255, 215, 0, 255));
+                p.fillRect(0, py1, 6, qMax(2, py2 - py1), colors.uiText);
             } else {
-                p.fillRect(0, py1, 3, qMax(1, py2 - py1), QColor(58, 220, 255, 180));
+                p.fillRect(0, py1, 3, qMax(1, py2 - py1), colors.hexHeaderText);
             }
         }
     }
@@ -1535,12 +1580,13 @@ void HexOverviewBar::paintEvent(QPaintEvent *)
         int vy = (int)((double)startRow / totalRows * h);
         int vh = qMax(4, (int)((double)visibleRows / totalRows * h));
 
-        // Darken areas outside viewport
-        p.fillRect(0, 0, w, vy, QColor(0, 0, 0, 80));
-        p.fillRect(0, vy + vh, w, h - vy - vh, QColor(0, 0, 0, 80));
+        QColor shade = colors.hexHeaderBg;
+        shade.setAlpha(90);
+        p.fillRect(1, 0, w - 1, vy, shade);
+        p.fillRect(1, vy + vh, w - 1, h - vy - vh, shade);
 
         // Viewport frame
-        p.setPen(QPen(QColor(58, 145, 208), 1.5));
+        p.setPen(QPen(colors.hexHeaderText, 1.5));
         p.drawRect(1, vy, w - 2, vh);
     }
 }

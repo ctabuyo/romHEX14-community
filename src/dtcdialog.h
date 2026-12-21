@@ -50,6 +50,8 @@ private:
     QLineEdit    *m_search = nullptr;
     QTableWidget *m_table  = nullptr;
     QLabel       *m_stats  = nullptr;
+    QLabel       *m_emptyTitle = nullptr;
+    QLabel       *m_emptyHelp = nullptr;
     QPushButton  *m_btnToggle = nullptr;
     QPushButton  *m_btnAllOff = nullptr;
     QPushButton  *m_btnRestore = nullptr;

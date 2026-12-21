@@ -33,9 +33,11 @@ protected:
 private:
     void recomputeMetrics();
     void updateScrollbar();
-    void drawPane(QPainter &p, int paneX,
+    QRect paneRect(bool reference) const;
+    int visibleRows() const;
+    void drawPane(QPainter &p, const QRect &pane, const QString &label,
                   const QByteArray &data, const QByteArray &other,
-                  int firstRow, int visRows);
+                  int firstRow);
 
     QByteArray m_ref;
     QByteArray m_cmp;
@@ -46,8 +48,9 @@ private:
     int     m_charW    = 8;
     int     m_rowH     = 16;
     int     m_baseline = 12;     // text baseline within a row
-    int     m_cols;              // bytes per row (computed in recomputeMetrics)
+    int     m_cols = 16;         // bytes per row (computed in recomputeMetrics)
     int     m_firstRow = 0;
+    bool    m_stacked = false;
 
     // Pre-computed layout (recomputed only when font / cols change).
     int m_addrW    = 0;

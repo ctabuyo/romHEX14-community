@@ -1,5 +1,7 @@
 #include "TimeSeriesPlotWidget.h"
 #include "LogTable.h"
+#include "appconfig.h"
+#include "uiwidgets.h"
 
 #include <QPainter>
 #include <QPainterPath>
@@ -7,6 +9,7 @@
 #include <QWheelEvent>
 #include <QMouseEvent>
 #include <QLinearGradient>
+#include <QKeyEvent>
 
 #include <algorithm>
 #include <cmath>
@@ -23,8 +26,8 @@ constexpr int ROW_GAP       = 4;
 constexpr int kNumColors    = 8;
 
 const QColor kRowColors[kNumColors] = {
-    QColor(56, 166, 255),   // vivid blue
-    QColor(255, 85, 85),    // red
+    QColor(76, 198, 171),   // jade
+    QColor(235, 174, 88),   // amber
     QColor(80, 210, 120),   // green
     QColor(255, 190, 50),   // amber
     QColor(180, 120, 255),  // purple
@@ -76,6 +79,13 @@ QVector<DownsamplePt> downsample(const QVector<double> &series,
     };
 
     for (int i = first; i <= last; ++i) {
+        if (!std::isfinite(series[i])) {
+            flush();
+            bucketHasData = false;
+            if (out.isEmpty() || std::isfinite(out.last().y))
+                out.append({time[i], series[i]});
+            continue;
+        }
         int bucket = int((time[i] - t0) / span * pxWidth);
         bucket = std::clamp(bucket, 0, pxWidth - 1);
 
@@ -124,7 +134,13 @@ TimeSeriesPlotWidget::TimeSeriesPlotWidget(QWidget *parent)
 void TimeSeriesPlotWidget::setTable(const LogTable *t)
 {
     m_t = t;
+    clearReadout();
     resetView();
+}
+
+void TimeSeriesPlotWidget::setChannelLabels(const QStringList &labels)
+{
+    m_columnLabels = labels;
     update();
 }
 
@@ -143,10 +159,58 @@ void TimeSeriesPlotWidget::setXRangeMs(double t0, double t1)
 
 void TimeSeriesPlotWidget::resetView()
 {
-    if (!m_t || m_t->rowCount() == 0) { m_t0 = m_t1 = 0; return; }
-    m_t0 = m_t->timeMs.first();
-    m_t1 = m_t->timeMs.last();
-    if (m_t1 <= m_t0) m_t1 = m_t0 + 1.0;
+    if (!m_t || m_t->rowCount() == 0) {
+        m_t0 = m_t1 = 0;
+    } else {
+        m_t0 = m_t->timeMs.first();
+        m_t1 = m_t->timeMs.last();
+        if (m_t1 <= m_t0) m_t1 = m_t0 + 1.0;
+    }
+    update();
+}
+
+int TimeSeriesPlotWidget::nearestSample(double time) const
+{
+    if (!m_t || m_t->timeMs.isEmpty()) return -1;
+    const auto &times = m_t->timeMs;
+    const auto at = std::lower_bound(times.cbegin(), times.cend(), time);
+    if (at == times.begin()) return 0;
+    if (at == times.end()) return int(times.size()) - 1;
+    const int row = int(at - times.cbegin());
+    return time - times[row - 1] <= times[row] - time ? row - 1 : row;
+}
+
+void TimeSeriesPlotWidget::inspectSample(int row)
+{
+    if (!m_t || row < 0 || row >= m_t->rowCount()) return;
+    m_sampleRow = row;
+    m_crosshairT = m_t->timeMs.at(row);
+    if (m_crosshairT < m_t0 || m_crosshairT > m_t1)
+        resetView();
+    emit sampleInspected(row);
+    publishCrosshair();
+}
+
+void TimeSeriesPlotWidget::clearReadout()
+{
+    m_crosshairT = std::numeric_limits<double>::quiet_NaN();
+    m_sampleRow = -1;
+    update();
+}
+
+void TimeSeriesPlotWidget::publishCrosshair()
+{
+    emit crosshairMoved(m_crosshairT);
+    QVector<QPair<int,double>> values;
+    values.reserve(m_visibleCols.size());
+    for (int column : m_visibleCols) {
+        if (column < 0 || column >= m_t->colCount()) continue;
+        const double value = m_sampleRow >= 0 ? m_t->data[column].at(m_sampleRow)
+                                              : interpolateAt(column, m_crosshairT);
+        values.append({column, value});
+    }
+    emit crosshairValues(m_crosshairT, values);
+    update();
 }
 
 double TimeSeriesPlotWidget::m_pxToTime(int x, const QRect &plotArea) const
@@ -165,10 +229,11 @@ int TimeSeriesPlotWidget::m_timeToPx(double tMs, const QRect &plotArea) const
 
 double TimeSeriesPlotWidget::interpolateAt(int colIdx, double timeMs) const
 {
-    if (!m_t || colIdx < 0 || colIdx >= m_t->colCount()) return 0.0;
+    if (!m_t || colIdx < 0 || colIdx >= m_t->colCount())
+        return std::numeric_limits<double>::quiet_NaN();
     const QVector<double> &t = m_t->timeMs;
     const QVector<double> &s = m_t->data[colIdx];
-    if (t.isEmpty()) return 0.0;
+    if (t.isEmpty()) return std::numeric_limits<double>::quiet_NaN();
 
     // Binary search for the sample just before timeMs
     auto it = std::lower_bound(t.begin(), t.end(), timeMs);
@@ -176,6 +241,7 @@ double TimeSeriesPlotWidget::interpolateAt(int colIdx, double timeMs) const
 
     if (idx <= 0) return s.first();
     if (idx >= t.size()) return s.last();
+    if (t[idx] == timeMs) return s[idx];
 
     // Linear interpolation between idx-1 and idx
     double t0 = t[idx - 1], t1 = t[idx];
@@ -213,7 +279,8 @@ void TimeSeriesPlotWidget::paintEvent(QPaintEvent *)
     int y = TOP_MARGIN;
     for (int i = 0; i < n; ++i) {
         QRect row(LEFT_MARGIN, y, plotArea.width(), rowH);
-        QColor c = kRowColors[i % kNumColors];
+        const QColor baseColor = kRowColors[i % kNumColors];
+        const QColor c = palette().base().color().lightness() > 128 ? baseColor.darker(145) : baseColor;
         drawTrack(p, row, m_visibleCols[i], c);
 
         // Recover the y-range that drawTrack computed (recompute cheaply here)
@@ -256,7 +323,9 @@ void TimeSeriesPlotWidget::paintEvent(QPaintEvent *)
     p.setPen(QPen(palette().color(QPalette::Mid), 0.5));
     p.drawLine(plotArea.left(), axisY, plotArea.right(), axisY);
 
-    QPen gridPen(palette().color(QPalette::Mid), 0.2, Qt::DotLine);
+    QPen gridPen(palette().color(QPalette::Mid), 0.5, Qt::DotLine);
+    const QFontMetrics axisMetrics(axisFont);
+    int lastLabelRight = -9;
     for (double tt = std::ceil(m_t0 / tickStep) * tickStep; tt <= m_t1; tt += tickStep) {
         int xx = m_timeToPx(tt, plotArea);
         p.setPen(gridPen);
@@ -270,7 +339,12 @@ void TimeSeriesPlotWidget::paintEvent(QPaintEvent *)
                 .arg(int(std::fmod(tt / 1000.0, 60.0)), 2, 10, QLatin1Char('0'));
         else
             label = QStringLiteral("%1 s").arg(tt / 1000.0, 0, 'f', dur < 5000 ? 2 : 1);
-        p.drawText(xx - 35, axisY + 5, 70, 16, Qt::AlignHCenter, label);
+        const int labelWidth = axisMetrics.horizontalAdvance(label);
+        const int labelLeft = xx - labelWidth / 2;
+        if (labelLeft >= lastLabelRight + 8 && labelLeft + labelWidth <= width()) {
+            p.drawText(labelLeft, axisY + 5 + axisMetrics.ascent(), label);
+            lastLabelRight = labelLeft + labelWidth;
+        }
     }
 
     // Crosshair line + per-track value readout
@@ -283,6 +357,11 @@ void TimeSeriesPlotWidget::paintEvent(QPaintEvent *)
         for (const auto &ti : tracks) {
             drawCrosshairValue(p, ti.row, ti.colIdx, ti.color, ti.y0, ti.y1);
         }
+    }
+    if (m_sampleNavigation && hasFocus()) {
+        p.setBrush(Qt::NoBrush);
+        p.setPen(palette().color(QPalette::Highlight));
+        p.drawRect(rect().adjusted(0, 0, -1, -1));
     }
 }
 
@@ -315,6 +394,8 @@ void TimeSeriesPlotWidget::drawTrack(QPainter &p, const QRect &row, int colIdx, 
         if (series[i] < y0) y0 = series[i];
         if (series[i] > y1) y1 = series[i];
     }
+    const bool sampled = std::isfinite(y0) && std::isfinite(y1);
+    if (!sampled) { y0 = 0.0; y1 = 1.0; }
     double yPad = (y1 - y0) * 0.05;
     if (yPad < 0.5) yPad = 0.5;
     double y0p = y0 - yPad, y1p = y1 + yPad;
@@ -325,7 +406,7 @@ void TimeSeriesPlotWidget::drawTrack(QPainter &p, const QRect &row, int colIdx, 
     };
 
     // Horizontal grid lines
-    p.setPen(QPen(palette().color(QPalette::Mid), 0.3, Qt::DotLine));
+    p.setPen(QPen(palette().color(QPalette::Mid), 0.5, Qt::DotLine));
     for (int g = 1; g <= 3; ++g) {
         int gy = row.bottom() - int(g / 4.0 * row.height());
         p.drawLine(row.left(), gy, row.right(), gy);
@@ -338,15 +419,27 @@ void TimeSeriesPlotWidget::drawTrack(QPainter &p, const QRect &row, int colIdx, 
     // Build line path
     QPainterPath linePath;
     QRect coordRow(row.left(), 0, row.width(), 1);
-    linePath.moveTo(m_timeToPx(pts[0].x, coordRow), yPx(pts[0].y));
-    for (int i = 1; i < pts.size(); ++i)
-        linePath.lineTo(m_timeToPx(pts[i].x, coordRow), yPx(pts[i].y));
+    bool penDown = false;
+    bool hasGap = false;
+    for (const auto &point : pts) {
+        if (!std::isfinite(point.y)) {
+            penDown = false;
+            hasGap = true;
+            continue;
+        }
+        const QPointF pos(m_timeToPx(point.x, coordRow), yPx(point.y));
+        if (penDown)
+            linePath.lineTo(pos);
+        else
+            linePath.moveTo(pos);
+        penDown = true;
+    }
 
     p.save();
     p.setClipRect(row);
 
     // Gradient fill
-    {
+    if (sampled && !hasGap) {
         QPainterPath fillPath = linePath;
         fillPath.lineTo(m_timeToPx(pts.last().x, coordRow), row.bottom());
         fillPath.lineTo(m_timeToPx(pts.first().x, coordRow), row.bottom());
@@ -369,16 +462,20 @@ void TimeSeriesPlotWidget::drawTrack(QPainter &p, const QRect &row, int colIdx, 
     p.restore();
 
     // ── Channel label in left margin ──
-    QString label = m_t->columns[colIdx].name;
+    QString label = m_columnLabels.value(colIdx, m_t->columns[colIdx].name);
     if (!m_t->columns[colIdx].unitRaw.isEmpty())
         label += QStringLiteral(" [%1]").arg(m_t->columns[colIdx].unitRaw);
     QFont labelFont = p.font();
     labelFont.setPointSize(8);
     labelFont.setBold(true);
     p.setFont(labelFont);
-    p.setPen(color);
-    QRect labelRect(2, row.top(), LEFT_MARGIN - 6, row.height());
+    p.fillRect(3, row.top() + 2, 2, row.height() - 4, color);
+    p.setPen(palette().color(QPalette::Text));
+    QRect labelRect(9, row.top(), LEFT_MARGIN - 13, row.height());
+    p.save();
+    p.setClipRect(labelRect);
     p.drawText(labelRect, Qt::AlignLeft | Qt::AlignVCenter | Qt::TextWordWrap, label);
+    p.restore();
 
     // ── Y-axis min/max inside track (top-right and bottom-right, muted) ──
     QFont axisFont = p.font();
@@ -388,7 +485,10 @@ void TimeSeriesPlotWidget::drawTrack(QPainter &p, const QRect &row, int colIdx, 
     QColor dimText = palette().color(QPalette::Text);
     dimText.setAlpha(140);
     p.setPen(dimText);
-    if (row.height() > 50) {
+    if (!sampled) {
+        p.drawText(row, Qt::AlignCenter, AppConfig::languageDefaultsToLongNames()
+            ? QStringLiteral("这段时间没有有效样本") : tr("No recorded samples in this interval"));
+    } else if (row.height() > 50) {
         p.drawText(row.left() + 4, row.top() + 1, row.width() - 8, 12,
                    Qt::AlignRight | Qt::AlignTop, smartFormat(y1));
         p.drawText(row.left() + 4, row.bottom() - 12, row.width() - 8, 12,
@@ -402,7 +502,9 @@ void TimeSeriesPlotWidget::drawCrosshairValue(QPainter &p, const QRect &row, int
     if (!m_t || m_crosshairT < m_t0 || m_crosshairT > m_t1) return;
     if (y1 <= y0) return;
 
-    double val = interpolateAt(colIdx, m_crosshairT);
+    const double val = m_sampleRow >= 0 ? m_t->data[colIdx].at(m_sampleRow)
+                                       : interpolateAt(colIdx, m_crosshairT);
+    if (!std::isfinite(val)) return;
 
     // Y position of the value on this track
     double frac = (val - y0) / (y1 - y0);
@@ -447,7 +549,7 @@ void TimeSeriesPlotWidget::drawCrosshairValue(QPainter &p, const QRect &row, int
     p.drawRoundedRect(pillRect, 4, 4);
 
     // Text
-    p.setPen(Qt::white);
+    p.setPen(Theme::contrastingText(pillBg));
     p.drawText(pillRect, Qt::AlignCenter, valText);
 }
 
@@ -497,6 +599,7 @@ void TimeSeriesPlotWidget::mousePressEvent(QMouseEvent *e)
 
 void TimeSeriesPlotWidget::mouseMoveEvent(QMouseEvent *e)
 {
+    if (!m_t || m_t->rowCount() == 0) return;
     QRect plotArea(LEFT_MARGIN, TOP_MARGIN, width() - LEFT_MARGIN - RIGHT_MARGIN,
                    height() - TOP_MARGIN - BOTTOM_MARGIN);
     if (m_panning && plotArea.width() > 0) {
@@ -505,19 +608,36 @@ void TimeSeriesPlotWidget::mouseMoveEvent(QMouseEvent *e)
         m_t0 = m_panT0 - dt * span;
         m_t1 = m_panT1 - dt * span;
         update();
+    } else if (m_sampleNavigation) {
+        if (!plotArea.contains(e->pos())) return;
+        const int row = nearestSample(m_pxToTime(e->pos().x(), plotArea));
+        if (row != m_sampleRow)
+            inspectSample(row);
     } else {
         m_crosshairT = m_pxToTime(e->pos().x(), plotArea);
-        emit crosshairMoved(m_crosshairT);
-
-        // Emit per-channel values
-        QVector<QPair<int,double>> vals;
-        vals.reserve(m_visibleCols.size());
-        for (int col : m_visibleCols)
-            vals.append({col, interpolateAt(col, m_crosshairT)});
-        emit crosshairValues(m_crosshairT, vals);
-
-        update();
+        publishCrosshair();
     }
+}
+
+void TimeSeriesPlotWidget::keyPressEvent(QKeyEvent *e)
+{
+    if (m_sampleNavigation && m_t && m_t->rowCount() > 0 && e->modifiers() == Qt::NoModifier) {
+        const int last = m_t->rowCount() - 1;
+        int row = -1;
+        switch (e->key()) {
+        case Qt::Key_Left: row = qMax(0, m_sampleRow - 1); break;
+        case Qt::Key_Right: row = qMin(last, m_sampleRow + 1); break;
+        case Qt::Key_Home: row = 0; break;
+        case Qt::Key_End: row = last; break;
+        default: break;
+        }
+        if (row >= 0) {
+            inspectSample(row);
+            e->accept();
+            return;
+        }
+    }
+    QWidget::keyPressEvent(e);
 }
 
 void TimeSeriesPlotWidget::mouseReleaseEvent(QMouseEvent *e)

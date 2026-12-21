@@ -6,7 +6,10 @@
 
 #include "uiwidgets.h"
 
+#include <QApplication>
+#include <QFile>
 #include <QFrame>
+#include <QInputDialog>
 #include <QHBoxLayout>
 #include <QVBoxLayout>
 #include <QLabel>
@@ -18,28 +21,87 @@
 #include <QTableView>
 #include <QStandardItemModel>
 #include <QHeaderView>
+#include <cmath>
 
 namespace Theme {
 
+QColor contrastingText(const QColor &color)
+{
+    const auto linear = [](qreal channel) {
+        return channel <= 0.04045 ? channel / 12.92 : std::pow((channel + 0.055) / 1.055, 2.4);
+    };
+    const qreal luminance = 0.2126 * linear(color.redF()) + 0.7152 * linear(color.greenF())
+                          + 0.0722 * linear(color.blueF());
+    return luminance >= 0.179 ? Qt::black : Qt::white;
+}
+
+QString resolveStyleSheet(QString sheet)
+{
+    const auto &colors = AppConfig::instance().colors;
+    const bool light = colors.uiBg.lightness() > 128;
+    const QColor accentInk = light ? colors.uiAccent : colors.uiAccent.lighter(170);
+    sheet.replace("${uiBg}", colors.uiBg.name());
+    sheet.replace("${uiPanel}", colors.uiPanel.name());
+    sheet.replace("${buttonBg}", colors.buttonBg.name());
+    sheet.replace("${uiBorder}", colors.uiBorder.name());
+    sheet.replace("${uiAccent}", colors.uiAccent.name());
+    sheet.replace("${uiOnAccent}", contrastingText(colors.uiAccent).name());
+    sheet.replace("${uiAccentHover}", colors.uiAccent.lighter(120).name());
+    sheet.replace("${uiAccentLight}", colors.uiAccent.lighter(140).name());
+    sheet.replace("${uiAccentInk}", accentInk.name());
+    sheet.replace("${uiTextDim}", colors.uiTextDim.name());
+    sheet.replace("${uiText}", colors.uiText.name());
+    sheet.replace("${uiDanger}", light ? QStringLiteral("#ad2d27") : QStringLiteral("#ff9288"));
+    sheet.replace("${uiSuccess}", light ? QStringLiteral("#21683b") : QStringLiteral("#83d5a1"));
+    sheet.replace("${uiWarning}", light ? QStringLiteral("#8f5105") : QStringLiteral("#efba74"));
+    return sheet;
+}
+
+QString applicationStyleSheet()
+{
+    QFile file(QStringLiteral(":/style.qss"));
+    if (!file.open(QIODevice::ReadOnly | QIODevice::Text))
+        return objectStyles();
+    return resolveStyleSheet(QString::fromUtf8(file.readAll())) + objectStyles();
+}
+
+void setLocalStyleSheet(QWidget *widget, const QString &sheet)
+{
+    widget->setProperty("_rx14ThemeTemplate", sheet);
+    widget->setStyleSheet(resolveStyleSheet(sheet));
+}
+
+void refreshLocalStyleSheets()
+{
+    for (QWidget *widget : QApplication::allWidgets()) {
+        const QVariant style = widget->property("_rx14ThemeTemplate");
+        if (style.isValid()) widget->setStyleSheet(resolveStyleSheet(style.toString()));
+    }
+}
+
 QString primaryButtonQss()
 {
+    const auto &colors = AppConfig::instance().colors;
+    const QColor actionFill = colors.uiBg.lightness() > 128 ? colors.uiAccent : colors.uiAccent.lighter(148);
+    const QColor hovered = actionFill.lighter(111);
+    const QColor pressed = actionFill.darker(112);
     return QStringLiteral(
         "QPushButton#primary {"
         "  background: %1; color: %2;"
         "  border: 1px solid %1;"
         "  border-radius: %3px;"
-        "  padding: 6px 16px;"
-        "  font-weight: bold;"
+        "  padding: 7px 16px;"
+        "  font-weight: 600;"
         "}"
-        "QPushButton#primary:hover  { background: %4; border-color: %4; }"
-        "QPushButton#primary:pressed{ background: %5; border-color: %5; }"
+        "QPushButton#primary:hover { background: %4; border-color: %4; color: %5; }"
+        "QPushButton#primary:pressed { background: %6; border-color: %6; color: %7; }"
+        "QPushButton#primary:focus { border-color: %8; }"
         "QPushButton#primary:disabled {"
-        "  background: %6; color: %7; border-color: %8;"
+        "  background: %9; color: %10; border-color: %11;"
         "}")
-        .arg(primary(), textOnPrimary)
-        .arg(radiusButton)
-        .arg(primaryHover(), primaryPressed(),
-             bgHover(), textDim(), border());
+        .arg(actionFill.name(), contrastingText(actionFill).name(), QString::number(radiusButton),
+             hovered.name(), contrastingText(hovered).name(), pressed.name(), contrastingText(pressed).name(),
+             contrastingText(actionFill).name(), bgHover(), textDim(), border());
 }
 
 QString destructiveButtonQss()
@@ -180,7 +242,7 @@ QFrame *makeHeaderStrip(const QString &iconGlyph,
     strip->setStyleSheet(QStringLiteral(
         "QFrame#headerStrip { background: %1; border-bottom: 1px solid %2; }")
         .arg(Theme::bgRoot(), Theme::borderSubtle()));
-    strip->setFixedHeight(68);
+    strip->setMinimumHeight(68);
 
     auto *lay = new QHBoxLayout(strip);
     lay->setContentsMargins(Theme::spaceXL, Theme::spaceM,
@@ -210,10 +272,7 @@ QFrame *makeHeaderStrip(const QString &iconGlyph,
     titleLbl->setStyleSheet(QStringLiteral(
         "color: %1; font-size: %2pt; font-weight: 800; letter-spacing: 1px; background: transparent;")
         .arg(Theme::textPrimary()).arg(15));
-    auto *subLbl = new QLabel(subtitle, strip);
-    subLbl->setStyleSheet(QStringLiteral(
-        "color: %1; font-size: %2pt; letter-spacing: 0.4px; background: transparent;")
-        .arg(Theme::textMuted()).arg(Theme::captionPt));
+    auto *subLbl = makeHelpLabel(subtitle, strip);
     col->addWidget(titleLbl);
     col->addWidget(subLbl);
     lay->addLayout(col, 1);
@@ -260,12 +319,84 @@ QPushButton *makeFlatButton(const QString &text, QWidget *parent)
 
 QLabel *makeSectionHeader(const QString &text, QWidget *parent)
 {
-    auto *l = new QLabel(text, parent);
-    l->setStyleSheet(QStringLiteral(
-        "color: %1; font-size: %2pt; font-weight: bold;"
-        " letter-spacing: 2px; background: transparent;")
-        .arg(Theme::textMuted()).arg(Theme::captionPt));
-    return l;
+    auto *label = new QLabel(text, parent);
+    label->setProperty("dialogRole", "heading");
+    label->setWordWrap(true);
+    return label;
+}
+
+QLabel *makeHelpLabel(const QString &text, QWidget *parent)
+{
+    auto *label = new QLabel(text, parent);
+    label->setTextFormat(Qt::PlainText);
+    label->setProperty("dialogRole", "help");
+    label->setWordWrap(true);
+    return label;
+}
+
+QWidget *makeDialogIntro(const QString &title, const QString &description, QWidget *parent)
+{
+    auto *intro = new QFrame(parent);
+    intro->setObjectName("dialogIntro");
+    auto *stack = new QVBoxLayout(intro);
+    stack->setContentsMargins(16, 11, 16, 12);
+    stack->setSpacing(5);
+    auto *heading = new QLabel(title, intro);
+    heading->setTextFormat(Qt::PlainText);
+    heading->setWordWrap(true);
+    heading->setProperty("dialogRole", "title");
+    stack->addWidget(heading);
+    if (!description.isEmpty())
+        stack->addWidget(makeHelpLabel(description, intro));
+    return intro;
+}
+
+void setFieldHelp(QWidget *field, const QString &text)
+{
+    field->setToolTip(text);
+    field->setAccessibleDescription(text);
+}
+
+void styleInputPrompt(QInputDialog &dialog, const QString &help)
+{
+    dialog.setMinimumWidth(360);
+    // QInputDialog builds its standard controls when first asked for a size hint.
+    (void)dialog.minimumSizeHint();
+    if (auto *layout = qobject_cast<QVBoxLayout *>(dialog.layout())) {
+        layout->setContentsMargins(14, 14, 14, 14);
+        layout->setSpacing(9);
+        layout->insertWidget(0, makeDialogIntro(dialog.windowTitle(), help, &dialog));
+    }
+}
+
+static QString readPrompt(QInputDialog &dialog, const QString &help, bool *ok)
+{
+    styleInputPrompt(dialog, help);
+    const bool accepted = dialog.exec() == QDialog::Accepted;
+    if (ok) *ok = accepted;
+    return accepted ? dialog.textValue() : QString();
+}
+
+QString promptText(QWidget *parent, const QString &title, const QString &label,
+                   const QString &help, const QString &initial, bool *ok)
+{
+    QInputDialog dialog(parent);
+    dialog.setWindowTitle(title);
+    dialog.setLabelText(label);
+    dialog.setTextValue(initial);
+    return readPrompt(dialog, help, ok);
+}
+
+QString promptItem(QWidget *parent, const QString &title, const QString &label,
+                   const QString &help, const QStringList &choices, bool *ok)
+{
+    QInputDialog dialog(parent);
+    dialog.setWindowTitle(title);
+    dialog.setLabelText(label);
+    dialog.setComboBoxEditable(false);
+    dialog.setComboBoxItems(choices);
+    if (!choices.isEmpty()) dialog.setTextValue(choices.first());
+    return readPrompt(dialog, help, ok);
 }
 
 QLabel *makePill(const QString &text, const QString &kind, QWidget *parent)
@@ -301,6 +432,8 @@ QWidget *makeFormField(const QString &label,
     }
     auto *labelLbl = new QLabel(labelHtml, w);
     labelLbl->setTextFormat(Qt::RichText);
+    labelLbl->setBuddy(input);
+    labelLbl->setWordWrap(true);
     lay->addWidget(labelLbl);
 
     if (input) {
@@ -313,12 +446,8 @@ QWidget *makeFormField(const QString &label,
     }
 
     if (!helper.isEmpty()) {
-        auto *helpLbl = new QLabel(helper, w);
-        helpLbl->setStyleSheet(QStringLiteral(
-            "color: %1; font-size: %2pt; background: transparent;")
-            .arg(Theme::textMuted()).arg(Theme::captionPt));
-        helpLbl->setWordWrap(true);
-        lay->addWidget(helpLbl);
+        lay->addWidget(makeHelpLabel(helper, w));
+        if (input) setFieldHelp(input, helper);
     }
 
     return w;
@@ -333,10 +462,33 @@ QFont fixedFont(int pt)
 
 QFont uiFont(int pt, int weight)
 {
-    QFont f("Segoe UI");
-    f.setPointSize(pt);
+    QFont f = QApplication::font();
+    if (pt > 0) f.setPointSize(pt);
     if (weight >= 0) f.setWeight(QFont::Weight(weight));
     return f;
+}
+
+QFont applicationFont(const QString &language)
+{
+    QFont font = QFontDatabase::systemFont(QFontDatabase::GeneralFont);
+    const bool chinese = language == QLatin1String("zh_CN") || language == QLatin1String("zh");
+    const bool thai = language == QLatin1String("th");
+    QString localizedFace;
+#ifdef Q_OS_WIN
+    if (chinese) localizedFace = QStringLiteral("Microsoft YaHei UI");
+    if (thai) localizedFace = QStringLiteral("Leelawadee UI");
+#elif defined(Q_OS_MACOS)
+    if (chinese) localizedFace = QStringLiteral("PingFang SC");
+    if (thai) localizedFace = QStringLiteral("Thonburi");
+#else
+    if (chinese) localizedFace = QStringLiteral("Noto Sans CJK SC");
+    if (thai) localizedFace = QStringLiteral("Noto Sans Thai");
+#endif
+    if (!localizedFace.isEmpty() && QFontDatabase::hasFamily(localizedFace))
+        font.setFamily(localizedFace);
+    font.setPointSize(Theme::bodyPt);
+    font.setStyleStrategy(QFont::PreferAntialias);
+    return font;
 }
 
 // ── RiskyChangeConfirmDialog ────────────────────────────────────────────────
@@ -371,7 +523,7 @@ RiskyChangeConfirmDialog::RiskyChangeConfirmDialog(QWidget *parent)
 
     // ── Header strip ─────────────────────────────────────────────────────
     m_headerStrip = new QFrame(this);
-    m_headerStrip->setFixedHeight(50);
+    m_headerStrip->setMinimumHeight(50);
     m_headerStrip->setObjectName("riskHeaderStrip");
     auto *stripLay = new QHBoxLayout(m_headerStrip);
     stripLay->setContentsMargins(0, 0, Theme::spaceM, 0);
@@ -412,6 +564,8 @@ RiskyChangeConfirmDialog::RiskyChangeConfirmDialog(QWidget *parent)
     auto *changesLay = new QVBoxLayout(m_changesCard);
     changesLay->setContentsMargins(Theme::spaceS, Theme::spaceS,
                                     Theme::spaceS, Theme::spaceS);
+
+    changesLay->addWidget(makeSectionHeader(tr("Review changes"), m_changesCard));
 
     m_changesModel = new QStandardItemModel(0, 4, this);
     m_changesModel->setHeaderData(0, Qt::Horizontal, tr("Item"));

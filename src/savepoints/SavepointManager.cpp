@@ -7,12 +7,14 @@
 #include "savepoints/SavepointManager.h"
 
 #include "project.h"
+#include "util/Blake3.h"
 
 #include <QFile>
 #include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QJsonObject>
+#include <QSaveFile>
 #include <QUuid>
 
 SavepointManager::SavepointManager(QObject *parent)
@@ -26,12 +28,6 @@ Project *SavepointManager::project() const
 void SavepointManager::attachTo(Project *project)
 {
     if (m_project == project) return;
-    // Persist any pending changes against the previous project before
-    // detaching — protects against the "open new project, forgot to
-    // save savepoints on the old one" failure mode.
-    if (m_project)
-        save();
-
     m_project = project;
     m_savepoints.clear();
     m_currentId.clear();
@@ -46,7 +42,9 @@ void SavepointManager::attachTo(Project *project)
 
 QString SavepointManager::create(const QString &label, const QString &note)
 {
-    if (!m_project) return {};
+    if (!m_project || m_project->filePath.isEmpty() || m_project->originalData.isEmpty()
+        || m_project->originalData.size() != m_project->currentData.size())
+        return {};
     Savepoint sp;
     sp.id        = QUuid::createUuid().toString(QUuid::WithoutBraces);
     sp.label     = label.trimmed().isEmpty()
@@ -54,10 +52,16 @@ QString SavepointManager::create(const QString &label, const QString &note)
                        : label.trimmed();
     sp.note      = note;
     sp.createdAt = QDateTime::currentDateTimeUtc();
+    sp.originalDigest = Blake3::hash32(m_project->originalData);
     sp.edits     = computeEditsAgainstOriginal();
     m_savepoints.append(sp);
+    const QString previousId = m_currentId;
     m_currentId = sp.id;
-    save();
+    if (!sidecarPath().isEmpty() && !save()) {
+        m_savepoints.removeLast();
+        m_currentId = previousId;
+        return {};
+    }
     emit savepointsChanged();
     emit currentChanged(m_currentId);
     return sp.id;
@@ -68,22 +72,23 @@ bool SavepointManager::switchTo(const QString &id)
     if (!m_project) return false;
     int idx = indexOf(id);
     if (idx < 0) return false;
-    const Savepoint &sp = m_savepoints[idx];
+    const auto &savepoint = m_savepoints[idx];
+    const QByteArray restored = restoreBytes(savepoint);
+    if (restored.isEmpty())
+        return false;
 
-    // Reconstruct: original data → apply target's edits.
-    QByteArray restored = applyEdits(m_project->originalData, sp.edits);
-    if (restored.size() != m_project->currentData.size()
-        && !m_project->currentData.isEmpty()) {
-        // Size mismatch — savepoint was made against a different ROM.
-        // Refuse rather than corrupt.
+    const QString previousId = m_currentId;
+    m_currentId = id;
+    if (!sidecarPath().isEmpty() && !save()) {
+        m_currentId = previousId;
         return false;
     }
-    m_project->currentData = restored;
-    m_project->modified    = true;
-    emit m_project->dataChanged();
-
-    m_currentId = id;
-    save();
+    if (restored != m_project->currentData) {
+        const QString description = tr("Before switching to %1").arg(savepoint.label);
+        m_project->snapshotVersion(description);
+        m_project->clearRomUndo();
+        m_project->applyRomPatches({{0, restored}}, tr("Switch tuning branch"));
+    }
     emit currentChanged(m_currentId);
     return true;
 }
@@ -92,7 +97,8 @@ bool SavepointManager::deleteSavepoint(const QString &id)
 {
     int idx = indexOf(id);
     if (idx < 0) return false;
-    m_savepoints.remove(idx);
+    const Savepoint removed = m_savepoints.takeAt(idx);
+    const QString previousId = m_currentId;
 
     if (m_currentId == id) {
         // Pick the most recent remaining savepoint as the new current —
@@ -101,9 +107,14 @@ bool SavepointManager::deleteSavepoint(const QString &id)
         m_currentId = m_savepoints.isEmpty()
                           ? QString()
                           : m_savepoints.last().id;
-        emit currentChanged(m_currentId);
     }
-    save();
+    if (!sidecarPath().isEmpty() && !save()) {
+        m_savepoints.insert(idx, removed);
+        m_currentId = previousId;
+        return false;
+    }
+    if (previousId != m_currentId)
+        emit currentChanged(m_currentId);
     emit savepointsChanged();
     return true;
 }
@@ -114,9 +125,15 @@ bool SavepointManager::rename(const QString &id, const QString &newLabel,
     int idx = indexOf(id);
     if (idx < 0) return false;
     Savepoint &sp = m_savepoints[idx];
+    const QString previousLabel = sp.label;
+    const QString previousNote = sp.note;
     if (!newLabel.isEmpty()) sp.label = newLabel.trimmed();
     if (!newNote.isNull())   sp.note  = newNote;
-    save();
+    if (!sidecarPath().isEmpty() && !save()) {
+        sp.label = previousLabel;
+        sp.note = previousNote;
+        return false;
+    }
     emit savepointsChanged();
     return true;
 }
@@ -151,10 +168,11 @@ bool SavepointManager::save() const
 {
     const QString path = sidecarPath();
     if (path.isEmpty()) return false;
-    QFile f(path);
-    if (!f.open(QIODevice::WriteOnly | QIODevice::Truncate)) return false;
-    QJsonDocument doc(toJson());
-    return f.write(doc.toJson(QJsonDocument::Indented)) > 0;
+    QSaveFile file(path);
+    if (!file.open(QIODevice::WriteOnly))
+        return false;
+    const QByteArray json = QJsonDocument(toJson()).toJson(QJsonDocument::Indented);
+    return file.write(json) == json.size() && file.commit();
 }
 
 bool SavepointManager::load()
@@ -188,12 +206,17 @@ QVector<ByteEdit> SavepointManager::computeEditsAgainstOriginal() const
     return edits;
 }
 
-QByteArray SavepointManager::applyEdits(const QByteArray &original,
-                                        const QVector<ByteEdit> &edits) const
+QByteArray SavepointManager::restoreBytes(const Savepoint &savepoint) const
 {
+    const QByteArray &original = m_project->originalData;
+    if (original.size() != m_project->currentData.size()
+        || (!savepoint.originalDigest.isEmpty() && savepoint.originalDigest != Blake3::hash32(original)))
+        return {};
     QByteArray out = original;
-    for (const ByteEdit &e : edits) {
-        if (e.addr < 0 || e.addr >= out.size()) continue;
+    for (const ByteEdit &e : savepoint.edits) {
+        if (e.addr < 0 || e.addr >= original.size()
+            || static_cast<quint8>(original.at(e.addr)) != e.was)
+            return {};
         out[e.addr] = static_cast<char>(e.now);
     }
     return out;
@@ -212,6 +235,8 @@ QJsonObject SavepointManager::toJson() const
         o.insert("label",     sp.label);
         o.insert("note",      sp.note);
         o.insert("createdAt", sp.createdAt.toString(Qt::ISODateWithMs));
+        if (!sp.originalDigest.isEmpty())
+            o.insert("originalDigest", QString::fromLatin1(sp.originalDigest.toHex()));
 
         QJsonArray editArr;
         for (const ByteEdit &e : sp.edits) {
@@ -240,6 +265,7 @@ bool SavepointManager::fromJson(const QJsonObject &obj)
         sp.note      = o.value("note").toString();
         sp.createdAt = QDateTime::fromString(o.value("createdAt").toString(),
                                              Qt::ISODateWithMs);
+        sp.originalDigest = QByteArray::fromHex(o.value("originalDigest").toString().toLatin1());
         for (const auto &ev : o.value("edits").toArray()) {
             QJsonArray t = ev.toArray();
             if (t.size() < 3) continue;

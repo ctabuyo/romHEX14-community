@@ -9,8 +9,10 @@
 
 #pragma once
 
+#include <QPointer>
 #include <QWidget>
 
+class Project;
 class SavepointManager;
 class QLineEdit;
 class QListWidget;
@@ -40,6 +42,7 @@ private:
     void buildUi();
 
     SavepointManager *m_mgr = nullptr;
+    QPointer<Project> m_displayedProject;
 
     // ── UI ────────────────────────────────────────────────────────────
     QLineEdit   *m_inputLabel    = nullptr;

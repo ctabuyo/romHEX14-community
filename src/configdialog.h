@@ -51,9 +51,8 @@ private:
     // selectData picks the item to select by its data() ("user:<path>").
     void reloadThemeCombo(const QString &selectData = QString());
     // Puts a theme into the working state: swatches, optional wave style,
-    // live preview, dialog restyle, dirty flag.
+    // live preview, dirty flag.
     void setWorkingTheme(const AppColors &c, const WaveStyle *ws);
-    void restyleDialogAfterTheme();
     void updateThemeButtons();          // Rename/Delete only for user themes
     WaveStyle workingWaveStyle() const; // 2D style as edited in this dialog
     void themeSaveAs();
@@ -70,6 +69,7 @@ private:
     // Repaint all color swatch buttons from the working copy.
     void refreshSwatches();
     void setDirty(bool dirty);
+    void showApplyStatus(const QString &text, int durationMs = 2500);
 
     QWidget *makeColorRow(const QString &label, QColor &colorRef);
 
@@ -111,6 +111,7 @@ private:
     QPushButton *m_btnApply        = nullptr;
     QPushButton *m_btnCancel       = nullptr;
     QLabel      *m_applyStatusLbl  = nullptr;
+    QLabel      *m_applyStatusGlyph = nullptr;
     bool         m_isDirty         = false;
 
 

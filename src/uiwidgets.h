@@ -20,6 +20,7 @@
 // ─────────────────────────────────────────────────────────────────────────────
 
 #include <QString>
+#include <QStringList>
 #include <QFont>
 #include <QDialog>
 #include <QVector>
@@ -75,7 +76,7 @@ inline constexpr const char *info           = "#79c0ff";
 
 // ── Type scale (point sizes) ────────────────────────────────────────────────
 inline constexpr int captionPt = 8;    // muted small labels, status bar
-inline constexpr int bodyPt    = 9;    // default body
+inline constexpr int bodyPt    = 10;    // default body
 inline constexpr int headerPt  = 11;   // section headers / strong body
 inline constexpr int titlePt   = 14;   // dialog titles, panel headlines
 inline constexpr int displayPt = 18;   // hero numbers / wordmarks
@@ -103,6 +104,11 @@ inline constexpr int spaceXXL = 32;
 // Returns the global QSS that the app installs at startup. Includes object-name
 // based rules for #primary / #destructive / #flat buttons, [role="card"] frames,
 // .pill labels, etc. Append to the existing style.qss content.
+QString resolveStyleSheet(QString sheet);
+QColor contrastingText(const QColor &background);
+QString applicationStyleSheet();
+void setLocalStyleSheet(QWidget *widget, const QString &sheet);
+void refreshLocalStyleSheets();
 QString objectStyles();
 
 QString primaryButtonQss();
@@ -113,6 +119,8 @@ QString sunkenInputQss();
 QString pillQss(const QString &kind);   // "success" | "warning" | "danger" | "info" | "neutral"
 
 } // namespace Theme
+
+class QInputDialog;
 
 namespace UI {
 
@@ -137,6 +145,15 @@ QPushButton *makeFlatButton(const QString &text, QWidget *parent = nullptr);
 // ── Labels ──────────────────────────────────────────────────────────────────
 // Section header = small uppercase muted, used above feature grids etc.
 QLabel *makeSectionHeader(const QString &text, QWidget *parent = nullptr);
+QLabel *makeHelpLabel(const QString &text, QWidget *parent = nullptr);
+QWidget *makeDialogIntro(const QString &title, const QString &description,
+                         QWidget *parent = nullptr);
+void setFieldHelp(QWidget *field, const QString &text);
+void styleInputPrompt(QInputDialog &dialog, const QString &help);
+QString promptText(QWidget *parent, const QString &title, const QString &label,
+                   const QString &help, const QString &initial = QString(), bool *ok = nullptr);
+QString promptItem(QWidget *parent, const QString &title, const QString &label,
+                   const QString &help, const QStringList &choices, bool *ok);
 
 // Pill = capsule label. kind: "success" | "warning" | "danger" | "info" | "neutral"
 QLabel *makePill(const QString &text, const QString &kind, QWidget *parent = nullptr);
@@ -157,6 +174,7 @@ QFont fixedFont(int pt = Theme::bodyPt);
 
 // Returns a QFont with the app's UI face at the given size / weight.
 QFont uiFont(int pt = Theme::bodyPt, int weight = -1 /* QFont::Normal */);
+QFont applicationFont(const QString &language = QString());
 
 // ── Universal destructive-change confirmation dialog ────────────────────────
 // Modal confirm used by DTC edits, patch apply, map-pack apply and AI tuning.

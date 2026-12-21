@@ -28,12 +28,13 @@ class RomCompareDlg : public QDialog {
 
 public:
     // Construct and immediately compare refRom vs cmpRom using project maps.
-    // cmpOffsets: linked offsets for the compare ROM (empty = same as ref).
+    // Linked ROMs can require an explicit, adopted offset for every map.
     explicit RomCompareDlg(Project *project,
                            const QByteArray &cmpRom,
                            const QString &cmpLabel,
                            const QMap<QString, uint32_t> &cmpOffsets,
-                           QWidget *parent = nullptr);
+                           QWidget *parent = nullptr,
+                           bool requireCompareOffset = false);
 
 protected:
     void closeEvent(QCloseEvent *event) override;
@@ -48,9 +49,12 @@ private:
     void showMapCells(const MapDiff &md);
 
     Project        *m_project   = nullptr;
+    QByteArray      m_refRom;
     QByteArray      m_cmpRom;
+    ByteOrder       m_byteOrder;
     QString         m_cmpLabel;
     QMap<QString, uint32_t> m_cmpOffsets;
+    bool m_requireCompareOffset = false;
     QVector<MapDiff>        m_mapDiffs;
 
     QTabWidget     *m_tabs      = nullptr;
@@ -61,8 +65,7 @@ private:
     QSplitter      *m_mapSplit  = nullptr;
     QTableWidget   *m_refCells  = nullptr;
     QTableWidget   *m_cmpCells  = nullptr;
-    QLabel         *m_refLabel  = nullptr;
-    QLabel         *m_cmpLabel2 = nullptr;
+    QLabel         *m_mapContext = nullptr;
 
     // Byte diff tab
     ByteDiffWidget *m_byteDiff  = nullptr;

@@ -49,6 +49,7 @@ struct Savepoint {
     QString    label;       // user-supplied, "stock baseline" etc.
     QString    note;        // optional longer description
     QDateTime  createdAt;
+    QByteArray originalDigest;  // original ROM identity for newly saved branches
     QVector<ByteEdit> edits;
 
     bool isEmpty() const { return edits.isEmpty(); }
@@ -108,8 +109,7 @@ signals:
 
 private:
     QVector<ByteEdit> computeEditsAgainstOriginal() const;
-    QByteArray        applyEdits(const QByteArray &original,
-                                 const QVector<ByteEdit> &edits) const;
+    QByteArray        restoreBytes(const Savepoint &savepoint) const;
     QJsonObject       toJson() const;
     bool              fromJson(const QJsonObject &obj);
 

@@ -4,6 +4,7 @@
  * SPDX-License-Identifier: GPL-3.0-or-later
  */
 
+#include "uiwidgets.h"
 #include "waveformwidget.h"
 #include "project.h"
 #include "appconfig.h"
@@ -35,6 +36,12 @@ static inline QColor waveColor(int idx)
     return AppConfig::instance().colors.waveRow[idx % 8];
 }
 
+static void setCursorReadout(QLabel *label, const QString &value)
+{
+    label->setText(value);
+    label->setToolTip(value);
+}
+
 WaveformWidget::WaveformWidget(QWidget *parent)
     : QWidget(parent)
 {
@@ -42,55 +49,70 @@ WaveformWidget::WaveformWidget(QWidget *parent)
     setCursor(Qt::CrossCursor);
 
     auto *controlsLayout = new QHBoxLayout();
-    controlsLayout->setContentsMargins(8, 4, 8, 4);
-    controlsLayout->setSpacing(8);
+    controlsLayout->setContentsMargins(8, 3, 8, 3);
+    controlsLayout->setSpacing(5);
 
     auto mkLabel = [](const QString &t) {
         auto *l = new QLabel(t);
-        l->setStyleSheet("color:#6b7fa3; font-size:11px;");
+        Theme::setLocalStyleSheet(l, QStringLiteral("color:${uiTextDim}; background:transparent; font-size:11px;"));
         return l;
     };
 
-    controlsLayout->addWidget(mkLabel(tr("Size:")));
+    auto *sizeLabel = mkLabel(tr("Size:"));
+    controlsLayout->addWidget(sizeLabel);
     m_cellSizeCombo = new QComboBox();
+    m_cellSizeCombo->setObjectName("waveCellWidth");
     m_cellSizeCombo->addItem(tr("8-bit"),  1);
     m_cellSizeCombo->addItem(tr("16-bit"), 2);
     m_cellSizeCombo->addItem(tr("32-bit"), 4);
     m_cellSizeCombo->setCurrentIndex(1);
+    sizeLabel->setBuddy(m_cellSizeCombo);
     controlsLayout->addWidget(m_cellSizeCombo);
 
     m_byteOrderCombo = new QComboBox();
+    m_byteOrderCombo->setObjectName("waveByteOrder");
     m_byteOrderCombo->addItem(tr("Big Endian"),    (int)ByteOrder::BigEndian);
     m_byteOrderCombo->addItem(tr("Little Endian"), (int)ByteOrder::LittleEndian);
     controlsLayout->addWidget(m_byteOrderCombo);
 
-    controlsLayout->addWidget(mkLabel(tr("Zoom:")));
+    auto *zoomLabel = mkLabel(tr("Zoom:"));
+    controlsLayout->addWidget(zoomLabel);
     m_zoomSlider = new QSlider(Qt::Horizontal);
+    m_zoomSlider->setObjectName("waveZoom");
     m_zoomSlider->setRange(0, 100);
     m_zoomSlider->setValue(100);
-    m_zoomSlider->setFixedWidth(100);
-    controlsLayout->addWidget(m_zoomSlider);
+    m_zoomSlider->setMinimumWidth(44);
+    m_zoomSlider->setMaximumWidth(100);
+    zoomLabel->setBuddy(m_zoomSlider);
+    controlsLayout->addWidget(m_zoomSlider, 1);
 
     m_zoomLabel = new QLabel();
-    m_zoomLabel->setStyleSheet(
-        "color:#3a91d0; font-family:'Consolas',monospace; font-size:11px; min-width:52px;");
+    m_zoomLabel->setFont(UI::fixedFont(8));
+    Theme::setLocalStyleSheet(m_zoomLabel, QStringLiteral("color:${uiAccentInk}; background:transparent; min-width:49px;"));
     controlsLayout->addWidget(m_zoomLabel);
-    controlsLayout->addStretch();
 
-    m_cursorInfo = new QLabel(tr("Scroll or drag to explore ROM"));
-    m_cursorInfo->setStyleSheet(
-        "color:#6b7fa3; font-family:'Consolas',monospace; font-size:11px;");
-    controlsLayout->addWidget(m_cursorInfo);
+    m_cursorInfo = new QLabel();
+    m_cursorInfo->setObjectName("waveCursorReadout");
+    m_cursorInfo->setFont(UI::fixedFont(8));
+    m_cursorInfo->setAlignment(Qt::AlignRight | Qt::AlignVCenter);
+    m_cursorInfo->setWordWrap(true);
+    m_cursorInfo->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+    m_cursorInfo->setMinimumWidth(108);
+    Theme::setLocalStyleSheet(m_cursorInfo, QStringLiteral("color:${uiTextDim}; background:transparent;"));
+    setCursorReadout(m_cursorInfo, tr("Move over the trace to inspect values"));
+    controlsLayout->addWidget(m_cursorInfo, 2);
 
     auto *mainLayout = new QVBoxLayout(this);
     mainLayout->setContentsMargins(0, 0, 0, 0);
     mainLayout->setSpacing(0);
 
     auto *controlsWidget = new QWidget();
+    controlsWidget->setObjectName("waveControls");
     controlsWidget->setFixedHeight(kControlsH);
     controlsWidget->setLayout(controlsLayout);
-    controlsWidget->setStyleSheet(
-        "background:#0f1629; border-bottom:1px solid rgba(58,145,208,0.15);");
+    Theme::setLocalStyleSheet(controlsWidget, QStringLiteral(
+        "#waveControls { background:${uiPanel}; border-bottom:1px solid ${uiBorder}; }"
+        "#waveControls QComboBox { min-height:18px; max-height:22px; padding:1px 5px; }"));
     mainLayout->addWidget(controlsWidget);
     mainLayout->addStretch();
 
@@ -204,12 +226,12 @@ WaveformWidget::WaveformWidget(QWidget *parent)
 
     setFocusPolicy(Qt::StrongFocus);   // needed for keyPressEvent
 
-    m_monoFont = QFont("Consolas", 8);
+    m_monoFont = UI::fixedFont(8);
     m_monoFont.setStyleHint(QFont::Monospace);
-    m_smallFont = QFont("Segoe UI", 7);
+    m_smallFont = UI::uiFont(7);
     m_smallFont.setStyleHint(QFont::SansSerif);
-    m_labelFont = QFont("Segoe UI", 9, QFont::Bold);
-    m_titleFont = QFont("Segoe UI", 11);
+    m_labelFont = UI::uiFont(9, QFont::Bold);
+    m_titleFont = UI::uiFont(11);
 }
 
 // ── Public API ─────────────────────────────────────────────────────────────
@@ -659,7 +681,7 @@ void WaveformWidget::paintEvent(QPaintEvent *)
         LOG_ERROR(QString("WaveformWidget::paintEvent exception: %1").arg(ex.what()));
         p.fillRect(0, kControlsH, w, h - kControlsH, QColor(0x1a, 0x08, 0x08));
         p.setPen(QColor(255, 80, 80));
-        p.setFont(QFont("Segoe UI", 10));
+        p.setFont(UI::uiFont(10));
         p.drawText(QRect(10, kControlsH + 10, w - 20, h - kControlsH - 20),
                    Qt::AlignCenter | Qt::TextWordWrap,
                    tr("2D view render error — see log for details\n%1").arg(ex.what()));
@@ -667,7 +689,7 @@ void WaveformWidget::paintEvent(QPaintEvent *)
         LOG_ERROR("WaveformWidget::paintEvent unknown exception");
         p.fillRect(0, kControlsH, w, h - kControlsH, QColor(0x1a, 0x08, 0x08));
         p.setPen(QColor(255, 80, 80));
-        p.setFont(QFont("Segoe UI", 10));
+        p.setFont(UI::uiFont(10));
         p.drawText(QRect(10, kControlsH + 10, w - 20, h - kControlsH - 20),
                    Qt::AlignCenter, tr("2D view render error — see log for details"));
     }
@@ -839,7 +861,7 @@ void WaveformWidget::renderMapCurve(QPainter &p)
 
         // Inline value labels at data points (small maps only, single row)
         if (showRows == 1 && cols <= 20) {
-            QFont vFont("Consolas", 8);
+            QFont vFont = UI::fixedFont(8);
             p.setFont(vFont);
             QFontMetrics vfm(vFont);
             p.setPen(QColor(200, 220, 240));
@@ -913,7 +935,7 @@ void WaveformWidget::renderMapCurve(QPainter &p)
 
     // ── Legend ────────────────────────────────────────────────────────────
     if (rows > 1 && rows <= 16) {
-        QFont legFont("Segoe UI", 8);
+        QFont legFont = UI::uiFont(8);
         p.setFont(legFont);
         QFontMetrics lfm(legFont);
         // Position at top-right to avoid interfering with the curve
@@ -933,7 +955,7 @@ void WaveformWidget::renderMapCurve(QPainter &p)
 
     // ── Legend for comparison mode ─────────────────────────────────────────
     if (!m_comparisonData.isEmpty()) {
-        QFont legFont("Segoe UI", 8);
+        QFont legFont = UI::uiFont(8);
         p.setFont(legFont);
         QFontMetrics lfm(legFont);
         int lx = plotW - 80, ly = topY + 8 + qMin(rows > 0 ? rows : 1, 8) * 14 + 12;
@@ -958,7 +980,7 @@ void WaveformWidget::renderMapCurve(QPainter &p)
         p.setPen(QPen(QColor(220, 235, 255, 100), 1, Qt::DashLine));
         p.drawLine(hx, topY, hx, baseline);
 
-        QFont vFont("Consolas", 9);
+        QFont vFont = UI::fixedFont(9);
         p.setFont(vFont);
         QFontMetrics vfm(vFont);
 
@@ -1002,27 +1024,28 @@ void WaveformWidget::renderMapCurve(QPainter &p)
     }
 
     // ── Y-axis ────────────────────────────────────────────────────────────
-    p.fillRect(plotW, topY, kYAxisW, h, QColor(8, 14, 26));
-    p.setPen(QPen(QColor(40, 70, 110), 1));
+    const auto &axisColors = AppConfig::instance().colors;
+    p.fillRect(plotW, topY, kYAxisW, h, axisColors.waveOverviewBg);
+    p.setPen(QPen(axisColors.waveGridMajor, 1));
     p.drawLine(plotW, topY, plotW, topY + plotH);
 
-    QFont axFont("Consolas", 8);
+    QFont axFont = UI::fixedFont(8);
     axFont.setStyleHint(QFont::Monospace);
     p.setFont(axFont);
-    p.setPen(QColor(110, 140, 170));
+    p.setPen(axisColors.uiTextDim);
     for (int i = 0; i <= gridY; i++) {
         double v  = lo + (double)i / gridY * rng;
         int    gy = topY + plotH - (int)((double)i / gridY * plotH);
         QString lbl = scaled ? cm.formatValue(v) : QString::number((int)v);
-        p.drawText(QRect(plotW + 2, gy - 6, kYAxisW - 4, 12),
+        p.drawText(QRect(plotW + 2, qMax(topY, gy - 6), kYAxisW - 4, 12),
                    Qt::AlignRight | Qt::AlignVCenter, lbl);
     }
 
     // Unit label (rotated, at mid-right)
     if (scaled && !cm.unit.isEmpty()) {
         p.save();
-        p.setPen(QColor(90, 130, 170));
-        QFont uFont("Segoe UI", 8);
+        p.setPen(axisColors.uiTextDim);
+        QFont uFont = UI::uiFont(8);
         p.setFont(uFont);
         p.translate(w - 4, topY + plotH / 2);
         p.rotate(-90);
@@ -1032,23 +1055,26 @@ void WaveformWidget::renderMapCurve(QPainter &p)
     }
 
     // ── X-axis ────────────────────────────────────────────────────────────
-    p.fillRect(0, topY + plotH, plotW, kXAxisH, QColor(8, 14, 26));
-    p.setPen(QPen(QColor(40, 70, 110), 1));
+    p.fillRect(0, topY + plotH, plotW, kXAxisH, axisColors.waveOverviewBg);
+    p.setPen(QPen(axisColors.waveGridMajor, 1));
     p.drawLine(0, topY + plotH, plotW, topY + plotH);
-    p.setPen(QColor(110, 140, 170));
-    QFont smallFont("Consolas", 8);
+    p.setPen(axisColors.uiTextDim);
+    QFont smallFont = UI::fixedFont(8);
     smallFont.setStyleHint(QFont::Monospace);
     p.setFont(smallFont);
+    const QFontMetrics tickFont(smallFont);
     int step = qMax(1, cols / 10);
     for (int c = 0; c < cols; c += step) {
         int gx = (int)colToX(c);
-        p.drawText(QRect(gx - 18, topY + plotH + 3, 36, 16), Qt::AlignCenter,
-                   QString::number(c));
+        const QString label = QString::number(c);
+        const int textWidth = qMin(plotW, tickFont.horizontalAdvance(label) + 6);
+        const int x = qBound(0, gx - textWidth / 2, plotW - textWidth);
+        p.drawText(QRect(x, topY + plotH + 3, textWidth, 16), Qt::AlignCenter, label);
     }
 
     // ── Map title ─────────────────────────────────────────────────────────
     p.setPen(QColor(150, 180, 220));
-    QFont titleFont("Segoe UI", 9, QFont::Bold);
+    QFont titleFont = UI::uiFont(9, QFont::Bold);
     p.setFont(titleFont);
     QString title = m_currentMap.name;
     if (!m_currentMap.description.isEmpty())
@@ -1580,31 +1606,35 @@ void WaveformWidget::renderRomWaveform(QPainter &p)
     }
 
     // ── Y-axis ────────────────────────────────────────────────────────────
-    p.fillRect(plotW, topY, kYAxisW, h, QColor(8, 14, 26));
-    p.setPen(QPen(QColor(36, 62, 100), 1));
+    const auto &axisColors = AppConfig::instance().colors;
+    p.fillRect(plotW, topY, kYAxisW, h, axisColors.waveOverviewBg);
+    p.setPen(QPen(axisColors.waveGridMajor, 1));
     p.drawLine(plotW, topY, plotW, topY + plotH);
     p.setFont(m_monoFont);
-    p.setPen(QColor(100, 130, 160));
+    p.setPen(axisColors.uiTextDim);
     for (int i = 0; i <= gridSteps; i++) {
         double v  = lo + (double)i / gridSteps * rng;
         int    gy = topY + plotH - (int)((double)i / gridSteps * plotH);
-        p.drawText(QRect(plotW + 2, gy - 6, kYAxisW - 4, 12),
+        p.drawText(QRect(plotW + 2, qMax(topY, gy - 6), kYAxisW - 4, 12),
                    Qt::AlignRight | Qt::AlignVCenter,
                    QString::number((int)qBound(0.0, v, (double)mv)));
     }
 
     // ── X-axis ────────────────────────────────────────────────────────────
-    p.fillRect(0, topY + plotH, plotW, kXAxisH, QColor(8, 14, 26));
-    p.setPen(QPen(QColor(36, 62, 100), 1));
+    p.fillRect(0, topY + plotH, plotW, kXAxisH, axisColors.waveOverviewBg);
+    p.setPen(QPen(axisColors.waveGridMajor, 1));
     p.drawLine(0, topY + plotH, plotW, topY + plotH);
-    p.setPen(QColor(100, 130, 160));
+    p.setPen(axisColors.uiTextDim);
     p.setFont(m_monoFont);
+    const QFontMetrics tickFont(m_monoFont);
     for (int px = 0; px < plotW; px += 90) {
         int vi = vpp >= 1 ? startIdx + (int)(px * vpp)
                           : startIdx + (int)(px / (1.0 / vpp));
         if (vi >= tv) break;
-        p.drawText(QRect(px - 40, topY + plotH + 2, 80, 18), Qt::AlignCenter,
-                   "0x" + QString::number((uint32_t)vi * m_cellSize, 16).toUpper());
+        const QString label = "0x" + QString::number((uint32_t)vi * m_cellSize, 16).toUpper();
+        const int textWidth = qMin(plotW, tickFont.horizontalAdvance(label) + 6);
+        const int x = qBound(0, px - textWidth / 2, plotW - textWidth);
+        p.drawText(QRect(x, topY + plotH + 2, textWidth, 18), Qt::AlignCenter, label);
     }
 
     // ── Selected map label OR no-map hint ────────────────────────────────
@@ -1617,12 +1647,12 @@ void WaveformWidget::renderRomWaveform(QPainter &p)
         p.drawText(QRect(4, topY + 4, plotW - 8, 16), Qt::AlignCenter, mapLabel);
     } else if (!m_maps.isEmpty()) {
         p.setFont(m_labelFont);
-        p.setPen(QColor(40, 65, 100, 160));
+        p.setPen(AppConfig::instance().colors.uiTextDim);
         p.drawText(QRect(4, topY + 4, plotW - 8, 18), Qt::AlignCenter,
                    tr("Click a map in the left panel to highlight it"));
     } else if (useAutoMaps) {
         p.setFont(m_labelFont);
-        p.setPen(QColor(130, 110, 70, 180));
+        p.setPen(AppConfig::instance().colors.uiTextDim);
         p.drawText(QRect(4, topY + 4, plotW - 8, 18), Qt::AlignCenter,
                    tr("Auto-detected maps shown — import an A2L to replace them"));
     }
@@ -1740,6 +1770,7 @@ void WaveformWidget::mousePressEvent(QMouseEvent *event)
                 double val = yToVal(event->pos().y());
                 m_editor->beginDraw(off, val);
                 m_isDrawing = true;
+                setCursorReadout(m_cursorInfo, tr("Drawing changes ROM values"));
                 setCursor(Qt::CrossCursor);
                 event->accept();
                 return;
@@ -1849,7 +1880,7 @@ void WaveformWidget::mouseMoveEvent(QMouseEvent *event)
     if (m_hoverOffset >= 0 && m_hoverOffset < m_data.size()) {
         uint32_t val = readValue(m_hoverOffset);
         if (m_cursorInfo)
-            m_cursorInfo->setText(
+            setCursorReadout(m_cursorInfo,
                 QString("0x%1  =  %2  (0x%3)")
                     .arg(m_hoverOffset, 8, 16, QChar('0')).toUpper()
                     .arg(val)
@@ -1869,6 +1900,7 @@ void WaveformWidget::mouseReleaseEvent(QMouseEvent *event)
     if (m_isDrawing) {
         if (m_editor) m_editor->endDraw();
         m_isDrawing = false;
+        setCursorReadout(m_cursorInfo, tr("ROM values changed · Undo available"));
         setCursor(Qt::CrossCursor);
         event->accept();
         return;
@@ -2119,7 +2151,7 @@ void WaveformWidget::leaveEvent(QEvent *)
     m_hoverOffset = -1;
     m_hoverCol    = -1;
     if (m_cursorInfo)
-        m_cursorInfo->setText(tr("Scroll or drag to explore ROM"));
+        setCursorReadout(m_cursorInfo, tr("Move over the trace to inspect values"));
     update();
 }
 
@@ -2143,7 +2175,7 @@ void WaveformWidget::retranslateUi()
     m_byteOrderCombo->blockSignals(false);
 
     if (m_cursorInfo)
-        m_cursorInfo->setText(tr("Scroll or drag to explore ROM"));
+        setCursorReadout(m_cursorInfo, tr("Move over the trace to inspect values"));
 }
 
 // ── Y → value conversion (reverse of valToY in renderRomWaveform) ──────────
