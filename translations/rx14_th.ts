@@ -6,12 +6,12 @@
     <message>
         <location filename="../src/a2limportdialog.cpp" line="30"/>
         <source>Import A2L – Select Maps</source>
-        <translation>นำเข้า A2L – เลือกแผนที่</translation>
+        <translation>นำเข้า A2L – เลือกแมป</translation>
     </message>
     <message>
         <location filename="../src/a2limportdialog.cpp" line="39"/>
         <source>&lt;b&gt;%1&lt;/b&gt; characteristics found.  Base address: &lt;b&gt;0x%2&lt;/b&gt;.  Check the groups or individual maps you want to import.</source>
-        <translation>พบ &lt;b&gt;%1&lt;/b&gt; คุณลักษณะ  ที่อยู่ฐาน: &lt;b&gt;0x%2&lt;/b&gt;  เลือกกลุ่มหรือแผนที่แต่ละรายการที่ต้องการนำเข้า</translation>
+        <translation>พบ &lt;b&gt;%1&lt;/b&gt; คุณลักษณะ  ที่อยู่ฐาน: &lt;b&gt;0x%2&lt;/b&gt;  เลือกกลุ่มหรือแมปแต่ละรายการที่ต้องการนำเข้า.</translation>
     </message>
     <message>
         <location filename="../src/a2limportdialog.cpp" line="49"/>
@@ -71,7 +71,7 @@
     <message>
         <location filename="../src/a2limportdialog.cpp" line="181"/>
         <source>All Maps  (%1)</source>
-        <translation>แผนที่ทั้งหมด  (%1)</translation>
+        <translation>แมปทั้งหมด  (%1)</translation>
     </message>
     <message>
         <location filename="../src/a2limportdialog.cpp" line="182"/>
@@ -145,7 +145,7 @@ Click to cycle → Ask</source>
     <message>
         <location filename="../src/aiassistant.cpp" line="3624"/>
         <source>API Key:</source>
-        <translation>API Key:</translation>
+        <translation>คีย์ API:</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="3629"/>
@@ -155,7 +155,7 @@ Click to cycle → Ask</source>
     <message>
         <location filename="../src/aiassistant.cpp" line="3635"/>
         <source>Base URL:</source>
-        <translation>Base URL:</translation>
+        <translation>URL หลัก:</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1183"/>
@@ -184,7 +184,7 @@ Click to cycle → Ask</source>
     <message>
         <location filename="../src/aiassistant.cpp" line="1153"/>
         <source>AI Assistant</source>
-        <translation type="unfinished">เลื่อนเคอร์เซอร์ไปยังแผนที่ถัดไป (Ctrl+→)</translation>
+        <translation>ผู้ช่วย AI</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1204"/>
@@ -231,7 +231,7 @@ Click to cycle → Ask</source>
     <message>
         <location filename="../src/aiassistant.cpp" line="1664"/>
         <source>Map</source>
-        <translation>แผนที่</translation>
+        <translation>แมป</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1664"/>
@@ -243,7 +243,7 @@ Click to cycle → Ask</source>
         <source>No dyno runs logged yet.
 Ask the AI to log a dyno result after a power run.</source>
         <translation>ยังไม่มีรายการไดโน
-ขอให้ AI บันทึกผลไดโนหลังจากทดสอบกำลัง</translation>
+ขอให้ AI บันทึกผลไดโนหลังจากทดสอบกำลัง.</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1730"/>
@@ -329,22 +329,22 @@ Ask the AI to log a dyno result after a power run.</source>
         <location filename="../src/aiassistant.cpp" line="1938"/>
         <location filename="../src/aiassistant.cpp" line="1941"/>
         <source>%1 for RX14</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 สำหรับ RX14</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1945"/>
         <source>✦ Switched AI Provider to %1</source>
-        <translation type="unfinished"></translation>
+        <translation>✦ เปลี่ยนผู้ให้บริการ AI เป็น %1 แล้ว</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="2212"/>
         <source>Operation cancelled.</source>
-        <translation>ยกเลิกการดำเนินการแล้ว</translation>
+        <translation>ยกเลิกการดำเนินการแล้ว.</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="2456"/>
         <source>No project loaded. Open a ROM file first.</source>
-        <translation>ไม่มีโปรเจกต์ที่โหลด กรุณาเปิดไฟล์ ROM ก่อน</translation>
+        <translation>ไม่มีโปรเจกต์ที่โหลด กรุณาเปิดไฟล์ ROM ก่อน.</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="2500"/>
@@ -410,12 +410,12 @@ Ask the AI to log a dyno result after a power run.</source>
         <location filename="../src/aiassistant.cpp" line="2526"/>
         <location filename="../src/aiassistant.cpp" line="2527"/>
         <source>Pops &amp; bangs (overrun)</source>
-        <translation>Pops &amp; bangs (overrun)</translation>
+        <translation>เสียงป๊อป &amp; แบ็กไฟร์ (ขณะถอนคันเร่ง)</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="2555"/>
         <source>Searching for %1 maps...</source>
-        <translation>กำลังค้นหา %1 MAP...</translation>
+        <translation>กำลังค้นหา %1 แมป...</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="2557"/>
@@ -430,7 +430,7 @@ Ask the AI to log a dyno result after a power run.</source>
     <message>
         <location filename="../src/aiassistant.cpp" line="2654"/>
         <source>No relevant maps found for %1. This ECU may use different naming conventions.</source>
-        <translation>ไม่พบ MAP ที่เกี่ยวข้องสำหรับ %1 ECU นี้อาจใช้รูปแบบการตั้งชื่อที่แตกต่างกัน</translation>
+        <translation>ไม่พบ แมป ที่เกี่ยวข้องสำหรับ %1 ECU นี้อาจใช้รูปแบบการตั้งชื่อที่แตกต่างกัน.</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="2678"/>
@@ -465,27 +465,27 @@ Ask the AI to log a dyno result after a power run.</source>
     <message>
         <location filename="../src/aiassistant.cpp" line="2811"/>
         <source>Write &lt;b&gt;%1&lt;/b&gt; new value(s) to map &lt;b&gt;%2&lt;/b&gt;.</source>
-        <translation>เขียนค่าใหม่ &lt;b&gt;%1&lt;/b&gt; ค่าลงในแผนที่ &lt;b&gt;%2&lt;/b&gt;</translation>
+        <translation>เขียนค่าใหม่ &lt;b&gt;%1&lt;/b&gt; ค่าลงในแมป &lt;b&gt;%2&lt;/b&gt;.</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="2815"/>
         <source>Set every cell to &lt;b&gt;0&lt;/b&gt; in map &lt;b&gt;%1&lt;/b&gt;.</source>
-        <translation>ตั้งทุกเซลล์เป็น &lt;b&gt;0&lt;/b&gt; ในแผนที่ &lt;b&gt;%1&lt;/b&gt;</translation>
+        <translation>ตั้งทุกเซลล์เป็น &lt;b&gt;0&lt;/b&gt; ในแมป &lt;b&gt;%1&lt;/b&gt;.</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="2818"/>
         <source>Scale all values in map &lt;b&gt;%1&lt;/b&gt; by &lt;b&gt;%2×&lt;/b&gt;.</source>
-        <translation>คูณค่าทั้งหมดในแผนที่ &lt;b&gt;%1&lt;/b&gt; ด้วย &lt;b&gt;%2×&lt;/b&gt;</translation>
+        <translation>คูณค่าทั้งหมดในแมป &lt;b&gt;%1&lt;/b&gt; ด้วย &lt;b&gt;%2×&lt;/b&gt;.</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="2822"/>
         <source>Fill all cells in map &lt;b&gt;%1&lt;/b&gt; with constant &lt;b&gt;%2&lt;/b&gt;.</source>
-        <translation>เติมทุกเซลล์ในแผนที่ &lt;b&gt;%1&lt;/b&gt; ด้วยค่าคงที่ &lt;b&gt;%2&lt;/b&gt;</translation>
+        <translation>เติมทุกเซลล์ในแมป &lt;b&gt;%1&lt;/b&gt; ด้วยค่าคงที่ &lt;b&gt;%2&lt;/b&gt;.</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="2828"/>
         <source>%1 all values in map &lt;b&gt;%2&lt;/b&gt; by &lt;b&gt;%3&lt;/b&gt;.</source>
-        <translation>%1 ค่าทั้งหมดในแผนที่ &lt;b&gt;%2&lt;/b&gt; ด้วย &lt;b&gt;%3&lt;/b&gt;</translation>
+        <translation>%1 ค่าทั้งหมดในแมป &lt;b&gt;%2&lt;/b&gt; ด้วย &lt;b&gt;%3&lt;/b&gt;.</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="2829"/>
@@ -500,17 +500,17 @@ Ask the AI to log a dyno result after a power run.</source>
     <message>
         <location filename="../src/aiassistant.cpp" line="2835"/>
         <source>Batch-modify &lt;b&gt;%1&lt;/b&gt; map(s).&lt;br&gt;&lt;span style=&apos;color:#8b949e;font-size:8pt;&apos;&gt;%2&lt;/span&gt;</source>
-        <translation>แก้ไขแบบกลุ่ม &lt;b&gt;%1&lt;/b&gt; แผนที่&lt;br&gt;&lt;span style=&apos;color:#8b949e;font-size:8pt;&apos;&gt;%2&lt;/span&gt;</translation>
+        <translation>แก้ไขแบบกลุ่ม &lt;b&gt;%1&lt;/b&gt; แมป&lt;br&gt;&lt;span style=&apos;color:#8b949e;font-size:8pt;&apos;&gt;%2&lt;/span&gt;</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="2840"/>
         <source>Apply expression &lt;code style=&apos;background:#21262d;padding:1px 4px;border-radius:3px;&apos;&gt;%1&lt;/code&gt; to map &lt;b&gt;%2&lt;/b&gt;.</source>
-        <translation>ใช้นิพจน์ &lt;code style=&apos;background:#21262d;padding:1px 4px;border-radius:3px;&apos;&gt;%1&lt;/code&gt; กับแผนที่ &lt;b&gt;%2&lt;/b&gt;</translation>
+        <translation>ใช้นิพจน์ &lt;code style=&apos;background:#21262d;padding:1px 4px;border-radius:3px;&apos;&gt;%1&lt;/code&gt; กับแมป &lt;b&gt;%2&lt;/b&gt;.</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="2847"/>
         <source>Copy &lt;b&gt;%1&lt;/b&gt; map(s) from linked ROM &lt;b&gt;%2&lt;/b&gt;.</source>
-        <translation>คัดลอก &lt;b&gt;%1&lt;/b&gt; แผนที่จาก ROM ที่เชื่อมโยง &lt;b&gt;%2&lt;/b&gt;</translation>
+        <translation>คัดลอก &lt;b&gt;%1&lt;/b&gt; แมปจาก ROM ที่เชื่อมโยง &lt;b&gt;%2&lt;/b&gt;.</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="2851"/>
@@ -530,7 +530,7 @@ Ask the AI to log a dyno result after a power run.</source>
     <message>
         <location filename="../src/aiassistant.cpp" line="2889"/>
         <source>⚠ This will overwrite existing values. Consider saving a snapshot first.</source>
-        <translation>⚠ การดำเนินการนี้จะเขียนทับค่าเดิม ควรบันทึกสแน็ปช็อตก่อน</translation>
+        <translation>⚠ การดำเนินการนี้จะเขียนทับค่าเดิม ควรบันทึกสแน็ปช็อตก่อน.</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="2899"/>
@@ -550,12 +550,12 @@ Ask the AI to log a dyno result after a power run.</source>
     <message>
         <location filename="../src/aiassistant.cpp" line="2969"/>
         <source>%1 — %2 maps found</source>
-        <translation>%1 — พบ %2 MAP</translation>
+        <translation>%1 — พบ %2 แมป</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="2997"/>
         <source>Action: %1 all %2 maps</source>
-        <translation>การดำเนินการ: %1 ทั้งหมด %2 MAP</translation>
+        <translation>การดำเนินการ: %1 ทั้งหมด %2 แมป</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="3005"/>
@@ -570,12 +570,12 @@ Ask the AI to log a dyno result after a power run.</source>
     <message>
         <location filename="../src/aiassistant.cpp" line="3038"/>
         <source>Cancelled.</source>
-        <translation>ยกเลิกแล้ว</translation>
+        <translation>ยกเลิกแล้ว.</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="3046"/>
         <source>Error: no project loaded.</source>
-        <translation>ข้อผิดพลาด: ไม่มีโปรเจกต์ที่โหลด</translation>
+        <translation>ข้อผิดพลาด: ไม่มีโปรเจกต์ที่โหลด.</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="3053"/>
@@ -585,21 +585,16 @@ Ask the AI to log a dyno result after a power run.</source>
     <message>
         <location filename="../src/aiassistant.cpp" line="3072"/>
         <source>Warning: linked ROM project not open. Modifying data directly.</source>
-        <translation>คำเตือน: โปรเจกต์ ROM ที่เชื่อมโยงยังไม่ได้เปิด กำลังแก้ไขข้อมูลโดยตรง</translation>
+        <translation>คำเตือน: โปรเจกต์ ROM ที่เชื่อมโยงยังไม่ได้เปิด กำลังแก้ไขข้อมูลโดยตรง.</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="3144"/>
         <source>**Done!** %1 of %2 maps zeroed on **%3**.
 
 Version **%4** created — you can undo anytime from the version list.</source>
-        <translation>**เสร็จสิ้น!** ตั้งค่าเป็นศูนย์แล้ว %1 จาก %2 MAP บน **%3**
+        <translation>**เสร็จสิ้น!** ตั้งค่าเป็นศูนย์แล้ว %1 จาก %2 แมป บน **%3**
 
-สร้างเวอร์ชัน **%4** แล้ว — คุณสามารถย้อนกลับได้ตลอดเวลาจากรายการเวอร์ชัน</translation>
-    </message>
-    <message>
-        <location filename="../src/aiassistant.cpp" line="3157"/>
-        <source>Reached maximum tool rounds (%1). Stopping.</source>
-        <translation>ถึงจำนวนรอบเครื่องมือสูงสุดแล้ว (%1) กำลังหยุด</translation>
+สร้างเวอร์ชัน **%4** แล้ว — คุณสามารถย้อนกลับได้ตลอดเวลาจากรายการเวอร์ชัน.</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="3182"/>
@@ -614,12 +609,12 @@ Version **%4** created — you can undo anytime from the version list.</source>
     <message>
         <location filename="../src/aiassistant.cpp" line="3190"/>
         <source>Request timed out (60s).</source>
-        <translation>คำขอหมดเวลา (60 วินาที)</translation>
+        <translation>คำขอหมดเวลา (60 วินาที).</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="3196"/>
         <source>Provider unavailable.</source>
-        <translation>ผู้ให้บริการไม่พร้อมใช้งาน</translation>
+        <translation>ผู้ให้บริการไม่พร้อมใช้งาน.</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="3299"/>
@@ -639,17 +634,17 @@ Version **%4** created — you can undo anytime from the version list.</source>
     <message>
         <location filename="../src/aiassistant.cpp" line="3607"/>
         <source>Green — best compatibility: native API, full tool-calling and streaming.</source>
-        <translation>เขียว — เข้ากันได้ดีที่สุด: API ดั้งเดิม รองรับเครื่องมือและสตรีมมิงเต็มรูปแบบ</translation>
+        <translation>เขียว — เข้ากันได้ดีที่สุด: API ดั้งเดิม รองรับเครื่องมือและสตรีมมิงเต็มรูปแบบ.</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="3608"/>
         <source>Orange — good compatibility: OpenAI-compatible, most tools work.</source>
-        <translation>ส้ม — เข้ากันได้ดี: รองรับ OpenAI เครื่องมือส่วนใหญ่ทำงานได้</translation>
+        <translation>ส้ม — เข้ากันได้ดี: รองรับ OpenAI เครื่องมือส่วนใหญ่ทำงานได้.</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="3609"/>
         <source>Red — limited compatibility: some features may not work.</source>
-        <translation>แดง — เข้ากันได้จำกัด: ฟีเจอร์บางอย่างอาจไม่ทำงาน</translation>
+        <translation>แดง — เข้ากันได้จำกัด: ฟีเจอร์บางอย่างอาจไม่ทำงาน.</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="3651"/>
@@ -664,7 +659,7 @@ Version **%4** created — you can undo anytime from the version list.</source>
     <message>
         <location filename="../src/aiassistant.cpp" line="3684"/>
         <source>Native API. Full tool-calling, streaming, and every assistant feature works. Recommended.</source>
-        <translation>API ดั้งเดิม รองรับการเรียกใช้เครื่องมือ สตรีมมิง และฟีเจอร์ทุกอย่างของผู้ช่วย แนะนำ</translation>
+        <translation>API ดั้งเดิม รองรับการเรียกใช้เครื่องมือ สตรีมมิง และฟีเจอร์ทุกอย่างของผู้ช่วย แนะนำ.</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="3686"/>
@@ -674,7 +669,7 @@ Version **%4** created — you can undo anytime from the version list.</source>
     <message>
         <location filename="../src/aiassistant.cpp" line="3687"/>
         <source>OpenAI-compatible. Most tools work, but some advanced behaviours may differ.</source>
-        <translation>รองรับ OpenAI เครื่องมือส่วนใหญ่ใช้งานได้ แต่พฤติกรรมขั้นสูงบางอย่างอาจต่าง</translation>
+        <translation>รองรับ OpenAI เครื่องมือส่วนใหญ่ใช้งานได้ แต่พฤติกรรมขั้นสูงบางอย่างอาจต่าง.</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="3689"/>
@@ -684,12 +679,12 @@ Version **%4** created — you can undo anytime from the version list.</source>
     <message>
         <location filename="../src/aiassistant.cpp" line="3690"/>
         <source>Community or local back-end. Tool-calling and streaming may behave unexpectedly.</source>
-        <translation>แบ็กเอนด์ชุมชนหรือในเครื่อง การเรียกเครื่องมือและสตรีมมิงอาจทำงานไม่เป็นไปตามคาด</translation>
+        <translation>แบ็กเอนด์ชุมชนหรือในเครื่อง การเรียกเครื่องมือและสตรีมมิงอาจทำงานไม่เป็นไปตามคาด.</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="3694"/>
         <source>API keys are stored in application settings only.</source>
-        <translation>API key ถูกเก็บไว้ในการตั้งค่าแอปพลิเคชันเท่านั้น</translation>
+        <translation>API key ถูกเก็บไว้ในการตั้งค่าแอปพลิเคชันเท่านั้น.</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="1050"/>
@@ -1033,6 +1028,16 @@ Version **%4** created — you can undo anytime from the version list.</source>
         <source>The base URL is the address of the provider’s API. Keep the supplied default unless your provider specifies a different address.</source>
         <translation>URL หลักคือที่อยู่ API ของผู้ให้บริการ ใช้ค่าเริ่มต้นเว้นแต่ผู้ให้บริการจะระบุที่อยู่อื่น.</translation>
     </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="3222"/>
+        <source>Tool limit reached — summarising…</source>
+        <translation>ใช้เครื่องมือครบจำนวนครั้งแล้ว — กำลังสรุป…</translation>
+    </message>
+    <message>
+        <location filename="../src/aiassistant.cpp" line="3291"/>
+        <source>⚠ Reached the tool-round limit (%1). Reply &quot;continue&quot; to keep going.</source>
+        <translation>⚠ ใช้เครื่องมือครบจำนวนรอบที่กำหนดแล้ว (%1) ตอบว่า &quot;continue&quot; เพื่อดำเนินการต่อ.</translation>
+    </message>
 </context>
 <context>
     <name>AIFunctionConfirmDlg</name>
@@ -1044,7 +1049,7 @@ Version **%4** created — you can undo anytime from the version list.</source>
     <message>
         <location filename="../src/aifunctionsdlg.cpp" line="459"/>
         <source>Review matched maps and uncheck any you want to skip</source>
-        <translation>ตรวจสอบแผนที่ที่พบและยกเลิกเลือกที่ต้องการข้าม</translation>
+        <translation>ตรวจสอบแมปที่พบและยกเลิกเลือกที่ต้องการข้าม</translation>
     </message>
     <message>
         <location filename="../src/aifunctionsdlg.cpp" line="467"/>
@@ -1059,7 +1064,7 @@ Version **%4** created — you can undo anytime from the version list.</source>
     <message>
         <location filename="../src/aifunctionsdlg.cpp" line="481"/>
         <source>Map Name</source>
-        <translation>ชื่อแผนที่</translation>
+        <translation>ชื่อแมป</translation>
     </message>
     <message>
         <location filename="../src/aifunctionsdlg.cpp" line="482"/>
@@ -1074,7 +1079,7 @@ Version **%4** created — you can undo anytime from the version list.</source>
     <message>
         <location filename="../src/aifunctionsdlg.cpp" line="506"/>
         <source>%1 of %2 maps selected</source>
-        <translation>เลือก %1 จาก %2 แผนที่</translation>
+        <translation>เลือก %1 จาก %2 แมป</translation>
     </message>
     <message>
         <location filename="../src/aifunctionsdlg.cpp" line="517"/>
@@ -1084,7 +1089,7 @@ Version **%4** created — you can undo anytime from the version list.</source>
     <message>
         <location filename="../src/aifunctionsdlg.cpp" line="522"/>
         <source>Apply Changes</source>
-        <translation>ใช้</translation>
+        <translation>ใช้การเปลี่ยนแปลง</translation>
     </message>
     <message>
         <location filename="../src/aifunctionsdlg.cpp" line="570"/>
@@ -1130,9 +1135,9 @@ Version **%4** created — you can undo anytime from the version list.</source>
         <source>AI tuning functions automatically identify and modify ECU maps based on pattern matching. Incorrect changes can damage your engine or vehicle.
 
 &apos;%1&apos; matched %2 map(s). On the next screen, you will see each map with its current value and proposed new value. Please review every map before confirming.</source>
-        <translation>ฟังก์ชันปรับแต่ง AI จะระบุและแก้ไขแผนที่ ECU โดยอัตโนมัติจากรูปแบบที่ตรงกัน การเปลี่ยนแปลงที่ไม่ถูกต้องอาจทำให้เครื่องยนต์หรือรถยนต์เสียหายได้
+        <translation>ฟังก์ชันปรับแต่ง AI จะระบุและแก้ไขแมป ECU โดยอัตโนมัติจากรูปแบบที่ตรงกัน การเปลี่ยนแปลงที่ไม่ถูกต้องอาจทำให้เครื่องยนต์หรือรถยนต์เสียหายได้
 
-&apos;%1&apos; ตรงกับแผนที่ %2 รายการ หน้าจอถัดไปจะแสดงแต่ละแผนที่พร้อมค่าปัจจุบันและค่าใหม่ที่เสนอ กรุณาตรวจสอบทุกแผนที่ก่อนยืนยัน</translation>
+&apos;%1&apos; ตรงกับแมป %2 รายการ หน้าจอถัดไปจะแสดงแต่ละแมปพร้อมค่าปัจจุบันและค่าใหม่ที่เสนอ กรุณาตรวจสอบทุกแมปก่อนยืนยัน.</translation>
     </message>
     <message>
         <location filename="../src/aifunctionsdlg.cpp" line="325"/>
@@ -1232,12 +1237,12 @@ Version **%4** created — you can undo anytime from the version list.</source>
     <message>
         <location filename="../src/aifunctionsdlg.cpp" line="305"/>
         <source>No Maps Found</source>
-        <translation>ไม่พบแผนที่</translation>
+        <translation>ไม่พบแมป</translation>
     </message>
     <message>
         <location filename="../src/aifunctionsdlg.cpp" line="306"/>
         <source>No maps matching the patterns for &lt;b&gt;%1&lt;/b&gt; were found in this project.</source>
-        <translation>ไม่พบแผนที่ที่ตรงกับรูปแบบของฟังก์ชันนี้</translation>
+        <translation>ไม่พบแมปที่ตรงกับรูปแบบของ &lt;b&gt;%1&lt;/b&gt; ในโปรเจกต์นี้.</translation>
     </message>
     <message>
         <location filename="../src/aifunctionsdlg.cpp" line="387"/>
@@ -1252,7 +1257,7 @@ Version **%4** created — you can undo anytime from the version list.</source>
     <message>
         <location filename="../src/aifunctionsdlg.cpp" line="338"/>
         <source>You selected &lt;b&gt;%1&lt;/b&gt;, which is a saved snapshot.&lt;br&gt;&lt;br&gt;Changes will be applied to the &lt;b&gt;Current ROM (working)&lt;/b&gt; data. If you want to modify that version, restore it first from the Versions panel, then apply the AI function.</source>
-        <translation>คุณเลือก &lt;b&gt;%1&lt;/b&gt; ซึ่งเป็นสแน็ปช็อตที่บันทึกไว้&lt;br&gt;&lt;br&gt;การเปลี่ยนแปลงจะถูกใช้กับข้อมูล &lt;b&gt;ROM ปัจจุบัน (กำลังทำงาน)&lt;/b&gt; หากต้องการแก้ไขเวอร์ชันนั้น กรุณากู้คืนจากแผงเวอร์ชันก่อน แล้วจึงใช้ฟังก์ชัน AI</translation>
+        <translation>คุณเลือก &lt;b&gt;%1&lt;/b&gt; ซึ่งเป็นสแน็ปช็อตที่บันทึกไว้&lt;br&gt;&lt;br&gt;การเปลี่ยนแปลงจะถูกใช้กับข้อมูล &lt;b&gt;ROM ปัจจุบัน (กำลังทำงาน)&lt;/b&gt; หากต้องการแก้ไขเวอร์ชันนั้น กรุณากู้คืนจากแผงเวอร์ชันก่อน แล้วจึงใช้ฟังก์ชัน AI.</translation>
     </message>
     <message>
         <location filename="../src/aifunctionsdlg.cpp" line="368"/>
@@ -1262,7 +1267,7 @@ Version **%4** created — you can undo anytime from the version list.</source>
     <message>
         <location filename="../src/aifunctionsdlg.cpp" line="369"/>
         <source>This will overwrite %1 map(s) in the active ROM. A version snapshot will let you revert if needed.</source>
-        <translation>การดำเนินการนี้จะเขียนทับแผนที่ %1 รายการใน ROM ที่ใช้งาน สแน็ปช็อตเวอร์ชันช่วยให้ย้อนกลับได้</translation>
+        <translation>การดำเนินการนี้จะเขียนทับแมป %1 รายการใน ROM ที่ใช้งาน สแน็ปช็อตเวอร์ชันช่วยให้ย้อนกลับได้.</translation>
     </message>
     <message>
         <location filename="../src/aifunctionsdlg.cpp" line="375"/>
@@ -1287,12 +1292,12 @@ Version **%4** created — you can undo anytime from the version list.</source>
     <message>
         <location filename="../src/aifunctionsdlg.cpp" line="403"/>
         <source>Apply was canceled and changes have been rolled back.</source>
-        <translation>ยกเลิกการใช้งานและย้อนกลับการเปลี่ยนแปลงแล้ว</translation>
+        <translation>ยกเลิกการใช้งานและย้อนกลับการเปลี่ยนแปลงแล้ว.</translation>
     </message>
     <message>
         <location filename="../src/aifunctionsdlg.cpp" line="421"/>
         <source>AI function: %1</source>
-        <translation type="unfinished"></translation>
+        <translation>ฟังก์ชัน AI: %1</translation>
     </message>
     <message>
         <location filename="../src/aifunctionsdlg.cpp" line="426"/>
@@ -1302,7 +1307,7 @@ Version **%4** created — you can undo anytime from the version list.</source>
     <message>
         <location filename="../src/aifunctionsdlg.cpp" line="427"/>
         <source>%1 map(s) modified for &lt;b&gt;%2&lt;/b&gt;.</source>
-        <translation>แก้ไข %1 แผนที่สำหรับ &lt;b&gt;%2&lt;/b&gt; แล้ว</translation>
+        <translation>แก้ไข %1 แมปสำหรับ &lt;b&gt;%2&lt;/b&gt; แล้ว.</translation>
     </message>
 </context>
 <context>
@@ -1553,7 +1558,7 @@ Create this snapshot?</source>
 Reason: %3
 
 Approve all changes?</source>
-        <translation>AI ต้องการแก้ไข %1 MAP:
+        <translation>AI ต้องการแก้ไข %1 แมป:
 
 %2
 เหตุผล: %3
@@ -1574,7 +1579,7 @@ Approve all changes?</source>
 Preview:
 %5
 Apply?</source>
-        <translation>ใช้นิพจน์ &apos;%1&apos; กับแผนที่ &apos;%2&apos; หรือไม่?
+        <translation>ใช้นิพจน์ &apos;%1&apos; กับแมป &apos;%2&apos; หรือไม่?
 
 จะเปลี่ยนแปลง %3 เซลล์ (รวม %4)
 
@@ -1596,7 +1601,7 @@ Apply?</source>
 Apply?</source>
         <translation>ใช้การแก้ไขจาก &apos;%1&apos; กับ ROM ปัจจุบันหรือไม่?
 
-จะอัปเดต %2 แผนที่:
+จะอัปเดต %2 แมป:
 %3
 ใช้งาน?</translation>
     </message>
@@ -1692,7 +1697,7 @@ Proceed?</source>
     <message>
         <location filename="../src/aboutdialog.cpp" line="197"/>
         <source>Multi-project ECU ROM editor with A2L support.</source>
-        <translation>โปรแกรมแก้ไข ECU ROM หลายโปรเจกต์พร้อมรองรับ A2L</translation>
+        <translation>โปรแกรมแก้ไข ECU ROM หลายโปรเจกต์พร้อมรองรับ A2L.</translation>
     </message>
     <message>
         <location filename="../src/aboutdialog.cpp" line="217"/>
@@ -1702,7 +1707,7 @@ Proceed?</source>
     <message>
         <location filename="../src/aboutdialog.cpp" line="218"/>
         <source>A2L map import — group structure &amp; auto-grouping</source>
-        <translation>นำเข้าแผนที่ A2L — โครงสร้างกลุ่มและการจัดกลุ่มอัตโนมัติ</translation>
+        <translation>นำเข้าแมป A2L — โครงสร้างกลุ่มและการจัดกลุ่มอัตโนมัติ</translation>
     </message>
     <message>
         <location filename="../src/aboutdialog.cpp" line="219"/>
@@ -1712,7 +1717,7 @@ Proceed?</source>
     <message>
         <location filename="../src/aboutdialog.cpp" line="220"/>
         <source>2D waveform &amp; interactive 3D map visualization</source>
-        <translation>รูปคลื่น 2D และการแสดงผลแผนที่ 3D แบบโต้ตอบ</translation>
+        <translation>รูปคลื่น 2D และการแสดงผลแมป 3D แบบโต้ตอบ</translation>
     </message>
     <message>
         <location filename="../src/aboutdialog.cpp" line="221"/>
@@ -1722,7 +1727,7 @@ Proceed?</source>
     <message>
         <location filename="../src/aboutdialog.cpp" line="222"/>
         <source>Hex editor with map region highlighting</source>
-        <translation>โปรแกรมแก้ไขเลขฐานสิบหกพร้อมการเน้นพื้นที่แผนที่</translation>
+        <translation>โปรแกรมแก้ไขเลขฐานสิบหกพร้อมการเน้นพื้นที่แมป</translation>
     </message>
     <message>
         <location filename="../src/aboutdialog.cpp" line="381"/>
@@ -1732,12 +1737,12 @@ Proceed?</source>
     <message>
         <location filename="../src/aboutdialog.cpp" line="389"/>
         <source>Edit ops, annotations, savepoints, diff panel, map fingerprint, bulk edit</source>
-        <translation>การแก้ไข, หมายเหตุ, จุดบันทึก, แผงเปรียบเทียบ, ลายนิ้วมือแผนที่, แก้ไขแบบกลุ่ม</translation>
+        <translation>การแก้ไข, หมายเหตุ, จุดบันทึก, แผงเปรียบเทียบ, ลายนิ้วมือแมป, แก้ไขแบบกลุ่ม</translation>
     </message>
     <message>
         <location filename="../src/aboutdialog.cpp" line="391"/>
         <source>ADS docking workspace, centralized patch engine, multi-view sync, versioned KP codec, Dutch translation</source>
-        <translation type="unfinished"></translation>
+        <translation>พื้นที่ทำงานแบบจัดวางแผงด้วย ADS, ระบบแพตช์ส่วนกลาง, การซิงค์หลายมุมมอง, ตัวเข้ารหัสและถอดรหัส KP ที่รองรับหลายเวอร์ชัน, คำแปลภาษาดัตช์</translation>
     </message>
     <message>
         <location filename="../src/aboutdialog.cpp" line="417"/>
@@ -1767,7 +1772,7 @@ Proceed?</source>
     <message>
         <location filename="../src/aboutdialog.cpp" line="312"/>
         <source>Automotive software engineer and founder of CT14 Garage. Passionate about ECU tuning, reverse engineering, and building tools that bridge AI with deep automotive expertise.</source>
-        <translation>วิศวกรซอฟต์แวร์ยานยนต์และผู้ก่อตั้ง CT14 Garage หลงใหลในการจูน ECU วิศวกรรมย้อนกลับ และการสร้างเครื่องมือที่เชื่อมโยง AI กับความเชี่ยวชาญด้านยานยนต์เชิงลึก</translation>
+        <translation>วิศวกรซอฟต์แวร์ยานยนต์และผู้ก่อตั้ง CT14 Garage หลงใหลในการจูน ECU วิศวกรรมย้อนกลับ และการสร้างเครื่องมือที่เชื่อมโยง AI กับความเชี่ยวชาญด้านยานยนต์เชิงลึก.</translation>
     </message>
     <message>
         <location filename="../src/aboutdialog.cpp" line="327"/>
@@ -1914,12 +1919,12 @@ DLL ของ checksum เป็นแบบ 32 บิตและต้อง�
     <message>
         <location filename="../src/checksummanager.cpp" line="620"/>
         <source>The checksum DLL could not be loaded because a runtime dependency is missing. Please install the Microsoft Visual C++ 2005 SP1 Redistributable (x86) and try again.</source>
-        <translation>ไม่สามารถโหลด DLL เช็คซัมได้เนื่องจากขาดไลบรารีรันไทม์ กรุณาติดตั้ง Microsoft Visual C++ 2005 SP1 Redistributable (x86) แล้วลองใหม่</translation>
+        <translation>ไม่สามารถโหลด DLL เช็คซัมได้เนื่องจากขาดไลบรารีรันไทม์ กรุณาติดตั้ง Microsoft Visual C++ 2005 SP1 Redistributable (x86) แล้วลองใหม่.</translation>
     </message>
     <message>
         <location filename="../src/checksummanager.cpp" line="624"/>
         <source>The DLL is not a valid 32-bit library.</source>
-        <translation>DLL นี้ไม่ใช่ไลบรารี 32 บิตที่ถูกต้อง</translation>
+        <translation>DLL นี้ไม่ใช่ไลบรารี 32 บิตที่ถูกต้อง.</translation>
     </message>
     <message>
         <location filename="../src/checksummanager.cpp" line="630"/>
@@ -1933,21 +1938,25 @@ DLL ของ checksum เป็นแบบ 32 บิตและต้อง�
         <translation>ไม่รู้จัก ECU — ไม่พบ DLL ของ checksum ที่ตรงกัน</translation>
     </message>
     <message>
-        <location filename="../src/checksummanager.cpp" line="677"/>
-        <location filename="../src/checksummanager.cpp" line="709"/>
-        <source>checksumhelper.exe or DLL not found for %1</source>
-        <translation>ไม่พบ checksumhelper.exe หรือ DLL สำหรับ %1</translation>
-    </message>
-    <message>
-        <location filename="../src/checksummanager.cpp" line="679"/>
-        <location filename="../src/checksummanager.cpp" line="711"/>
-        <source>Checksum support for %1 requires the Windows DLL bridge (checksumhelper.exe + the vendor checksum DLLs).</source>
-        <translation type="unfinished"></translation>
-    </message>
-    <message>
         <location filename="../src/checksummanager.cpp" line="734"/>
         <source>Checksum verify/correct requires the Windows DLL bridge (checksumhelper.exe + the vendor checksum DLLs), so it is unavailable on this platform.</source>
-        <translation type="unfinished"></translation>
+        <translation>การตรวจสอบและแก้ไขเช็กซัมต้องใช้ตัวเชื่อม DLL ของ Windows (checksumhelper.exe และ DLL เช็กซัมของผู้ผลิต) จึงใช้บนแพลตฟอร์มนี้ไม่ได้.</translation>
+    </message>
+    <message>
+        <location filename="../src/checksummanager.cpp" line="749"/>
+        <source>Plugin &apos;%1&apos; rejected ROM: incompatible structure, missing magic markers, or size out of range.</source>
+        <translation>ปลั๊กอิน &apos;%1&apos; ไม่ยอมรับ ROM เนื่องจากโครงสร้างไม่เข้ากัน ขาดตัวระบุรูปแบบไฟล์ หรือขนาดอยู่นอกช่วงที่รองรับ.</translation>
+    </message>
+    <message>
+        <location filename="../src/checksummanager.cpp" line="759"/>
+        <location filename="../src/checksummanager.cpp" line="788"/>
+        <source>No checksum plugin found for %1. Please install the plugin to plugins/checksums/.</source>
+        <translation>ไม่พบปลั๊กอินเช็กซัมสำหรับ %1 โปรดติดตั้งปลั๊กอินใน plugins/checksums/.</translation>
+    </message>
+    <message>
+        <location filename="../src/checksummanager.cpp" line="779"/>
+        <source>Plugin &apos;%1&apos; cannot correct checksum: ROM structure or markers not recognized for %2.</source>
+        <translation>ปลั๊กอิน &apos;%1&apos; แก้ไขเช็กซัมไม่ได้ เนื่องจากไม่รู้จักโครงสร้าง ROM หรือตัวระบุของ %2.</translation>
     </message>
 </context>
 <context>
@@ -1990,7 +1999,7 @@ DLL ของ checksum เป็นแบบ 32 บิตและต้อง�
     <message>
         <location filename="../src/checksumelectdlg.cpp" line="96"/>
         <source>⚠ Some algorithms are only available on Windows.</source>
-        <translation>⚠ บางอัลกอริทึมใช้ได้เฉพาะบน Windows เท่านั้น</translation>
+        <translation>⚠ บางอัลกอริทึมใช้ได้เฉพาะบน Windows เท่านั้น.</translation>
     </message>
 </context>
 <context>
@@ -1998,12 +2007,12 @@ DLL ของ checksum เป็นแบบ 32 บิตและต้อง�
     <message>
         <location filename="../src/cloud/CloudClient.cpp" line="132"/>
         <source>Cloud server not configured. Open Configure… and set the URL.</source>
-        <translation>ยังไม่ได้ตั้งค่าเซิร์ฟเวอร์คลาวด์ เปิดการตั้งค่า…แล้วกำหนด URL</translation>
+        <translation>ยังไม่ได้ตั้งค่าเซิร์ฟเวอร์คลาวด์ เปิดการตั้งค่า…แล้วกำหนด URL.</translation>
     </message>
     <message>
         <location filename="../src/cloud/CloudClient.cpp" line="209"/>
         <source>Cloud server not configured.</source>
-        <translation>ยังไม่ได้ตั้งค่าเซิร์ฟเวอร์คลาวด์</translation>
+        <translation>ยังไม่ได้ตั้งค่าเซิร์ฟเวอร์คลาวด์.</translation>
     </message>
 </context>
 <context>
@@ -2041,7 +2050,7 @@ DLL ของ checksum เป็นแบบ 32 บิตและต้อง�
     <message>
         <location filename="../src/cloud/CloudToolsDlg.cpp" line="133"/>
         <source>Click Analyse to fetch DTC list.</source>
-        <translation>คลิก วิเคราะห์ เพื่อดึงรายการ DTC</translation>
+        <translation>คลิก วิเคราะห์ เพื่อดึงรายการ DTC.</translation>
     </message>
     <message>
         <location filename="../src/cloud/CloudToolsDlg.cpp" line="141"/>
@@ -2097,12 +2106,12 @@ DLL ของ checksum เป็นแบบ 32 บิตและต้อง�
     <message>
         <location filename="../src/cloud/CloudToolsDlg.cpp" line="199"/>
         <source>Pro tier — requires API token.</source>
-        <translation>ระดับ Pro — ต้องใช้โทเคน API</translation>
+        <translation>ระดับ Pro — ต้องใช้โทเคน API.</translation>
     </message>
     <message>
         <location filename="../src/cloud/CloudToolsDlg.cpp" line="209"/>
         <source>Apply log will appear here.</source>
-        <translation>บันทึกการปรับใช้จะแสดงที่นี่</translation>
+        <translation>บันทึกการปรับใช้จะแสดงที่นี่.</translation>
     </message>
     <message>
         <location filename="../src/cloud/CloudToolsDlg.cpp" line="215"/>
@@ -2127,12 +2136,12 @@ DLL ของ checksum เป็นแบบ 32 บิตและต้อง�
     <message>
         <location filename="../src/cloud/CloudToolsDlg.cpp" line="261"/>
         <source>Pro tier — token configured.  Click Analyse to fetch features.</source>
-        <translation>ระดับ Pro — ตั้งค่าโทเคนแล้ว  คลิก วิเคราะห์ เพื่อดึงฟีเจอร์</translation>
+        <translation>ระดับ Pro — ตั้งค่าโทเคนแล้ว  คลิก วิเคราะห์ เพื่อดึงฟีเจอร์.</translation>
     </message>
     <message>
         <location filename="../src/cloud/CloudToolsDlg.cpp" line="262"/>
         <source>Pro tier — requires API token.  Click Configure… to set one.</source>
-        <translation>ระดับ Pro — ต้องใช้โทเคน API  คลิก ตั้งค่า… เพื่อกำหนด</translation>
+        <translation>ระดับ Pro — ต้องใช้โทเคน API  คลิก ตั้งค่า… เพื่อกำหนด.</translation>
     </message>
     <message>
         <location filename="../src/cloud/CloudToolsDlg.cpp" line="288"/>
@@ -2143,7 +2152,7 @@ DLL ของ checksum เป็นแบบ 32 บิตและต้อง�
     <message>
         <location filename="../src/cloud/CloudToolsDlg.cpp" line="293"/>
         <source>romHEX14 does not ship with a default cloud server.  Point this client at any compatible backend — the protocol and a reference implementation are documented under &lt;code&gt;server/&lt;/code&gt; in the source tree.</source>
-        <translation>romHEX14 ไม่ได้มาพร้อมเซิร์ฟเวอร์คลาวด์เริ่มต้น  ชี้ไคลเอนต์นี้ไปยังแบ็กเอนด์ที่เข้ากันได้ — โปรโตคอลและตัวอย่างการอิมพลีเมนต์อ้างอิงมีเอกสารอยู่ใน &lt;code&gt;server/&lt;/code&gt; ของซอร์สโค้ด</translation>
+        <translation>romHEX14 ไม่ได้มาพร้อมเซิร์ฟเวอร์คลาวด์เริ่มต้น  ชี้ไคลเอนต์นี้ไปยังแบ็กเอนด์ที่เข้ากันได้ — โปรโตคอลและตัวอย่างการอิมพลีเมนต์อ้างอิงมีเอกสารอยู่ใน &lt;code&gt;server/&lt;/code&gt; ของซอร์สโค้ด.</translation>
     </message>
     <message>
         <location filename="../src/cloud/CloudToolsDlg.cpp" line="302"/>
@@ -2168,17 +2177,17 @@ DLL ของ checksum เป็นแบบ 32 บิตและต้อง�
     <message>
         <location filename="../src/cloud/CloudToolsDlg.cpp" line="340"/>
         <source>Cloud disabled — set a server URL to enable.</source>
-        <translation>คลาวด์ถูกปิด — ตั้งค่า URL เซิร์ฟเวอร์เพื่อเปิดใช้งาน</translation>
+        <translation>คลาวด์ถูกปิด — ตั้งค่า URL เซิร์ฟเวอร์เพื่อเปิดใช้งาน.</translation>
     </message>
     <message>
         <location filename="../src/cloud/CloudToolsDlg.cpp" line="342"/>
         <source>Server saved (free tier — no token).</source>
-        <translation>บันทึกเซิร์ฟเวอร์แล้ว (ระดับฟรี — ไม่มีโทเคน)</translation>
+        <translation>บันทึกเซิร์ฟเวอร์แล้ว (ระดับฟรี — ไม่มีโทเคน).</translation>
     </message>
     <message>
         <location filename="../src/cloud/CloudToolsDlg.cpp" line="343"/>
         <source>Server + token saved (Pro tier active).</source>
-        <translation>บันทึกเซิร์ฟเวอร์และโทเคนแล้ว (ระดับ Pro ใช้งานอยู่)</translation>
+        <translation>บันทึกเซิร์ฟเวอร์และโทเคนแล้ว (ระดับ Pro ใช้งานอยู่).</translation>
     </message>
     <message>
         <location filename="../src/cloud/CloudToolsDlg.cpp" line="349"/>
@@ -2193,7 +2202,7 @@ DLL ของ checksum เป็นแบบ 32 บิตและต้อง�
     <message>
         <location filename="../src/cloud/CloudToolsDlg.cpp" line="350"/>
         <source>No ROM data available in the current project.</source>
-        <translation>ไม่มีข้อมูล ROM ในโปรเจกต์ปัจจุบัน</translation>
+        <translation>ไม่มีข้อมูล ROM ในโปรเจกต์ปัจจุบัน.</translation>
     </message>
     <message>
         <location filename="../src/cloud/CloudToolsDlg.cpp" line="353"/>
@@ -2245,12 +2254,12 @@ DLL ของ checksum เป็นแบบ 32 บิตและต้อง�
     <message>
         <location filename="../src/cloud/CloudToolsDlg.cpp" line="453"/>
         <source>No features available for this ECU.</source>
-        <translation>ไม่มีฟีเจอร์สำหรับ ECU นี้</translation>
+        <translation>ไม่มีฟีเจอร์สำหรับ ECU นี้.</translation>
     </message>
     <message>
         <location filename="../src/cloud/CloudToolsDlg.cpp" line="456"/>
         <source>%1 features available — select to apply.</source>
-        <translation>มี %1 ฟีเจอร์ — เลือกเพื่อปรับใช้</translation>
+        <translation>มี %1 ฟีเจอร์ — เลือกเพื่อปรับใช้.</translation>
     </message>
     <message>
         <location filename="../src/cloud/CloudToolsDlg.cpp" line="468"/>
@@ -2265,7 +2274,7 @@ DLL ของ checksum เป็นแบบ 32 บิตและต้อง�
     <message>
         <location filename="../src/cloud/CloudToolsDlg.cpp" line="547"/>
         <source>No DTCs selected.</source>
-        <translation>ยังไม่ได้เลือก DTC</translation>
+        <translation>ยังไม่ได้เลือก DTC.</translation>
     </message>
     <message>
         <location filename="../src/cloud/CloudToolsDlg.cpp" line="550"/>
@@ -2275,7 +2284,7 @@ DLL ของ checksum เป็นแบบ 32 บิตและต้อง�
     <message>
         <location filename="../src/cloud/CloudToolsDlg.cpp" line="563"/>
         <source>Select at least one feature to apply.</source>
-        <translation>เลือกอย่างน้อยหนึ่งฟีเจอร์เพื่อปรับใช้</translation>
+        <translation>เลือกอย่างน้อยหนึ่งฟีเจอร์เพื่อปรับใช้.</translation>
     </message>
     <message>
         <location filename="../src/cloud/CloudToolsDlg.cpp" line="566"/>
@@ -2285,7 +2294,7 @@ DLL ของ checksum เป็นแบบ 32 บิตและต้อง�
     <message>
         <location filename="../src/cloud/CloudToolsDlg.cpp" line="580"/>
         <source>Patched ROM applied to the active project.  Save to persist.</source>
-        <translation>ปรับใช้ ROM ที่แพตช์แล้วกับโปรเจกต์ที่ใช้งาน  บันทึกเพื่อเก็บถาวร</translation>
+        <translation>ปรับใช้ ROM ที่แพตช์แล้วกับโปรเจกต์ที่ใช้งาน  บันทึกเพื่อเก็บถาวร.</translation>
     </message>
     <message>
         <location filename="../src/cloud/CloudToolsDlg.cpp" line="589"/>
@@ -2386,7 +2395,7 @@ DLL ของ checksum เป็นแบบ 32 บิตและต้อง�
     <message>
         <location filename="../src/configdialog.cpp" line="712"/>
         <source>Scaling is applied at startup — Apply offers a quick restart. Currently running at %1%. The range is capped at %2% so windows always fit this display.</source>
-        <translation>การปรับขนาดจะมีผลเมื่อเริ่มโปรแกรม — ปุ่มนำไปใช้จะเสนอการรีสตาร์ตอย่างรวดเร็ว ขณะนี้อยู่ที่ %1% ช่วงถูกจำกัดไว้ที่ %2% เพื่อให้หน้าต่างพอดีกับจอภาพนี้เสมอ</translation>
+        <translation>การปรับขนาดจะมีผลเมื่อเริ่มโปรแกรม — ปุ่มนำไปใช้จะเสนอการรีสตาร์ตอย่างรวดเร็ว ขณะนี้อยู่ที่ %1% ช่วงถูกจำกัดไว้ที่ %2% เพื่อให้หน้าต่างพอดีกับจอภาพนี้เสมอ.</translation>
     </message>
     <message>
         <location filename="../src/configdialog.cpp" line="765"/>
@@ -2420,7 +2429,7 @@ DLL ของ checksum เป็นแบบ 32 บิตและต้อง�
         <location filename="../src/configdialog.cpp" line="880"/>
         <location filename="../src/configdialog.cpp" line="923"/>
         <source>“%1” is a built-in theme name — pick another.</source>
-        <translation>“%1” เป็นชื่อธีมในตัว — โปรดเลือกชื่ออื่น</translation>
+        <translation>“%1” เป็นชื่อธีมในตัว — โปรดเลือกชื่ออื่น.</translation>
     </message>
     <message>
         <location filename="../src/configdialog.cpp" line="886"/>
@@ -2455,7 +2464,7 @@ DLL ของ checksum เป็นแบบ 32 บิตและต้อง�
     <message>
         <location filename="../src/configdialog.cpp" line="930"/>
         <source>A theme named “%1” already exists.</source>
-        <translation>มีธีมชื่อ “%1” อยู่แล้ว</translation>
+        <translation>มีธีมชื่อ “%1” อยู่แล้ว.</translation>
     </message>
     <message>
         <location filename="../src/configdialog.cpp" line="937"/>
@@ -2473,7 +2482,7 @@ DLL ของ checksum เป็นแบบ 32 บิตและต้อง�
     <message>
         <location filename="../src/configdialog.cpp" line="952"/>
         <source>Delete theme “%1”? Its file will be removed.</source>
-        <translation>ลบธีม “%1” หรือไม่? ไฟล์ของธีมจะถูกลบ</translation>
+        <translation>ลบธีม “%1” หรือไม่? ไฟล์ของธีมจะถูกลบ.</translation>
     </message>
     <message>
         <location filename="../src/configdialog.cpp" line="958"/>
@@ -2585,7 +2594,7 @@ DLL ของ checksum เป็นแบบ 32 บิตและต้อง�
     <message>
         <location filename="../src/configdialog.cpp" line="448"/>
         <source>Map Highlight Bands</source>
-        <translation>แถบเน้นสีแผนที่</translation>
+        <translation>แถบเน้นสีแมป</translation>
     </message>
     <message>
         <location filename="../src/configdialog.cpp" line="119"/>
@@ -2651,32 +2660,32 @@ DLL ของ checksum เป็นแบบ 32 บิตและต้อง�
     <message>
         <location filename="../src/configdialog.cpp" line="453"/>
         <source>Applied to map regions in the hex editor (cell tint + bar fill), 2D waveform bands, and map overlay table.</source>
-        <translation>ใช้กับบริเวณแผนที่ในโปรแกรมแก้ไขเลขฐานสิบหก (สีเซลล์ + แถบสี), แถบรูปคลื่น 2D และตารางซ้อนทับแผนที่</translation>
+        <translation>ใช้กับบริเวณแมปในโปรแกรมแก้ไขเลขฐานสิบหก (สีเซลล์ + แถบสี), แถบรูปคลื่น 2D และตารางซ้อนทับแมป.</translation>
     </message>
     <message>
         <location filename="../src/configdialog.cpp" line="457"/>
         <source>Band 1 — Reds (maps 1, 6, 11...)</source>
-        <translation>แถบ 1 — สีแดง (แผนที่ 1, 6, 11...)</translation>
+        <translation>แถบ 1 — สีแดง (แมป 1, 6, 11...)</translation>
     </message>
     <message>
         <location filename="../src/configdialog.cpp" line="458"/>
         <source>Band 2 — Blues (maps 2, 7, 12...)</source>
-        <translation>แถบ 2 — สีน้ำเงิน (แผนที่ 2, 7, 12...)</translation>
+        <translation>แถบ 2 — สีน้ำเงิน (แมป 2, 7, 12...)</translation>
     </message>
     <message>
         <location filename="../src/configdialog.cpp" line="459"/>
         <source>Band 3 — Greens (maps 3, 8, 13...)</source>
-        <translation>แถบ 3 — สีเขียว (แผนที่ 3, 8, 13...)</translation>
+        <translation>แถบ 3 — สีเขียว (แมป 3, 8, 13...)</translation>
     </message>
     <message>
         <location filename="../src/configdialog.cpp" line="460"/>
         <source>Band 4 — Ambers (maps 4, 9, 14...)</source>
-        <translation>แถบ 4 — สีเหลืองอำพัน (แผนที่ 4, 9, 14...)</translation>
+        <translation>แถบ 4 — สีเหลืองอำพัน (แมป 4, 9, 14...)</translation>
     </message>
     <message>
         <location filename="../src/configdialog.cpp" line="461"/>
         <source>Band 5 — Purples (maps 5, 10, 15...)</source>
-        <translation>แถบ 5 — สีม่วง (แผนที่ 5, 10, 15...)</translation>
+        <translation>แถบ 5 — สีม่วง (แมป 5, 10, 15...)</translation>
     </message>
     <message>
         <location filename="../src/configdialog.cpp" line="465"/>
@@ -2841,7 +2850,7 @@ DLL ของ checksum เป็นแบบ 32 บิตและต้อง�
     <message>
         <location filename="../src/configdialog.cpp" line="551"/>
         <source>Curve draw style — applies to the ROM waveform and map curves.</source>
-        <translation>สไตล์การวาดเส้น — ใช้กับคลื่น ROM และเส้นโค้งแมป</translation>
+        <translation>สไตล์การวาดเส้น — ใช้กับคลื่น ROM และเส้นโค้งแมป.</translation>
     </message>
     <message>
         <location filename="../src/configdialog.cpp" line="557"/>
@@ -2907,7 +2916,7 @@ DLL ของ checksum เป็นแบบ 32 บิตและต้อง�
     <message>
         <location filename="../src/configdialog.cpp" line="606"/>
         <source>Main window backgrounds, panels, borders, and text.</source>
-        <translation>พื้นหลังหน้าต่างหลัก, แผง, ขอบ และข้อความ</translation>
+        <translation>พื้นหลังหน้าต่างหลัก, แผง, ขอบ และข้อความ.</translation>
     </message>
     <message>
         <location filename="../src/configdialog.cpp" line="608"/>
@@ -3037,7 +3046,7 @@ DLL ของ checksum เป็นแบบ 32 บิตและต้อง�
     <message>
         <location filename="../src/configdialog.cpp" line="1098"/>
         <source>Configure the AI provider used by the AI Assistant panel. Settings are shared with the assistant.</source>
-        <translation>ตั้งค่าผู้ให้บริการ AI ที่ใช้โดยแผงผู้ช่วย AI การตั้งค่านี้ใช้ร่วมกับผู้ช่วย</translation>
+        <translation>ตั้งค่าผู้ให้บริการ AI ที่ใช้โดยแผงผู้ช่วย AI การตั้งค่านี้ใช้ร่วมกับผู้ช่วย.</translation>
     </message>
     <message>
         <location filename="../src/configdialog.cpp" line="1104"/>
@@ -3052,7 +3061,7 @@ DLL ของ checksum เป็นแบบ 32 บิตและต้อง�
     <message>
         <location filename="../src/configdialog.cpp" line="1136"/>
         <source>API Key:</source>
-        <translation>API Key:</translation>
+        <translation>คีย์ API:</translation>
     </message>
     <message>
         <location filename="../src/configdialog.cpp" line="1170"/>
@@ -3062,7 +3071,7 @@ DLL ของ checksum เป็นแบบ 32 บิตและต้อง�
     <message>
         <location filename="../src/configdialog.cpp" line="1175"/>
         <source>Base URL:</source>
-        <translation>Base URL:</translation>
+        <translation>URL หลัก:</translation>
     </message>
     <message>
         <location filename="../src/configdialog.cpp" line="1180"/>
@@ -3090,12 +3099,12 @@ DLL ของ checksum เป็นแบบ 32 บิตและต้อง�
     <message>
         <location filename="../src/configdialog.cpp" line="1189"/>
         <source>API keys are stored locally with obfuscation. Changes take effect when you click Apply.</source>
-        <translation>API key ถูกเก็บไว้ในเครื่องและเข้ารหัสเบื้องต้น การเปลี่ยนแปลงจะมีผลเมื่อคลิกใช้งาน</translation>
+        <translation>ระบบจัดเก็บคีย์ API ไว้ในเครื่องโดยทำให้ข้อมูลอ่านได้ยาก การเปลี่ยนแปลงจะมีผลเมื่อคลิก “ใช้”.</translation>
     </message>
     <message>
         <location filename="../src/configdialog.cpp" line="497"/>
         <source>Map Overlay</source>
-        <translation>ซ้อนทับแผนที่</translation>
+        <translation>ซ้อนทับแมป</translation>
     </message>
     <message>
         <location filename="../src/configdialog.cpp" line="649"/>
@@ -3110,7 +3119,7 @@ DLL ของ checksum เป็นแบบ 32 บิตและต้อง�
     <message>
         <location filename="../src/configdialog.cpp" line="663"/>
         <source>When enabled, the map list shows the full description after the short identifier (e.g. &quot;KFMIOP  Kennfeld Momentenindizierter Motor&quot;). The default follows the interface language: Chinese shows descriptions, other languages show short names.</source>
-        <translation>เมื่อเปิดใช้งาน รายการแมปจะแสดงคำอธิบายเต็มต่อท้ายตัวระบุย่อ (เช่น &quot;KFMIOP  Kennfeld Momentenindizierter Motor&quot;) ค่าเริ่มต้นจะเป็นไปตามภาษาของอินเทอร์เฟซ: ภาษาจีนแสดงคำอธิบาย ภาษาอื่นแสดงชื่อย่อ</translation>
+        <translation>เมื่อเปิดใช้งาน รายการแมปจะแสดงคำอธิบายเต็มต่อท้ายตัวระบุย่อ (เช่น &quot;KFMIOP  Kennfeld Momentenindizierter Motor&quot;) ค่าเริ่มต้นจะเป็นไปตามภาษาของอินเทอร์เฟซ: ภาษาจีนแสดงคำอธิบาย ภาษาอื่นแสดงชื่อย่อ.</translation>
     </message>
 </context>
 <context>
@@ -3119,12 +3128,12 @@ DLL ของ checksum เป็นแบบ 32 บิตและต้อง�
         <location filename="../src/createmapdlg.cpp" line="25"/>
         <location filename="../src/createmapdlg.cpp" line="119"/>
         <source>Create Map</source>
-        <translation>สร้าง MAP</translation>
+        <translation>สร้าง แมป</translation>
     </message>
     <message>
         <location filename="../src/createmapdlg.cpp" line="32"/>
         <source>Map templates</source>
-        <translation>เทมเพลต MAP</translation>
+        <translation>เทมเพลต แมป</translation>
     </message>
     <message>
         <location filename="../src/createmapdlg.cpp" line="39"/>
@@ -3227,32 +3236,32 @@ DLL ของ checksum เป็นแบบ 32 บิตและต้อง�
     <message>
         <location filename="../src/diffpanel.cpp" line="121"/>
         <source>Nudge by %1 byte%2</source>
-        <translation>Nudge by %1 byte%2</translation>
+        <translation>เลื่อนทีละ %1 byte%2</translation>
     </message>
     <message>
         <location filename="../src/diffpanel.cpp" line="137"/>
         <source>Offset in bytes; %1 = %1 + offset</source>
-        <translation>Offset in bytes; %1 = %1 + offset</translation>
+        <translation>ออฟเซ็ตเป็นไบต์ โดย %1 = %1 + ออฟเซ็ต</translation>
     </message>
     <message>
         <location filename="../src/diffpanel.cpp" line="148"/>
         <source>B offset:</source>
-        <translation>B offset:</translation>
+        <translation>ออฟเซ็ต B:</translation>
     </message>
     <message>
         <location filename="../src/diffpanel.cpp" line="149"/>
         <source>C offset:</source>
-        <translation>C offset:</translation>
+        <translation>ออฟเซ็ต C:</translation>
     </message>
     <message>
         <location filename="../src/diffpanel.cpp" line="161"/>
         <source>Target:</source>
-        <translation>Target:</translation>
+        <translation>ปลายทาง:</translation>
     </message>
     <message>
         <location filename="../src/diffpanel.cpp" line="165"/>
         <source>Source:</source>
-        <translation>Source:</translation>
+        <translation>ต้นทาง:</translation>
     </message>
     <message>
         <location filename="../src/diffpanel.cpp" line="166"/>
@@ -3269,22 +3278,22 @@ DLL ของ checksum เป็นแบบ 32 บิตและต้อง�
     <message>
         <location filename="../src/diffpanel.cpp" line="171"/>
         <source>Reset align</source>
-        <translation>Reset align</translation>
+        <translation>รีเซ็ตการจัดแนว</translation>
     </message>
     <message>
         <location filename="../src/diffpanel.cpp" line="173"/>
         <source>Clear all alignment regions for this pair</source>
-        <translation>Clear all alignment regions for this pair</translation>
+        <translation>ล้างช่วงการจัดแนวทั้งหมดของคู่นี้</translation>
     </message>
     <message>
         <location filename="../src/diffpanel.cpp" line="180"/>
         <source>Copy selected → Target</source>
-        <translation>Copy selected → Target</translation>
+        <translation>คัดลอกส่วนที่เลือก → ปลายทาง</translation>
     </message>
     <message>
         <location filename="../src/diffpanel.cpp" line="181"/>
         <source>Copy all → Target</source>
-        <translation>Copy all → Target</translation>
+        <translation>คัดลอกทั้งหมด → ปลายทาง</translation>
     </message>
     <message>
         <location filename="../src/diffpanel.cpp" line="189"/>
@@ -3295,12 +3304,12 @@ DLL ของ checksum เป็นแบบ 32 บิตและต้อง�
         <location filename="../src/diffpanel.cpp" line="196"/>
         <location filename="../src/diffpanel.cpp" line="709"/>
         <source>No differences</source>
-        <translation>No differences</translation>
+        <translation>ไม่พบความแตกต่าง</translation>
     </message>
     <message>
         <location filename="../src/diffpanel.cpp" line="203"/>
         <source>Address</source>
-        <translation>Address</translation>
+        <translation>ตำแหน่ง</translation>
     </message>
     <message>
         <location filename="../src/diffpanel.cpp" line="203"/>
@@ -3310,22 +3319,22 @@ DLL ของ checksum เป็นแบบ 32 บิตและต้อง�
     <message>
         <location filename="../src/diffpanel.cpp" line="373"/>
         <source>— none —</source>
-        <translation>— none —</translation>
+        <translation>— ไม่มี —</translation>
     </message>
     <message>
         <location filename="../src/diffpanel.cpp" line="607"/>
         <source>Pick two different projects to compare</source>
-        <translation>Pick two different projects to compare</translation>
+        <translation>เลือกสองโปรเจกต์ที่ต่างกันเพื่อเปรียบเทียบ</translation>
     </message>
     <message>
         <location filename="../src/diffpanel.cpp" line="614"/>
         <source>Empty data — nothing to compare</source>
-        <translation>Empty data — nothing to compare</translation>
+        <translation>ไม่มีข้อมูลให้เปรียบเทียบ</translation>
     </message>
     <message>
         <location filename="../src/diffpanel.cpp" line="624"/>
         <source>No alignment available</source>
-        <translation>No alignment available</translation>
+        <translation>ไม่มีข้อมูลการจัดแนว</translation>
     </message>
     <message>
         <location filename="../src/diffpanel.cpp" line="713"/>
@@ -3335,7 +3344,7 @@ DLL ของ checksum เป็นแบบ 32 บิตและต้อง�
     <message>
         <location filename="../src/diffpanel.cpp" line="718"/>
         <source>%1 differences  (word size: %2)</source>
-        <translation>%1 differences  (word size: %2)</translation>
+        <translation>ต่างกัน %1 จุด  (ขนาดเวิร์ด: %2)</translation>
     </message>
     <message>
         <location filename="../src/diffpanel.cpp" line="723"/>
@@ -3345,17 +3354,17 @@ DLL ของ checksum เป็นแบบ 32 บิตและต้อง�
     <message>
         <location filename="../src/diffpanel.cpp" line="726"/>
         <source>   ·   %1 region(s)</source>
-        <translation>   ·   %1 region(s)</translation>
+        <translation>   ·   %1 ช่วง</translation>
     </message>
     <message>
         <location filename="../src/diffpanel.cpp" line="810"/>
         <source>Apply selected diffs (%1 items)</source>
-        <translation type="unfinished"></translation>
+        <translation>ใช้ผลต่างที่เลือก (%1 รายการ)</translation>
     </message>
     <message>
         <location filename="../src/diffpanel.cpp" line="811"/>
         <source>Apply all diffs (%1 items)</source>
-        <translation type="unfinished"></translation>
+        <translation>ใช้ผลต่างทั้งหมด (%1 รายการ)</translation>
     </message>
 </context>
 <context>
@@ -3457,7 +3466,7 @@ DLL ของ checksum เป็นแบบ 32 บิตและต้อง�
     <message>
         <location filename="../src/dtcdialog.cpp" line="489"/>
         <source>This will rewrite ECU bytes that control diagnostic trouble codes. The change will be applied to the active ROM. A version snapshot will let you revert if needed.</source>
-        <translation>การดำเนินการนี้จะเขียนทับไบต์ ECU ที่ควบคุมรหัสปัญหาการวินิจฉัย การเปลี่ยนแปลงจะถูกใช้กับ ROM ที่ใช้งาน สแน็ปช็อตเวอร์ชันช่วยให้ย้อนกลับได้</translation>
+        <translation>การดำเนินการนี้จะเขียนทับไบต์ ECU ที่ควบคุมรหัสปัญหาการวินิจฉัย การเปลี่ยนแปลงจะถูกใช้กับ ROM ที่ใช้งาน สแน็ปช็อตเวอร์ชันช่วยให้ย้อนกลับได้.</translation>
     </message>
     <message>
         <location filename="../src/dtcdialog.cpp" line="498"/>
@@ -3476,17 +3485,17 @@ DLL ของ checksum เป็นแบบ 32 บิตและต้อง�
 Remember to save the project and export the ROM.</source>
         <translation>แก้ไข DTC %1 รายการใน ROM
 
-อย่าลืมบันทึกโปรเจกต์และส่งออก ROM</translation>
+อย่าลืมบันทึกโปรเจกต์และส่งออก ROM.</translation>
     </message>
     <message>
         <location filename="../src/dtcdialog.cpp" line="467"/>
         <source>No changes to apply.</source>
-        <translation>ไม่มีการเปลี่ยนแปลงที่จะใช้</translation>
+        <translation>ไม่มีการเปลี่ยนแปลงที่จะใช้.</translation>
     </message>
     <message>
         <location filename="../src/dtcdialog.cpp" line="61"/>
         <source>Alpha — currently supports Bosch ECUs only (MED17, ME17, EDC17). Requires A2L import with all VALUE maps selected.</source>
-        <translation>Alpha — ปัจจุบันรองรับเฉพาะ ECU Bosch (MED17, ME17, EDC17) ต้องนำเข้า A2L พร้อมเลือกแผนที่ VALUE ทั้งหมด</translation>
+        <translation>Alpha — ปัจจุบันรองรับเฉพาะ ECU Bosch (MED17, ME17, EDC17) ต้องนำเข้า A2L พร้อมเลือกแมป VALUE ทั้งหมด.</translation>
     </message>
 </context>
 <context>
@@ -3494,37 +3503,37 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/edit/FindSimilarMapsDlg.cpp" line="25"/>
         <source>Find similar maps — %1</source>
-        <translation>Find similar maps — %1</translation>
+        <translation>ค้นหาแมปที่คล้ายกัน — %1</translation>
     </message>
     <message>
         <location filename="../src/edit/FindSimilarMapsDlg.cpp" line="41"/>
         <source>Threshold: 80%</source>
-        <translation>Threshold: 80%</translation>
+        <translation>เกณฑ์: 80%</translation>
     </message>
     <message>
         <location filename="../src/edit/FindSimilarMapsDlg.cpp" line="54"/>
         <source>Map</source>
-        <translation>Map</translation>
+        <translation>แมป</translation>
     </message>
     <message>
         <location filename="../src/edit/FindSimilarMapsDlg.cpp" line="54"/>
         <source>Address</source>
-        <translation>Address</translation>
+        <translation>ตำแหน่ง</translation>
     </message>
     <message>
         <location filename="../src/edit/FindSimilarMapsDlg.cpp" line="54"/>
         <source>Dims</source>
-        <translation>Dims</translation>
+        <translation>ขนาด</translation>
     </message>
     <message>
         <location filename="../src/edit/FindSimilarMapsDlg.cpp" line="54"/>
         <source>Match</source>
-        <translation>Match</translation>
+        <translation>ความตรงกัน</translation>
     </message>
     <message>
         <location filename="../src/edit/FindSimilarMapsDlg.cpp" line="67"/>
         <source>Go to map</source>
-        <translation>Go to map</translation>
+        <translation>ไปที่แมป</translation>
     </message>
     <message>
         <location filename="../src/edit/FindSimilarMapsDlg.cpp" line="68"/>
@@ -3534,22 +3543,22 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/edit/FindSimilarMapsDlg.cpp" line="88"/>
         <source>Reference map could not be fingerprinted (invalid bounds or zero data).</source>
-        <translation>Reference map could not be fingerprinted (invalid bounds or zero data).</translation>
+        <translation>สร้างลายนิ้วมือของแมปอ้างอิงไม่ได้ (ขอบเขตไม่ถูกต้องหรือข้อมูลเป็นศูนย์ทั้งหมด).</translation>
     </message>
     <message>
         <location filename="../src/edit/FindSimilarMapsDlg.cpp" line="104"/>
         <source>Reference: &lt;b&gt;%1&lt;/b&gt; — %2×%3 cells, %4 bytes.  Comparing against %5 other map%6 in the project.</source>
-        <translation>Reference: &lt;b&gt;%1&lt;/b&gt; — %2×%3 cells, %4 bytes.  Comparing against %5 other map%6 in the project.</translation>
+        <translation>แมปอ้างอิง: &lt;b&gt;%1&lt;/b&gt; — %2×%3 เซลล์, %4 ไบต์.  กำลังเปรียบเทียบกับแมปอื่นในโปรเจกต์ (%5 map%6).</translation>
     </message>
     <message>
         <location filename="../src/edit/FindSimilarMapsDlg.cpp" line="134"/>
         <source> — no matches at this threshold.</source>
-        <translation> — no matches at this threshold.</translation>
+        <translation> — ไม่พบแมปที่ตรงตามเกณฑ์นี้.</translation>
     </message>
     <message>
         <location filename="../src/edit/FindSimilarMapsDlg.cpp" line="140"/>
         <source>Threshold: %1%</source>
-        <translation>Threshold: %1%</translation>
+        <translation>เกณฑ์: %1%</translation>
     </message>
 </context>
 <context>
@@ -3557,47 +3566,47 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/folderpropertiesdlg.cpp" line="20"/>
         <source>Folder Properties - %1</source>
-        <translation type="unfinished"></translation>
+        <translation>คุณสมบัติโฟลเดอร์ - %1</translation>
     </message>
     <message>
         <location filename="../src/folderpropertiesdlg.cpp" line="25"/>
         <source>Folder Information</source>
-        <translation type="unfinished"></translation>
+        <translation>ข้อมูลโฟลเดอร์</translation>
     </message>
     <message>
         <location filename="../src/folderpropertiesdlg.cpp" line="29"/>
         <source>Folder Name:</source>
-        <translation type="unfinished"></translation>
+        <translation>ชื่อโฟลเดอร์:</translation>
     </message>
     <message>
         <location filename="../src/folderpropertiesdlg.cpp" line="32"/>
         <source>(Root)</source>
-        <translation type="unfinished"></translation>
+        <translation>(ราก)</translation>
     </message>
     <message>
         <location filename="../src/folderpropertiesdlg.cpp" line="40"/>
         <source>Parent Folder:</source>
-        <translation type="unfinished"></translation>
+        <translation>โฟลเดอร์แม่:</translation>
     </message>
     <message>
         <location filename="../src/folderpropertiesdlg.cpp" line="44"/>
         <source>Full Path:</source>
-        <translation type="unfinished"></translation>
+        <translation>เส้นทางเต็ม:</translation>
     </message>
     <message>
         <location filename="../src/folderpropertiesdlg.cpp" line="47"/>
         <source>Direct Maps:</source>
-        <translation type="unfinished"></translation>
+        <translation>แมปในโฟลเดอร์นี้โดยตรง:</translation>
     </message>
     <message>
         <location filename="../src/folderpropertiesdlg.cpp" line="51"/>
         <source>Folder Comment / Description</source>
-        <translation type="unfinished"></translation>
+        <translation>ความคิดเห็น / คำอธิบายโฟลเดอร์</translation>
     </message>
     <message>
         <location filename="../src/folderpropertiesdlg.cpp" line="54"/>
         <source>Enter documentation notes for this map folder...</source>
-        <translation type="unfinished"></translation>
+        <translation>ป้อนคำอธิบายประกอบโฟลเดอร์แมปนี้...</translation>
     </message>
 </context>
 <context>
@@ -3615,7 +3624,7 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/frfimportdlg.cpp" line="50"/>
         <source>Keys are never shipped with romHEX14. For a raw .frf, supply the VW frf.key (XOR). Encrypted blocks additionally need a 32-byte AES file (16-byte key followed by 16-byte IV).</source>
-        <translation>romHEX14 ไม่แนบคีย์มาให้ สำหรับ .frf ดิบ ต้องระบุ VW frf.key (XOR) บล็อกที่เข้ารหัสต้องใช้ไฟล์ AES 32 ไบต์ (คีย์ 16 ไบต์ ตามด้วย IV 16 ไบต์)</translation>
+        <translation>romHEX14 ไม่แนบคีย์มาให้ สำหรับ .frf ดิบ ต้องระบุ VW frf.key (XOR) บล็อกที่เข้ารหัสต้องใช้ไฟล์ AES 32 ไบต์ (คีย์ 16 ไบต์ ตามด้วย IV 16 ไบต์).</translation>
     </message>
     <message>
         <location filename="../src/frfimportdlg.cpp" line="72"/>
@@ -3691,7 +3700,7 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/frfimportdlg.cpp" line="166"/>
         <source>Could not read the container file.</source>
-        <translation>ไม่สามารถอ่านไฟล์คอนเทนเนอร์ได้</translation>
+        <translation>ไม่สามารถอ่านไฟล์คอนเทนเนอร์ได้.</translation>
     </message>
     <message>
         <location filename="../src/frfimportdlg.cpp" line="184"/>
@@ -3766,7 +3775,7 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/frfimportdlg.cpp" line="254"/>
         <source>Could not write the file.</source>
-        <translation>ไม่สามารถเขียนไฟล์ได้</translation>
+        <translation>ไม่สามารถเขียนไฟล์ได้.</translation>
     </message>
 </context>
 <context>
@@ -3774,42 +3783,42 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="76"/>
         <source>(unnamed)</source>
-        <translation type="unfinished">(ไม่มีชื่อ)</translation>
+        <translation>(ไม่มีชื่อ)</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="87"/>
         <source>Left:</source>
-        <translation type="unfinished"></translation>
+        <translation>ซ้าย:</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="88"/>
         <source>Right:</source>
-        <translation type="unfinished"></translation>
+        <translation>ขวา:</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="107"/>
         <source>Jump to first difference cluster</source>
-        <translation type="unfinished"></translation>
+        <translation>ไปยังกลุ่มความแตกต่างแรก</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="108"/>
         <source>Previous cluster</source>
-        <translation type="unfinished"></translation>
+        <translation>กลุ่มก่อนหน้า</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="109"/>
         <source>Next cluster</source>
-        <translation type="unfinished"></translation>
+        <translation>กลุ่มถัดไป</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="110"/>
         <source>Jump to last cluster</source>
-        <translation type="unfinished"></translation>
+        <translation>ไปยังกลุ่มสุดท้าย</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="111"/>
         <source>Cluster:</source>
-        <translation type="unfinished"></translation>
+        <translation>กลุ่ม:</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="141"/>
@@ -3819,12 +3828,12 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="263"/>
         <source>- / %1</source>
-        <translation type="unfinished"></translation>
+        <translation>- / %1</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="299"/>
         <source>Pick two projects to compare.</source>
-        <translation type="unfinished"></translation>
+        <translation>เลือกสองโปรเจกต์เพื่อเปรียบเทียบ.</translation>
     </message>
     <message>
         <location filename="../src/hexcomparedlg.cpp" line="28"/>
@@ -3898,7 +3907,7 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/hexdifflistwidget.cpp" line="253"/>
         <source>No differences to list.</source>
-        <translation>ไม่มีความแตกต่างให้แสดง</translation>
+        <translation>ไม่มีความแตกต่างให้แสดง.</translation>
     </message>
 </context>
 <context>
@@ -3914,42 +3923,42 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/hexwidget.cpp" line="176"/>
         <source>Drag to change bytes per row</source>
-        <translation type="unfinished"></translation>
+        <translation>ลากเพื่อเปลี่ยนจำนวนไบต์ต่อแถว</translation>
     </message>
     <message>
         <location filename="../src/hexwidget.cpp" line="200"/>
         <source>Marker</source>
-        <translation>Marker</translation>
+        <translation>เครื่องหมาย</translation>
     </message>
     <message>
         <location filename="../src/hexwidget.cpp" line="200"/>
         <source>Comment</source>
-        <translation>Comment</translation>
+        <translation>ความคิดเห็น</translation>
     </message>
     <message>
         <location filename="../src/hexwidget.cpp" line="212"/>
         <source>&lt;b&gt;Map: %1&lt;/b&gt;&lt;br&gt;Span: 0x%2 – 0x%3 (%4 bytes)</source>
-        <translation type="unfinished"></translation>
+        <translation>&lt;b&gt;แมป: %1&lt;/b&gt;&lt;br&gt;ช่วง: 0x%2 – 0x%3 (%4 ไบต์)</translation>
     </message>
     <message>
         <location filename="../src/hexwidget.cpp" line="700"/>
         <source>%1×%2 (%3 Bit)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1×%2 (%3 บิต)</translation>
     </message>
     <message>
         <location filename="../src/hexwidget.cpp" line="701"/>
         <source>%1 Bit</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 บิต</translation>
     </message>
     <message>
         <location filename="../src/hexwidget.cpp" line="708"/>
         <source>Map @ 0x%1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>แมป @ 0x%1: %2</translation>
     </message>
     <message>
         <location filename="../src/hexwidget.cpp" line="710"/>
         <source>%1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1: %2</translation>
     </message>
     <message>
         <location filename="../src/hexwidget.cpp" line="1224"/>
@@ -3964,12 +3973,12 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/hexwidget.cpp" line="1371"/>
         <source>Selection → Map…</source>
-        <translation>Selection → Map…</translation>
+        <translation>ส่วนที่เลือก → แมป…</translation>
     </message>
     <message>
         <location filename="../src/hexwidget.cpp" line="1385"/>
         <source>Edit selection</source>
-        <translation>Edit selection</translation>
+        <translation>แก้ไขส่วนที่เลือก</translation>
     </message>
     <message>
         <location filename="../src/hexwidget.cpp" line="1389"/>
@@ -3984,22 +3993,22 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/hexwidget.cpp" line="1391"/>
         <source>Change absolute…</source>
-        <translation>Change absolute…</translation>
+        <translation>เปลี่ยนเป็นค่าที่กำหนด…</translation>
     </message>
     <message>
         <location filename="../src/hexwidget.cpp" line="1392"/>
         <source>Change relative…</source>
-        <translation>Change relative…</translation>
+        <translation>ปรับเทียบกับค่าเดิม…</translation>
     </message>
     <message>
         <location filename="../src/hexwidget.cpp" line="1393"/>
         <source>Change by slider…</source>
-        <translation>Change by slider…</translation>
+        <translation>ปรับด้วยแถบเลื่อน…</translation>
     </message>
     <message>
         <location filename="../src/hexwidget.cpp" line="1394"/>
         <source>Round / limit…</source>
-        <translation>Round / limit…</translation>
+        <translation>ปัดเศษ / จำกัดค่า…</translation>
     </message>
     <message>
         <location filename="../src/hexwidget.cpp" line="1395"/>
@@ -4019,7 +4028,7 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/hexwidget.cpp" line="1398"/>
         <source>Flatten</source>
-        <translation>Flatten</translation>
+        <translation>ทำให้ค่าเท่ากัน</translation>
     </message>
     <message>
         <location filename="../src/hexwidget.cpp" line="1409"/>
@@ -4088,7 +4097,7 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/introwizard.cpp" line="331"/>
         <source>Professional ECU calibration software with AI-powered assistance. Let’s take a quick tour of what you can do.</source>
-        <translation>ซอฟต์แวร์สอบเทียบ ECU ระดับมืออาชีพพร้อมผู้ช่วย AI มาดูกันว่าคุณทำอะไรได้บ้าง</translation>
+        <translation>ซอฟต์แวร์สอบเทียบ ECU ระดับมืออาชีพพร้อมผู้ช่วย AI มาดูกันว่าคุณทำอะไรได้บ้าง.</translation>
     </message>
     <message>
         <location filename="../src/introwizard.cpp" line="333"/>
@@ -4103,7 +4112,7 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/introwizard.cpp" line="341"/>
         <source>Import A2L and DAMOS definition files to automatically detect maps, axes, scaling, and data types. Supports Bosch MED17, EDC17, ME7, Siemens, Continental, Denso and more.</source>
-        <translation>นำเข้าไฟล์คำจำกัดความ A2L และ DAMOS เพื่อตรวจจับแมป แกน สเกล และชนิดข้อมูลโดยอัตโนมัติ รองรับ Bosch MED17, EDC17, ME7, Siemens, Continental, Denso และอื่น ๆ</translation>
+        <translation>นำเข้าไฟล์คำจำกัดความ A2L และ DAMOS เพื่อตรวจจับแมป แกน สเกล และชนิดข้อมูลโดยอัตโนมัติ รองรับ Bosch MED17, EDC17, ME7, Siemens, Continental, Denso และอื่น ๆ.</translation>
     </message>
     <message>
         <location filename="../src/introwizard.cpp" line="344"/>
@@ -4118,7 +4127,7 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/introwizard.cpp" line="352"/>
         <source>Edit maps with a professional overlay — toggleable heat map, 3D surface view, inline editing. Link modified ROMs to originals for automatic map address detection.</source>
-        <translation>แก้ไขแมปด้วยโอเวอร์เลย์ระดับมืออาชีพ — ฮีตแมปเปิด-ปิดได้ มุมมองพื้นผิว 3D แก้ไขในบรรทัด เชื่อมโยง ROM ที่แก้ไขกับต้นฉบับเพื่อตรวจจับที่อยู่แมปอัตโนมัติ</translation>
+        <translation>แก้ไขแมปด้วยโอเวอร์เลย์ระดับมืออาชีพ — ฮีตแมปเปิด-ปิดได้ มุมมองพื้นผิว 3D แก้ไขในบรรทัด เชื่อมโยง ROM ที่แก้ไขกับต้นฉบับเพื่อตรวจจับที่อยู่แมปอัตโนมัติ.</translation>
     </message>
     <message>
         <location filename="../src/introwizard.cpp" line="355"/>
@@ -4133,12 +4142,12 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/introwizard.cpp" line="363"/>
         <source>Chat with Claude AI to search maps, modify values, and perform common operations like decat, DPF delete, EGR off, pops &amp; bangs. All changes are versioned — roll back anytime.</source>
-        <translation>แชทกับ Claude AI เพื่อค้นหาแมป แก้ไขค่า และดำเนินการทั่วไป เช่น decat, ลบ DPF, ปิด EGR, pops &amp; bangs การเปลี่ยนแปลงทั้งหมดมีเวอร์ชัน — ย้อนกลับได้ตลอดเวลา</translation>
+        <translation>แชทกับ Claude AI เพื่อค้นหาแมป แก้ไขค่า และดำเนินการทั่วไป เช่น decat, ลบ DPF, ปิด EGR, pops &amp; bangs การเปลี่ยนแปลงทั้งหมดมีเวอร์ชัน — ย้อนกลับได้ตลอดเวลา.</translation>
     </message>
     <message>
         <location filename="../src/introwizard.cpp" line="366"/>
         <source>✓ 30+ Tools · Decat · DPF · EGR · Boost · Speed Limiter</source>
-        <translation>✓ 30+ เครื่องมือ · Decat · DPF · EGR · Boost · Speed Limiter</translation>
+        <translation>✓ เครื่องมือ 30+ รายการ · Decat · DPF · EGR · แรงดันบูสต์ · ตัวจำกัดความเร็ว</translation>
     </message>
     <message>
         <location filename="../src/introwizard.cpp" line="379"/>
@@ -4163,7 +4172,7 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/introwizard.cpp" line="411"/>
         <source>Register for free to unlock AI map translation, cloud sync, and priority support. Already have an account? Log in to get started.</source>
-        <translation>ลงทะเบียนฟรีเพื่อปลดล็อกการแปลแมปด้วย AI การซิงค์คลาวด์ และการสนับสนุนระดับพรีเมียม มีบัญชีแล้ว? เข้าสู่ระบบเพื่อเริ่มต้นใช้งาน</translation>
+        <translation>ลงทะเบียนฟรีเพื่อปลดล็อกการแปลแมปด้วย AI การซิงค์คลาวด์ และการสนับสนุนระดับพรีเมียม มีบัญชีแล้ว? เข้าสู่ระบบเพื่อเริ่มต้นใช้งาน.</translation>
     </message>
 </context>
 <context>
@@ -4176,7 +4185,7 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="322"/>
         <source>You are about to import &lt;b&gt;%1&lt;/b&gt; map(s) like &lt;i&gt;%2&lt;/i&gt;</source>
-        <translation>คุณกำลังจะนำเข้า &lt;b&gt;%1&lt;/b&gt; แผนที่ เช่น &lt;i&gt;%2&lt;/i&gt;</translation>
+        <translation>คุณกำลังจะนำเข้า &lt;b&gt;%1&lt;/b&gt; แมป เช่น &lt;i&gt;%2&lt;/i&gt;</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="326"/>
@@ -4187,7 +4196,7 @@ Remember to save the project and export the ROM.</source>
         <location filename="../src/kpimportdlg.cpp" line="340"/>
         <location filename="../src/kpimportdlg.cpp" line="657"/>
         <source>Address match: %1% of maps within current ROM (%2 / %3)  |  Project ROM size: %4 bytes</source>
-        <translation>ที่อยู่ตรงกัน: %1% ของแผนที่อยู่ใน ROM ปัจจุบัน (%2 / %3)  |  ขนาด ROM โปรเจกต์: %4 ไบต์</translation>
+        <translation>ที่อยู่ตรงกัน: %1% ของแมปอยู่ใน ROM ปัจจุบัน (%2 / %3)  |  ขนาด ROM โปรเจกต์: %4 ไบต์</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="351"/>
@@ -4207,7 +4216,7 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="385"/>
         <source>Positive hex offset added to all map addresses (e.g. 1A0000)</source>
-        <translation>ออฟเซ็ต hex บวกที่เพิ่มให้กับที่อยู่แผนที่ทั้งหมด (เช่น 1A0000)</translation>
+        <translation>ออฟเซ็ต hex บวกที่เพิ่มให้กับที่อยู่แมปทั้งหมด (เช่น 1A0000)</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="387"/>
@@ -4223,7 +4232,7 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="392"/>
         <source>Negative hex offset subtracted from all map addresses (e.g. 800000)</source>
-        <translation>ออฟเซ็ต hex ลบที่หักจากที่อยู่แผนที่ทั้งหมด (เช่น 800000)</translation>
+        <translation>ออฟเซ็ต hex ลบที่หักจากที่อยู่แมปทั้งหมด (เช่น 800000)</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="396"/>
@@ -4248,7 +4257,7 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="422"/>
         <source>when comparing:</source>
-        <translation type="unfinished"></translation>
+        <translation>เมื่อเปรียบเทียบ:</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="425"/>
@@ -4268,32 +4277,32 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="451"/>
         <source>Map values</source>
-        <translation>ค่าแผนที่</translation>
+        <translation>ค่าแมป</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="455"/>
         <source>Map structure</source>
-        <translation>โครงสร้างแผนที่</translation>
+        <translation>โครงสร้างแมป</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="462"/>
         <source>Also maps for which no hexdump is available</source>
-        <translation type="unfinished"></translation>
+        <translation>รวมแมปที่ไม่มีข้อมูลฐานสิบหกด้วย</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="464"/>
         <source>Also import empty folders</source>
-        <translation type="unfinished"></translation>
+        <translation>นำเข้าโฟลเดอร์ว่างด้วย</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="478"/>
         <source>Mark imported maps</source>
-        <translation>ทำเครื่องหมายแผนที่ที่นำเข้า</translation>
+        <translation>ทำเครื่องหมายแมปที่นำเข้า</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="483"/>
         <source>Icon map:</source>
-        <translation>ไอคอนแผนที่:</translation>
+        <translation>ไอคอนแมป:</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="485"/>
@@ -4303,7 +4312,7 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="488"/>
         <source>Prefix map name:</source>
-        <translation>คำนำหน้าชื่อแผนที่:</translation>
+        <translation>คำนำหน้าชื่อแมป:</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="490"/>
@@ -4319,11 +4328,6 @@ Remember to save the project and export the ROM.</source>
         <location filename="../src/kpimportdlg.cpp" line="495"/>
         <source>e.g. KP Import</source>
         <translation>เช่น KP Import</translation>
-    </message>
-    <message>
-        <location filename="../src/kpimportdlg.cpp" line="502"/>
-        <source></source>
-        <translation></translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="502"/>
@@ -4343,12 +4347,12 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="503"/>
         <source>Size</source>
-        <translation type="unfinished">ขนาด</translation>
+        <translation>ขนาด</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="503"/>
         <source>Unit</source>
-        <translation type="unfinished">หน่วย</translation>
+        <translation>หน่วย</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="504"/>
@@ -4358,22 +4362,22 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="504"/>
         <source>Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>โฟลเดอร์</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="566"/>
         <source>%1x%2 elements (%3 bytes, %4-bit %5)</source>
-        <translation type="unfinished"></translation>
+        <translation>%1x%2 ค่า (%3 ไบต์, %4 บิต %5)</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="571"/>
         <source>signed</source>
-        <translation type="unfinished"></translation>
+        <translation>มีเครื่องหมาย</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="571"/>
         <source>unsigned</source>
-        <translation type="unfinished"></translation>
+        <translation>ไม่มีเครื่องหมาย</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="590"/>
@@ -4519,7 +4523,7 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="3224"/>
         <source>&amp;3D Map</source>
-        <translation>แผนที่ 3D(&amp;3)</translation>
+        <translation>แมป 3D(&amp;3)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3259"/>
@@ -4534,12 +4538,12 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="3283"/>
         <source>Find &amp;Address…</source>
-        <translation>ค้นหาที่อยู่…(&amp;A)</translation>
+        <translation>ค้นหาที่อยู่ (&amp;A)…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3393"/>
         <source>Project &amp;Info…</source>
-        <translation>ข้อมูลโปรเจกต์…(&amp;I)</translation>
+        <translation>ข้อมูลโปรเจกต์ (&amp;I)…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3459"/>
@@ -4565,24 +4569,24 @@ Remember to save the project and export the ROM.</source>
         <location filename="../src/mainwindow.cpp" line="998"/>
         <location filename="../src/mainwindow.cpp" line="3532"/>
         <source>Map Selection</source>
-        <translation>การเลือกแผนที่</translation>
+        <translation>การเลือกแมป</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3534"/>
         <source>Filter maps…</source>
-        <translation>กรองแผนที่…</translation>
+        <translation>กรองแมป…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2524"/>
         <location filename="../src/mainwindow.cpp" line="3034"/>
         <source>Move cursor to previous map  (Ctrl+←)</source>
-        <translation>เลื่อนเคอร์เซอร์ไปแผนที่ก่อนหน้า  (Ctrl+←)</translation>
+        <translation>เลื่อนเคอร์เซอร์ไปแมปก่อนหน้า  (Ctrl+←)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="432"/>
         <location filename="../src/mainwindow.cpp" line="3583"/>
         <source>Ready  —  Open a ROM file or project to begin.</source>
-        <translation>พร้อมใช้งาน  —  เปิดไฟล์ ROM หรือโปรเจกต์เพื่อเริ่มต้น</translation>
+        <translation>พร้อมใช้งาน  —  เปิดไฟล์ ROM หรือโปรเจกต์เพื่อเริ่มต้น.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1381"/>
@@ -4625,7 +4629,7 @@ Remember to save the project and export the ROM.</source>
         <location filename="../src/mainwindow.cpp" line="1397"/>
         <location filename="../src/mainwindow.cpp" line="3550"/>
         <source>Maps</source>
-        <translation>แผนที่</translation>
+        <translation>แมป</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1428"/>
@@ -4690,12 +4694,12 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="1096"/>
         <source>&lt;b&gt;Translate %1 maps&lt;/b&gt;</source>
-        <translation>&lt;b&gt;แปล %1 MAP&lt;/b&gt;</translation>
+        <translation>&lt;b&gt;แปล %1 แมป&lt;/b&gt;</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1098"/>
         <source>Run a sample of 25 maps first to verify quality, or translate everything now.</source>
-        <translation>ทดสอบแปลตัวอย่าง 25 MAP ก่อนเพื่อตรวจสอบคุณภาพ หรือแปลทั้งหมดตอนนี้</translation>
+        <translation>ทดสอบแปลตัวอย่าง 25 แมป ก่อนเพื่อตรวจสอบคุณภาพ หรือแปลทั้งหมดตอนนี้.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1104"/>
@@ -4727,7 +4731,7 @@ Remember to save the project and export the ROM.</source>
         <location filename="../src/mainwindow.cpp" line="1149"/>
         <location filename="../src/mainwindow.cpp" line="1261"/>
         <source>Translating %1 maps…</source>
-        <translation>กำลังแปล %1 MAP…</translation>
+        <translation>กำลังแปล %1 แมป…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1230"/>
@@ -4737,22 +4741,22 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="1232"/>
         <source>Sample translated &lt;b&gt;%1 of %2&lt;/b&gt; maps successfully.</source>
-        <translation>แปลตัวอย่าง &lt;b&gt;%1 จาก %2&lt;/b&gt; MAP สำเร็จ</translation>
+        <translation>แปลตัวอย่าง &lt;b&gt;%1 จาก %2&lt;/b&gt; แมป สำเร็จ.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1236"/>
         <source>Does the quality look good? Click &quot;Continue&quot; to translate the remaining %1 maps, or &quot;Done&quot; to keep only the sample.</source>
-        <translation>คุณภาพดีหรือไม่? คลิก &quot;ดำเนินการต่อ&quot; เพื่อแปล %1 MAP ที่เหลือ หรือ &quot;เสร็จสิ้น&quot; เพื่อเก็บเฉพาะตัวอย่าง</translation>
+        <translation>คุณภาพดีหรือไม่? คลิก &quot;ดำเนินการต่อ&quot; เพื่อแปล %1 แมป ที่เหลือ หรือ &quot;เสร็จสิ้น&quot; เพื่อเก็บเฉพาะตัวอย่าง.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1239"/>
         <source>All maps were already in the sample.</source>
-        <translation>MAP ทั้งหมดอยู่ในตัวอย่างแล้ว</translation>
+        <translation>แมป ทั้งหมดอยู่ในตัวอย่างแล้ว.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1243"/>
         <source>Continue (%1 maps)</source>
-        <translation>ดำเนินการต่อ (%1 MAP)</translation>
+        <translation>ดำเนินการต่อ (%1 แมป)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1245"/>
@@ -4767,17 +4771,17 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="1251"/>
         <source>Sample complete: %1 of %2 maps translated.</source>
-        <translation>ตัวอย่างเสร็จสมบูรณ์: แปล %1 จาก %2 MAP แล้ว</translation>
+        <translation>ตัวอย่างเสร็จสมบูรณ์: แปล %1 จาก %2 แมป แล้ว.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1327"/>
         <source>筛选地图…</source>
-        <translation>กรอง MAP…</translation>
+        <translation>กรอง แมป…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1341"/>
         <source>Show only modified maps</source>
-        <translation>แสดงเฉพาะ MAP ที่แก้ไขแล้ว</translation>
+        <translation>แสดงเฉพาะ แมป ที่แก้ไขแล้ว</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1686"/>
@@ -4844,12 +4848,12 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="2400"/>
         <source>AI translation complete: %1 of %2 maps translated.</source>
-        <translation>AI แปลเสร็จสมบูรณ์: แปล %1 จาก %2 MAP แล้ว</translation>
+        <translation>AI แปลเสร็จสมบูรณ์: แปล %1 จาก %2 แมป แล้ว.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2414"/>
         <source>Retrying %1 maps…</source>
-        <translation>ลองใหม่ %1 MAP…</translation>
+        <translation>ลองใหม่ %1 แมป…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2451"/>
@@ -4880,7 +4884,7 @@ Remember to save the project and export the ROM.</source>
         <location filename="../src/mainwindow.cpp" line="3058"/>
         <location filename="../src/mainwindow.cpp" line="3089"/>
         <source>Differences</source>
-        <translation>Differences</translation>
+        <translation>ความแตกต่าง</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="882"/>
@@ -4890,7 +4894,7 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="854"/>
         <source>Copied %1 word(s) into %2</source>
-        <translation>Copied %1 word(s) into %2</translation>
+        <translation>คัดลอก %1 เวิร์ดไปยัง %2 แล้ว</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="868"/>
@@ -4898,17 +4902,17 @@ Remember to save the project and export the ROM.</source>
         <location filename="../src/mainwindow.cpp" line="3059"/>
         <location filename="../src/mainwindow.cpp" line="3090"/>
         <source>Tuning Branches</source>
-        <translation>Tuning Branches</translation>
+        <translation>สาขาการจูน</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1770"/>
         <source>Bulk edit %1 maps…</source>
-        <translation>Bulk edit %1 maps…</translation>
+        <translation>แก้ไขแมป %1 รายการพร้อมกัน…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1785"/>
         <source>Find similar maps…</source>
-        <translation>Find similar maps…</translation>
+        <translation>ค้นหาแมปที่คล้ายกัน…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2455"/>
@@ -4938,7 +4942,7 @@ Remember to save the project and export the ROM.</source>
         <location filename="../src/mainwindow.cpp" line="2465"/>
         <location filename="../src/mainwindow.cpp" line="2992"/>
         <source>Export WinOLS Project (.ols)…</source>
-        <translation type="unfinished"></translation>
+        <translation>ส่งออกโปรเจกต์ WinOLS (.ols)…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2474"/>
@@ -4974,13 +4978,13 @@ Remember to save the project and export the ROM.</source>
         <location filename="../src/mainwindow.cpp" line="2481"/>
         <location filename="../src/mainwindow.cpp" line="3001"/>
         <source>DTC Manager (A2L)…</source>
-        <translation>DTC Manager (A2L)…</translation>
+        <translation>ตัวจัดการ DTC (A2L)…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2488"/>
         <location filename="../src/mainwindow.cpp" line="3063"/>
         <source>Link another ROM file to this project and auto-locate all maps</source>
-        <translation>เชื่อมโยงไฟล์ ROM อื่นกับโปรเจกต์นี้และค้นหาแผนที่ทั้งหมดโดยอัตโนมัติ</translation>
+        <translation>เชื่อมโยงไฟล์ ROM อื่นกับโปรเจกต์นี้และค้นหาแมปทั้งหมดโดยอัตโนมัติ</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2489"/>
@@ -4998,7 +5002,7 @@ Remember to save the project and export the ROM.</source>
         <location filename="../src/mainwindow.cpp" line="2491"/>
         <location filename="../src/mainwindow.cpp" line="3066"/>
         <source>Import a .rxpack map pack and apply selected maps to the current ROM</source>
-        <translation>นำเข้าแพ็คเก็บแผนที่ .rxpack และใช้แผนที่ที่เลือกกับ ROM ปัจจุบัน</translation>
+        <translation>นำเข้าแพ็กแมป .rxpack และใช้แมปที่เลือกกับ ROM ปัจจุบัน</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2492"/>
@@ -5016,7 +5020,7 @@ Remember to save the project and export the ROM.</source>
         <location filename="../src/mainwindow.cpp" line="2525"/>
         <location filename="../src/mainwindow.cpp" line="3035"/>
         <source>Move cursor to next map  (Ctrl+→)</source>
-        <translation>เลื่อนเคอร์เซอร์ไปแผนที่ถัดไป  (Ctrl+→)</translation>
+        <translation>เลื่อนเคอร์เซอร์ไปแมปถัดไป  (Ctrl+→)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2539"/>
@@ -5028,19 +5032,19 @@ Remember to save the project and export the ROM.</source>
         <location filename="../src/mainwindow.cpp" line="2560"/>
         <location filename="../src/mainwindow.cpp" line="3057"/>
         <source>AI Assistant</source>
-        <translation>เลื่อนเคอร์เซอร์ไปยังแผนที่ถัดไป (Ctrl+→)</translation>
+        <translation>ผู้ช่วย AI</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2563"/>
         <location filename="../src/mainwindow.cpp" line="3057"/>
         <source>Show / hide the AI Assistant panel  (Ctrl+\)</source>
-        <translation>แสดง/ซ่อนแผง AI Assistant (Ctrl+\)</translation>
+        <translation>แสดง / ซ่อนแผงผู้ช่วย AI  (Ctrl+\)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2589"/>
         <location filename="../src/mainwindow.cpp" line="3037"/>
         <source>Optimize value range — fit colour scale to current map</source>
-        <translation>ปรับช่วงค่า — ให้สีเข้ากับแผนที่ปัจจุบัน</translation>
+        <translation>ปรับช่วงค่า — ให้สีเข้ากับแมปปัจจุบัน</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2591"/>
@@ -5052,7 +5056,7 @@ Remember to save the project and export the ROM.</source>
         <location filename="../src/mainwindow.cpp" line="2593"/>
         <location filename="../src/mainwindow.cpp" line="3039"/>
         <source>Ignore this map (exclude from operations)</source>
-        <translation>ละเว้นแผนที่นี้ (ไม่รวมในการดำเนินการ)</translation>
+        <translation>ละเว้นแมปนี้ (ไม่รวมในการดำเนินการ)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2594"/>
@@ -5147,68 +5151,68 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="2664"/>
         <source>Show/hide the Differences panel (compare two projects byte-by-byte)</source>
-        <translation>Show/hide the Differences panel (compare two projects byte-by-byte)</translation>
+        <translation>แสดง/ซ่อนแผงความแตกต่าง (เปรียบเทียบสองโปรเจกต์ทีละไบต์)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2669"/>
         <location filename="../src/mainwindow.cpp" line="3060"/>
         <source>Differences vs Original</source>
-        <translation>Differences vs Original</translation>
+        <translation>ความแตกต่างจากต้นฉบับ</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2673"/>
         <source>Highlight every cell that differs from the project&apos;s original ROM</source>
-        <translation>Highlight every cell that differs from the project&apos;s original ROM</translation>
+        <translation>เน้นทุกเซลล์ที่ต่างจาก ROM ต้นฉบับของโปรเจกต์</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2681"/>
         <location filename="../src/mainwindow.cpp" line="3084"/>
         <source>Insert comment…</source>
-        <translation>Insert comment…</translation>
+        <translation>แทรกความคิดเห็น…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2684"/>
         <source>Attach a free-text comment to the current ROM offset</source>
-        <translation>Attach a free-text comment to the current ROM offset</translation>
+        <translation>เพิ่มความคิดเห็นแบบข้อความที่ออฟเซ็ตปัจจุบันของ ROM</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2688"/>
         <location filename="../src/mainwindow.cpp" line="3085"/>
         <source>Insert marker</source>
-        <translation>Insert marker</translation>
+        <translation>แทรกเครื่องหมาย</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2691"/>
         <source>Pin a quick marker at the current ROM offset (no text)</source>
-        <translation>Pin a quick marker at the current ROM offset (no text)</translation>
+        <translation>ปักเครื่องหมายที่ออฟเซ็ตปัจจุบันของ ROM ทันที (ไม่มีข้อความ)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2695"/>
         <location filename="../src/mainwindow.cpp" line="3086"/>
         <source>Delete annotation here</source>
-        <translation>Delete annotation here</translation>
+        <translation>ลบคำอธิบายประกอบที่นี่</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2697"/>
         <source>Remove the comment / marker at the current ROM offset</source>
-        <translation>Remove the comment / marker at the current ROM offset</translation>
+        <translation>ลบความคิดเห็น / เครื่องหมายที่ออฟเซ็ตปัจจุบันของ ROM</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2701"/>
         <location filename="../src/mainwindow.cpp" line="3087"/>
         <source>Next marker</source>
-        <translation>Next marker</translation>
+        <translation>เครื่องหมายถัดไป</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2706"/>
         <location filename="../src/mainwindow.cpp" line="3088"/>
         <source>Previous marker</source>
-        <translation>Previous marker</translation>
+        <translation>เครื่องหมายก่อนหน้า</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2716"/>
         <source>Named snapshots of the active project — save current state, switch back, compare trials</source>
-        <translation>Named snapshots of the active project — save current state, switch back, compare trials</translation>
+        <translation>สแนปช็อตแบบตั้งชื่อของโปรเจกต์ที่ใช้งานอยู่ — บันทึกสถานะปัจจุบัน ย้อนกลับ และเปรียบเทียบผลการทดลอง</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2736"/>
@@ -5228,25 +5232,25 @@ Remember to save the project and export the ROM.</source>
         <location filename="../src/mainwindow.cpp" line="2740"/>
         <location filename="../src/mainwindow.cpp" line="3075"/>
         <source>Change absolute…</source>
-        <translation>Change absolute…</translation>
+        <translation>เปลี่ยนเป็นค่าที่กำหนด…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2742"/>
         <location filename="../src/mainwindow.cpp" line="3076"/>
         <source>Change relative…</source>
-        <translation>Change relative…</translation>
+        <translation>ปรับเทียบกับค่าเดิม…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2744"/>
         <location filename="../src/mainwindow.cpp" line="3077"/>
         <source>Change by slider…</source>
-        <translation>Change by slider…</translation>
+        <translation>ปรับด้วยแถบเลื่อน…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2745"/>
         <location filename="../src/mainwindow.cpp" line="3078"/>
         <source>Round / limit values…</source>
-        <translation>Round / limit values…</translation>
+        <translation>ปัดเศษ / จำกัดค่า…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2746"/>
@@ -5281,12 +5285,12 @@ Remember to save the project and export the ROM.</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="2754"/>
         <source>Re-apply the last edit operation on the current selection</source>
-        <translation>Re-apply the last edit operation on the current selection</translation>
+        <translation>ใช้การแก้ไขครั้งล่าสุดซ้ำกับส่วนที่เลือกอยู่</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2800"/>
         <source>Open a project before importing a map list.</source>
-        <translation>เปิดโปรเจกต์ก่อนนำเข้ารายการแมป</translation>
+        <translation>เปิดโปรเจกต์ก่อนนำเข้ารายการแมป.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2830"/>
@@ -5294,20 +5298,20 @@ Remember to save the project and export the ROM.</source>
 DTC Manager (A2L) needs DFC definitions from an imported A2L file.
 
 Use “Disable DTC &amp;&amp; Features…” for ROM-based (signature-driven) detection.</source>
-        <translation>No DFC_CtlMsk maps found in this project.
-DTC Manager (A2L) needs DFC definitions from an imported A2L file.
+        <translation>ไม่พบแมป DFC_CtlMsk ในโปรเจกต์นี้.
+ตัวจัดการ DTC (A2L) ต้องใช้คำจำกัดความ DFC จากไฟล์ A2L ที่นำเข้า.
 
-Use “Disable DTC &amp;&amp; Features…” for ROM-based (signature-driven) detection.</translation>
+ใช้ “ปิดใช้งาน DTC &amp;&amp; ฟีเจอร์…” เพื่อตรวจหาจากรูปแบบข้อมูลเฉพาะใน ROM.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2988"/>
         <source>Import a WinOLS project file (.ols)</source>
-        <translation type="unfinished"></translation>
+        <translation>นำเข้าไฟล์โปรเจกต์ WinOLS (.ols)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2993"/>
         <source>Export as WinOLS project file (.ols)</source>
-        <translation type="unfinished"></translation>
+        <translation>ส่งออกเป็นไฟล์โปรเจกต์ WinOLS (.ols)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3133"/>
@@ -5338,12 +5342,12 @@ Use “Disable DTC &amp;&amp; Features…” for ROM-based (signature-driven) de
     <message>
         <location filename="../src/mainwindow.cpp" line="3182"/>
         <source>Export map list as &amp;CSV…</source>
-        <translation>Export map list as &amp;CSV…</translation>
+        <translation>ส่งออกรายการแมปเป็น &amp;CSV…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3184"/>
         <source>Export map list as &amp;JSON…</source>
-        <translation>Export map list as &amp;JSON…</translation>
+        <translation>ส่งออกรายการแมปเป็น &amp;JSON…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3186"/>
@@ -5373,17 +5377,17 @@ Use “Disable DTC &amp;&amp; Features…” for ROM-based (signature-driven) de
     <message>
         <location filename="../src/mainwindow.cpp" line="3308"/>
         <source>Open a project first to scan the catalog.</source>
-        <translation>เปิดโปรเจกต์ก่อนเพื่อสแกนแคตตาล็อก</translation>
+        <translation>เปิดโปรเจกต์ก่อนเพื่อสแกนแคตตาล็อก.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3325"/>
         <source>No applicable catalog suggestions for this ROM.</source>
-        <translation>ไม่มีคำแนะนำจากแคตตาล็อกที่ใช้ได้กับ ROM นี้</translation>
+        <translation>ไม่มีคำแนะนำจากแคตตาล็อกที่ใช้ได้กับ ROM นี้.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3374"/>
         <source>Applied %1 catalog suggestions (%2 bytes changed). Ctrl+Z to undo.</source>
-        <translation>ปรับใช้คำแนะนำจากแคตตาล็อก %1 รายการ (เปลี่ยน %2 ไบต์) กด Ctrl+Z เพื่อเลิกทำ</translation>
+        <translation>ปรับใช้คำแนะนำจากแคตตาล็อก %1 รายการ (เปลี่ยน %2 ไบต์) กด Ctrl+Z เพื่อเลิกทำ.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3422"/>
@@ -5529,7 +5533,7 @@ Use “Disable DTC &amp;&amp; Features…” for ROM-based (signature-driven) de
 Convert it to A2L (ASAP2) first — e.g. with your OLS/DAMOS toolchain&apos;s &quot;DAMOS/ASAP2 export&quot; — then import the .a2l here. Text-based DAMOS/A2L files import directly.</source>
         <translation>ไฟล์นี้ดูเหมือนเป็น DAMOS แบบไบนารี ซึ่งไม่มีรูปแบบเปิดและอ่านโดยตรงไม่ได้
 
-กรุณาแปลงเป็น A2L (ASAP2) ก่อน — เช่นด้วย “DAMOS/ASAP2 export” ในชุดเครื่องมือ OLS/DAMOS ของคุณ — แล้วนำเข้าไฟล์ .a2l ที่นี่ ไฟล์ DAMOS/A2L แบบข้อความนำเข้าได้โดยตรง</translation>
+กรุณาแปลงเป็น A2L (ASAP2) ก่อน — เช่นด้วย “DAMOS/ASAP2 export” ในชุดเครื่องมือ OLS/DAMOS ของคุณ — แล้วนำเข้าไฟล์ .a2l ที่นี่ ไฟล์ DAMOS/A2L แบบข้อความนำเข้าได้โดยตรง.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="4364"/>
@@ -5544,38 +5548,38 @@ Convert it to A2L (ASAP2) first — e.g. with your OLS/DAMOS toolchain&apos;s &q
     <message>
         <location filename="../src/mainwindow.cpp" line="4832"/>
         <source>Import KP: no maps selected.</source>
-        <translation>นำเข้า KP: ไม่ได้เลือกแมป</translation>
+        <translation>นำเข้า KP: ไม่ได้เลือกแมป.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="4924"/>
         <source>All %1 selected maps were already present in the project.</source>
-        <translation>แมปที่เลือกทั้ง %1 รายการมีอยู่ในโปรเจกต์แล้ว</translation>
+        <translation>แมปที่เลือกทั้ง %1 รายการมีอยู่ในโปรเจกต์แล้ว.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="4946"/>
         <source>Import WinOLS Project</source>
-        <translation type="unfinished"></translation>
+        <translation>นำเข้าโปรเจกต์ WinOLS</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="4947"/>
         <source>WinOLS files (*.ols *.kp);;All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>ไฟล์ WinOLS (*.ols *.kp);;ไฟล์ทั้งหมด (*)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="4978"/>
         <location filename="../src/mainwindow.cpp" line="6826"/>
         <source>No Versions found in WinOLS file.</source>
-        <translation type="unfinished"></translation>
+        <translation>ไม่พบเวอร์ชันในไฟล์ WinOLS.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="5042"/>
         <source>Imported WinOLS project: %1 — %2 maps, %3 extra version(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>นำเข้าโปรเจกต์ WinOLS แล้ว: %1 — แมป %2 รายการ, เวอร์ชันเพิ่มเติม %3 เวอร์ชัน</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="5047"/>
         <source>Imported WinOLS project: %1 — %2 maps loaded</source>
-        <translation type="unfinished"></translation>
+        <translation>นำเข้าโปรเจกต์ WinOLS แล้ว: %1 — โหลดแมป %2 รายการ</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7058"/>
@@ -5590,17 +5594,17 @@ Convert it to A2L (ASAP2) first — e.g. with your OLS/DAMOS toolchain&apos;s &q
     <message>
         <location filename="../src/mainwindow.cpp" line="7151"/>
         <source>Export WinOLS</source>
-        <translation type="unfinished"></translation>
+        <translation>ส่งออก WinOLS</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7179"/>
         <source>Cannot Export to WinOLS</source>
-        <translation type="unfinished"></translation>
+        <translation>ส่งออกไปยัง WinOLS ไม่ได้</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7180"/>
         <source>This project cannot be exported to a WinOLS .ols file.</source>
-        <translation type="unfinished"></translation>
+        <translation>ส่งออกโปรเจกต์นี้เป็นไฟล์ WinOLS .ols ไม่ได้.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7182"/>
@@ -5610,22 +5614,27 @@ Alternatives:
   • Save Project (.rx14proj) — preserves all your edits, maps and A2L data
   • Export ROM (.bin) — writes the raw ROM bytes you can flash directly
   • Re-import an existing .ols file as your starting point, then OLS export will work end-to-end</source>
-        <translation type="unfinished"></translation>
+        <translation>การส่งออกไปยัง WinOLS ต้องใช้ข้อมูลกำกับของแต่ละเซกเมนต์ ซึ่งจะเก็บไว้เฉพาะเมื่อนำเข้าไฟล์ .ols ที่มีอยู่แล้ว. โปรเจกต์นี้สร้างจาก ROM ดิบ (HEX / BIN / SREC) จึงไม่มีข้อมูลกำกับดังกล่าว และ WinOLS จะปฏิเสธไฟล์ที่ส่งออกเพราะถือว่าไฟล์เสียหาย.
+
+ทางเลือก:
+  • บันทึกโปรเจกต์ (.rx14proj) — เก็บการแก้ไข แมป และข้อมูล A2L ทั้งหมดไว้
+  • ส่งออก ROM (.bin) — เขียนข้อมูลไบต์ดิบของ ROM สำหรับแฟลชโดยตรง
+  • เริ่มใหม่ด้วยการนำเข้าไฟล์ .ols ที่มีอยู่ แล้วจะส่งออก OLS ได้ครบทุกขั้นตอน</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7207"/>
         <source>Export WinOLS Project</source>
-        <translation type="unfinished"></translation>
+        <translation>ส่งออกโปรเจกต์ WinOLS</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7208"/>
         <source>WinOLS files (*.ols);;All files (*)</source>
-        <translation type="unfinished"></translation>
+        <translation>ไฟล์ WinOLS (*.ols);;ไฟล์ทั้งหมด (*)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7229"/>
         <source>Exported WinOLS project to: %1 (%2 bytes, %3 maps)</source>
-        <translation type="unfinished"></translation>
+        <translation>ส่งออกโปรเจกต์ WinOLS ไปยัง: %1 (%2 ไบต์, %3 แมป)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="8141"/>
@@ -5638,7 +5647,9 @@ Alternatives:
         <source>No scan roots configured.
 
 Open Project Manager → WinOLS Catalog → Settings to import paths from WinOLS&apos; ols.cfg first.</source>
-        <translation type="unfinished"></translation>
+        <translation>ยังไม่ได้ตั้งค่าโฟลเดอร์เริ่มต้นสำหรับสแกน.
+
+เปิดตัวจัดการโปรเจกต์ → แค็ตตาล็อก WinOLS → การตั้งค่า เพื่อนำเข้าเส้นทางจากไฟล์ ols.cfg ของ WinOLS ก่อน.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="8152"/>
@@ -5651,16 +5662,16 @@ Open Project Manager → WinOLS Catalog → Settings to import paths from WinOLS
 
 %2
 This may take a while (potentially hours for terabyte collections).  You can pause or cancel at any point — already-processed files are kept.</source>
-        <translation>Scan the following %1 folder(s) recursively for .ols / .kp / .bin / .rom files and build the similarity index?
+        <translation>สแกนโฟลเดอร์ %1 รายการต่อไปนี้รวมถึงโฟลเดอร์ย่อยเพื่อค้นหาไฟล์ .ols / .kp / .bin / .rom และสร้างดัชนีความคล้ายกันหรือไม่?
 
 %2
-This may take a while (potentially hours for terabyte collections).  You can pause or cancel at any point — already-processed files are kept.</translation>
+ขั้นตอนนี้อาจใช้เวลาสักพัก (อาจนานหลายชั่วโมงหากมีข้อมูลระดับเทราไบต์).  คุณหยุดชั่วคราวหรือยกเลิกได้ทุกเมื่อ ระบบจะเก็บไฟล์ที่ประมวลผลแล้วไว้.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="8172"/>
         <source>Could not open index database:
 %1</source>
-        <translation>Could not open index database:
+        <translation>เปิดฐานข้อมูลดัชนีไม่ได้:
 %1</translation>
     </message>
     <message>
@@ -5671,7 +5682,7 @@ This may take a while (potentially hours for terabyte collections).  You can pau
     <message>
         <location filename="../src/mainwindow.cpp" line="8189"/>
         <source>Open a project first to find similar files.</source>
-        <translation>กรุณาเปิดโปรเจกต์ก่อนเพื่อค้นหาไฟล์คล้ายคลึง</translation>
+        <translation>กรุณาเปิดโปรเจกต์ก่อนเพื่อค้นหาไฟล์คล้ายคลึง.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="8207"/>
@@ -5720,7 +5731,7 @@ This may take a while (potentially hours for terabyte collections).  You can pau
     <message>
         <location filename="../src/mainwindow.cpp" line="8325"/>
         <source>Opened %1 as comparison.</source>
-        <translation>เปิด %1 เป็นไฟล์เปรียบเทียบแล้ว</translation>
+        <translation>เปิด %1 เป็นไฟล์เปรียบเทียบแล้ว.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="8345"/>
@@ -5741,7 +5752,7 @@ This may take a while (potentially hours for terabyte collections).  You can pau
     <message>
         <location filename="../src/mainwindow.cpp" line="8358"/>
         <source>That version has no ROM data.</source>
-        <translation>เวอร์ชันนั้นไม่มีข้อมูล ROM</translation>
+        <translation>เวอร์ชันนั้นไม่มีข้อมูล ROM.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="8394"/>
@@ -5756,7 +5767,7 @@ This may take a while (potentially hours for terabyte collections).  You can pau
     <message>
         <location filename="../src/mainwindow.cpp" line="9079"/>
         <source>Open a project with ROM data first to import a map list.</source>
-        <translation>เปิดโปรเจกต์ที่มีข้อมูล ROM ก่อนเพื่อนำเข้ารายการแมป</translation>
+        <translation>เปิดโปรเจกต์ที่มีข้อมูล ROM ก่อนเพื่อนำเข้ารายการแมป.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10013"/>
@@ -5772,7 +5783,7 @@ This may take a while (potentially hours for terabyte collections).  You can pau
     <message>
         <location filename="../src/mainwindow.cpp" line="10018"/>
         <source>This ROM has an invalid checksum.</source>
-        <translation>ROM นี้มีเช็คซัมไม่ถูกต้อง</translation>
+        <translation>ROM นี้มีเช็คซัมไม่ถูกต้อง.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10020"/>
@@ -5783,7 +5794,7 @@ Correct the checksum before exporting? Flashing a ROM with an invalid checksum c
         <translation>ECU: %1
 อัลกอริทึม: %2
 
-แก้ไขเช็คซัมก่อนส่งออกหรือไม่? การแฟลช ROM ที่เช็คซัมไม่ถูกต้องอาจถูก ECU ปฏิเสธ</translation>
+แก้ไขเช็คซัมก่อนส่งออกหรือไม่? การแฟลช ROM ที่เช็คซัมไม่ถูกต้องอาจถูก ECU ปฏิเสธ.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10023"/>
@@ -5802,7 +5813,7 @@ Correct the checksum before exporting? Flashing a ROM with an invalid checksum c
 Export cancelled.</source>
         <translation>แก้ไขเช็คซัมล้มเหลว: %1
 
-ยกเลิกการส่งออกแล้ว</translation>
+ยกเลิกการส่งออกแล้ว.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10046"/>
@@ -5812,40 +5823,40 @@ Export cancelled.</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="10353"/>
         <source>Insert comment</source>
-        <translation>Insert comment</translation>
+        <translation>แทรกความคิดเห็น</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10354"/>
         <source>Comment for offset 0x%1:</source>
-        <translation>Comment for offset 0x%1:</translation>
+        <translation>ความคิดเห็นสำหรับออฟเซ็ต 0x%1:</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10364"/>
         <source>Comment added at 0x%1</source>
-        <translation>Comment added at 0x%1</translation>
+        <translation>เพิ่มความคิดเห็นที่ 0x%1 แล้ว</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10377"/>
         <source>Marker added at 0x%1</source>
-        <translation>Marker added at 0x%1</translation>
+        <translation>เพิ่มเครื่องหมายที่ 0x%1 แล้ว</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10399"/>
         <location filename="../src/mainwindow.cpp" line="10421"/>
         <source>Export map list</source>
-        <translation>Export map list</translation>
+        <translation>ส่งออกรายการแมป</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10400"/>
         <location filename="../src/mainwindow.cpp" line="10422"/>
         <location filename="../src/mainwindow.cpp" line="10664"/>
         <source>Open a project with at least one map first.</source>
-        <translation>Open a project with at least one map first.</translation>
+        <translation>โปรดเปิดโปรเจกต์ที่มีแมปอย่างน้อยหนึ่งรายการก่อน.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10405"/>
         <source>Export map list as CSV</source>
-        <translation>Export map list as CSV</translation>
+        <translation>ส่งออกรายการแมปเป็น CSV</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10406"/>
@@ -5856,18 +5867,18 @@ Export cancelled.</source>
         <location filename="../src/mainwindow.cpp" line="10410"/>
         <location filename="../src/mainwindow.cpp" line="10432"/>
         <source>Export failed</source>
-        <translation>Export failed</translation>
+        <translation>ส่งออกไม่สำเร็จ</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10413"/>
         <location filename="../src/mainwindow.cpp" line="10435"/>
         <source>Wrote %1 maps to %2</source>
-        <translation>Wrote %1 maps to %2</translation>
+        <translation>เขียนแมป %1 รายการลงใน %2 แล้ว</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10427"/>
         <source>Export map list as JSON</source>
-        <translation>Export map list as JSON</translation>
+        <translation>ส่งออกรายการแมปเป็น JSON</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10428"/>
@@ -5887,7 +5898,7 @@ Export cancelled.</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="10444"/>
         <source>Open a project with at least one map first. The report compares the current ROM against its original snapshot.</source>
-        <translation>กรุณาเปิดโปรเจกต์ที่มีอย่างน้อยหนึ่งแมปก่อน รายงานจะเปรียบเทียบ ROM ปัจจุบันกับสแนปช็อตต้นฉบับ</translation>
+        <translation>กรุณาเปิดโปรเจกต์ที่มีอย่างน้อยหนึ่งแมปก่อน รายงานจะเปรียบเทียบ ROM ปัจจุบันกับสแนปช็อตต้นฉบับ.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10455"/>
@@ -5902,12 +5913,12 @@ Export cancelled.</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="10468"/>
         <source>The baseline ROM (%1 bytes) is a different size from the current ROM (%2 bytes); they must match to compare maps.</source>
-        <translation>ROM พื้นฐาน (%1 ไบต์) มีขนาดต่างจาก ROM ปัจจุบัน (%2 ไบต์) ต้องมีขนาดเท่ากันจึงจะเปรียบเทียบแมปได้</translation>
+        <translation>ROM พื้นฐาน (%1 ไบต์) มีขนาดต่างจาก ROM ปัจจุบัน (%2 ไบต์) ต้องมีขนาดเท่ากันจึงจะเปรียบเทียบแมปได้.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10490"/>
         <source>No differences found between the current ROM and the baseline — nothing to report.</source>
-        <translation>ไม่พบความแตกต่างระหว่าง ROM ปัจจุบันกับพื้นฐาน — ไม่มีสิ่งที่ต้องรายงาน</translation>
+        <translation>ไม่พบความแตกต่างระหว่าง ROM ปัจจุบันกับพื้นฐาน — ไม่มีสิ่งที่ต้องรายงาน.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10497"/>
@@ -5967,7 +5978,7 @@ Open it now?</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="10574"/>
         <source>Could not stage the extracted ROM to a temporary file.</source>
-        <translation>ไม่สามารถเตรียม ROM ที่แยกได้ไปยังไฟล์ชั่วคราว</translation>
+        <translation>ไม่สามารถเตรียม ROM ที่แยกได้ไปยังไฟล์ชั่วคราว.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10593"/>
@@ -5985,7 +5996,7 @@ Open it now?</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="10601"/>
         <source>Open a project with ROM data first. XDF definitions are added on top of an existing ROM (the same way A2L files are).</source>
-        <translation>กรุณาเปิดโปรเจกต์ที่มีข้อมูล ROM ก่อน นิยาม XDF จะถูกเพิ่มบน ROM ที่มีอยู่ (เช่นเดียวกับไฟล์ A2L)</translation>
+        <translation>กรุณาเปิดโปรเจกต์ที่มีข้อมูล ROM ก่อน นิยาม XDF จะถูกเพิ่มบน ROM ที่มีอยู่ (เช่นเดียวกับไฟล์ A2L).</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10608"/>
@@ -6000,12 +6011,12 @@ Open it now?</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="10625"/>
         <source>No maps with addresses were found in this XDF.</source>
-        <translation>ไม่พบแมปที่มีที่อยู่ในไฟล์ XDF นี้</translation>
+        <translation>ไม่พบแมปที่มีที่อยู่ในไฟล์ XDF นี้.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10647"/>
         <source>No new maps were added (%1 already present, %2 outside the ROM).</source>
-        <translation>ไม่มีการเพิ่มแมปใหม่ (%1 มีอยู่แล้ว, %2 อยู่นอก ROM)</translation>
+        <translation>ไม่มีการเพิ่มแมปใหม่ (%1 มีอยู่แล้ว, %2 อยู่นอก ROM).</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10653"/>
@@ -6046,7 +6057,7 @@ Open it now?</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="10692"/>
         <source>No annotations in this project.</source>
-        <translation>No annotations in this project.</translation>
+        <translation>ไม่มีคำอธิบายประกอบในโปรเจกต์นี้.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10700"/>
@@ -6057,22 +6068,22 @@ Open it now?</source>
         <location filename="../src/mainwindow.cpp" line="10732"/>
         <location filename="../src/mainwindow.cpp" line="10891"/>
         <source>Change absolute</source>
-        <translation>Change absolute</translation>
+        <translation>เปลี่ยนเป็นค่าที่กำหนด</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10733"/>
         <source>Set every selected cell to:</source>
-        <translation>Set every selected cell to:</translation>
+        <translation>ตั้งค่าทุกเซลล์ที่เลือกเป็น:</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10742"/>
         <source>Change relative</source>
-        <translation>Change relative</translation>
+        <translation>ปรับเทียบกับค่าเดิม</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10743"/>
         <source>Enter delta (e.g. +5, -3, *1.10, +5%):</source>
-        <translation>Enter delta (e.g. +5, -3, *1.10, +5%):</translation>
+        <translation>ป้อนค่าที่ต้องการปรับ (เช่น +5, -3, *1.10, +5%):</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10771"/>
@@ -6080,7 +6091,7 @@ Open it now?</source>
         <location filename="../src/mainwindow.cpp" line="10823"/>
         <location filename="../src/mainwindow.cpp" line="10831"/>
         <source>Selection</source>
-        <translation>Selection</translation>
+        <translation>ส่วนที่เลือก</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10794"/>
@@ -6088,67 +6099,67 @@ Open it now?</source>
         <location filename="../src/mainwindow.cpp" line="10800"/>
         <location filename="../src/mainwindow.cpp" line="10893"/>
         <source>Round / limit</source>
-        <translation>Round / limit</translation>
+        <translation>ปัดเศษ / จำกัดค่า</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10795"/>
         <source>Round to nearest multiple of:</source>
-        <translation>Round to nearest multiple of:</translation>
+        <translation>ปัดเป็นพหุคูณที่ใกล้ที่สุดของ:</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10798"/>
         <source>Minimum allowed value:</source>
-        <translation>Minimum allowed value:</translation>
+        <translation>ค่าต่ำสุดที่อนุญาต:</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10801"/>
         <source>Maximum allowed value:</source>
-        <translation>Maximum allowed value:</translation>
+        <translation>ค่าสูงสุดที่อนุญาต:</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10817"/>
         <source>No active project view.</source>
-        <translation>No active project view.</translation>
+        <translation>ไม่มีมุมมองโปรเจกต์ที่ใช้งานอยู่.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10824"/>
         <source>Editor not ready for this view.</source>
-        <translation>Editor not ready for this view.</translation>
+        <translation>ตัวแก้ไขยังไม่พร้อมสำหรับมุมมองนี้.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10864"/>
         <source>Find similar</source>
-        <translation>Find similar</translation>
+        <translation>ค้นหาที่คล้ายกัน</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10865"/>
         <source>Need at least 2 maps in the project to compare.</source>
-        <translation>Need at least 2 maps in the project to compare.</translation>
+        <translation>ต้องมีแมปในโปรเจกต์อย่างน้อย 2 รายการเพื่อเปรียบเทียบ.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10891"/>
         <source>Change relative (delta)</source>
-        <translation>Change relative (delta)</translation>
+        <translation>ปรับเทียบกับค่าเดิม (ผลต่าง)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10892"/>
         <source>Change relative (scale ×)</source>
-        <translation>Change relative (scale ×)</translation>
+        <translation>ปรับเทียบกับค่าเดิม (ตัวคูณ ×)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10894"/>
         <source>Restore original</source>
-        <translation>Restore original</translation>
+        <translation>คืนค่าเดิม</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10898"/>
         <source>Bulk edit %1 maps</source>
-        <translation>Bulk edit %1 maps</translation>
+        <translation>แก้ไขแมป %1 รายการพร้อมกัน</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10899"/>
         <source>Operation:</source>
-        <translation>Operation:</translation>
+        <translation>การดำเนินการ:</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10912"/>
@@ -6159,47 +6170,47 @@ Open it now?</source>
         <location filename="../src/mainwindow.cpp" line="10945"/>
         <location filename="../src/mainwindow.cpp" line="10955"/>
         <source>Bulk edit</source>
-        <translation>Bulk edit</translation>
+        <translation>แก้ไขหลายรายการ</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10912"/>
         <source>Absolute value:</source>
-        <translation>Absolute value:</translation>
+        <translation>ค่าที่กำหนด:</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10920"/>
         <source>Add delta (raw):</source>
-        <translation>Add delta (raw):</translation>
+        <translation>เพิ่มผลต่าง (ค่าดิบ):</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10929"/>
         <source>Scale factor (1.05 = +5%):</source>
-        <translation>Scale factor (1.05 = +5%):</translation>
+        <translation>ตัวคูณ (1.05 = +5%):</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10938"/>
         <source>Round to multiple of:</source>
-        <translation>Round to multiple of:</translation>
+        <translation>ปัดเป็นพหุคูณของ:</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10942"/>
         <source>Min:</source>
-        <translation>Min:</translation>
+        <translation>ต่ำสุด:</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10945"/>
         <source>Max:</source>
-        <translation>Max:</translation>
+        <translation>สูงสุด:</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10956"/>
         <source>This will modify %1 byte ranges across %2 maps. Proceed?</source>
-        <translation>This will modify %1 byte ranges across %2 maps. Proceed?</translation>
+        <translation>การดำเนินการนี้จะแก้ไขข้อมูล %1 ช่วงไบต์ในแมป %2 รายการ ต้องการดำเนินการต่อหรือไม่?</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10981"/>
         <source>Bulk edit applied to %1 maps</source>
-        <translation>Bulk edit applied to %1 maps</translation>
+        <translation>แก้ไขแมปพร้อมกันแล้ว %1 รายการ</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="429"/>
@@ -6209,7 +6220,7 @@ Open it now?</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="4437"/>
         <source>A2L import cancelled.</source>
-        <translation>ยกเลิกการนำเข้า A2L แล้ว</translation>
+        <translation>ยกเลิกการนำเข้า A2L แล้ว.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="6483"/>
@@ -6221,7 +6232,7 @@ Open it now?</source>
         <source>  ⇔  Cursors are now synchronized.
        Click this button to unlink them.</source>
         <translation>  ⇔  เคอร์เซอร์ซิงค์กันแล้ว
-       คลิกปุ่มนี้เพื่อยกเลิกการเชื่อมโยง</translation>
+       คลิกปุ่มนี้เพื่อยกเลิกการเชื่อมโยง.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="9929"/>
@@ -6231,12 +6242,12 @@ ECU: %1
 Algorithm: %2
 
 Use &quot;Correct Checksum&quot; to fix it before flashing.</source>
-        <translation>✗ checksum ไม่ตรงกัน
+        <translation>✗ เช็คซัมไม่ตรงกัน
 
 ECU: %1
 อัลกอริทึม: %2
 
-ใช้ &quot;แก้ไขเช็คซัม&quot; เพื่อแก้ไขก่อนแฟลช</translation>
+ใช้ &quot;แก้ไขเช็คซัม&quot; เพื่อแก้ไขก่อนแฟลช.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="9934"/>
@@ -6331,7 +6342,7 @@ ECU: %1</translation>
     <message>
         <location filename="../src/mainwindow.cpp" line="4601"/>
         <source>&lt;tr&gt;&lt;td style=&apos;padding:2px 12px;&apos;&gt;Total maps in A2L:&lt;/td&gt;&lt;td&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;</source>
-        <translation>&lt;tr&gt;&lt;td style=&apos;padding:2px 12px;&apos;&gt;MAP ทั้งหมดใน A2L:&lt;/td&gt;&lt;td&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;</translation>
+        <translation>&lt;tr&gt;&lt;td style=&apos;padding:2px 12px;&apos;&gt;แมป ทั้งหมดใน A2L:&lt;/td&gt;&lt;td&gt;&lt;b&gt;%1&lt;/b&gt;&lt;/td&gt;&lt;/tr&gt;</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="4602"/>
@@ -6361,12 +6372,12 @@ ECU: %1</translation>
     <message>
         <location filename="../src/mainwindow.cpp" line="4644"/>
         <source>This A2L file does not match the loaded ROM.</source>
-        <translation>ไฟล์ A2L นี้ไม่ตรงกับ ROM ที่โหลด</translation>
+        <translation>ไฟล์ A2L นี้ไม่ตรงกับ ROM ที่โหลด.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="4645"/>
         <source>Most map addresses point outside the ROM data, which means this A2L was created for a different firmware version.</source>
-        <translation>ที่อยู่ MAP ส่วนใหญ่ชี้ไปนอกข้อมูล ROM ซึ่งหมายความว่า A2L นี้สร้างขึ้นสำหรับเฟิร์มแวร์เวอร์ชันอื่น</translation>
+        <translation>ที่อยู่ แมป ส่วนใหญ่ชี้ไปนอกข้อมูล ROM ซึ่งหมายความว่า A2L นี้สร้างขึ้นสำหรับเฟิร์มแวร์เวอร์ชันอื่น.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="4647"/>
@@ -6376,12 +6387,12 @@ ECU: %1</translation>
     <message>
         <location filename="../src/mainwindow.cpp" line="4648"/>
         <source>Import the A2L into the &lt;i&gt;original&lt;/i&gt; matching ROM file first, then use &lt;b&gt;Link ROM&lt;/b&gt; to transfer the maps to this file.</source>
-        <translation>นำเข้า A2L ไปยังไฟล์ ROM &lt;i&gt;ต้นฉบับ&lt;/i&gt;ที่ตรงกันก่อน จากนั้นใช้ &lt;b&gt;Link ROM&lt;/b&gt; เพื่อโอน MAP ไปยังไฟล์นี้</translation>
+        <translation>นำเข้า A2L ลงในไฟล์ ROM &lt;i&gt;ต้นฉบับ&lt;/i&gt;ที่ตรงกันก่อน จากนั้นใช้ &lt;b&gt;เชื่อม ROM&lt;/b&gt; เพื่อโอนแมปมายังไฟล์นี้.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="4658"/>
         <source>Import %1 valid maps anyway</source>
-        <translation>นำเข้า %1 MAP ที่ถูกต้องอยู่ดี</translation>
+        <translation>นำเข้า %1 แมป ที่ถูกต้องอยู่ดี</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="4667"/>
@@ -6391,7 +6402,7 @@ ECU: %1</translation>
     <message>
         <location filename="../src/mainwindow.cpp" line="4693"/>
         <source>No valid maps to import.</source>
-        <translation>ไม่มี MAP ที่ถูกต้องสำหรับนำเข้า</translation>
+        <translation>ไม่มี แมป ที่ถูกต้องสำหรับนำเข้า.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="5718"/>
@@ -6411,7 +6422,7 @@ ECU: %1</translation>
     <message>
         <location filename="../src/mainwindow.cpp" line="6535"/>
         <source>Hexdump  </source>
-        <translation>Hexdump  </translation>
+        <translation>ข้อมูลฐานสิบหก  </translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="6547"/>
@@ -6426,12 +6437,12 @@ ECU: %1</translation>
     <message>
         <location filename="../src/mainwindow.cpp" line="6346"/>
         <source>My maps  (%1)</source>
-        <translation>MAP ของฉัน  (%1)</translation>
+        <translation>แมป ของฉัน  (%1)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="6599"/>
         <source>Potential maps  (0)</source>
-        <translation>MAP ที่อาจพบ  (0)</translation>
+        <translation>แมป ที่อาจพบ  (0)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="6796"/>
@@ -6573,7 +6584,7 @@ API ไม่ได้ส่งคืนข้อมูลใดๆ
 This is a fallback while you haven&apos;t imported an A2L — once an A2L is loaded, the auto-detected overlays disappear and the real maps take over.</source>
         <translation>romHEX14 สามารถสแกนไฟล์ ROM ทุกไฟล์ที่คุณเปิดโดยอัตโนมัติ และไฮไลต์แมปที่พบในมุมมองรูปคลื่น 2D
 
-นี่เป็นตัวเลือกสำรองขณะที่คุณยังไม่ได้นำเข้า A2L — เมื่อโหลด A2L แล้ว การซ้อนทับที่ตรวจจับอัตโนมัติจะหายไปและแมปจริงจะเข้าแทนที่</translation>
+นี่เป็นตัวเลือกสำรองขณะที่คุณยังไม่ได้นำเข้า A2L — เมื่อโหลด A2L แล้ว การซ้อนทับที่ตรวจจับอัตโนมัติจะหายไปและแมปจริงจะเข้าแทนที่.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="4215"/>
@@ -6693,7 +6704,7 @@ This is a fallback while you haven&apos;t imported an A2L — once an A2L is loa
     <message>
         <location filename="../src/mainwindow.cpp" line="7053"/>
         <source>Open or create a project first.</source>
-        <translation>กรุณาเปิดหรือสร้างโปรเจกต์ก่อน</translation>
+        <translation>กรุณาเปิดหรือสร้างโปรเจกต์ก่อน.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7081"/>
@@ -6726,7 +6737,7 @@ This is a fallback while you haven&apos;t imported an A2L — once an A2L is loa
         <location filename="../src/mainwindow.cpp" line="7152"/>
         <location filename="../src/mainwindow.cpp" line="10525"/>
         <source>Open a project with ROM data first.</source>
-        <translation>กรุณาเปิดโปรเจกต์ที่มีข้อมูล ROM ก่อน</translation>
+        <translation>กรุณาเปิดโปรเจกต์ที่มีข้อมูล ROM ก่อน.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7215"/>
@@ -6751,7 +6762,7 @@ This is a fallback while you haven&apos;t imported an A2L — once an A2L is loa
     <message>
         <location filename="../src/mainwindow.cpp" line="7344"/>
         <source>Open at least two projects to compare.</source>
-        <translation>กรุณาเปิดอย่างน้อยสองโปรเจกต์เพื่อเปรียบเทียบ</translation>
+        <translation>กรุณาเปิดอย่างน้อยสองโปรเจกต์เพื่อเปรียบเทียบ.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7732"/>
@@ -6766,7 +6777,7 @@ This is a fallback while you haven&apos;t imported an A2L — once an A2L is loa
     <message>
         <location filename="../src/mainwindow.cpp" line="7752"/>
         <source>&lt;b&gt;%1&lt;/b&gt; could not be located in the linked ROM.</source>
-        <translation>ไม่สามารถค้นหา &lt;b&gt;%1&lt;/b&gt; ใน ROM ที่เชื่อมโยง</translation>
+        <translation>ไม่สามารถค้นหา &lt;b&gt;%1&lt;/b&gt; ใน ROM ที่เชื่อมโยง.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7755"/>
@@ -6775,7 +6786,7 @@ This is a fallback while you haven&apos;t imported an A2L — once an A2L is loa
 %1
 
 Description: %2</source>
-        <translation>MAP โดยรอบไม่ตรงกันในการเลื่อนที่อยู่ ทำให้ RomHEX 14 ไม่สามารถระบุตำแหน่งของค่านี้ใน ROM เป้าหมายได้อย่างปลอดภัย
+        <translation>แมป โดยรอบไม่ตรงกันในการเลื่อนที่อยู่ ทำให้ RomHEX 14 ไม่สามารถระบุตำแหน่งของค่านี้ใน ROM เป้าหมายได้อย่างปลอดภัย
 
 %1
 
@@ -6794,7 +6805,7 @@ Description: %2</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="8024"/>
         <source>Map &quot;%1&quot; address 0x%2 is outside ROM bounds — skipped</source>
-        <translation>MAP &quot;%1&quot; ที่อยู่ 0x%2 อยู่นอกขอบเขต ROM — ข้ามแล้ว</translation>
+        <translation>แมป &quot;%1&quot; ที่อยู่ 0x%2 อยู่นอกขอบเขต ROM — ข้ามแล้ว</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="8412"/>
@@ -6804,7 +6815,7 @@ Description: %2</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="8413"/>
         <source>Switch to version &lt;b&gt;%1&lt;/b&gt;?&lt;br&gt;Unsaved changes to the current ROM will be lost.</source>
-        <translation>สลับเป็นเวอร์ชัน &lt;b&gt;%1&lt;/b&gt;?&lt;br&gt;การเปลี่ยนแปลงที่ยังไม่ได้บันทึกใน ROM ปัจจุบันจะสูญหาย</translation>
+        <translation>สลับเป็นเวอร์ชัน &lt;b&gt;%1&lt;/b&gt;?&lt;br&gt;การเปลี่ยนแปลงที่ยังไม่ได้บันทึกใน ROM ปัจจุบันจะสูญหาย.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="8420"/>
@@ -6816,7 +6827,7 @@ Description: %2</source>
         <location filename="../src/mainwindow.cpp" line="7032"/>
         <location filename="../src/mainwindow.cpp" line="8883"/>
         <source>This project has unsaved changes.</source>
-        <translation>โปรเจกต์นี้มีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก</translation>
+        <translation>โปรเจกต์นี้มีการเปลี่ยนแปลงที่ยังไม่ได้บันทึก.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="8884"/>
@@ -6838,7 +6849,7 @@ Description: %2</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="702"/>
         <source>The installer couldn&apos;t be downloaded.</source>
-        <translation>ไม่สามารถดาวน์โหลดตัวติดตั้งได้</translation>
+        <translation>ไม่สามารถดาวน์โหลดตัวติดตั้งได้.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="704"/>
@@ -6847,7 +6858,7 @@ Description: %2</source>
 If you are in mainland China, the GFW (防火长城) may be blocking the update server. Try a VPN (梯子) and retry, or click &quot;Open in browser&quot; below to download the installer directly through your browser (which can use your system proxy).</source>
         <translation>สาเหตุ: %1
 
-หากคุณอยู่ในจีนแผ่นดินใหญ่ ไฟร์วอลล์ขนาดใหญ่ (防火长城) อาจปิดกั้นเซิร์ฟเวอร์อัปเดต ลองใช้ VPN (梯子) แล้วลองอีกครั้ง หรือคลิก &quot;เปิดในเบราว์เซอร์&quot; ด้านล่างเพื่อดาวน์โหลดตัวติดตั้งโดยตรงผ่านเบราว์เซอร์ (ซึ่งสามารถใช้พร็อกซีของระบบของคุณได้)</translation>
+หากคุณอยู่ในจีนแผ่นดินใหญ่ ไฟร์วอลล์ขนาดใหญ่ (防火长城) อาจปิดกั้นเซิร์ฟเวอร์อัปเดต ลองใช้ VPN (梯子) แล้วลองอีกครั้ง หรือคลิก &quot;เปิดในเบราว์เซอร์&quot; ด้านล่างเพื่อดาวน์โหลดตัวติดตั้งโดยตรงผ่านเบราว์เซอร์ (ซึ่งสามารถใช้พร็อกซีของระบบของคุณได้).</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="711"/>
@@ -6857,7 +6868,7 @@ If you are in mainland China, the GFW (防火长城) may be blocking the update 
     <message>
         <location filename="../src/mainwindow.cpp" line="725"/>
         <source>Server returned only %1 bytes — likely blocked or rate-limited.</source>
-        <translation>เซิร์ฟเวอร์ส่งคืนเพียง %1 ไบต์ — อาจถูกปิดกั้นหรือถูกจำกัดอัตรา</translation>
+        <translation>เซิร์ฟเวอร์ส่งคืนเพียง %1 ไบต์ — อาจถูกปิดกั้นหรือถูกจำกัดอัตรา.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2454"/>
@@ -6875,7 +6886,7 @@ If you are in mainland China, the GFW (防火长城) may be blocking the update 
     <message>
         <location filename="../src/mainwindow.cpp" line="4783"/>
         <source>Open a project with ROM data first. KP map packs are added on top of an existing project (the same way A2L files are).</source>
-        <translation>กรุณาเปิดโปรเจกต์ที่มีข้อมูล ROM ก่อน แพ็กแมป KP จะถูกเพิ่มบนโปรเจกต์ที่มีอยู่ (เช่นเดียวกับไฟล์ A2L)</translation>
+        <translation>กรุณาเปิดโปรเจกต์ที่มีข้อมูล ROM ก่อน แพ็กแมป KP จะถูกเพิ่มบนโปรเจกต์ที่มีอยู่ (เช่นเดียวกับไฟล์ A2L).</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="4791"/>
@@ -6890,7 +6901,7 @@ If you are in mainland China, the GFW (防火长城) may be blocking the update 
     <message>
         <location filename="../src/mainwindow.cpp" line="4813"/>
         <source>No maps found in this .kp file.</source>
-        <translation>ไม่พบแมปในไฟล์ .kp นี้</translation>
+        <translation>ไม่พบแมปในไฟล์ .kp นี้.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="4933"/>
@@ -6959,410 +6970,410 @@ If you are in mainland China, the GFW (防火长城) may be blocking the update 
         <location filename="../src/mainwindow.cpp" line="1428"/>
         <location filename="../src/mainwindow.cpp" line="3536"/>
         <source>ID</source>
-        <translation type="unfinished"></translation>
+        <translation>ID</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1429"/>
         <location filename="../src/mainwindow.cpp" line="3537"/>
         <source>Size</source>
-        <translation type="unfinished">ขนาด</translation>
+        <translation>ขนาด</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1651"/>
         <source>View in hexdump</source>
-        <translation type="unfinished"></translation>
+        <translation>ดูในมุมมองฐานสิบหก</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1652"/>
         <source>Search for name</source>
-        <translation type="unfinished"></translation>
+        <translation>ค้นหาตามชื่อ</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1653"/>
         <source>Copy name</source>
-        <translation type="unfinished"></translation>
+        <translation>คัดลอกชื่อ</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1656"/>
         <source>Close selected map windows</source>
-        <translation type="unfinished"></translation>
+        <translation>ปิดหน้าต่างแมปที่เลือก</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1657"/>
         <source>Close all map windows</source>
-        <translation type="unfinished"></translation>
+        <translation>ปิดหน้าต่างแมปทั้งหมด</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1665"/>
         <source>Unstar %1 maps</source>
-        <translation type="unfinished"></translation>
+        <translation>เอาดาวออกจากแมป %1 รายการ</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1666"/>
         <source>Unstar map</source>
-        <translation type="unfinished"></translation>
+        <translation>เอาดาวออกจากแมป</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1667"/>
         <source>Star %1 maps</source>
-        <translation type="unfinished"></translation>
+        <translation>ติดดาวแมป %1 รายการ</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1668"/>
         <source>Star map</source>
-        <translation type="unfinished"></translation>
+        <translation>ติดดาวแมป</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1670"/>
         <source>Duplicate %1 maps</source>
-        <translation type="unfinished"></translation>
+        <translation>ทำสำเนาแมป %1 รายการ</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1671"/>
         <source>Duplicate</source>
-        <translation type="unfinished"></translation>
+        <translation>ทำสำเนา</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1672"/>
         <source>Select…</source>
-        <translation type="unfinished"></translation>
+        <translation>เลือก…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1673"/>
         <source>All maps</source>
-        <translation type="unfinished"></translation>
+        <translation>แมปทั้งหมด</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1674"/>
         <source>Starred maps</source>
-        <translation type="unfinished"></translation>
+        <translation>แมปที่ติดดาว</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1675"/>
         <source>Clear selection</source>
-        <translation type="unfinished"></translation>
+        <translation>ล้างการเลือก</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1677"/>
         <source>New folder with selected maps…</source>
-        <translation type="unfinished"></translation>
+        <translation>สร้างโฟลเดอร์ใหม่จากแมปที่เลือก…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1679"/>
         <source>Move to folder…</source>
-        <translation type="unfinished"></translation>
+        <translation>ย้ายไปยังโฟลเดอร์…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1689"/>
         <source>Properties…</source>
-        <translation type="unfinished">คุณสมบัติ…</translation>
+        <translation>คุณสมบัติ…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1692"/>
         <source>Delete %1 maps…</source>
-        <translation type="unfinished"></translation>
+        <translation>ลบแมป %1 รายการ…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1693"/>
         <source>Delete Map…</source>
-        <translation type="unfinished"></translation>
+        <translation>ลบแมป…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1748"/>
         <source>Folder Properties…</source>
-        <translation type="unfinished"></translation>
+        <translation>คุณสมบัติโฟลเดอร์…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1872"/>
         <source>Copied %1 map name(s)</source>
-        <translation type="unfinished"></translation>
+        <translation>คัดลอกชื่อแมป %1 รายการแล้ว</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1929"/>
         <source>Map</source>
-        <translation type="unfinished"></translation>
+        <translation>แมป</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1930"/>
         <source> copy</source>
-        <translation type="unfinished"></translation>
+        <translation> สำเนา</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1937"/>
         <source> copy %1</source>
-        <translation type="unfinished"></translation>
+        <translation> สำเนา %1</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2005"/>
         <location filename="../src/mainwindow.cpp" line="2005"/>
         <source>New folder</source>
-        <translation type="unfinished"></translation>
+        <translation>โฟลเดอร์ใหม่</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2007"/>
         <source>New Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>โฟลเดอร์ใหม่</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2008"/>
         <location filename="../src/mainwindow.cpp" line="2020"/>
         <source>Folder path:</source>
-        <translation type="unfinished"></translation>
+        <translation>เส้นทางโฟลเดอร์:</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2017"/>
         <location filename="../src/mainwindow.cpp" line="2022"/>
         <source>(Project root)</source>
-        <translation type="unfinished"></translation>
+        <translation>(รากของโปรเจกต์)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2019"/>
         <source>Move to Folder</source>
-        <translation type="unfinished"></translation>
+        <translation>ย้ายไปยังโฟลเดอร์</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2101"/>
         <source>Delete Map</source>
-        <translation type="unfinished"></translation>
+        <translation>ลบแมป</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2103"/>
         <source>Delete %1 selected map definitions?</source>
-        <translation type="unfinished"></translation>
+        <translation>ลบคำจำกัดความของแมปที่เลือก %1 รายการหรือไม่?</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2104"/>
         <source>Delete the map definition &quot;%1&quot;?</source>
-        <translation type="unfinished"></translation>
+        <translation>ลบคำจำกัดความของแมป &quot;%1&quot; หรือไม่?</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2482"/>
         <location filename="../src/mainwindow.cpp" line="3002"/>
         <source>Cloud Tools (DTC &amp;&amp; Features)…</source>
-        <translation type="unfinished"></translation>
+        <translation>เครื่องมือคลาวด์ (DTC &amp;&amp; ฟีเจอร์)…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2496"/>
         <location filename="../src/mainwindow.cpp" line="3008"/>
         <source>Restore Workspace Layout</source>
-        <translation type="unfinished"></translation>
+        <translation>คืนค่าเค้าโครงพื้นที่ทำงาน</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2497"/>
         <location filename="../src/mainwindow.cpp" line="3009"/>
         <source>Save Workspace Layout…</source>
-        <translation type="unfinished"></translation>
+        <translation>บันทึกเค้าโครงพื้นที่ทำงาน…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2499"/>
         <location filename="../src/mainwindow.cpp" line="3013"/>
         <location filename="../src/mainwindow.cpp" line="3071"/>
         <source>Float / Re-dock Active Window</source>
-        <translation type="unfinished"></translation>
+        <translation>แยกหน้าต่างที่ใช้งานอยู่ / ยึดกลับเข้าที่</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2500"/>
         <location filename="../src/mainwindow.cpp" line="3011"/>
         <source>Load Workspace Layout…</source>
-        <translation type="unfinished"></translation>
+        <translation>โหลดเค้าโครงพื้นที่ทำงาน…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2507"/>
         <location filename="../src/mainwindow.cpp" line="3069"/>
         <source>Restore the default per-project tab layout  (Shift+F4)</source>
-        <translation type="unfinished"></translation>
+        <translation>คืนค่าเค้าโครงแท็บเริ่มต้นของแต่ละโปรเจกต์  (Shift+F4)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2508"/>
         <location filename="../src/mainwindow.cpp" line="3070"/>
         <source>Save the current dock arrangement as a named layout  (Shift+F5)</source>
-        <translation type="unfinished"></translation>
+        <translation>ตั้งชื่อและบันทึกการจัดวางแผงปัจจุบันเป็นเค้าโครง  (Shift+F5)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2510"/>
         <source>Float or re-dock the active document  (Alt+F5)</source>
-        <translation type="unfinished"></translation>
+        <translation>แยกเอกสารที่ใช้งานอยู่ออกเป็นหน้าต่างลอยหรือยึดกลับเข้าที่  (Alt+F5)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2511"/>
         <location filename="../src/mainwindow.cpp" line="3072"/>
         <source>Restore a saved workspace layout</source>
-        <translation type="unfinished"></translation>
+        <translation>คืนค่าเค้าโครงพื้นที่ทำงานที่บันทึกไว้</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2978"/>
         <source>Import an A2L description file (.a2l) and map labels</source>
-        <translation type="unfinished"></translation>
+        <translation>นำเข้าไฟล์คำอธิบาย A2L (.a2l) และป้ายชื่อแมป</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2991"/>
         <source>Export modified ROM file</source>
-        <translation type="unfinished"></translation>
+        <translation>ส่งออกไฟล์ ROM ที่แก้ไขแล้ว</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3015"/>
         <source>Undo</source>
-        <translation type="unfinished">เลิกทำ</translation>
+        <translation>เลิกทำ</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3016"/>
         <source>Redo</source>
-        <translation type="unfinished">ทำซ้ำ</translation>
+        <translation>ทำซ้ำ</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3017"/>
         <source>Previous Map</source>
-        <translation type="unfinished"></translation>
+        <translation>แมปก่อนหน้า</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3018"/>
         <source>Next Map</source>
-        <translation type="unfinished"></translation>
+        <translation>แมปถัดไป</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3019"/>
         <source>Synchronize Cursors</source>
-        <translation type="unfinished"></translation>
+        <translation>ซิงค์เคอร์เซอร์</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3020"/>
         <source>8-bit</source>
-        <translation type="unfinished">8 บิต</translation>
+        <translation>8 บิต</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3021"/>
         <source>16-bit</source>
-        <translation type="unfinished">16 บิต</translation>
+        <translation>16 บิต</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3022"/>
         <source>32-bit</source>
-        <translation type="unfinished">32 บิต</translation>
+        <translation>32 บิต</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3023"/>
         <source>32-bit Float</source>
-        <translation type="unfinished"></translation>
+        <translation>ทศนิยมลอยตัว 32 บิต</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3024"/>
         <source>Little Endian</source>
-        <translation type="unfinished">Little Endian</translation>
+        <translation>Little Endian</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3025"/>
         <source>Big Endian</source>
-        <translation type="unfinished">Big Endian</translation>
+        <translation>Big Endian</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3026"/>
         <source>Signed</source>
-        <translation type="unfinished">มีเครื่องหมาย</translation>
+        <translation>มีเครื่องหมาย</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3027"/>
         <source>Unsigned</source>
-        <translation type="unfinished">ไม่มีเครื่องหมาย</translation>
+        <translation>ไม่มีเครื่องหมาย</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3028"/>
         <source>Decimal</source>
-        <translation type="unfinished"></translation>
+        <translation>ฐานสิบ</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3029"/>
         <source>Hexadecimal</source>
-        <translation type="unfinished"></translation>
+        <translation>ฐานสิบหก</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3030"/>
         <source>Binary</source>
-        <translation type="unfinished"></translation>
+        <translation>ฐานสอง</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3031"/>
         <source>Percentage</source>
-        <translation type="unfinished"></translation>
+        <translation>เปอร์เซ็นต์</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3032"/>
         <source>Show Difference</source>
-        <translation type="unfinished"></translation>
+        <translation>แสดงผลต่าง</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3033"/>
         <source>Height Colours</source>
-        <translation type="unfinished"></translation>
+        <translation>สีตามระดับความสูง</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3058"/>
         <source>Show / hide the Differences dock</source>
-        <translation type="unfinished"></translation>
+        <translation>แสดง / ซ่อนแผงความแตกต่าง</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3059"/>
         <source>Show / hide the Tuning Branches (Savepoints) dock</source>
-        <translation type="unfinished"></translation>
+        <translation>แสดง / ซ่อนแผงสาขาการจูน (จุดบันทึก)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3060"/>
         <source>Compare active ROM against the original unmodified file</source>
-        <translation type="unfinished"></translation>
+        <translation>เปรียบเทียบ ROM ที่ใช้งานอยู่กับไฟล์ต้นฉบับที่ยังไม่ได้แก้ไข</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3083"/>
         <source>Repeat the last edit operation</source>
-        <translation type="unfinished"></translation>
+        <translation>ทำการแก้ไขครั้งล่าสุดซ้ำ</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3084"/>
         <source>Insert comment / annotation at current location</source>
-        <translation type="unfinished"></translation>
+        <translation>แทรกความคิดเห็น / คำอธิบายประกอบที่ตำแหน่งปัจจุบัน</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3085"/>
         <source>Insert marker at current location</source>
-        <translation type="unfinished"></translation>
+        <translation>แทรกเครื่องหมายที่ตำแหน่งปัจจุบัน</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3086"/>
         <source>Delete annotation at current location</source>
-        <translation type="unfinished"></translation>
+        <translation>ลบคำอธิบายประกอบที่ตำแหน่งปัจจุบัน</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3228"/>
         <source>Data &amp;Width</source>
-        <translation type="unfinished"></translation>
+        <translation>ความกว้างข้อมูล (&amp;W)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3234"/>
         <source>Byte &amp;Order</source>
-        <translation type="unfinished"></translation>
+        <translation>ลำดับไบต์ (&amp;O)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3238"/>
         <source>&amp;Sign</source>
-        <translation type="unfinished"></translation>
+        <translation>เครื่องหมาย (&amp;S)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3242"/>
         <source>Number &amp;Format</source>
-        <translation type="unfinished"></translation>
+        <translation>รูปแบบตัวเลข (&amp;F)</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3296"/>
         <source>Find &amp;Map…</source>
-        <translation type="unfinished"></translation>
+        <translation>ค้นหาแมป (&amp;M)…</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="4934"/>
         <source>Updated existing maps from %1</source>
-        <translation type="unfinished"></translation>
+        <translation>อัปเดตแมปที่มีอยู่จาก %1 แล้ว</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="4938"/>
         <source>; %1 data range(s) applied</source>
-        <translation type="unfinished"></translation>
+        <translation>; ใช้ข้อมูลแล้ว %1 ช่วง</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="5530"/>
@@ -7428,7 +7439,7 @@ If you are in mainland China, the GFW (防火长城) may be blocking the update 
     <message>
         <location filename="../src/mainwindow.cpp" line="5986"/>
         <source>No projects yet — drop a ROM above to begin.</source>
-        <translation>ยังไม่มีโปรเจกต์ — วาง ROM ด้านบนเพื่อเริ่ม</translation>
+        <translation>ยังไม่มีโปรเจกต์ — วาง ROM ด้านบนเพื่อเริ่ม.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="6011"/>
@@ -7443,7 +7454,7 @@ If you are in mainland China, the GFW (防火长城) may be blocking the update 
     <message>
         <location filename="../src/mainwindow.cpp" line="6390"/>
         <source>Folder — use the arrow to expand or collapse</source>
-        <translation type="unfinished"></translation>
+        <translation>โฟลเดอร์ — ใช้ลูกศรเพื่อขยายหรือยุบ</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="6843"/>
@@ -7453,37 +7464,37 @@ If you are in mainland China, the GFW (防火长城) may be blocking the update 
     <message>
         <location filename="../src/mainwindow.cpp" line="7252"/>
         <source>Save Workspace Layout</source>
-        <translation type="unfinished"></translation>
+        <translation>บันทึกเค้าโครงพื้นที่ทำงาน</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7253"/>
         <source>Layout name:</source>
-        <translation type="unfinished"></translation>
+        <translation>ชื่อเค้าโครง:</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7300"/>
         <source>No saved workspace layouts.</source>
-        <translation type="unfinished"></translation>
+        <translation>ไม่มีเค้าโครงพื้นที่ทำงานที่บันทึกไว้.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7304"/>
         <source>Load Workspace Layout</source>
-        <translation type="unfinished"></translation>
+        <translation>โหลดเค้าโครงพื้นที่ทำงาน</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7305"/>
         <source>Layout:</source>
-        <translation type="unfinished"></translation>
+        <translation>เค้าโครง:</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7319"/>
         <source>Saved workspace layout ‘%1’</source>
-        <translation type="unfinished"></translation>
+        <translation>บันทึกเค้าโครงพื้นที่ทำงาน ‘%1’ แล้ว</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="7328"/>
         <source>Restored workspace layout ‘%1’</source>
-        <translation type="unfinished"></translation>
+        <translation>คืนค่าเค้าโครงพื้นที่ทำงาน ‘%1’ แล้ว</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="8494"/>
@@ -7498,14 +7509,14 @@ If you are in mainland China, the GFW (防火长城) may be blocking the update 
     <message>
         <location filename="../src/mainwindow.cpp" line="9326"/>
         <source>Please open a project with maps before linking a ROM.</source>
-        <translation>กรุณาเปิดโปรเจกต์ที่มีแผนที่ก่อนเชื่อมโยง ROM</translation>
+        <translation>กรุณาเปิดโปรเจกต์ที่มีแมปก่อนเชื่อมโยง ROM.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="9504"/>
         <location filename="../src/mainwindow.cpp" line="9553"/>
         <location filename="../src/mainwindow.cpp" line="9602"/>
         <source>No active project.</source>
-        <translation>ไม่มีโปรเจกต์ที่ใช้งานอยู่</translation>
+        <translation>ไม่มีโปรเจกต์ที่ใช้งานอยู่.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="9509"/>
@@ -7532,7 +7543,7 @@ If you are in mainland China, the GFW (防火长城) may be blocking the update 
     <message>
         <location filename="../src/mainwindow.cpp" line="9545"/>
         <source>Version &apos;%1&apos; imported from %2  (%3 bytes).</source>
-        <translation>นำเข้าเวอร์ชัน &apos;%1&apos; จาก %2 (%3 ไบต์)</translation>
+        <translation>นำเข้าเวอร์ชัน &apos;%1&apos; จาก %2 (%3 ไบต์).</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="9557"/>
@@ -7542,7 +7553,7 @@ If you are in mainland China, the GFW (防火长城) may be blocking the update 
     <message>
         <location filename="../src/mainwindow.cpp" line="9557"/>
         <source>The active project has no ROM data loaded.</source>
-        <translation>โปรเจกต์ที่ใช้งานไม่มีข้อมูล ROM</translation>
+        <translation>โปรเจกต์ที่ใช้งานไม่มีข้อมูล ROM.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="9567"/>
@@ -7564,7 +7575,7 @@ If you are in mainland China, the GFW (防火长城) may be blocking the update 
         <source>No linked ROMs or saved versions found.
 Use &apos;Link ROM to Project…&apos; or &apos;Import ROM as Version…&apos; first.</source>
         <translation>ไม่พบ ROM ที่เชื่อมโยงหรือเวอร์ชันที่บันทึก
-ใช้ &apos;เชื่อม ROM กับโปรเจกต์…&apos; หรือ &apos;นำเข้า ROM เป็นเวอร์ชัน…&apos; ก่อน</translation>
+ใช้ &apos;เชื่อม ROM กับโปรเจกต์…&apos; หรือ &apos;นำเข้า ROM เป็นเวอร์ชัน…&apos; ก่อน.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="9586"/>
@@ -7604,7 +7615,12 @@ ECU: %1
 Algorithm: %2
 
 All checksum blocks are valid and match.</source>
-        <translation type="unfinished"></translation>
+        <translation>✓ เช็กซัมถูกต้อง
+
+ECU: %1
+อัลกอริทึม: %2
+
+บล็อกเช็กซัมทั้งหมดถูกต้องและตรงกัน.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="9925"/>
@@ -7741,7 +7757,7 @@ All checksum blocks are valid and match.</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="9883"/>
         <source>Open a project before importing a map pack.</source>
-        <translation>กรุณาเปิดโปรเจกต์ก่อนนำเข้าแพ็กแมป</translation>
+        <translation>กรุณาเปิดโปรเจกต์ก่อนนำเข้าแพ็กแมป.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3517"/>
@@ -7822,7 +7838,7 @@ All checksum blocks are valid and match.</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="626"/>
         <source>You are running the latest version (v%1).</source>
-        <translation>คุณใช้เวอร์ชันล่าสุดอยู่แล้ว (v%1)</translation>
+        <translation>คุณใช้เวอร์ชันล่าสุดอยู่แล้ว (v%1).</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="613"/>
@@ -7847,7 +7863,7 @@ All checksum blocks are valid and match.</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="736"/>
         <source>Failed to write installer to disk.</source>
-        <translation>ไม่สามารถเขียนตัวติดตั้งลงดิสก์ได้</translation>
+        <translation>ไม่สามารถเขียนตัวติดตั้งลงดิสก์ได้.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="741"/>
@@ -7857,12 +7873,12 @@ All checksum blocks are valid and match.</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="743"/>
         <source>Failed to launch installer.</source>
-        <translation>ไม่สามารถเปิดตัวติดตั้งได้</translation>
+        <translation>ไม่สามารถเปิดตัวติดตั้งได้.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2820"/>
         <source>Open a project with A2L maps first.</source>
-        <translation>กรุณาเปิดโปรเจกต์ที่มีแผนที่ A2L ก่อน</translation>
+        <translation>กรุณาเปิดโปรเจกต์ที่มีแมป A2L ก่อน.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2829"/>
@@ -7886,14 +7902,14 @@ All checksum blocks are valid and match.</source>
         <source>AI Functions requires a Pro account.
 Purchase from romhex14.com to unlock.</source>
         <translation>ฟังก์ชัน AI ต้องมีบัญชี Pro
-ซื้อจาก romhex14.com เพื่อปลดล็อก</translation>
+ซื้อจาก romhex14.com เพื่อปลดล็อก.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2847"/>
         <source>AI Functions requires map definitions.
 Import an A2L file first to define ECU maps.</source>
-        <translation>ฟังก์ชัน AI ต้องมีข้อกำหนดแผนที่
-กรุณานำเข้าไฟล์ A2L เพื่อกำหนดแผนที่ ECU ก่อน</translation>
+        <translation>ฟังก์ชัน AI ต้องมีข้อกำหนดแมป
+กรุณานำเข้าไฟล์ A2L เพื่อกำหนดแมป ECU ก่อน.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="2484"/>
@@ -7933,7 +7949,7 @@ Import an A2L file first to define ECU maps.</source>
         <location filename="../src/mainwindow.cpp" line="10348"/>
         <location filename="../src/mainwindow.cpp" line="10372"/>
         <source>Open a project first.</source>
-        <translation>กรุณาเปิดโปรเจกต์ก่อน</translation>
+        <translation>กรุณาเปิดโปรเจกต์ก่อน.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="9313"/>
@@ -7943,7 +7959,7 @@ Import an A2L file first to define ECU maps.</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="9330"/>
         <source>No maps in active project</source>
-        <translation>No maps in active project</translation>
+        <translation>ไม่พบแมปในโปรเจกต์ที่ใช้งานอยู่</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="9331"/>
@@ -7955,14 +7971,14 @@ Workflow:
   1. Open the reference .ols / .kp / A2L project first (it provides the map names, addresses, scaling).
   2. Make sure that project is the active one.
   3. Then Project → Link ROM to Project… and pick the raw .bin you want to map onto it.</source>
-        <translation>The currently active project has no map definitions to match against.
+        <translation>โปรเจกต์ที่ใช้งานอยู่ไม่มีคำจำกัดความของแมปสำหรับจับคู่.
 
-Link ROM to Project works by taking the maps from the ACTIVE project (the reference) and locating them in the ROM you select.  So the active project must be the one WITH metadata — typically the .ols / .kp file, or a project that already has an A2L imported.
+คำสั่งเชื่อม ROM กับโปรเจกต์จะนำแมปจากโปรเจกต์ที่ใช้งานอยู่มาเป็นข้อมูลอ้างอิง แล้วค้นหาตำแหน่งของแมปเหล่านั้นใน ROM ที่คุณเลือก.  โปรเจกต์ที่ใช้งานอยู่จึงต้องมีข้อมูลกำกับ โดยทั่วไปจะเป็นไฟล์ .ols / .kp หรือโปรเจกต์ที่นำเข้า A2L แล้ว.
 
-Workflow:
-  1. Open the reference .ols / .kp / A2L project first (it provides the map names, addresses, scaling).
-  2. Make sure that project is the active one.
-  3. Then Project → Link ROM to Project… and pick the raw .bin you want to map onto it.</translation>
+ขั้นตอน:
+  1. เปิดโปรเจกต์อ้างอิง .ols / .kp / A2L ก่อน (เพื่อให้มีชื่อแมป ตำแหน่ง และข้อมูลการปรับสเกล).
+  2. ตรวจสอบว่าโปรเจกต์นั้นกำลังใช้งานอยู่.
+  3. จากนั้นเลือกโปรเจกต์ → เชื่อม ROM กับโปรเจกต์… แล้วเลือกไฟล์ .bin ดิบที่ต้องการจับคู่กับแมป.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="9510"/>
@@ -8003,7 +8019,7 @@ Workflow:
         <location filename="../src/mainwindow.cpp" line="9912"/>
         <location filename="../src/mainwindow.cpp" line="9950"/>
         <source>No ROM data loaded.</source>
-        <translation>ยังไม่ได้โหลดข้อมูล ROM</translation>
+        <translation>ยังไม่ได้โหลดข้อมูล ROM.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="9941"/>
@@ -8033,7 +8049,7 @@ This modifies ROM data in memory (not saved until export).</source>
 ECU: %1
 อัลกอริทึม: %2
 
-การดำเนินการนี้แก้ไขข้อมูล ROM ในหน่วยความจำ (ยังไม่บันทึกจนกว่าจะส่งออก)</translation>
+การดำเนินการนี้แก้ไขข้อมูล ROM ในหน่วยความจำ (ยังไม่บันทึกจนกว่าจะส่งออก).</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="9976"/>
@@ -8071,7 +8087,7 @@ ECU: %1</translation>
     <message>
         <location filename="../src/mainwindow.cpp" line="2336"/>
         <source>Translated %1 maps in group &quot;%2&quot;.</source>
-        <translation>แปลแมป %1 ในกลุ่ม &quot;%2&quot; แล้ว</translation>
+        <translation>แปลแมป %1 ในกลุ่ม &quot;%2&quot; แล้ว.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="3401"/>
@@ -8110,7 +8126,7 @@ ECU: %1</translation>
     <message>
         <location filename="../src/mainwindow.cpp" line="8507"/>
         <source>ROM is empty — nothing to scan.</source>
-        <translation>ROM ว่างเปล่า — ไม่มีข้อมูลให้สแกน</translation>
+        <translation>ROM ว่างเปล่า — ไม่มีข้อมูลให้สแกน.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="8513"/>
@@ -8124,7 +8140,7 @@ Size: %2 KB</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="8541"/>
         <source>No map candidates found in the ROM.</source>
-        <translation>ไม่พบแมปที่เป็นไปได้ใน ROM</translation>
+        <translation>ไม่พบแมปที่เป็นไปได้ใน ROM.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="8547"/>
@@ -8134,7 +8150,7 @@ Size: %2 KB</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="8552"/>
         <source>Found %1 candidate map(s). Select rows and click “Add selected” to create them in the active project.</source>
-        <translation>พบแมปที่เป็นไปได้ %1 รายการ เลือกแถวและคลิก “เพิ่มที่เลือก” เพื่อสร้างในโปรเจกต์ที่ใช้งานอยู่</translation>
+        <translation>พบแมปที่เป็นไปได้ %1 รายการ เลือกแถวและคลิก “เพิ่มที่เลือก” เพื่อสร้างในโปรเจกต์ที่ใช้งานอยู่.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="1428"/>
@@ -8146,7 +8162,7 @@ Size: %2 KB</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="8560"/>
         <source>W × H</source>
-        <translation>W × H</translation>
+        <translation>กว้าง × สูง</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="8561"/>
@@ -8176,17 +8192,17 @@ Size: %2 KB</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="8607"/>
         <source>Open or create a project to import these maps.</source>
-        <translation>เปิดหรือสร้างโปรเจกต์เพื่อนำเข้าแมปเหล่านี้</translation>
+        <translation>เปิดหรือสร้างโปรเจกต์เพื่อนำเข้าแมปเหล่านี้.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="8621"/>
         <source>No rows selected.</source>
-        <translation>ไม่ได้เลือกแถวใด</translation>
+        <translation>ไม่ได้เลือกแถวใด.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="8660"/>
         <source>Added %1 new map(s) to the project.</source>
-        <translation>เพิ่มแมปใหม่ %1 รายการลงในโปรเจกต์แล้ว</translation>
+        <translation>เพิ่มแมปใหม่ %1 รายการลงในโปรเจกต์แล้ว.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="9211"/>
@@ -8204,7 +8220,7 @@ Size: %2 KB</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="9228"/>
         <source>ROM is empty — nothing to detect.</source>
-        <translation>ROM ว่างเปล่า — ไม่มีข้อมูลให้ตรวจจับ</translation>
+        <translation>ROM ว่างเปล่า — ไม่มีข้อมูลให้ตรวจจับ.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="9242"/>
@@ -8253,7 +8269,7 @@ Size: %2 KB%3</source>
     <message>
         <location filename="../src/mainwindow.cpp" line="9290"/>
         <source>Production no.</source>
-        <translation>หมายเลขการผลิต</translation>
+        <translation>หมายเลขการผลิต.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="9291"/>
@@ -8410,14 +8426,14 @@ Size: %2 KB%3</source>
 Supported: Gen1 MG1, Gen2 MG1 (post-2020), Gen2 MG1 (pre-2020), MEVD17.2.G.</source>
         <translation>ไม่พบลายเซ็นการปลดล็อก OBD ของ MG1/MEVD17 ใน ROM นี้
 
-รองรับ: Gen1 MG1, Gen2 MG1 (หลังปี 2020), Gen2 MG1 (ก่อนปี 2020), MEVD17.2.G</translation>
+รองรับ: Gen1 MG1, Gen2 MG1 (หลังปี 2020), Gen2 MG1 (ก่อนปี 2020), MEVD17.2.G.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10016"/>
         <source>MEVD17.2.G detected but this ECU version is not supported
 (too many patch sites contain unexpected bytes).</source>
         <translation>ตรวจพบ MEVD17.2.G แต่ไม่รองรับ ECU เวอร์ชันนี้
-(ตำแหน่งแพตช์จำนวนมากมีไบต์ที่ไม่คาดคิด)</translation>
+(ตำแหน่งแพตช์จำนวนมากมีไบต์ที่ไม่คาดคิด).</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10022"/>
@@ -8439,7 +8455,7 @@ This modifies ROM data in memory (not saved until export).</source>
 
 ECU: %1
 
-การดำเนินการนี้จะแก้ไขข้อมูล ROM ในหน่วยความจำ (จะยังไม่บันทึกจนกว่าจะส่งออก)</translation>
+การดำเนินการนี้จะแก้ไขข้อมูล ROM ในหน่วยความจำ (จะยังไม่บันทึกจนกว่าจะส่งออก).</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10040"/>
@@ -8554,6 +8570,83 @@ ECU: %1
         <source>Choose when RX14 writes changes to the project. Cancel keeps the current mode.</source>
         <translation>เลือกเวลาที่ RX14 จะบันทึกการแก้ไขลงในโปรเจกต์ หากยกเลิกจะใช้โหมดเดิม.</translation>
     </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="2475"/>
+        <location filename="../src/mainwindow.cpp" line="3007"/>
+        <source>Import OLS map pack (JSON)…</source>
+        <translation>นำเข้าแพ็กแมป OLS (JSON)…</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="2476"/>
+        <location filename="../src/mainwindow.cpp" line="3008"/>
+        <source>Import an OLS map-pack .json (map definitions) into the current project</source>
+        <translation>นำเข้าไฟล์แพ็กแมป OLS .json (คำจำกัดความของแมป) ลงในโปรเจกต์ปัจจุบัน</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="3218"/>
+        <source>Export &amp;OLS map pack (JSON)…</source>
+        <translation>ส่งออกแพ็กแมป &amp;OLS (JSON)…</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="10747"/>
+        <location filename="../src/mainwindow.cpp" line="10766"/>
+        <location filename="../src/mainwindow.cpp" line="10773"/>
+        <location filename="../src/mainwindow.cpp" line="10777"/>
+        <location filename="../src/mainwindow.cpp" line="10799"/>
+        <source>Import OLS map pack</source>
+        <translation>นำเข้าแพ็กแมป OLS</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="10748"/>
+        <source>Open a project with ROM data first. OLS map-pack JSON files carry map definitions that are added on top of an existing ROM.</source>
+        <translation>โปรดเปิดโปรเจกต์ที่มีข้อมูล ROM ก่อน. ไฟล์ JSON ของแพ็กแมป OLS มีคำจำกัดความของแมปสำหรับเพิ่มลงใน ROM ที่มีอยู่.</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="10755"/>
+        <source>Import OLS map pack (JSON)</source>
+        <translation>นำเข้าแพ็กแมป OLS (JSON)</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="10755"/>
+        <source>OLS map pack (*.json);;All files (*)</source>
+        <translation>แพ็กแมป OLS (*.json);;ไฟล์ทั้งหมด (*)</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="10767"/>
+        <source>%1 is not an OLS map-pack JSON file (expected a top-level &quot;maps&quot; array with OLS map properties).</source>
+        <translation>%1 ไม่ใช่ไฟล์ JSON ของแพ็กแมป OLS (ต้องมีอาร์เรย์ &quot;maps&quot; ที่ระดับบนสุดและมีคุณสมบัติของแมป OLS).</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="10778"/>
+        <source>No usable maps were found in this file.</source>
+        <translation>ไม่พบแมปที่ใช้งานได้ในไฟล์นี้.</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="10806"/>
+        <source>Imported %1 maps from OLS map pack</source>
+        <translation>นำเข้าแมป %1 รายการจากแพ็กแมป OLS แล้ว</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="10809"/>
+        <source>, %1 warnings</source>
+        <translation>, คำเตือน %1 รายการ</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="10817"/>
+        <location filename="../src/mainwindow.cpp" line="10832"/>
+        <source>Export OLS map pack</source>
+        <translation>ส่งออกแพ็กแมป OLS</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="10823"/>
+        <source>Export OLS map pack (JSON)</source>
+        <translation>ส่งออกแพ็กแมป OLS (JSON)</translation>
+    </message>
+    <message>
+        <location filename="../src/mainwindow.cpp" line="10823"/>
+        <source>OLS map pack (*.json)</source>
+        <translation>แพ็กแมป OLS (*.json)</translation>
+    </message>
 </context>
 <context>
     <name>Map3DSimWidget</name>
@@ -8570,7 +8663,7 @@ ECU: %1
     <message>
         <location filename="../src/map3dsimwidget.cpp" line="440"/>
         <source>Open a 2D MAP to view 3D simulation</source>
-        <translation>เปิด MAP 2D เพื่อดูการจำลอง 3D</translation>
+        <translation>เปิด แมป 2D เพื่อดูการจำลอง 3D</translation>
     </message>
 </context>
 <context>
@@ -8578,7 +8671,7 @@ ECU: %1
     <message>
         <location filename="../src/map3dwidget.cpp" line="272"/>
         <source>Edit map</source>
-        <translation>Edit map</translation>
+        <translation>แก้ไขแมป</translation>
     </message>
     <message>
         <location filename="../src/map3dwidget.cpp" line="275"/>
@@ -8593,22 +8686,22 @@ ECU: %1
     <message>
         <location filename="../src/map3dwidget.cpp" line="277"/>
         <source>Change absolute…</source>
-        <translation>Change absolute…</translation>
+        <translation>เปลี่ยนเป็นค่าที่กำหนด…</translation>
     </message>
     <message>
         <location filename="../src/map3dwidget.cpp" line="278"/>
         <source>Change relative…</source>
-        <translation>Change relative…</translation>
+        <translation>ปรับเทียบกับค่าเดิม…</translation>
     </message>
     <message>
         <location filename="../src/map3dwidget.cpp" line="279"/>
         <source>Change by slider…</source>
-        <translation>Change by slider…</translation>
+        <translation>ปรับด้วยแถบเลื่อน…</translation>
     </message>
     <message>
         <location filename="../src/map3dwidget.cpp" line="280"/>
         <source>Round / limit…</source>
-        <translation>Round / limit…</translation>
+        <translation>ปัดเศษ / จำกัดค่า…</translation>
     </message>
     <message>
         <location filename="../src/map3dwidget.cpp" line="281"/>
@@ -8628,17 +8721,17 @@ ECU: %1
     <message>
         <location filename="../src/map3dwidget.cpp" line="284"/>
         <source>Flatten</source>
-        <translation>Flatten</translation>
+        <translation>ทำให้ค่าเท่ากัน</translation>
     </message>
     <message>
         <location filename="../src/map3dwidget.cpp" line="294"/>
         <source>Reset view</source>
-        <translation>Reset view</translation>
+        <translation>รีเซ็ตมุมมอง</translation>
     </message>
     <message>
         <location filename="../src/map3dwidget.cpp" line="295"/>
         <source>Wireframe</source>
-        <translation>Wireframe</translation>
+        <translation>โครงลวด</translation>
     </message>
 </context>
 <context>
@@ -8646,259 +8739,259 @@ ECU: %1
     <message>
         <location filename="../src/mapeditorview.cpp" line="286"/>
         <source>Map</source>
-        <translation type="unfinished"></translation>
+        <translation>แมป</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="313"/>
         <source>Cell:</source>
-        <translation type="unfinished">เซลล์:</translation>
+        <translation>เซลล์:</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="317"/>
         <location filename="../src/mapeditorview.cpp" line="1289"/>
         <source>8-bit</source>
-        <translation type="unfinished">8 บิต</translation>
+        <translation>8 บิต</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="318"/>
         <location filename="../src/mapeditorview.cpp" line="1290"/>
         <source>16-bit</source>
-        <translation type="unfinished">16 บิต</translation>
+        <translation>16 บิต</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="319"/>
         <location filename="../src/mapeditorview.cpp" line="1291"/>
         <source>32-bit</source>
-        <translation type="unfinished">32 บิต</translation>
+        <translation>32 บิต</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="330"/>
         <source>Order:</source>
-        <translation type="unfinished">ลำดับไบต์:</translation>
+        <translation>ลำดับ:</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="334"/>
         <location filename="../src/mapeditorview.cpp" line="1297"/>
         <source>Big Endian</source>
-        <translation type="unfinished">Big Endian</translation>
+        <translation>Big Endian</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="335"/>
         <location filename="../src/mapeditorview.cpp" line="1298"/>
         <source>Little Endian</source>
-        <translation type="unfinished">Little Endian</translation>
+        <translation>Little Endian</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="340"/>
         <source>Cols:</source>
-        <translation type="unfinished"></translation>
+        <translation>คอลัมน์:</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="346"/>
         <source>Visual columns only — does not change the map dimensions</source>
-        <translation type="unfinished"></translation>
+        <translation>ปรับเฉพาะจำนวนคอลัมน์ที่แสดง โดยขนาดแมปยังคงเดิม</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="352"/>
         <location filename="../src/mapeditorview.cpp" line="2576"/>
         <source>Undo  Ctrl+Z</source>
-        <translation type="unfinished">ย้อนกลับ  Ctrl+Z</translation>
+        <translation>เลิกทำ  Ctrl+Z</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="353"/>
         <location filename="../src/mapeditorview.cpp" line="2578"/>
         <source>Redo  Ctrl+Y</source>
-        <translation type="unfinished">ทำซ้ำ  Ctrl+Y</translation>
+        <translation>ทำซ้ำ  Ctrl+Y</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="361"/>
         <source>Show original values (read-only)</source>
-        <translation type="unfinished">แสดงค่าเดิม (อ่านอย่างเดียว)</translation>
+        <translation>แสดงค่าเดิม (อ่านอย่างเดียว)</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="363"/>
         <source>Heat</source>
-        <translation type="unfinished">ความร้อน</translation>
+        <translation>สีตามค่า</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="366"/>
         <source>Toggle heat map coloring on/off</source>
-        <translation type="unfinished">เปิด/ปิดการระบายสีแผนที่ความร้อน</translation>
+        <translation>เปิด/ปิดการไล่สีตามค่าในแมป</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="372"/>
         <source>Toggle 3D view</source>
-        <translation type="unfinished">สลับมุมมอง 3D</translation>
+        <translation>เปิด/ปิดมุมมอง 3 มิติ</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="377"/>
         <source>3D Simulation View</source>
-        <translation type="unfinished">มุมมองการจำลอง 3D</translation>
+        <translation>มุมมองจำลอง 3 มิติ</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="386"/>
         <location filename="../src/mapeditorview.cpp" line="1306"/>
         <source>Values</source>
-        <translation type="unfinished">ค่า</translation>
+        <translation>ค่าทางกายภาพ</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="387"/>
         <location filename="../src/mapeditorview.cpp" line="1307"/>
         <source>Raw Hex</source>
-        <translation type="unfinished"></translation>
+        <translation>ค่าดิบฐานสิบหก</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="388"/>
         <location filename="../src/mapeditorview.cpp" line="1308"/>
         <source>Raw Dec</source>
-        <translation type="unfinished"></translation>
+        <translation>ค่าดิบฐานสิบ</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="389"/>
         <location filename="../src/mapeditorview.cpp" line="1309"/>
         <source>Δ Original</source>
-        <translation type="unfinished">Δ ต้นฉบับ</translation>
+        <translation>Δ จากค่าเดิม</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="390"/>
         <location filename="../src/mapeditorview.cpp" line="1310"/>
         <source>% Original</source>
-        <translation type="unfinished">% ต้นฉบับ</translation>
+        <translation>% จากค่าเดิม</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="392"/>
         <location filename="../src/mapeditorview.cpp" line="1312"/>
         <source>Show physical values, raw storage values, or differences from the original ROM</source>
-        <translation type="unfinished"></translation>
+        <translation>แสดงค่าทางกายภาพ ค่าดิบที่จัดเก็บ หรือผลต่างจาก ROM ต้นฉบับ</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="404"/>
         <location filename="../src/mapeditorview.cpp" line="437"/>
         <source>Translate</source>
-        <translation type="unfinished">แปล</translation>
+        <translation>แปล</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="405"/>
         <source>AI-translate map name and description (Pro)</source>
-        <translation type="unfinished">แปลชื่อและคำอธิบายแมปด้วย AI (Pro)</translation>
+        <translation>แปลชื่อและคำอธิบายแมปด้วย AI (Pro)</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="419"/>
         <source>AI map translation requires a Pro account</source>
-        <translation type="unfinished">การแปลแมปด้วย AI ต้องใช้บัญชี Pro</translation>
+        <translation>ต้องใช้บัญชี Pro เพื่อแปลแมปด้วย AI</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="430"/>
         <source>…</source>
-        <translation type="unfinished">…</translation>
+        <translation>…</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="456"/>
         <source>AI map explanation — what does this map do?</source>
-        <translation type="unfinished">AI อธิบายแผนที่ — แผนที่นี้ทำอะไร？</translation>
+        <translation>ให้ AI อธิบายแมป — แมปนี้ทำหน้าที่อะไร?</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="497"/>
         <source>Configure an AI provider in the AI assistant settings first.</source>
-        <translation type="unfinished">กรุณาตั้งค่าผู้ให้บริการ AI ในการตั้งค่าผู้ช่วย AI ก่อน</translation>
+        <translation>โปรดกำหนดผู้ให้บริการ AI ในการตั้งค่าผู้ช่วย AI ก่อน.</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="566"/>
         <source>Analyzing map structure</source>
-        <translation type="unfinished">กำลังวิเคราะห์โครงสร้างแผนที่</translation>
+        <translation>กำลังวิเคราะห์โครงสร้างแมป</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="567"/>
         <source>Reading ECU parameters</source>
-        <translation type="unfinished">กำลังอ่านพารามิเตอร์ ECU</translation>
+        <translation>กำลังอ่านพารามิเตอร์ ECU</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="568"/>
         <source>Consulting calibration database</source>
-        <translation type="unfinished">กำลังค้นหาฐานข้อมูลแคลิเบรชั่น</translation>
+        <translation>กำลังค้นข้อมูลในฐานข้อมูลการปรับเทียบ</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="569"/>
         <source>Cross-referencing complementary maps</source>
-        <translation type="unfinished">กำลังเปรียบเทียบแผนที่ที่เกี่ยวข้อง</translation>
+        <translation>กำลังตรวจสอบกับแมปที่ทำงานร่วมกัน</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="570"/>
         <source>Generating explanation</source>
-        <translation type="unfinished">กำลังสร้างคำอธิบาย</translation>
+        <translation>กำลังสร้างคำอธิบาย</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="571"/>
         <source>Almost there</source>
-        <translation type="unfinished">เกือบเสร็จแล้ว</translation>
+        <translation>ใกล้เสร็จแล้ว</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="609"/>
         <source>Streaming...</source>
-        <translation type="unfinished">กำลังรับข้อมูล...</translation>
+        <translation>กำลังรับข้อความ...</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="626"/>
         <source>Done</source>
-        <translation type="unfinished">เสร็จสิ้น</translation>
+        <translation>เสร็จสิ้น</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="639"/>
         <source>AI error: %1
 
 Please try again.</source>
-        <translation type="unfinished">ข้อผิดพลาด AI: %1
+        <translation>ข้อผิดพลาดของ AI: %1
 
-กรุณาลองอีกครั้ง</translation>
+โปรดลองอีกครั้ง.</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="642"/>
         <source>Error</source>
-        <translation type="unfinished">ข้อผิดพลาด</translation>
+        <translation>ข้อผิดพลาด</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="668"/>
         <source>Font size</source>
-        <translation type="unfinished">ขนาดตัวอักษร</translation>
+        <translation>ขนาดตัวอักษร</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="689"/>
         <source>Δ  </source>
-        <translation type="unfinished">Δ  </translation>
+        <translation>Δ  </translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="695"/>
         <source>value</source>
-        <translation type="unfinished">ค่า</translation>
+        <translation>ค่า</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="706"/>
         <source>Add %  —  new = old × (1 + Δ÷100)
 Applies to all selected cells</source>
-        <translation type="unfinished">เพิ่ม %  —  ใหม่ = เดิม × (1 + Δ÷100)
-ใช้กับเซลล์ที่เลือกทั้งหมด</translation>
+        <translation>เพิ่ม %  —  ค่าใหม่ = ค่าเดิม × (1 + Δ÷100)
+ใช้กับทุกเซลล์ที่เลือก</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="709"/>
         <source>Add value  —  new = old + Δ
 Applies to all selected cells</source>
-        <translation type="unfinished">เพิ่มค่า  —  ใหม่ = เดิม + Δ
-ใช้กับเซลล์ที่เลือกทั้งหมด</translation>
+        <translation>เพิ่มค่า  —  ค่าใหม่ = ค่าเดิม + Δ
+ใช้กับทุกเซลล์ที่เลือก</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="712"/>
         <source>Set value  —  new = Δ
 Applies to all selected cells
 Tip: select cells and press Enter to type directly</source>
-        <translation type="unfinished">ตั้งค่า  —  ใหม่ = Δ
-ใช้กับเซลล์ที่เลือกทั้งหมด
-เคล็ด: เลือกเซลล์แล้วกด Enter เพื่อพิมพ์โดยตรง</translation>
+        <translation>ตั้งค่า  —  ค่าใหม่ = Δ
+ใช้กับทุกเซลล์ที่เลือก
+เคล็ดลับ: เลือกเซลล์แล้วกด Enter เพื่อพิมพ์ค่าโดยตรง</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="723"/>
         <location filename="../src/mapeditorview.cpp" line="1316"/>
         <source>Interp</source>
-        <translation type="unfinished">สอดแทรก</translation>
+        <translation>แทรกค่า</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="726"/>
@@ -8906,200 +8999,201 @@ Tip: select cells and press Enter to type directly</source>
         <source>Interpolate the selected cells
 Fills a block bilinearly from its four corners; a single row or
 column is filled linearly between its ends. Select at least 3 cells.</source>
-        <translation type="unfinished">สอดแทรกเซลล์ที่เลือก
-เติมบล็อกแบบ bilinear จากมุมทั้งสี่ แถวหรือคอลัมน์เดียวจะเติมแบบเชิงเส้นระหว่างปลายทั้งสอง เลือกอย่างน้อย 3 เซลล์</translation>
+        <translation>แทรกค่าในเซลล์ที่เลือก
+พื้นที่สี่เหลี่ยมใช้การประมาณค่าแบบสองเชิงเส้นจากมุมทั้งสี่ ส่วนแถวเดียวหรือ
+คอลัมน์เดียวใช้การประมาณค่าเชิงเส้นระหว่างปลายทั้งสอง. เลือกอย่างน้อย 3 เซลล์.</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="744"/>
         <source>Select cells  ·  Enter to edit directly  ·  Shift+click / Ctrl+click for multi-select</source>
-        <translation type="unfinished">เลือกเซลล์  ·  Enter แก้ไขโดยตรง  ·  Shift+คลิก / Ctrl+คลิกเพื่อเลือกหลาย</translation>
+        <translation>เลือกเซลล์  ·  กด Enter เพื่อแก้ไขโดยตรง  ·  Shift+คลิก / Ctrl+คลิก เพื่อเลือกหลายเซลล์</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="842"/>
         <source>Float to Desktop (Dual Monitor)  (Alt+F5)</source>
-        <translation type="unfinished"></translation>
+        <translation>แยกเป็นหน้าต่างลอยบนเดสก์ท็อป (สองจอ)  (Alt+F5)</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="844"/>
         <source>Re-dock into Main Workspace  (Alt+F5)</source>
-        <translation type="unfinished"></translation>
+        <translation>ยึดกลับเข้าพื้นที่ทำงานหลัก  (Alt+F5)</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="847"/>
         <source>Properties…</source>
-        <translation type="unfinished">คุณสมบัติ…</translation>
+        <translation>คุณสมบัติ…</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="849"/>
         <source>Copy selection</source>
-        <translation type="unfinished">คัดลอกที่เลือก</translation>
+        <translation>คัดลอกส่วนที่เลือก</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="850"/>
         <source>Paste values</source>
-        <translation type="unfinished">วางค่า</translation>
+        <translation>วางค่า</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="852"/>
         <source>Export to CSV…</source>
-        <translation type="unfinished">ส่งออกเป็น CSV…</translation>
+        <translation>ส่งออกเป็น CSV…</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="886"/>
         <source>Export CSV</source>
-        <translation type="unfinished">ส่งออก CSV</translation>
+        <translation>ส่งออก CSV</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="944"/>
         <source>Fix address…</source>
-        <translation type="unfinished">แก้ไขที่อยู่…</translation>
+        <translation>แก้ไขตำแหน่ง…</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="953"/>
         <source>Set Correct Address — %1</source>
-        <translation type="unfinished">ตั้งที่อยู่ที่ถูกต้อง — %1</translation>
+        <translation>กำหนดตำแหน่งที่ถูกต้อง — %1</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="958"/>
         <source>&lt;b&gt;%1&lt;/b&gt;&lt;br&gt;RomHEX 14 could not verify this map&apos;s location in the linked ROM.&lt;br&gt;Enter the correct hex address from a trusted source (e.g. DAMOS file, EEPROM editor).</source>
-        <translation type="unfinished">&lt;b&gt;%1&lt;/b&gt;&lt;br&gt;RomHEX 14 ไม่สามารถตรวจสอบตำแหน่งของ MAP นี้ใน ROM ที่เชื่อมโยง&lt;br&gt;กรุณาป้อนที่อยู่ hex ที่ถูกต้องจากแหล่งที่เชื่อถือได้ (เช่น ไฟล์ DAMOS, โปรแกรมแก้ไข EEPROM)</translation>
+        <translation>&lt;b&gt;%1&lt;/b&gt;&lt;br&gt;RomHEX 14 ตรวจสอบตำแหน่งของแมปนี้ใน ROM ที่เชื่อมโยงไม่ได้.&lt;br&gt;ป้อนตำแหน่งฐานสิบหกที่ถูกต้องจากแหล่งที่เชื่อถือได้ (เช่น ไฟล์ DAMOS หรือตัวแก้ไข EEPROM).</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="983"/>
         <source>Invalid address</source>
-        <translation type="unfinished">ที่อยู่ไม่ถูกต้อง</translation>
+        <translation>ตำแหน่งไม่ถูกต้อง</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="983"/>
         <source>Could not parse address.</source>
-        <translation type="unfinished">ไม่สามารถแยกวิเคราะห์ที่อยู่ได้</translation>
+        <translation>อ่านค่าตำแหน่งไม่ได้.</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="994"/>
         <source>No map loaded</source>
-        <translation type="unfinished">ยังไม่ได้โหลดแมป</translation>
+        <translation>ยังไม่ได้โหลดแมป</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="1225"/>
         <source>⚠  RomHEX 14 cannot guarantee this data is correct (link confidence: %1%).  Verify before editing.</source>
-        <translation type="unfinished">⚠  RomHEX 14 ไม่สามารถรับประกันว่าข้อมูลนี้ถูกต้อง (ความเชื่อมั่นในการเชื่อมโยง: %1%)  กรุณาตรวจสอบก่อนแก้ไข</translation>
+        <translation>⚠  RomHEX 14 ไม่สามารถรับประกันความถูกต้องของข้อมูลนี้ได้ (ความเชื่อมั่นในการเชื่อมโยง: %1%).  โปรดตรวจสอบก่อนแก้ไข.</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="1338"/>
         <source>%1 — %2</source>
-        <translation type="unfinished"></translation>
+        <translation>%1 — %2</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="1368"/>
         <source>%1 — not yet supported</source>
-        <translation type="unfinished">%1 — ยังไม่รองรับ</translation>
+        <translation>%1 — ยังไม่รองรับ</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="1434"/>
         <source>Rows: %1  Cols: %2  Min: %3  Max: %4  Range: %5%6</source>
-        <translation type="unfinished">แถว: %1  คอล: %2  ต่ำ: %3  สูง: %4  ช่วง: %5%6</translation>
+        <translation>แถว: %1  คอลัมน์: %2  ต่ำสุด: %3  สูงสุด: %4  ช่วง: %5%6</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="1452"/>
         <source>ORIGINAL  (read-only)</source>
-        <translation type="unfinished">ต้นฉบับ  (อ่านอย่างเดียว)</translation>
+        <translation>ต้นฉบับ  (อ่านอย่างเดียว)</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="1561"/>
         <source>[row %1, col %2]  =  %3  (raw 0x%4)</source>
-        <translation type="unfinished">[แถว %1, คอล %2]  =  %3  (ดิบ 0x%4)</translation>
+        <translation>[แถว %1, คอลัมน์ %2]  =  %3  (ค่าดิบ 0x%4)</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="1679"/>
         <source>Map edit</source>
-        <translation type="unfinished"></translation>
+        <translation>แก้ไขแมป</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="1776"/>
         <source>Clamp selected cells</source>
-        <translation type="unfinished"></translation>
+        <translation>จำกัดค่าของเซลล์ที่เลือก</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="1777"/>
         <source>One or more calculated values exceed this cell type&apos;s range and will be clamped. Continue?</source>
-        <translation type="unfinished"></translation>
+        <translation>ค่าที่คำนวณได้อย่างน้อยหนึ่งค่าอยู่นอกช่วงของเซลล์ชนิดนี้ และจะถูกปรับเป็นค่าขอบเขตที่ใกล้ที่สุด. ดำเนินการต่อหรือไม่?</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="1826"/>
         <source>Interpolate needs at least 3 cells across a row, column, or block.</source>
-        <translation type="unfinished">การสอดแทรกต้องใช้อย่างน้อย 3 เซลล์ในแถว คอลัมน์ หรือบล็อก</translation>
+        <translation>การแทรกค่าต้องเลือกอย่างน้อย 3 เซลล์ในแถว คอลัมน์ หรือพื้นที่สี่เหลี่ยมเดียวกัน.</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="1935"/>
         <source>Enter a finite numeric value, or press Esc to cancel.</source>
-        <translation type="unfinished"></translation>
+        <translation>ป้อนตัวเลขที่มีค่าจำกัด หรือกด Esc เพื่อยกเลิก.</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="1940"/>
         <source>Clamp cell value</source>
-        <translation type="unfinished"></translation>
+        <translation>จำกัดค่าเซลล์</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="1941"/>
         <source>The entered value exceeds this cell&apos;s range and will be clamped. Continue?</source>
-        <translation type="unfinished"></translation>
+        <translation>ค่าที่ป้อนอยู่นอกช่วงของเซลล์นี้ และจะถูกปรับเป็นค่าขอบเขตที่ใกล้ที่สุด. ดำเนินการต่อหรือไม่?</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="2293"/>
         <source>Clamp pasted cells</source>
-        <translation type="unfinished"></translation>
+        <translation>จำกัดค่าของเซลล์ที่วาง</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="2294"/>
         <source>One or more pasted values exceed this cell type&apos;s range and will be clamped. Continue?</source>
-        <translation type="unfinished"></translation>
+        <translation>ค่าที่วางอย่างน้อยหนึ่งค่าอยู่นอกช่วงของเซลล์ชนิดนี้ และจะถูกปรับเป็นค่าขอบเขตที่ใกล้ที่สุด. ดำเนินการต่อหรือไม่?</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="2576"/>
         <location filename="../src/mapeditorview.cpp" line="2584"/>
         <source>Nothing to undo</source>
-        <translation type="unfinished">ไม่มีรายการให้เลิกทำ</translation>
+        <translation>ไม่มีรายการให้เลิกทำ</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="2578"/>
         <location filename="../src/mapeditorview.cpp" line="2587"/>
         <source>Nothing to redo</source>
-        <translation type="unfinished">ไม่มีรายการให้ทำซ้ำ</translation>
+        <translation>ไม่มีรายการให้ทำซ้ำ</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="2585"/>
         <source>Undo (%1 steps)  Ctrl+Z</source>
-        <translation type="unfinished">ย้อนกลับ (%1 ขั้น)  Ctrl+Z</translation>
+        <translation>เลิกทำ (%1 ขั้นตอน)  Ctrl+Z</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="2588"/>
         <source>Redo (%1 steps)  Ctrl+Y</source>
-        <translation type="unfinished">ทำซ้ำ (%1 ขั้น)  Ctrl+Y</translation>
+        <translation>ทำซ้ำ (%1 ขั้นตอน)  Ctrl+Y</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="2602"/>
         <source>Editing  —  value will be written to %1 selected cells  ·  Enter confirm  ·  Tab next column  ·  ↑↓ next row  ·  Esc cancel</source>
-        <translation type="unfinished">กำลังแก้ไข  —  ค่าจะถูกเขียนไป %1 เซลล์  ·  Enter ยืนยัน  ·  Tab คอลถัดไป  ·  ↑↓ แถวถัดไป  ·  Esc ยกเลิก</translation>
+        <translation>กำลังแก้ไข  —  จะเขียนค่าลงใน %1 เซลล์ที่เลือก  ·  Enter ยืนยัน  ·  Tab คอลัมน์ถัดไป  ·  ↑↓ เปลี่ยนแถว  ·  Esc ยกเลิก</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="2603"/>
         <source>Editing  —  Enter to confirm  ·  Tab next column  ·  ↑↓ next row  ·  Esc cancel</source>
-        <translation type="unfinished">กำลังแก้ไข  —  Enter ยืนยัน  ·  Tab คอลถัดไป  ·  ↑↓ แถวถัดไป  ·  Esc ยกเลิก</translation>
+        <translation>กำลังแก้ไข  —  Enter ยืนยัน  ·  Tab คอลัมน์ถัดไป  ·  ↑↓ เปลี่ยนแถว  ·  Esc ยกเลิก</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="2612"/>
         <source>Click a cell to select  ·  Shift+click or Ctrl+click for multi-select  ·  Enter or type to edit</source>
-        <translation type="unfinished">คลิกเซลล์เพื่อเลือก  ·  Shift/Ctrl+คลิกเลือกหลาย  ·  Enter หรือพิมพ์เพื่อแก้ไข</translation>
+        <translation>คลิกเพื่อเลือกเซลล์  ·  Shift+คลิก หรือ Ctrl+คลิก เพื่อเลือกหลายเซลล์  ·  กด Enter หรือพิมพ์เพื่อแก้ไข</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="2616"/>
         <source>1 cell selected  [row %1, col %2]  ·  Enter or type to edit  ·  Ctrl+Z undo</source>
-        <translation type="unfinished">เลือก 1 เซลล์  [แถว %1, คอล %2]  ·  Enter หรือพิมพ์เพื่อแก้ไข  ·  Ctrl+Z ย้อนกลับ</translation>
+        <translation>เลือก 1 เซลล์  [แถว %1, คอลัมน์ %2]  ·  กด Enter หรือพิมพ์เพื่อแก้ไข  ·  Ctrl+Z เลิกทำ</translation>
     </message>
     <message>
         <location filename="../src/mapeditorview.cpp" line="2620"/>
         <source>%1 cells selected  ·  Enter or type to set all to the same value  ·  Use Δ bar for +% or add  ·  Ctrl+Z undo</source>
-        <translation type="unfinished">เลือก %1 เซลล์  ·  Enter ตั้งค่าเดียวกัน  ·  แถบ Δ สำหรับ +% หรือเพิ่ม  ·  Ctrl+Z ย้อนกลับ</translation>
+        <translation>เลือก %1 เซลล์  ·  กด Enter หรือพิมพ์เพื่อตั้งค่าให้เท่ากัน  ·  ใช้แถบ Δ เพื่อปรับ +% หรือบวกค่า  ·  Ctrl+Z เลิกทำ</translation>
     </message>
 </context>
 <context>
@@ -9114,7 +9208,7 @@ column is filled linearly between its ends. Select at least 3 cells.</source>
         <location filename="../src/maplistwidget.cpp" line="101"/>
         <location filename="../src/maplistwidget.cpp" line="368"/>
         <source>Filter maps…</source>
-        <translation>กรองแผนที่…</translation>
+        <translation>กรองแมป…</translation>
     </message>
     <message>
         <location filename="../src/maplistwidget.cpp" line="110"/>
@@ -9143,30 +9237,30 @@ column is filled linearly between its ends. Select at least 3 cells.</source>
     <message>
         <location filename="../src/maplistwidget.cpp" line="171"/>
         <source>Folder Properties…</source>
-        <translation type="unfinished"></translation>
+        <translation>คุณสมบัติโฟลเดอร์…</translation>
     </message>
     <message>
         <location filename="../src/maplistwidget.cpp" line="183"/>
         <source>Bulk edit %1 maps…</source>
-        <translation>Bulk edit %1 maps…</translation>
+        <translation>แก้ไขแมป %1 รายการพร้อมกัน…</translation>
     </message>
     <message>
         <location filename="../src/maplistwidget.cpp" line="188"/>
         <source>Open map</source>
-        <translation>Open map</translation>
+        <translation>เปิดแมป</translation>
     </message>
     <message>
         <location filename="../src/maplistwidget.cpp" line="217"/>
         <location filename="../src/maplistwidget.cpp" line="509"/>
         <location filename="../src/maplistwidget.cpp" line="521"/>
         <source>%1 maps  |  Base: 0x%2</source>
-        <translation>%1 แผนที่  |  ฐาน: 0x%2</translation>
+        <translation>%1 แมป  |  ฐาน: 0x%2</translation>
     </message>
     <message>
         <location filename="../src/maplistwidget.cpp" line="511"/>
         <location filename="../src/maplistwidget.cpp" line="565"/>
         <source>%1 of %2 maps shown</source>
-        <translation>แสดง %1 จาก %2 แผนที่</translation>
+        <translation>แสดง %1 จาก %2 แมป</translation>
     </message>
 </context>
 <context>
@@ -9267,7 +9361,7 @@ column is filled linearly between its ends. Select at least 3 cells.</source>
     <message>
         <location filename="../src/mappackdlg.cpp" line="267"/>
         <source>Check at least one map to include in the pack.</source>
-        <translation>กรุณาเลือกอย่างน้อยหนึ่งแมปเพื่อรวมในแพ็ก</translation>
+        <translation>กรุณาเลือกอย่างน้อยหนึ่งแมปเพื่อรวมในแพ็ก.</translation>
     </message>
     <message>
         <location filename="../src/mappackdlg.cpp" line="280"/>
@@ -9292,7 +9386,7 @@ column is filled linearly between its ends. Select at least 3 cells.</source>
     <message>
         <location filename="../src/mappackdlg.cpp" line="304"/>
         <source>Check at least one map to apply.</source>
-        <translation>กรุณาเลือกอย่างน้อยหนึ่งแมปเพื่อใช้งาน</translation>
+        <translation>กรุณาเลือกอย่างน้อยหนึ่งแมปเพื่อใช้งาน.</translation>
     </message>
     <message>
         <location filename="../src/mappackdlg.cpp" line="333"/>
@@ -9302,7 +9396,7 @@ column is filled linearly between its ends. Select at least 3 cells.</source>
     <message>
         <location filename="../src/mappackdlg.cpp" line="334"/>
         <source>This will add %1 map definition(s) to the project map list. ROM bytes are not modified.</source>
-        <translation>การดำเนินการนี้จะเพิ่มข้อกำหนดแมป %1 รายการลงในรายการแมปของโปรเจกต์ โดยไม่แก้ไขไบต์ของ ROM</translation>
+        <translation>การดำเนินการนี้จะเพิ่มข้อกำหนดแมป %1 รายการลงในรายการแมปของโปรเจกต์ โดยไม่แก้ไขไบต์ของ ROM.</translation>
     </message>
     <message>
         <location filename="../src/mappackdlg.cpp" line="339"/>
@@ -9312,12 +9406,12 @@ column is filled linearly between its ends. Select at least 3 cells.</source>
     <message>
         <location filename="../src/mappackdlg.cpp" line="341"/>
         <source>Apply map pack: %1</source>
-        <translation>ใช้แพ็กแผนที่: %1</translation>
+        <translation>ใช้แพ็กแมป: %1</translation>
     </message>
     <message>
         <location filename="../src/mappackdlg.cpp" line="342"/>
         <source>This will overwrite %1 map(s) (%2 cell(s)) in the current ROM. A version snapshot will let you revert if needed.</source>
-        <translation>การดำเนินการนี้จะเขียนทับแผนที่ %1 รายการ (เซลล์ %2) ใน ROM ปัจจุบัน สแน็ปช็อตเวอร์ชันช่วยให้ย้อนกลับได้</translation>
+        <translation>การดำเนินการนี้จะเขียนทับแมป %1 รายการ (เซลล์ %2) ใน ROM ปัจจุบัน สแน็ปช็อตเวอร์ชันช่วยให้ย้อนกลับได้.</translation>
     </message>
     <message>
         <location filename="../src/mappackdlg.cpp" line="350"/>
@@ -9352,12 +9446,12 @@ column is filled linearly between its ends. Select at least 3 cells.</source>
     <message>
         <location filename="../src/mappackdlg.cpp" line="456"/>
         <source>Added %1 map definition(s) to the project.</source>
-        <translation>เพิ่มข้อกำหนดแมป %1 รายการลงโปรเจกต์แล้ว</translation>
+        <translation>เพิ่มข้อกำหนดแมป %1 รายการลงโปรเจกต์แล้ว.</translation>
     </message>
     <message>
         <location filename="../src/mappackdlg.cpp" line="457"/>
         <source>Applied %1 map(s).</source>
-        <translation>ใช้ %1 แมปแล้ว</translation>
+        <translation>ใช้ %1 แมปแล้ว.</translation>
     </message>
     <message>
         <location filename="../src/mappackdlg.cpp" line="459"/>
@@ -9431,7 +9525,7 @@ Warnings:
     <message>
         <location filename="../src/mappropertiesdlg.cpp" line="258"/>
         <source>Folder:</source>
-        <translation type="unfinished">โฟลเดอร์:</translation>
+        <translation>โฟลเดอร์:</translation>
     </message>
     <message>
         <location filename="../src/mappropertiesdlg.cpp" line="284"/>
@@ -9459,7 +9553,7 @@ Warnings:
     <message>
         <location filename="../src/mappropertiesdlg.cpp" line="313"/>
         <source>Line skip:</source>
-        <translation type="unfinished"></translation>
+        <translation>จำนวนบรรทัดที่ข้าม:</translation>
     </message>
     <message>
         <location filename="../src/mappropertiesdlg.cpp" line="324"/>
@@ -9497,7 +9591,7 @@ Warnings:
         <location filename="../src/mappropertiesdlg.cpp" line="338"/>
         <location filename="../src/mappropertiesdlg.cpp" line="498"/>
         <source>Reciprocal (1/x)</source>
-        <translation type="unfinished"></translation>
+        <translation>ส่วนกลับ (1/x)</translation>
     </message>
     <message>
         <location filename="../src/mappropertiesdlg.cpp" line="339"/>
@@ -9540,7 +9634,7 @@ Warnings:
     <message>
         <location filename="../src/mappropertiesdlg.cpp" line="475"/>
         <source>Sig byte (hex):</source>
-        <translation type="unfinished"></translation>
+        <translation>ไบต์ระบุรูปแบบ (ฐานสิบหก):</translation>
     </message>
     <message>
         <location filename="../src/mappropertiesdlg.cpp" line="482"/>
@@ -9560,7 +9654,7 @@ Warnings:
     <message>
         <location filename="../src/mappropertiesdlg.cpp" line="499"/>
         <source>Reverse direction</source>
-        <translation type="unfinished"></translation>
+        <translation>กลับทิศทาง</translation>
     </message>
     <message>
         <location filename="../src/mappropertiesdlg.cpp" line="553"/>
@@ -9592,7 +9686,7 @@ Warnings:
         <location filename="../src/mappropertiesdlg.cpp" line="264"/>
         <location filename="../src/mappropertiesdlg.cpp" line="442"/>
         <source>Id:</source>
-        <translation>Id:</translation>
+        <translation>ID:</translation>
     </message>
     <message>
         <location filename="../src/mappropertiesdlg.cpp" line="275"/>
@@ -9622,7 +9716,7 @@ to reveal its data here.</source>
         <translation>◍
 
 เปิดไฟล์ดัมป์โมดูลควบคุมที่รองรับ
-เพื่อแสดงข้อมูลที่นี่</translation>
+เพื่อแสดงข้อมูลที่นี่.</translation>
     </message>
     <message>
         <location filename="../src/module/ModulePanel.cpp" line="159"/>
@@ -9788,17 +9882,17 @@ to reveal its data here.</source>
     <message>
         <location filename="../src/olsparser.cpp" line="177"/>
         <source>Finding map records...</source>
-        <translation>กำลังค้นหาระเบียน MAP...</translation>
+        <translation>กำลังค้นหาระเบียน แมป...</translation>
     </message>
     <message>
         <location filename="../src/olsparser.cpp" line="226"/>
         <source>Parsing map records...</source>
-        <translation>กำลังแยกวิเคราะห์ระเบียนแผนที่...</translation>
+        <translation>กำลังแยกวิเคราะห์ระเบียนแมป...</translation>
     </message>
     <message>
         <location filename="../src/olsparser.cpp" line="426"/>
         <source>Parsing map records... (%1)</source>
-        <translation>กำลังแยกวิเคราะห์ระเบียนแผนที่... (%1)</translation>
+        <translation>กำลังแยกวิเคราะห์ระเบียนแมป... (%1)</translation>
     </message>
     <message>
         <location filename="../src/olsparser.cpp" line="431"/>
@@ -9822,11 +9916,11 @@ This may be a newer OLS format version that is not yet supported.
 
 ROM data was loaded successfully — you can import an A2L file
 to define maps manually.</source>
-        <translation>ไม่สามารถแยกวิเคราะห์คำจำกัดความ MAP จากไฟล์ OLS นี้
+        <translation>ไม่สามารถแยกวิเคราะห์คำจำกัดความ แมป จากไฟล์ OLS นี้
 อาจเป็นรูปแบบ OLS เวอร์ชันใหม่ที่ยังไม่รองรับ
 
 โหลดข้อมูล ROM สำเร็จแล้ว — คุณสามารถนำเข้าไฟล์ A2L
-เพื่อกำหนด MAP ด้วยตนเอง</translation>
+เพื่อกำหนด แมป ด้วยตนเอง.</translation>
     </message>
     <message>
         <location filename="../src/olsparser.cpp" line="738"/>
@@ -9924,16 +10018,16 @@ to define maps manually.</source>
 These are only correct for the exact same ECU variant and base ROM. Applying them to a different base ROM will produce wrong checksums.
 
 Apply checksum bytes anyway?</source>
-        <translation>แพตช์นี้มีการเปลี่ยนแปลงไบต์ดิบ %1 ไบต์นอกบริเวณแผนที่ A2L (ข้อมูล checksum/CRC เฉพาะ ECU)
+        <translation>แพตช์นี้เปลี่ยนแปลงไบต์ดิบ %1 ไบต์นอกบริเวณแมป A2L (ข้อมูลเช็คซัม/CRC เฉพาะ ECU)
 
-ข้อมูลเหล่านี้ถูกต้องเฉพาะ ECU และ ROM พื้นฐานเดียวกันเท่านั้น การใช้กับ ROM พื้นฐานอื่นจะสร้าง checksum ที่ไม่ถูกต้อง
+ค่าเหล่านี้ถูกต้องเฉพาะเมื่อใช้กับ ECU รุ่นย่อยเดียวกันและ ROM พื้นฐานเดียวกันเท่านั้น หากใช้กับ ROM พื้นฐานอื่น เช็คซัมจะไม่ถูกต้อง
 
-ใช้ไบต์ checksum อยู่ดีหรือไม่?</translation>
+ยังต้องการใช้ไบต์เช็คซัมหรือไม่?</translation>
     </message>
     <message>
         <location filename="../src/patcheditordlg.cpp" line="258"/>
         <source>ECU-Specific Checksum Data</source>
-        <translation>ข้อมูล Checksum เฉพาะ ECU</translation>
+        <translation>ข้อมูลเช็คซัมเฉพาะ ECU</translation>
     </message>
     <message>
         <location filename="../src/patcheditordlg.cpp" line="275"/>
@@ -9953,12 +10047,12 @@ Apply checksum bytes anyway?</source>
     <message>
         <location filename="../src/patcheditordlg.cpp" line="348"/>
         <source>%1 map(s): %2 applied, %3 with warnings, %4 failed</source>
-        <translation>%1 แผนที่: %2 ใช้แล้ว, %3 มีคำเตือน, %4 ล้มเหลว</translation>
+        <translation>%1 แมป: %2 ใช้แล้ว, %3 มีคำเตือน, %4 ล้มเหลว</translation>
     </message>
     <message>
         <location filename="../src/patcheditordlg.cpp" line="351"/>
         <source>  ·  %1 checksum byte(s) applied</source>
-        <translation>  ·  ใช้ %1 ไบต์ checksum แล้ว</translation>
+        <translation>  ·  ใช้ไบต์เช็คซัมแล้ว %1 ไบต์</translation>
     </message>
     <message>
         <location filename="../src/patcheditordlg.cpp" line="358"/>
@@ -9968,7 +10062,7 @@ Apply checksum bytes anyway?</source>
     <message>
         <location filename="../src/patcheditordlg.cpp" line="358"/>
         <source>Detail</source>
-        <translation>สถานะ</translation>
+        <translation>รายละเอียด</translation>
     </message>
     <message>
         <location filename="../src/patcheditordlg.cpp" line="376"/>
@@ -9994,7 +10088,7 @@ Apply checksum bytes anyway?</source>
     <message>
         <location filename="../src/patcheditordlg.cpp" line="413"/>
         <source>  ·  %1 checksum byte(s)</source>
-        <translation>  ·  %1 ไบต์ checksum</translation>
+        <translation>  ·  ไบต์เช็คซัม %1 ไบต์</translation>
     </message>
     <message>
         <location filename="../src/patcheditordlg.cpp" line="422"/>
@@ -10042,7 +10136,7 @@ Apply checksum bytes anyway?</source>
         <source>No ROMs are linked to this project.
 Link a ROM first via the Compare menu.</source>
         <translation>ไม่มี ROM ที่เชื่อมโยงกับโปรเจกต์นี้
-โปรดเชื่อมโยง ROM ก่อนผ่านเมนูเปรียบเทียบ</translation>
+โปรดเชื่อมโยง ROM ก่อนผ่านเมนูเปรียบเทียบ.</translation>
     </message>
     <message>
         <location filename="../src/patcheditordlg.cpp" line="531"/>
@@ -10070,13 +10164,13 @@ Link a ROM first via the Compare menu.</source>
         <location filename="../src/patcheditordlg.cpp" line="463"/>
         <source>%n cell(s)</source>
         <translation>
-            <numerusform>เซลล์ %n</numerusform>
+            <numerusform>%n เซลล์</numerusform>
         </translation>
     </message>
     <message>
         <location filename="../src/patcheditordlg.cpp" line="470"/>
         <source>Raw / checksum bytes</source>
-        <translation>ไบต์ดิบ / checksum</translation>
+        <translation>ไบต์ดิบ / ไบต์เช็คซัม</translation>
     </message>
     <message numerus="yes">
         <location filename="../src/patcheditordlg.cpp" line="472"/>
@@ -10099,7 +10193,7 @@ Link a ROM first via the Compare menu.</source>
     <message>
         <location filename="../src/patcheditordlg.cpp" line="480"/>
         <source>This patch will rewrite %1 map(s) (%2 cell(s)) in the active ROM. A version snapshot will let you revert if needed.</source>
-        <translation>แพตช์นี้จะเขียนทับแผนที่ %1 รายการ (เซลล์ %2) ใน ROM ที่ใช้งาน สแน็ปช็อตเวอร์ชันช่วยให้ย้อนกลับได้</translation>
+        <translation>แพตช์นี้จะเขียนทับแมป %1 รายการ (เซลล์ %2) ใน ROM ที่ใช้งาน สแน็ปช็อตเวอร์ชันช่วยให้ย้อนกลับได้.</translation>
     </message>
     <message>
         <location filename="../src/patcheditordlg.cpp" line="559"/>
@@ -10330,7 +10424,7 @@ Link a ROM first via the Compare menu.</source>
     <message>
         <location filename="../src/projectmanagerdlg.cpp" line="390"/>
         <source>The file on disk is NOT deleted.</source>
-        <translation>ไฟล์บนดิสก์จะไม่ถูกลบ</translation>
+        <translation>ไฟล์บนดิสก์จะไม่ถูกลบ.</translation>
     </message>
     <message>
         <location filename="../src/projectmanagerdlg.cpp" line="391"/>
@@ -10350,7 +10444,7 @@ Link a ROM first via the Compare menu.</source>
     <message>
         <location filename="../src/projectmanagerdlg.cpp" line="414"/>
         <source>This cannot be undone.</source>
-        <translation>ไม่สามารถยกเลิกการดำเนินการนี้ได้</translation>
+        <translation>ไม่สามารถยกเลิกการดำเนินการนี้ได้.</translation>
     </message>
     <message>
         <location filename="../src/projectmanagerdlg.cpp" line="415"/>
@@ -10397,7 +10491,7 @@ Link a ROM first via the Compare menu.</source>
     <message>
         <location filename="../src/projectmanagerdlg.cpp" line="480"/>
         <source>Walk every .ols / .kp / .bin under the configured roots and compute a fuzzy fingerprint for each.  Required for the Find Similar Files feature.  May take hours for terabyte collections; can be paused and resumed.</source>
-        <translation>สำรวจทุก .ols / .kp / .bin ภายใต้ไดเรกทอรีที่กำหนดและคำนวณลายนิ้วมือเลือนสำหรับแต่ละไฟล์ จำเป็นสำหรับฟีเจอร์ค้นหาไฟล์คล้ายคลึง อาจใช้เวลาหลายชั่วโมงสำหรับคอลเลกชันระดับเทราไบต์; สามารถหยุดชั่วคราวและทำต่อได้</translation>
+        <translation>สำรวจทุก .ols / .kp / .bin ภายใต้ไดเรกทอรีที่กำหนดและคำนวณลายนิ้วมือเลือนสำหรับแต่ละไฟล์ จำเป็นสำหรับฟีเจอร์ค้นหาไฟล์คล้ายคลึง อาจใช้เวลาหลายชั่วโมงสำหรับคอลเลกชันระดับเทราไบต์; สามารถหยุดชั่วคราวและทำต่อได้.</translation>
     </message>
     <message>
         <location filename="../src/projectmanagerdlg.cpp" line="493"/>
@@ -10486,11 +10580,11 @@ Link a ROM first via the Compare menu.</source>
 %2
 
 Use Settings to map %3 to its source folder, or add a scan-fallback root.</source>
-        <translation>Could not locate %1.
+        <translation>ไม่พบ %1.
 
 %2
 
-Use Settings to map %3 to its source folder, or add a scan-fallback root.</translation>
+ไปที่การตั้งค่าเพื่อจับคู่ %3 กับโฟลเดอร์ต้นทาง หรือเพิ่มโฟลเดอร์สำรองสำหรับสแกน.</translation>
     </message>
     <message>
         <location filename="../src/projectmanagerdlg.cpp" line="681"/>
@@ -10506,29 +10600,29 @@ Use Settings to map %3 to its source folder, or add a scan-fallback root.</trans
 This pulls every folder you configured in WinOLS&apos; &quot;Choose different path&quot; dialog and adds them as scan-fallback roots.  Existing scan-fallback entries are preserved.
 
 Click No to configure paths manually instead.</source>
-        <translation>Import path list from WinOLS&apos; ols.cfg?
+        <translation>นำเข้ารายการเส้นทางจากไฟล์ ols.cfg ของ WinOLS หรือไม่?
 
-This pulls every folder you configured in WinOLS&apos; &quot;Choose different path&quot; dialog and adds them as scan-fallback roots.  Existing scan-fallback entries are preserved.
+ระบบจะนำทุกโฟลเดอร์ที่คุณกำหนดไว้ในกล่องโต้ตอบ &quot;Choose different path&quot; ของ WinOLS มาเพิ่มเป็นโฟลเดอร์สำรองสำหรับสแกน.  รายการเดิมจะยังคงอยู่.
 
-Click No to configure paths manually instead.</translation>
+คลิก ไม่ เพื่อกำหนดเส้นทางเอง.</translation>
     </message>
     <message>
         <location filename="../src/projectmanagerdlg.cpp" line="695"/>
         <source>No paths found in ols.cfg (looked in %1).
 
 Falling back to manual configuration.</source>
-        <translation>No paths found in ols.cfg (looked in %1).
+        <translation>ไม่พบเส้นทางใน ols.cfg (ค้นหาใน %1).
 
-Falling back to manual configuration.</translation>
+ระบบจะให้คุณกำหนดเส้นทางเอง.</translation>
     </message>
     <message>
         <location filename="../src/projectmanagerdlg.cpp" line="706"/>
         <source>Imported %1 new path(s) from ols.cfg (%2 already configured).
 
 Total scan-fallback roots: %3.</source>
-        <translation>Imported %1 new path(s) from ols.cfg (%2 already configured).
+        <translation>นำเข้าเส้นทางใหม่ %1 รายการจาก ols.cfg แล้ว (กำหนดไว้แล้ว %2 รายการ).
 
-Total scan-fallback roots: %3.</translation>
+รวมโฟลเดอร์สำรองสำหรับสแกน: %3.</translation>
     </message>
     <message>
         <location filename="../src/projectmanagerdlg.cpp" line="719"/>
@@ -10891,7 +10985,7 @@ Total scan-fallback roots: %3.</translation>
     <message>
         <location filename="../src/projectpropertiesdlg.cpp" line="485"/>
         <source>Fill in Producer and Build (ECU) to continue</source>
-        <translation>Fill in Producer and Build (ECU) to continue</translation>
+        <translation>กรอกผู้ผลิตและรุ่น (ECU) เพื่อดำเนินการต่อ</translation>
     </message>
     <message>
         <location filename="../src/projectpropertiesdlg.cpp" line="837"/>
@@ -10909,9 +11003,9 @@ Raw ID: %9</source>
 HW: %3
 SW: %4
 เวอร์ชัน: %5
-หมายเลขผลิต: %6
+การผลิต: %6
 รหัสเครื่องยนต์: %7
-ออฟเซ็ต ID block: %8
+ออฟเซ็ตของบล็อก ID: %8
 ID ดิบ: %9</translation>
     </message>
     <message>
@@ -10929,12 +11023,12 @@ ID ดิบ: %9</translation>
     <message>
         <location filename="../src/projectpropertiesdlg.cpp" line="271"/>
         <source>ECU-Nr. Prod.:</source>
-        <translation>ECU-Nr. Prod.:</translation>
+        <translation>หมายเลข ECU ของผู้ผลิต:</translation>
     </message>
     <message>
         <location filename="../src/projectpropertiesdlg.cpp" line="272"/>
         <source>ECU-Nr. ECU.:</source>
-        <translation>ECU-Nr. ECU.:</translation>
+        <translation>หมายเลขบน ECU:</translation>
     </message>
     <message>
         <location filename="../src/projectpropertiesdlg.cpp" line="273"/>
@@ -11060,19 +11154,19 @@ ID ดิบ: %9</translation>
     <message>
         <location filename="../src/projectpropertiesdlg.cpp" line="671"/>
         <source>This project has no ROM data loaded.</source>
-        <translation>โปรเจกต์นี้ไม่มีข้อมูล ROM ที่โหลดไว้</translation>
+        <translation>โปรเจกต์นี้ไม่มีข้อมูล ROM ที่โหลดไว้.</translation>
     </message>
     <message>
         <location filename="../src/projectpropertiesdlg.cpp" line="681"/>
         <source>No detector matched. The ROM does not contain any of the 73 known ECU family anchors.</source>
-        <translation>ไม่มีตัวตรวจจับที่ตรงกัน ROM ไม่มีจุดยึดตระกูล ECU ที่รู้จัก 73 รายการใด ๆ</translation>
+        <translation>ไม่มีตัวตรวจจับที่ตรงกัน ROM ไม่มีจุดยึดตระกูล ECU ที่รู้จัก 73 รายการใด ๆ.</translation>
     </message>
     <message>
         <location filename="../src/projectpropertiesdlg.cpp" line="721"/>
         <source>ECU detected: %1
 %2 field(s) updated.</source>
         <translation>ตรวจพบ ECU: %1
-อัปเดต %2 ฟิลด์แล้ว</translation>
+อัปเดต %2 ฟิลด์แล้ว.</translation>
     </message>
     <message>
         <location filename="../src/projectpropertiesdlg.cpp" line="302"/>
@@ -11186,12 +11280,12 @@ defined</source>
     <message>
         <location filename="../src/projectview.cpp" line="194"/>
         <source>Hex edit</source>
-        <translation type="unfinished"></translation>
+        <translation>แก้ไขข้อมูลฐานสิบหก</translation>
     </message>
     <message>
         <location filename="../src/projectview.cpp" line="228"/>
         <source>Waveform edit</source>
-        <translation type="unfinished"></translation>
+        <translation>แก้ไขรูปคลื่น</translation>
     </message>
     <message>
         <location filename="../src/projectview.cpp" line="249"/>
@@ -11226,7 +11320,7 @@ defined</source>
     <message>
         <location filename="../src/projectview.cpp" line="446"/>
         <source>Unsaved changes to the current ROM will be lost.</source>
-        <translation>การเปลี่ยนแปลงที่ยังไม่ได้บันทึกใน ROM ปัจจุบันจะหายไป</translation>
+        <translation>การเปลี่ยนแปลงที่ยังไม่ได้บันทึกใน ROM ปัจจุบันจะหายไป.</translation>
     </message>
     <message>
         <location filename="../src/projectview.cpp" line="447"/>
@@ -11272,7 +11366,7 @@ defined</source>
     <message>
         <location filename="../src/projectview.cpp" line="618"/>
         <source>Import an A2L file to get characteristic-named maps, or run Auto-detect Maps to scan the ROM for likely candidates.</source>
-        <translation>นำเข้าไฟล์ A2L เพื่อให้ได้แมปที่มีชื่อ characteristic หรือเรียกใช้ &quot;ตรวจจับแมปอัตโนมัติ&quot; เพื่อสแกน ROM</translation>
+        <translation>นำเข้าไฟล์ A2L เพื่อให้ได้แมปที่ตั้งชื่อตามรายการ CHARACTERISTIC หรือใช้ &quot;ตรวจจับแมปอัตโนมัติ&quot; เพื่อสแกน ROM หาบริเวณที่น่าจะเป็นแมป.</translation>
     </message>
     <message>
         <location filename="../src/projectview.cpp" line="620"/>
@@ -11285,7 +11379,7 @@ defined</source>
         <location filename="../src/projectview.cpp" line="622"/>
         <location filename="../src/projectview.cpp" line="746"/>
         <source>Import an A2L file to get characteristic-named maps. Auto-detection is already running in the background — its results will appear here as they&apos;re found.</source>
-        <translation>นำเข้าไฟล์ A2L เพื่อให้ได้แมปที่มีชื่อ characteristic การตรวจจับอัตโนมัติกำลังทำงานในพื้นหลังอยู่แล้ว — ผลลัพธ์จะปรากฏที่นี่เมื่อพบ</translation>
+        <translation>นำเข้าไฟล์ A2L เพื่อให้ได้แมปที่ตั้งชื่อตามรายการ CHARACTERISTIC ขณะนี้ระบบกำลังตรวจจับแมปโดยอัตโนมัติในเบื้องหลัง — ผลลัพธ์จะปรากฏที่นี่ทันทีที่ตรวจพบ.</translation>
     </message>
     <message>
         <location filename="../src/projectview.cpp" line="706"/>
@@ -11298,7 +11392,7 @@ defined</source>
     <message>
         <location filename="../src/romlinker.cpp" line="67"/>
         <source>Phase 1: searching for exact map fingerprints…</source>
-        <translation>ระยะที่ 1: ค้นหาลายนิ้วมือแผนที่แน่นอน…</translation>
+        <translation>ระยะที่ 1: ค้นหาลายนิ้วมือแมปแน่นอน…</translation>
     </message>
     <message>
         <location filename="../src/romlinker.cpp" line="106"/>
@@ -11308,7 +11402,7 @@ defined</source>
     <message>
         <location filename="../src/romlinker.cpp" line="119"/>
         <source>Phase 3: fuzzy search for unmatched maps…</source>
-        <translation>ระยะที่ 3: ค้นหาแบบฟัซซีสำหรับแผนที่ที่ไม่ตรง…</translation>
+        <translation>ระยะที่ 3: ค้นหาแบบฟัซซีสำหรับแมปที่ไม่ตรง…</translation>
     </message>
     <message>
         <location filename="../src/romlinker.cpp" line="168"/>
@@ -11318,12 +11412,12 @@ defined</source>
     <message>
         <location filename="../src/romlinker.cpp" line="209"/>
         <source>Phase 3.5: recovering unmatched maps via axis data…</source>
-        <translation>ขั้นตอน 3.5: กู้คืนแผนที่ที่ไม่ตรงกันผ่านข้อมูลแกน…</translation>
+        <translation>ขั้นตอน 3.5: กู้คืนแมปที่ไม่ตรงกันผ่านข้อมูลแกน…</translation>
     </message>
     <message>
         <location filename="../src/romlinker.cpp" line="249"/>
         <source>Phase 5: neighbour-interpolated delta for remaining maps…</source>
-        <translation>ขั้นตอน 5: สอดแทรกค่าเดลต้าจากเพื่อนบ้านสำหรับ MAP ที่เหลือ…</translation>
+        <translation>ขั้นตอน 5: สอดแทรกค่าเดลต้าจากเพื่อนบ้านสำหรับ แมป ที่เหลือ…</translation>
     </message>
     <message>
         <location filename="../src/romlinker.cpp" line="317"/>
@@ -11360,22 +11454,22 @@ defined</source>
         <location filename="../src/mainwindow.cpp" line="1284"/>
         <location filename="../src/mainwindow.cpp" line="2306"/>
         <source>Translating maps…  %1 / %2</source>
-        <translation>กำลังแปล MAP…  %1 / %2</translation>
+        <translation>กำลังแปล แมป…  %1 / %2</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10254"/>
         <source>No active project view.</source>
-        <translation>No active project view.</translation>
+        <translation>ไม่มีมุมมองโปรเจกต์ที่ใช้งานอยู่.</translation>
     </message>
     <message>
         <location filename="../src/mainwindow.cpp" line="10276"/>
         <source>Select a map (or drag a range in the waveform / hex view) first.</source>
-        <translation>Select a map (or drag a range in the waveform / hex view) first.</translation>
+        <translation>เลือกแมปก่อน (หรือลากเลือกช่วงในมุมมองรูปคลื่น / ฐานสิบหก).</translation>
     </message>
     <message>
         <location filename="../src/projectpropertiesdlg.cpp" line="472"/>
         <source>Required — pick an ECU before continuing</source>
-        <translation>Required — pick an ECU before continuing</translation>
+        <translation>จำเป็นต้องเลือก ECU ก่อนดำเนินการต่อ</translation>
     </message>
     <message>
         <location filename="../src/io/winols/SimilarFilesDlg.cpp" line="64"/>
@@ -11390,7 +11484,7 @@ defined</source>
     <message>
         <location filename="../src/io/winols/SimilarFilesDlg.cpp" line="107"/>
         <source>Computing similarity fingerprints for every .ols / .kp / .bin below the configured WinOLS roots.  This is a one-time scan; subsequent searches will be instant.</source>
-        <translation>กำลังคำนวณลายนิ้วมือความคล้ายคลึงสำหรับทุก .ols / .kp / .bin ภายใต้ไดเรกทอรีหลัก WinOLS ที่กำหนด การสแกนนี้ทำครั้งเดียว; การค้นหาครั้งต่อไปจะเป็นแบบทันที</translation>
+        <translation>กำลังคำนวณลายนิ้วมือความคล้ายคลึงสำหรับทุก .ols / .kp / .bin ภายใต้ไดเรกทอรีหลัก WinOLS ที่กำหนด การสแกนนี้ทำครั้งเดียว; การค้นหาครั้งต่อไปจะเป็นแบบทันที.</translation>
     </message>
     <message>
         <location filename="../src/io/winols/SimilarFilesDlg.cpp" line="135"/>
@@ -11430,7 +11524,7 @@ defined</source>
     <message>
         <location filename="../src/io/winols/SimilarFilesDlg.cpp" line="162"/>
         <source>Safe to leave running overnight.  Press Pause to suspend, Cancel to stop early — already-processed files are kept.</source>
-        <translation>ปลอดภัยที่จะปล่อยทำงานข้ามคืน กด หยุดชั่วคราว เพื่อพัก กด ยกเลิก เพื่อหยุดก่อน — ไฟล์ที่ประมวลผลแล้วจะถูกเก็บไว้</translation>
+        <translation>ปลอดภัยที่จะปล่อยทำงานข้ามคืน กด หยุดชั่วคราว เพื่อพัก กด ยกเลิก เพื่อหยุดก่อน — ไฟล์ที่ประมวลผลแล้วจะถูกเก็บไว้.</translation>
     </message>
     <message>
         <location filename="../src/io/winols/SimilarFilesDlg.cpp" line="171"/>
@@ -11451,12 +11545,12 @@ defined</source>
     <message>
         <location filename="../src/io/winols/SimilarFilesDlg.cpp" line="192"/>
         <source>Paused.  No files are being read.  Click Resume to continue.</source>
-        <translation>หยุดชั่วคราว ไม่มีการอ่านไฟล์ คลิกดำเนินการต่อเพื่อทำต่อ</translation>
+        <translation>หยุดชั่วคราว ไม่มีการอ่านไฟล์ คลิกดำเนินการต่อเพื่อทำต่อ.</translation>
     </message>
     <message>
         <location filename="../src/io/winols/SimilarFilesDlg.cpp" line="194"/>
         <source>Safe to leave running overnight.  Press Pause to suspend, Cancel to stop.</source>
-        <translation>ปลอดภัยที่จะปล่อยทำงานข้ามคืน กด หยุดชั่วคราว เพื่อพัก กด ยกเลิก เพื่อหยุด</translation>
+        <translation>ปลอดภัยที่จะปล่อยทำงานข้ามคืน กด หยุดชั่วคราว เพื่อพัก กด ยกเลิก เพื่อหยุด.</translation>
     </message>
     <message>
         <location filename="../src/io/winols/SimilarFilesDlg.cpp" line="200"/>
@@ -11476,17 +11570,17 @@ defined</source>
     <message>
         <location filename="../src/io/winols/SimilarFilesDlg.cpp" line="291"/>
         <source>Cancelled by user.  %1 files indexed.</source>
-        <translation>ผู้ใช้ยกเลิก ดัชนีไฟล์แล้ว %1 ไฟล์</translation>
+        <translation>ผู้ใช้ยกเลิก ดัชนีไฟล์แล้ว %1 ไฟล์.</translation>
     </message>
     <message>
         <location filename="../src/io/winols/SimilarFilesDlg.cpp" line="293"/>
         <source>Done — %1 files indexed and ready to query.</source>
-        <translation>เสร็จสิ้น — ดัชนีไฟล์ %1 ไฟล์แล้ว พร้อมค้นหา</translation>
+        <translation>เสร็จสิ้น — ดัชนีไฟล์ %1 ไฟล์แล้ว พร้อมค้นหา.</translation>
     </message>
     <message>
         <location filename="../src/io/winols/SimilarFilesDlg.cpp" line="298"/>
         <source>You can close this dialog.</source>
-        <translation>คุณสามารถปิดกล่องโต้ตอบนี้ได้</translation>
+        <translation>คุณสามารถปิดกล่องโต้ตอบนี้ได้.</translation>
     </message>
     <message>
         <location filename="../src/io/winols/SimilarFilesDlg.cpp" line="300"/>
@@ -11583,7 +11677,7 @@ defined</source>
     <message>
         <location filename="../src/lua/LuaApi_Http.cpp" line="112"/>
         <source>The script can upload files (including project data) to this host. Only allow hosts you trust.</source>
-        <translation>สคริปต์สามารถอัปโหลดไฟล์ (รวมถึงข้อมูลโปรเจกต์) ไปยังโฮสต์นี้ อนุญาตเฉพาะโฮสต์ที่คุณเชื่อถือเท่านั้น</translation>
+        <translation>สคริปต์สามารถอัปโหลดไฟล์ (รวมถึงข้อมูลโปรเจกต์) ไปยังโฮสต์นี้ อนุญาตเฉพาะโฮสต์ที่คุณเชื่อถือเท่านั้น.</translation>
     </message>
     <message>
         <location filename="../src/lua/LuaApi_Http.cpp" line="115"/>
@@ -11598,67 +11692,67 @@ defined</source>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="209"/>
         <source>List All Tabs</source>
-        <translation type="unfinished"></translation>
+        <translation>แสดงรายการแท็บทั้งหมด</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="220"/>
         <source>Detach Group</source>
-        <translation type="unfinished"></translation>
+        <translation>แยกกลุ่มออก</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="247"/>
         <source>Minimize</source>
-        <translation type="unfinished"></translation>
+        <translation>ย่อหน้าต่าง</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockWidgetTab.cpp" line="274"/>
         <source>Close Tab</source>
-        <translation type="unfinished"></translation>
+        <translation>ปิดแท็บ</translation>
     </message>
     <message>
         <location filename="../src/mapvaluecodec.cpp" line="28"/>
         <source>Value was clamped to the cell range</source>
-        <translation type="unfinished"></translation>
+        <translation>ปรับค่าให้อยู่ในช่วงของเซลล์แล้ว</translation>
     </message>
     <message>
         <location filename="../src/mapvaluecodec.cpp" line="29"/>
         <source>Cell lies outside the ROM data</source>
-        <translation type="unfinished"></translation>
+        <translation>เซลล์อยู่นอกขอบเขตข้อมูล ROM</translation>
     </message>
     <message>
         <location filename="../src/mapvaluecodec.cpp" line="30"/>
         <source>NaN and infinity cannot be written</source>
-        <translation type="unfinished"></translation>
+        <translation>ไม่สามารถเขียนค่า NaN และค่าอนันต์ได้</translation>
     </message>
     <message>
         <location filename="../src/mapvaluecodec.cpp" line="31"/>
         <source>Scaling cannot convert this value</source>
-        <translation type="unfinished"></translation>
+        <translation>แปลงค่านี้ด้วยสเกลที่กำหนดไม่ได้</translation>
     </message>
     <message>
         <location filename="../src/mapvaluecodec.cpp" line="304"/>
         <source>Enter a raw value</source>
-        <translation type="unfinished"></translation>
+        <translation>ป้อนค่าดิบ</translation>
     </message>
     <message>
         <location filename="../src/mapvaluecodec.cpp" line="313"/>
         <source>Invalid raw decimal value</source>
-        <translation type="unfinished"></translation>
+        <translation>ค่าดิบฐานสิบไม่ถูกต้อง</translation>
     </message>
     <message>
         <location filename="../src/mapvaluecodec.cpp" line="329"/>
         <source>Raw hexadecimal value does not fit this cell</source>
-        <translation type="unfinished"></translation>
+        <translation>ค่าดิบฐานสิบหกมีขนาดเกินเซลล์นี้</translation>
     </message>
     <message>
         <location filename="../src/configdialog.cpp" line="780"/>
         <source>Custom</source>
-        <translation type="unfinished">กำหนดเอง</translation>
+        <translation>กำหนดเอง</translation>
     </message>
     <message>
         <location filename="../src/lua/LuaApi_Project.cpp" line="182"/>
         <source>Lua script write</source>
-        <translation type="unfinished"></translation>
+        <translation>เขียนข้อมูลด้วยสคริปต์ Lua</translation>
     </message>
     <message>
         <location filename="../src/romparser.cpp" line="83"/>
@@ -11701,16 +11795,16 @@ defined</source>
     <message>
         <location filename="../src/romcomparedlg.cpp" line="125"/>
         <source>Maps only  (cross-ECU compatible)</source>
-        <translation>เฉพาะแผนที่  (เข้ากันได้ข้าม ECU)</translation>
+        <translation>เฉพาะแมป  (เข้ากันได้ข้าม ECU)</translation>
     </message>
     <message>
         <location filename="../src/romcomparedlg.cpp" line="126"/>
         <source>Only includes A2L map cell changes.
 Safe to apply to any ECU with the same map layout.
 You will need to recalculate checksums separately.</source>
-        <translation>รวมเฉพาะการเปลี่ยนแปลงเซลล์แผนที่ A2L
-ปลอดภัยในการใช้กับ ECU ใดก็ได้ที่มีเลย์เอาต์แผนที่เดียวกัน
-คุณจะต้องคำนวณ checksum ใหม่แยกต่างหาก</translation>
+        <translation>รวมเฉพาะการเปลี่ยนแปลงเซลล์ในแมป A2L
+ใช้ได้อย่างปลอดภัยกับ ECU ทุกรุ่นที่มีการจัดวางแมปแบบเดียวกัน
+คุณต้องคำนวณเช็คซัมใหม่แยกต่างหาก.</translation>
     </message>
     <message>
         <location filename="../src/romcomparedlg.cpp" line="136"/>
@@ -11722,14 +11816,14 @@ You will need to recalculate checksums separately.</source>
         <source>Also includes checksum/CRC bytes outside map regions.
 Reproduces the target ROM byte-for-byte.
 WARNING: Only apply to the same ECU variant and base ROM.</source>
-        <translation>รวมไบต์ checksum/CRC ที่อยู่นอกบริเวณแผนที่ด้วย
-คัดลอก ROM เป้าหมายทีละไบต์
-คำเตือน: ใช้กับ ECU และ ROM พื้นฐานเดียวกันเท่านั้น</translation>
+        <translation>รวมไบต์เช็คซัม/CRC ที่อยู่นอกบริเวณแมปด้วย
+สร้างสำเนาที่ตรงกับ ROM เป้าหมายทุกไบต์
+คำเตือน: ใช้กับ ECU รุ่นย่อยเดียวกันและ ROM พื้นฐานเดียวกันเท่านั้น.</translation>
     </message>
     <message>
         <location filename="../src/romcomparedlg.cpp" line="146"/>
         <source>&lt;small style=&apos;color:#8b949e;&apos;&gt;The %1 ROM has byte differences outside A2L maps (likely ECU-specific checksums). A full patch captures these for exact reproduction but will produce incorrect checksums if applied to a different base ROM.&lt;/small&gt;</source>
-        <translation>&lt;small style=&apos;color:#8b949e;&apos;&gt;ROM %1 มีความแตกต่างของไบต์นอกแผนที่ A2L (น่าจะเป็น checksum เฉพาะ ECU) แพตช์เต็มจะจับข้อมูลเหล่านี้เพื่อการคัดลอกแบบแน่นอน แต่จะสร้าง checksum ที่ไม่ถูกต้องหากใช้กับ ROM พื้นฐานอื่น&lt;/small&gt;</translation>
+        <translation>&lt;small style=&apos;color:#8b949e;&apos;&gt;ROM %1 มีไบต์ที่แตกต่างกันนอกบริเวณแมป A2L (น่าจะเป็นเช็คซัมเฉพาะ ECU) แพตช์แบบเต็มจะเก็บไบต์เหล่านี้ไว้เพื่อสร้างสำเนาที่เหมือนกันทุกไบต์ แต่หากใช้กับ ROM พื้นฐานอื่น เช็คซัมจะไม่ถูกต้อง&lt;/small&gt;</translation>
     </message>
     <message>
         <location filename="../src/romcomparedlg.cpp" line="160"/>
@@ -11739,7 +11833,7 @@ WARNING: Only apply to the same ECU variant and base ROM.</source>
     <message>
         <location filename="../src/romcomparedlg.cpp" line="197"/>
         <source>Map</source>
-        <translation>แผนที่</translation>
+        <translation>แมป</translation>
     </message>
     <message>
         <location filename="../src/romcomparedlg.cpp" line="197"/>
@@ -11774,12 +11868,12 @@ WARNING: Only apply to the same ECU variant and base ROM.</source>
     <message>
         <location filename="../src/romcomparedlg.cpp" line="268"/>
         <source>Map Differences  (%1)</source>
-        <translation>ความแตกต่างของแผนที่  (%1)</translation>
+        <translation>ความแตกต่างของแมป  (%1)</translation>
     </message>
     <message>
         <location filename="../src/romcomparedlg.cpp" line="320"/>
         <source>&lt;b&gt;%1&lt;/b&gt; of &lt;b&gt;%2&lt;/b&gt; maps have differences.  Reference: &lt;span style=&apos;color:#58a6ff;&apos;&gt;%3&lt;/span&gt;   Compare: &lt;span style=&apos;color:#d29a22;&apos;&gt;%4&lt;/span&gt;</source>
-        <translation>&lt;b&gt;%1&lt;/b&gt; จาก &lt;b&gt;%2&lt;/b&gt; แผนที่มีความแตกต่าง  อ้างอิง: &lt;span style=&apos;color:#58a6ff;&apos;&gt;%3&lt;/span&gt;   เปรียบเทียบ: &lt;span style=&apos;color:#d29a22;&apos;&gt;%4&lt;/span&gt;</translation>
+        <translation>&lt;b&gt;%1&lt;/b&gt; จาก &lt;b&gt;%2&lt;/b&gt; แมปมีความแตกต่าง  อ้างอิง: &lt;span style=&apos;color:#58a6ff;&apos;&gt;%3&lt;/span&gt;   เปรียบเทียบ: &lt;span style=&apos;color:#d29a22;&apos;&gt;%4&lt;/span&gt;</translation>
     </message>
     <message>
         <location filename="../src/romcomparedlg.cpp" line="412"/>
@@ -11882,7 +11976,7 @@ WARNING: Only apply to the same ECU variant and base ROM.</source>
     <message>
         <location filename="../src/romlinkdialog.cpp" line="75"/>
         <source>&lt;b&gt;Step 1 — Select a ROM file to link.&lt;/b&gt;&lt;br&gt;The linker will locate each A2L map in the target ROM automatically.</source>
-        <translation>&lt;b&gt;ขั้นตอนที่ 1 — เลือกไฟล์ ROM เพื่อเชื่อมโยง&lt;/b&gt;&lt;br&gt;ตัวเชื่อมจะค้นหาแผนที่ A2L แต่ละรายการในROM เป้าหมายโดยอัตโนมัติ</translation>
+        <translation>&lt;b&gt;ขั้นตอนที่ 1 — เลือกไฟล์ ROM เพื่อเชื่อมโยง&lt;/b&gt;&lt;br&gt;ตัวเชื่อมจะค้นหาแมป A2L แต่ละรายการในROM เป้าหมายโดยอัตโนมัติ.</translation>
     </message>
     <message>
         <location filename="../src/romlinkdialog.cpp" line="88"/>
@@ -11917,7 +12011,7 @@ WARNING: Only apply to the same ECU variant and base ROM.</source>
     <message>
         <location filename="../src/romlinkdialog.cpp" line="144"/>
         <source>Map</source>
-        <translation>แผนที่</translation>
+        <translation>แมป</translation>
     </message>
     <message>
         <location filename="../src/romlinkdialog.cpp" line="144"/>
@@ -11952,7 +12046,7 @@ WARNING: Only apply to the same ECU variant and base ROM.</source>
     <message>
         <location filename="../src/romlinkdialog.cpp" line="209"/>
         <source>Please select a ROM file first.</source>
-        <translation>กรุณาเลือกไฟล์ ROM ก่อน</translation>
+        <translation>กรุณาเลือกไฟล์ ROM ก่อน.</translation>
     </message>
     <message>
         <location filename="../src/romlinkdialog.cpp" line="216"/>
@@ -11969,7 +12063,7 @@ WARNING: Only apply to the same ECU variant and base ROM.</source>
         <source>The project has no ROM data loaded yet.
 Please load the reference HEX file into the project first.</source>
         <translation>โปรเจกต์ยังไม่ได้โหลดข้อมูล ROM
-กรุณาโหลดไฟล์ HEX อ้างอิงเข้าสู่โปรเจกต์ก่อน</translation>
+กรุณาโหลดไฟล์ HEX อ้างอิงเข้าสู่โปรเจกต์ก่อน.</translation>
     </message>
     <message>
         <location filename="../src/romlinkdialog.cpp" line="147"/>
@@ -12043,12 +12137,12 @@ Please load the reference HEX file into the project first.</source>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="42"/>
         <source>ROM overview — Drag top bar left or right to shift map pack offset over the target ROM</source>
-        <translation type="unfinished"></translation>
+        <translation>ภาพรวม ROM — ลากแถบด้านบนไปทางซ้ายหรือขวาเพื่อเลื่อนออฟเซ็ตของแพ็กแมปบน ROM เป้าหมาย</translation>
     </message>
     <message>
         <location filename="../src/kpimportdlg.cpp" line="92"/>
         <source>IMPORTED MAP PACK (MOVABLE)</source>
-        <translation type="unfinished"></translation>
+        <translation>แพ็กแมปที่นำเข้า (เลื่อนได้)</translation>
     </message>
 </context>
 <context>
@@ -12056,7 +12150,7 @@ Please load the reference HEX file into the project first.</source>
     <message>
         <location filename="../src/savepoints/SavepointManager.cpp" line="53"/>
         <source>untitled #%1</source>
-        <translation>untitled #%1</translation>
+        <translation>ไม่มีชื่อ #%1</translation>
     </message>
 </context>
 <context>
@@ -12064,27 +12158,27 @@ Please load the reference HEX file into the project first.</source>
     <message>
         <location filename="../src/savepoints/SavepointsPanel.cpp" line="50"/>
         <source>Branch name (e.g. &apos;boost +0.2 trial&apos;)</source>
-        <translation>Branch name (e.g. &apos;boost +0.2 trial&apos;)</translation>
+        <translation>ชื่อสาขา (เช่น &apos;ทดลองเพิ่มบูสต์ +0.2&apos;)</translation>
     </message>
     <message>
         <location filename="../src/savepoints/SavepointsPanel.cpp" line="56"/>
         <source>Save current</source>
-        <translation>Save current</translation>
+        <translation>บันทึกสถานะปัจจุบัน</translation>
     </message>
     <message>
         <location filename="../src/savepoints/SavepointsPanel.cpp" line="58"/>
         <source>Snapshot the project&apos;s current ROM state under this name.</source>
-        <translation>Snapshot the project&apos;s current ROM state under this name.</translation>
+        <translation>บันทึกสแนปช็อตสถานะปัจจุบันของ ROM ในโปรเจกต์ด้วยชื่อนี้.</translation>
     </message>
     <message>
         <location filename="../src/savepoints/SavepointsPanel.cpp" line="89"/>
         <source>Switch to</source>
-        <translation>Switch to</translation>
+        <translation>สลับไปยัง</translation>
     </message>
     <message>
         <location filename="../src/savepoints/SavepointsPanel.cpp" line="92"/>
         <source>Restore the project&apos;s ROM data to this savepoint.</source>
-        <translation>Restore the project&apos;s ROM data to this savepoint.</translation>
+        <translation>คืนค่าข้อมูล ROM ของโปรเจกต์กลับไปยังจุดบันทึกนี้.</translation>
     </message>
     <message>
         <location filename="../src/savepoints/SavepointsPanel.cpp" line="97"/>
@@ -12100,56 +12194,56 @@ Please load the reference HEX file into the project first.</source>
         <location filename="../src/savepoints/SavepointsPanel.cpp" line="118"/>
         <location filename="../src/savepoints/SavepointsPanel.cpp" line="134"/>
         <source>Tuning Branches</source>
-        <translation>Tuning Branches</translation>
+        <translation>สาขาการจูน</translation>
     </message>
     <message>
         <location filename="../src/savepoints/SavepointsPanel.cpp" line="119"/>
         <source>Open a project first.</source>
-        <translation>กรุณาเปิดโปรเจกต์ก่อน</translation>
+        <translation>กรุณาเปิดโปรเจกต์ก่อน.</translation>
     </message>
     <message>
         <location filename="../src/savepoints/SavepointsPanel.cpp" line="135"/>
         <source>Failed to switch — savepoint may have been created against a different ROM size.</source>
-        <translation>Failed to switch — savepoint may have been created against a different ROM size.</translation>
+        <translation>สลับไม่ได้ — จุดบันทึกอาจสร้างจาก ROM ที่มีขนาดต่างกัน.</translation>
     </message>
     <message>
         <location filename="../src/savepoints/SavepointsPanel.cpp" line="148"/>
         <source>Rename branch</source>
-        <translation>Rename branch</translation>
+        <translation>เปลี่ยนชื่อสาขา</translation>
     </message>
     <message>
         <location filename="../src/savepoints/SavepointsPanel.cpp" line="149"/>
         <source>New name:</source>
-        <translation>New name:</translation>
+        <translation>ชื่อใหม่:</translation>
     </message>
     <message>
         <location filename="../src/savepoints/SavepointsPanel.cpp" line="161"/>
         <source>Delete branch</source>
-        <translation>Delete branch</translation>
+        <translation>ลบสาขา</translation>
     </message>
     <message>
         <location filename="../src/savepoints/SavepointsPanel.cpp" line="162"/>
         <source>Delete savepoint &quot;%1&quot;?
 
 This cannot be undone.</source>
-        <translation>Delete savepoint &quot;%1&quot;?
+        <translation>ลบจุดบันทึก &quot;%1&quot; หรือไม่?
 
-This cannot be undone.</translation>
+การดำเนินการนี้ไม่สามารถย้อนกลับได้.</translation>
     </message>
     <message>
         <location filename="../src/savepoints/SavepointsPanel.cpp" line="184"/>
         <source>No project bound — open a project to use savepoints.</source>
-        <translation>No project bound — open a project to use savepoints.</translation>
+        <translation>ยังไม่ได้เชื่อมโยงโปรเจกต์ — เปิดโปรเจกต์เพื่อใช้จุดบันทึก.</translation>
     </message>
     <message>
         <location filename="../src/savepoints/SavepointsPanel.cpp" line="194"/>
         <source>No savepoints yet — type a name and click Save current.</source>
-        <translation>No savepoints yet — type a name and click Save current.</translation>
+        <translation>ยังไม่มีจุดบันทึก — พิมพ์ชื่อแล้วคลิก บันทึกสถานะปัจจุบัน.</translation>
     </message>
     <message>
         <location filename="../src/savepoints/SavepointsPanel.cpp" line="196"/>
         <source>%1 savepoint(s)</source>
-        <translation>%1 savepoint(s)</translation>
+        <translation>จุดบันทึก %1 จุด</translation>
     </message>
     <message>
         <location filename="../src/savepoints/SavepointsPanel.cpp" line="202"/>
@@ -12162,12 +12256,12 @@ This cannot be undone.</translation>
     <message>
         <location filename="../src/edit/SliderEditDlg.cpp" line="43"/>
         <source>Change by slider</source>
-        <translation>Change by slider</translation>
+        <translation>ปรับด้วยแถบเลื่อน</translation>
     </message>
     <message>
         <location filename="../src/edit/SliderEditDlg.cpp" line="52"/>
         <source>Drag the slider — the selection updates live.</source>
-        <translation>Drag the slider — the selection updates live.</translation>
+        <translation>ลากแถบเลื่อนแล้วค่าที่เลือกจะเปลี่ยนตามทันที.</translation>
     </message>
 </context>
 <context>
@@ -12273,7 +12367,7 @@ This cannot be undone.</translation>
     <message>
         <location filename="../src/valuesearchdlg.cpp" line="65"/>
         <source>Float 32</source>
-        <translation>Float 32</translation>
+        <translation>ทศนิยมลอยตัว 32 บิต</translation>
     </message>
     <message>
         <location filename="../src/valuesearchdlg.cpp" line="67"/>
@@ -12328,7 +12422,7 @@ This cannot be undone.</translation>
     <message>
         <location filename="../src/valuesearchdlg.cpp" line="110"/>
         <source>Searches every address whose stored value equals the target. Scaling is applied as physical = raw × factor + offset before comparison — leave at 1 / 0 to match the raw number.</source>
-        <translation>ค้นหาทุกที่อยู่ที่มีค่าตรงกับเป้าหมาย ก่อนเปรียบเทียบจะปรับสเกลเป็น ค่าจริง = ค่าดิบ × ตัวคูณ + ออฟเซต — ใช้ 1 / 0 เพื่อจับคู่ค่าดิบ</translation>
+        <translation>ค้นหาทุกที่อยู่ที่มีค่าตรงกับเป้าหมาย ก่อนเปรียบเทียบจะปรับสเกลเป็น ค่าจริง = ค่าดิบ × ตัวคูณ + ออฟเซต — ใช้ 1 / 0 เพื่อจับคู่ค่าดิบ.</translation>
     </message>
     <message>
         <location filename="../src/valuesearchdlg.cpp" line="118"/>
@@ -12368,7 +12462,7 @@ This cannot be undone.</translation>
     <message>
         <location filename="../src/valuesearchdlg.cpp" line="170"/>
         <source>Enter a numeric value to search for.</source>
-        <translation>กรุณาป้อนค่าตัวเลขที่ต้องการค้นหา</translation>
+        <translation>กรุณาป้อนค่าตัวเลขที่ต้องการค้นหา.</translation>
     </message>
     <message numerus="yes">
         <location filename="../src/valuesearchdlg.cpp" line="220"/>
@@ -12434,7 +12528,7 @@ This cannot be undone.</translation>
     <message>
         <location filename="../src/waveformwidget.cpp" line="432"/>
         <source>Selection → Map</source>
-        <translation>ส่วนที่เลือก → MAP</translation>
+        <translation>ส่วนที่เลือก → แมป</translation>
     </message>
     <message>
         <location filename="../src/waveformwidget.cpp" line="441"/>
@@ -12582,12 +12676,12 @@ This cannot be undone.</translation>
     <message>
         <location filename="../src/waveformwidget.cpp" line="2052"/>
         <source>Marker</source>
-        <translation>Marker</translation>
+        <translation>เครื่องหมาย</translation>
     </message>
     <message>
         <location filename="../src/waveformwidget.cpp" line="2052"/>
         <source>Comment</source>
-        <translation>Comment</translation>
+        <translation>ความคิดเห็น</translation>
     </message>
     <message>
         <location filename="../src/waveformwidget.cpp" line="2213"/>
@@ -12600,7 +12694,7 @@ This cannot be undone.</translation>
     <message>
         <location filename="../src/aiassistant.cpp" line="626"/>
         <source>AI Assistant for RX14</source>
-        <translation type="unfinished"></translation>
+        <translation>ผู้ช่วย AI สำหรับ RX14</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="633"/>
@@ -12615,7 +12709,7 @@ This cannot be undone.</translation>
     <message>
         <location filename="../src/aiassistant.cpp" line="660"/>
         <source>decat</source>
-        <translation>decat</translation>
+        <translation>ถอดแคตตาไลติกคอนเวอร์เตอร์</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="660"/>
@@ -12630,7 +12724,7 @@ This cannot be undone.</translation>
     <message>
         <location filename="../src/aiassistant.cpp" line="661"/>
         <source>pops and bangs</source>
-        <translation>pops and bangs</translation>
+        <translation>เสียงป๊อปและแบ็กไฟร์</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="662"/>
@@ -12640,22 +12734,22 @@ This cannot be undone.</translation>
     <message>
         <location filename="../src/aiassistant.cpp" line="663"/>
         <source>Detect anomalies in modified maps</source>
-        <translation>ตรวจจับความผิดปกติในแผนที่ที่แก้ไข</translation>
+        <translation>ตรวจจับความผิดปกติในแมปที่แก้ไข</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="664"/>
         <source>Describe the shape of the selected map</source>
-        <translation>อธิบายรูปร่างของแผนที่ที่เลือก</translation>
+        <translation>อธิบายรูปร่างของแมปที่เลือก</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="665"/>
         <source>What does this map do?</source>
-        <translation>แผนที่นี้ทำอะไร?</translation>
+        <translation>แมปนี้ทำอะไร?</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="666"/>
         <source>Find maps related to the selected map</source>
-        <translation>ค้นหาแผนที่ที่เกี่ยวข้องกับแผนที่ที่เลือก</translation>
+        <translation>ค้นหาแมปที่เกี่ยวข้องกับแมปที่เลือก</translation>
     </message>
     <message>
         <location filename="../src/aiassistant.cpp" line="667"/>
@@ -12690,7 +12784,7 @@ This cannot be undone.</translation>
     <message>
         <location filename="../src/aiassistant.cpp" line="668"/>
         <source>Show all modified maps</source>
-        <translation>แสดงแผนที่ที่แก้ไขทั้งหมด</translation>
+        <translation>แสดงแมปที่แก้ไขทั้งหมด</translation>
     </message>
 </context>
 <context>
@@ -12698,42 +12792,42 @@ This cannot be undone.</translation>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/AutoHideTab.cpp" line="394"/>
         <source>Detach</source>
-        <translation type="unfinished"></translation>
+        <translation>แยกออก</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/AutoHideTab.cpp" line="399"/>
         <source>Pin To...</source>
-        <translation type="unfinished"></translation>
+        <translation>ปักหมุดไว้ที่...</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/AutoHideTab.cpp" line="401"/>
         <source>Top</source>
-        <translation type="unfinished"></translation>
+        <translation>ด้านบน</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/AutoHideTab.cpp" line="402"/>
         <source>Left</source>
-        <translation type="unfinished">ซ้าย</translation>
+        <translation>ด้านซ้าย</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/AutoHideTab.cpp" line="403"/>
         <source>Right</source>
-        <translation type="unfinished">ขวา</translation>
+        <translation>ด้านขวา</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/AutoHideTab.cpp" line="404"/>
         <source>Bottom</source>
-        <translation type="unfinished"></translation>
+        <translation>ด้านล่าง</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/AutoHideTab.cpp" line="406"/>
         <source>Unpin (Dock)</source>
-        <translation type="unfinished"></translation>
+        <translation>ถอนหมุด (ยึดเข้าที่)</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/AutoHideTab.cpp" line="408"/>
         <source>Close</source>
-        <translation type="unfinished">ปิด</translation>
+        <translation>ปิด</translation>
     </message>
 </context>
 <context>
@@ -12741,83 +12835,83 @@ This cannot be undone.</translation>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="885"/>
         <source>Detach</source>
-        <translation type="unfinished"></translation>
+        <translation>แยกออก</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="885"/>
         <source>Detach Group</source>
-        <translation type="unfinished"></translation>
+        <translation>แยกกลุ่มออก</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="890"/>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="946"/>
         <source>Unpin (Dock)</source>
-        <translation type="unfinished"></translation>
+        <translation>ถอนหมุด (ยึดเข้าที่)</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="890"/>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="951"/>
         <source>Pin Group</source>
-        <translation type="unfinished"></translation>
+        <translation>ปักหมุดกลุ่ม</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="896"/>
         <source>Pin Group To...</source>
-        <translation type="unfinished"></translation>
+        <translation>ปักหมุดกลุ่มไว้ที่...</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="898"/>
         <source>Top</source>
-        <translation type="unfinished"></translation>
+        <translation>ด้านบน</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="899"/>
         <source>Left</source>
-        <translation type="unfinished">ซ้าย</translation>
+        <translation>ด้านซ้าย</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="900"/>
         <source>Right</source>
-        <translation type="unfinished">ขวา</translation>
+        <translation>ด้านขวา</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="901"/>
         <source>Bottom</source>
-        <translation type="unfinished"></translation>
+        <translation>ด้านล่าง</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="909"/>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="963"/>
         <source>Minimize</source>
-        <translation type="unfinished"></translation>
+        <translation>ย่อหน้าต่าง</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="910"/>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="914"/>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="963"/>
         <source>Close</source>
-        <translation type="unfinished">ปิด</translation>
+        <translation>ปิด</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="914"/>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="972"/>
         <source>Close Group</source>
-        <translation type="unfinished"></translation>
+        <translation>ปิดกลุ่ม</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="920"/>
         <source>Close Other Groups</source>
-        <translation type="unfinished"></translation>
+        <translation>ปิดกลุ่มอื่น</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="955"/>
         <source>Pin Active Tab (Press Ctrl to Pin Group)</source>
-        <translation type="unfinished"></translation>
+        <translation>ปักหมุดแท็บที่ใช้งานอยู่ (กด Ctrl เพื่อปักหมุดทั้งกลุ่ม)</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockAreaTitleBar.cpp" line="968"/>
         <source>Close Active Tab</source>
-        <translation type="unfinished"></translation>
+        <translation>ปิดแท็บที่ใช้งานอยู่</translation>
     </message>
 </context>
 <context>
@@ -12825,7 +12919,7 @@ This cannot be undone.</translation>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockManager.cpp" line="537"/>
         <source>Show View</source>
-        <translation type="unfinished"></translation>
+        <translation>แสดงมุมมอง</translation>
     </message>
 </context>
 <context>
@@ -12833,47 +12927,47 @@ This cannot be undone.</translation>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockWidgetTab.cpp" line="636"/>
         <source>Detach</source>
-        <translation type="unfinished"></translation>
+        <translation>แยกออก</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockWidgetTab.cpp" line="640"/>
         <source>Pin</source>
-        <translation type="unfinished"></translation>
+        <translation>ปักหมุด</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockWidgetTab.cpp" line="644"/>
         <source>Pin To...</source>
-        <translation type="unfinished"></translation>
+        <translation>ปักหมุดไว้ที่...</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockWidgetTab.cpp" line="646"/>
         <source>Top</source>
-        <translation type="unfinished"></translation>
+        <translation>ด้านบน</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockWidgetTab.cpp" line="647"/>
         <source>Left</source>
-        <translation type="unfinished">ซ้าย</translation>
+        <translation>ด้านซ้าย</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockWidgetTab.cpp" line="648"/>
         <source>Right</source>
-        <translation type="unfinished">ขวา</translation>
+        <translation>ด้านขวา</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockWidgetTab.cpp" line="649"/>
         <source>Bottom</source>
-        <translation type="unfinished"></translation>
+        <translation>ด้านล่าง</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockWidgetTab.cpp" line="654"/>
         <source>Close</source>
-        <translation type="unfinished">ปิด</translation>
+        <translation>ปิด</translation>
     </message>
     <message>
         <location filename="../build-macos/_deps/qtadvanceddockingsystem-src/src/DockWidgetTab.cpp" line="658"/>
         <source>Close Others</source>
-        <translation type="unfinished"></translation>
+        <translation>ปิดแท็บอื่น</translation>
     </message>
 </context>
 <context>
@@ -12975,7 +13069,7 @@ This cannot be undone.</translation>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="158"/>
         <source>Knock retard ∑</source>
-        <translation>หน่วงเคาะ ∑</translation>
+        <translation>ผลรวมองศาที่หน่วงไฟจุดระเบิดเมื่อเกิดการน็อก</translation>
     </message>
     <message>
         <location filename="../src/datalog/CompareLogsDialog.cpp" line="162"/>
@@ -13383,7 +13477,7 @@ B: %3 ตัวอย่าง · %4</translation>
     <message>
         <location filename="../src/datalog/LogViewerWindow.cpp" line="247"/>
         <source>Knock retard ∑</source>
-        <translation>หน่วงเคาะ ∑</translation>
+        <translation>ผลรวมองศาที่หน่วงไฟจุดระเบิดเมื่อเกิดการน็อก</translation>
     </message>
     <message>
         <location filename="../src/datalog/LogViewerWindow.cpp" line="248"/>
@@ -13453,12 +13547,12 @@ B: %3 ตัวอย่าง · %4</translation>
         <location filename="../src/io/legion/LegionDlg.cpp" line="134"/>
         <location filename="../src/io/legion/LegionDlg.cpp" line="346"/>
         <source>Find similar tunes in your catalog and review the changes they share.</source>
-        <translation>ค้นหาจูนที่คล้ายกันในแคตตาล็อกของคุณ และตรวจสอบการเปลี่ยนแปลงที่มีร่วมกัน</translation>
+        <translation>ค้นหาจูนที่คล้ายกันในแคตตาล็อกของคุณ และตรวจสอบการเปลี่ยนแปลงที่มีร่วมกัน.</translation>
     </message>
     <message>
         <location filename="../src/io/legion/LegionDlg.cpp" line="148"/>
         <source>Scan the catalog for similar tunes (≥%1%% match) and group them by intent.</source>
-        <translation>สแกนแคตตาล็อกเพื่อหาจูนที่คล้ายกัน (ตรงกัน ≥%1%%) แล้วจัดกลุ่มตามเจตนา</translation>
+        <translation>สแกนแคตตาล็อกเพื่อหาจูนที่คล้ายกัน (ตรงกัน ≥%1%%) แล้วจัดกลุ่มตามเจตนา.</translation>
     </message>
     <message>
         <location filename="../src/io/legion/LegionDlg.cpp" line="155"/>
@@ -13565,7 +13659,7 @@ B: %3 ตัวอย่าง · %4</translation>
     <message>
         <location filename="../src/io/legion/LegionDlg.cpp" line="295"/>
         <source>Open a project with a ROM loaded first.</source>
-        <translation>เปิดโปรเจกต์ที่โหลด ROM แล้วก่อน</translation>
+        <translation>เปิดโปรเจกต์ที่โหลด ROM แล้วก่อน.</translation>
     </message>
     <message>
         <location filename="../src/io/legion/LegionDlg.cpp" line="329"/>
@@ -13575,17 +13669,17 @@ B: %3 ตัวอย่าง · %4</translation>
     <message>
         <location filename="../src/io/legion/LegionDlg.cpp" line="338"/>
         <source>Scan cancelled.</source>
-        <translation>ยกเลิกการสแกนแล้ว</translation>
+        <translation>ยกเลิกการสแกนแล้ว.</translation>
     </message>
     <message>
         <location filename="../src/io/legion/LegionDlg.cpp" line="345"/>
         <source>No similar files were found in the catalog for this ROM.</source>
-        <translation>ไม่พบไฟล์ที่คล้ายกันในแคตตาล็อกสำหรับ ROM นี้</translation>
+        <translation>ไม่พบไฟล์ที่คล้ายกันในแคตตาล็อกสำหรับ ROM นี้.</translation>
     </message>
     <message>
         <location filename="../src/io/legion/LegionDlg.cpp" line="353"/>
         <source>Scan complete. Pick a group to analyze.</source>
-        <translation>สแกนเสร็จสิ้น เลือกกลุ่มเพื่อวิเคราะห์</translation>
+        <translation>สแกนเสร็จสิ้น เลือกกลุ่มเพื่อวิเคราะห์.</translation>
     </message>
     <message>
         <location filename="../src/io/legion/LegionDlg.cpp" line="360"/>
@@ -13615,7 +13709,7 @@ B: %3 ตัวอย่าง · %4</translation>
     <message>
         <location filename="../src/io/legion/LegionDlg.cpp" line="436"/>
         <source>Review the suggested changes. Tick the ones you want to apply.</source>
-        <translation>ตรวจสอบการเปลี่ยนแปลงที่แนะนำ ติ๊กเลือกที่ต้องการปรับใช้</translation>
+        <translation>ตรวจสอบการเปลี่ยนแปลงที่แนะนำ ติ๊กเลือกที่ต้องการปรับใช้.</translation>
     </message>
     <message>
         <location filename="../src/io/legion/LegionDlg.cpp" line="497"/>
@@ -13625,12 +13719,12 @@ B: %3 ตัวอย่าง · %4</translation>
     <message>
         <location filename="../src/io/legion/LegionDlg.cpp" line="513"/>
         <source>Pick another group, or close.</source>
-        <translation>เลือกกลุ่มอื่นหรือปิด</translation>
+        <translation>เลือกกลุ่มอื่นหรือปิด.</translation>
     </message>
     <message>
         <location filename="../src/io/legion/LegionDlg.cpp" line="541"/>
         <source>Nothing selected to apply.</source>
-        <translation>ยังไม่ได้เลือกรายการที่จะปรับใช้</translation>
+        <translation>ยังไม่ได้เลือกรายการที่จะปรับใช้.</translation>
     </message>
 </context>
 <context>
@@ -13677,62 +13771,62 @@ B: %3 ตัวอย่าง · %4</translation>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="199"/>
         <source>KP map-value payload was not found; importing structure only</source>
-        <translation type="unfinished"></translation>
+        <translation>ไม่พบข้อมูลค่าแมปใน KP จึงนำเข้าเฉพาะโครงสร้าง</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="1494"/>
         <source>schema-750 folder table is incomplete</source>
-        <translation type="unfinished"></translation>
+        <translation>ตารางโฟลเดอร์ของ schema-750 ไม่สมบูรณ์</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="1593"/>
         <source>legacy KP folder table is incomplete</source>
-        <translation type="unfinished"></translation>
+        <translation>ตารางโฟลเดอร์ของ KP รุ่นเก่าไม่สมบูรณ์</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="1683"/>
         <source>schema-597 folder table is incomplete</source>
-        <translation type="unfinished"></translation>
+        <translation>ตารางโฟลเดอร์ของ schema-597 ไม่สมบูรณ์</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="1732"/>
         <source>schema-750 object %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>ออบเจ็กต์ %1 ของ schema-750: %2</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="1997"/>
         <source>schema-750 object %1: descriptor range is retained but does not match its decoded dimensions</source>
-        <translation type="unfinished"></translation>
+        <translation>ออบเจ็กต์ %1 ของ schema-750: เก็บช่วงที่ระบุในตัวบรรยายไว้แล้ว แต่ช่วงนี้ไม่ตรงกับขนาดที่ถอดรหัสได้</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2002"/>
         <source>schema-750 object %1: non-positive dimensions or element size cannot be projected into MapInfo</source>
-        <translation type="unfinished"></translation>
+        <translation>ออบเจ็กต์ %1 ของ schema-750: แปลงเป็น MapInfo ไม่ได้ เนื่องจากมิติหรือขนาดของแต่ละองค์ประกอบมีค่าไม่เกินศูนย์</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2079"/>
         <source>schema-750 objects end at 0x%1, intern ends at 0x%2</source>
-        <translation type="unfinished"></translation>
+        <translation>ออบเจ็กต์ของ schema-750 สิ้นสุดที่ 0x%1 ส่วน intern สิ้นสุดที่ 0x%2</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2103"/>
         <source>schema-292 object %1: %2</source>
-        <translation type="unfinished"></translation>
+        <translation>ออบเจ็กต์ %1 ของ schema-292: %2</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2306"/>
         <source>schema-292 object %1: descriptor range or shape cannot be projected exactly</source>
-        <translation type="unfinished"></translation>
+        <translation>ออบเจ็กต์ %1 ของ schema-292: ไม่สามารถแปลงช่วงหรือรูปทรงที่ระบุในตัวบรรยายได้อย่างแม่นยำ</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2313"/>
         <source>schema-292 objects end at 0x%1, intern ends at 0x%2</source>
-        <translation type="unfinished"></translation>
+        <translation>ออบเจ็กต์ของ schema-292 สิ้นสุดที่ 0x%1 ส่วน intern สิ้นสุดที่ 0x%2</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2388"/>
         <source>No validated embedded ZIP entry named &apos;intern&apos; found</source>
-        <translation type="unfinished"></translation>
+        <translation>ไม่พบรายการชื่อ &apos;intern&apos; ที่ผ่านการตรวจสอบใน ZIP ที่ฝังอยู่</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2400"/>
@@ -13752,17 +13846,17 @@ B: %3 ตัวอย่าง · %4</translation>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2456"/>
         <source>Schema-750 import-model metadata is invalid at %1 (offset 0x%2)</source>
-        <translation type="unfinished"></translation>
+        <translation>ข้อมูลกำกับโมเดลการนำเข้าของ Schema-750 ไม่ถูกต้องที่ %1 (ออฟเซ็ต 0x%2)</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2467"/>
         <source>Schema-750 root stream is invalid at %1 (offset 0x%2)</source>
-        <translation type="unfinished"></translation>
+        <translation>สตรีมหลักของ Schema-750 ไม่ถูกต้องที่ %1 (ออฟเซ็ต 0x%2)</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2474"/>
         <source>Schema-750 root stream ends at 0x%1, expected ZIP at 0x%2</source>
-        <translation type="unfinished"></translation>
+        <translation>สตรีมหลักของ Schema-750 สิ้นสุดที่ 0x%1 แต่ควรพบ ZIP ที่ 0x%2</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2489"/>
@@ -13777,44 +13871,44 @@ B: %3 ตัวอย่าง · %4</translation>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2502"/>
         <source>Decompressed intern size %1 != declared %2</source>
-        <translation type="unfinished"></translation>
+        <translation>ขนาดของ intern หลังคลายการบีบอัด %1 != ขนาดที่ระบุ %2</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2509"/>
         <source>Intern CRC-32 0x%1 != declared 0x%2</source>
-        <translation type="unfinished"></translation>
+        <translation>ค่า CRC-32 ของ intern 0x%1 != ค่าที่ระบุ 0x%2</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2573"/>
         <source>Schema-292 parser recognized %1 of %2 maps; refusing an incomplete import rather than guessing the remaining layout</source>
-        <translation type="unfinished"></translation>
+        <translation>ตัวอ่าน Schema-292 รู้จักแมป %1 จาก %2 รายการ จึงยกเลิกการนำเข้าที่ไม่สมบูรณ์เพื่อหลีกเลี่ยงการคาดเดาโครงสร้างส่วนที่เหลือ</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2585"/>
         <source>Schema-750 parser recognized %1 of %2 maps; refusing an incomplete import rather than guessing the remaining layout</source>
-        <translation type="unfinished"></translation>
+        <translation>ตัวอ่าน Schema-750 รู้จักแมป %1 จาก %2 รายการ จึงยกเลิกการนำเข้าที่ไม่สมบูรณ์เพื่อหลีกเลี่ยงการคาดเดาโครงสร้างส่วนที่เหลือ</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2603"/>
         <source>Schema-597 parser recognized %1 of %2 maps; refusing an incomplete import rather than guessing the remaining layout</source>
-        <translation type="unfinished"></translation>
+        <translation>ตัวอ่าน Schema-597 รู้จักแมป %1 จาก %2 รายการ จึงยกเลิกการนำเข้าที่ไม่สมบูรณ์เพื่อหลีกเลี่ยงการคาดเดาโครงสร้างส่วนที่เหลือ</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2632"/>
         <location filename="../src/io/ols/KpImporter.cpp" line="2665"/>
         <location filename="../src/io/ols/KpImporter.cpp" line="2665"/>
         <source>Schema-%1 parser recognized %2 of %3 maps; refusing an incomplete import rather than guessing the remaining layout</source>
-        <translation type="unfinished"></translation>
+        <translation>ตัวอ่าน Schema-%1 รู้จักแมป %2 จาก %3 รายการ จึงยกเลิกการนำเข้าที่ไม่สมบูรณ์เพื่อหลีกเลี่ยงการคาดเดาโครงสร้างส่วนที่เหลือ</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2645"/>
         <source>Unsupported KP schema %1: the OLS format accepts schemas 6 through 834</source>
-        <translation type="unfinished"></translation>
+        <translation>ไม่รองรับสคีมา KP %1: รูปแบบ OLS รองรับสคีมา 6 ถึง 834</translation>
     </message>
     <message>
         <location filename="../src/io/ols/KpImporter.cpp" line="2654"/>
         <source>Schema-%1 KP files predate the ZIP container (gate 242); only schema 242+ archive-backed containers are supported</source>
-        <translation type="unfinished"></translation>
+        <translation>ไฟล์ KP แบบ Schema-%1 เก่ากว่ารุ่นที่เริ่มใช้คอนเทนเนอร์ ZIP (รุ่น 242) รองรับเฉพาะคอนเทนเนอร์ที่ใช้ไฟล์บีบอัดตั้งแต่สคีมา 242+ ขึ้นไป</translation>
     </message>
 </context>
 <context>
@@ -13822,12 +13916,12 @@ B: %3 ตัวอย่าง · %4</translation>
     <message>
         <location filename="../src/io/ols/MapAutoDetect.cpp" line="391"/>
         <source>2D %1 %2×%3 @ 0x%4, %5B %6 cells</source>
-        <translation>2D %1 %2×%3 @ 0x%4, %5B %6 cells</translation>
+        <translation>2D %1 %2×%3 @ 0x%4, %5B %6 เซลล์</translation>
     </message>
     <message>
         <location filename="../src/io/ols/MapAutoDetect.cpp" line="429"/>
         <source>1D %1 %2pt @ 0x%3, %4B %5 cells</source>
-        <translation>1D %1 %2pt @ 0x%3, %4B %5 cells</translation>
+        <translation>1D %1 %2pt @ 0x%3, %4B %5 เซลล์</translation>
     </message>
 </context>
 <context>
@@ -13845,7 +13939,7 @@ B: %3 ตัวอย่าง · %4</translation>
     <message>
         <location filename="../src/io/ols/OlsHeader.cpp" line="41"/>
         <source>Signature mismatch: expected &apos;WinOLS File&apos;</source>
-        <translation>Signature mismatch: expected &apos;WinOLS File&apos;</translation>
+        <translation>ลายเซ็นไฟล์ไม่ตรงกัน: ควรเป็น &apos;WinOLS File&apos;</translation>
     </message>
     <message>
         <location filename="../src/io/ols/OlsHeader.cpp" line="46"/>
@@ -13894,7 +13988,7 @@ B: %3 ตัวอย่าง · %4</translation>
     <message>
         <location filename="../src/io/ols/OlsRomExtractor.cpp" line="253"/>
         <source>No ROM segments found (no FADECAFE sentinels and no valid M1-anchored per-Version directory header)</source>
-        <translation>ไม่พบเซกเมนต์ ROM (ไม่มี FADECAFE sentinels และไม่มีส่วนหัวไดเรกทอรีต่อเวอร์ชันที่ยึดด้วย M1 ที่ถูกต้อง)</translation>
+        <translation>ไม่พบเซกเมนต์ ROM (ไม่พบเครื่องหมาย FADECAFE และไม่พบส่วนหัวไดเรกทอรีแยกตามเวอร์ชันที่ถูกต้องซึ่งใช้ M1 เป็นจุดอ้างอิง)</translation>
     </message>
     <message>
         <location filename="../src/io/ols/OlsRomExtractor.cpp" line="269"/>
@@ -13917,7 +14011,7 @@ B: %3 ตัวอย่าง · %4</translation>
     <message>
         <location filename="../src/io/winols/BuildIndexProgressDlg.cpp" line="85"/>
         <source>Computing similarity fingerprints for every .ols / .kp / .bin below the configured WOLS catalog roots.  This is a one-time scan; subsequent searches will be instant.</source>
-        <translation>กำลังคำนวณลายนิ้วมือความคล้ายคลึงสำหรับทุก .ols / .kp / .bin ภายใต้ไดเรกทอรีหลัก WOLS ที่กำหนด การสแกนนี้ทำครั้งเดียว; การค้นหาครั้งต่อไปจะเป็นแบบทันที</translation>
+        <translation>กำลังคำนวณลายนิ้วมือความคล้ายคลึงสำหรับทุก .ols / .kp / .bin ภายใต้ไดเรกทอรีหลัก WOLS ที่กำหนด การสแกนนี้ทำครั้งเดียว; การค้นหาครั้งต่อไปจะเป็นแบบทันที.</translation>
     </message>
     <message>
         <location filename="../src/io/winols/BuildIndexProgressDlg.cpp" line="109"/>
@@ -13957,7 +14051,7 @@ B: %3 ตัวอย่าง · %4</translation>
     <message>
         <location filename="../src/io/winols/BuildIndexProgressDlg.cpp" line="134"/>
         <source>Safe to leave running overnight.  Press Pause to suspend, Cancel to stop early — already-processed files are kept.</source>
-        <translation>ปลอดภัยที่จะปล่อยทำงานข้ามคืน กด หยุดชั่วคราว เพื่อพัก กด ยกเลิก เพื่อหยุดก่อน — ไฟล์ที่ประมวลผลแล้วจะถูกเก็บไว้</translation>
+        <translation>ปลอดภัยที่จะปล่อยทำงานข้ามคืน กด หยุดชั่วคราว เพื่อพัก กด ยกเลิก เพื่อหยุดก่อน — ไฟล์ที่ประมวลผลแล้วจะถูกเก็บไว้.</translation>
     </message>
     <message>
         <location filename="../src/io/winols/BuildIndexProgressDlg.cpp" line="142"/>
@@ -13978,12 +14072,12 @@ B: %3 ตัวอย่าง · %4</translation>
     <message>
         <location filename="../src/io/winols/BuildIndexProgressDlg.cpp" line="162"/>
         <source>Paused.  No files are being read.  Click Resume to continue.</source>
-        <translation>หยุดชั่วคราว ไม่มีการอ่านไฟล์ คลิกดำเนินการต่อเพื่อทำต่อ</translation>
+        <translation>หยุดชั่วคราว ไม่มีการอ่านไฟล์ คลิกดำเนินการต่อเพื่อทำต่อ.</translation>
     </message>
     <message>
         <location filename="../src/io/winols/BuildIndexProgressDlg.cpp" line="163"/>
         <source>Safe to leave running overnight.  Press Pause to suspend, Cancel to stop.</source>
-        <translation>ปลอดภัยที่จะปล่อยทำงานข้ามคืน กด หยุดชั่วคราว เพื่อพัก กด ยกเลิก เพื่อหยุด</translation>
+        <translation>ปลอดภัยที่จะปล่อยทำงานข้ามคืน กด หยุดชั่วคราว เพื่อพัก กด ยกเลิก เพื่อหยุด.</translation>
     </message>
     <message>
         <location filename="../src/io/winols/BuildIndexProgressDlg.cpp" line="169"/>
@@ -14003,17 +14097,17 @@ B: %3 ตัวอย่าง · %4</translation>
     <message>
         <location filename="../src/io/winols/BuildIndexProgressDlg.cpp" line="239"/>
         <source>Cancelled by user.  %1 files indexed.</source>
-        <translation>ผู้ใช้ยกเลิก ดัชนีไฟล์แล้ว %1 ไฟล์</translation>
+        <translation>ผู้ใช้ยกเลิก ดัชนีไฟล์แล้ว %1 ไฟล์.</translation>
     </message>
     <message>
         <location filename="../src/io/winols/BuildIndexProgressDlg.cpp" line="240"/>
         <source>Done — %1 files indexed and ready to query.</source>
-        <translation>เสร็จสิ้น — ดัชนีไฟล์ %1 ไฟล์แล้ว พร้อมค้นหา</translation>
+        <translation>เสร็จสิ้น — ดัชนีไฟล์ %1 ไฟล์แล้ว พร้อมค้นหา.</translation>
     </message>
     <message>
         <location filename="../src/io/winols/BuildIndexProgressDlg.cpp" line="243"/>
         <source>You can close this dialog.</source>
-        <translation>คุณสามารถปิดกล่องโต้ตอบนี้ได้</translation>
+        <translation>คุณสามารถปิดกล่องโต้ตอบนี้ได้.</translation>
     </message>
     <message>
         <location filename="../src/io/winols/BuildIndexProgressDlg.cpp" line="245"/>
@@ -14040,7 +14134,7 @@ B: %3 ตัวอย่าง · %4</translation>
         <location filename="../src/io/winols/SimilarFilesDlg.cpp" line="346"/>
         <source>Could not open similarity index:
 %1</source>
-        <translation>Could not open similarity index:
+        <translation>เปิดดัชนีความคล้ายกันไม่ได้:
 %1</translation>
     </message>
     <message>
@@ -14051,7 +14145,7 @@ B: %3 ตัวอย่าง · %4</translation>
     <message>
         <location filename="../src/io/winols/SimilarFilesDlg.cpp" line="364"/>
         <source>Fuzzy index empty — showing exact WinOLS twins. Click “Rebuild index” for fuzzy similarity.</source>
-        <translation>ดัชนีแบบ fuzzy ว่างเปล่า — แสดงเฉพาะไฟล์แฝดตรงกันของ WinOLS คลิก “สร้างดัชนีใหม่” เพื่อใช้ความคล้ายแบบ fuzzy</translation>
+        <translation>ดัชนีการค้นหาแบบใกล้เคียงว่างอยู่ — แสดงเฉพาะไฟล์ WinOLS ที่ตรงกันทุกประการ คลิก “สร้างดัชนีใหม่” เพื่อค้นหาไฟล์ที่คล้ายกัน.</translation>
     </message>
     <message>
         <location filename="../src/io/winols/SimilarFilesDlg.cpp" line="403"/>
@@ -14151,7 +14245,7 @@ B: %3 ตัวอย่าง · %4</translation>
     <message>
         <location filename="../src/io/winols/SimilarFilesDlg.cpp" line="520"/>
         <source>Source ROM is empty or all-padding — nothing to compare.</source>
-        <translation>ROM ต้นทางว่างเปล่าหรือเป็นข้อมูลเติม — ไม่มีอะไรเปรียบเทียบ</translation>
+        <translation>ROM ต้นทางว่างเปล่าหรือเป็นข้อมูลเติม — ไม่มีอะไรเปรียบเทียบ.</translation>
     </message>
     <message>
         <location filename="../src/io/winols/SimilarFilesDlg.cpp" line="530"/>
@@ -14181,7 +14275,7 @@ B: %3 ตัวอย่าง · %4</translation>
     <message>
         <location filename="../src/io/winols/SimilarFilesDlg.cpp" line="645"/>
         <source>Jaccard %1%  ·  containment %2%</source>
-        <translation>Jaccard %1%  ·  containment %2%</translation>
+        <translation>Jaccard %1%  ·  สัดส่วนที่รวมอยู่ %2%</translation>
     </message>
     <message>
         <location filename="../src/io/winols/SimilarFilesDlg.cpp" line="678"/>
@@ -14190,12 +14284,12 @@ B: %3 ตัวอย่าง · %4</translation>
 Copy it now? This reads your WinOLS Cache_*.db once (read-only) into a local database, so similarity search works without touching WinOLS again — and keeps working even if WinOLS later changes its format.</source>
         <translation>ยังไม่ได้คัดลอกแคตตาล็อก WinOLS มาไว้ในเครื่อง
 
-คัดลอกตอนนี้หรือไม่? ระบบจะอ่านไฟล์ Cache_*.db ของ WinOLS หนึ่งครั้ง (อ่านอย่างเดียว) ลงฐานข้อมูลท้องถิ่น เพื่อให้การค้นหาความคล้ายทำงานได้โดยไม่ต้องแตะ WinOLS อีก และยังใช้ได้แม้ WinOLS จะเปลี่ยนรูปแบบในภายหลัง</translation>
+คัดลอกตอนนี้หรือไม่? ระบบจะอ่านไฟล์ Cache_*.db ของ WinOLS หนึ่งครั้ง (อ่านอย่างเดียว) ลงฐานข้อมูลท้องถิ่น เพื่อให้การค้นหาความคล้ายทำงานได้โดยไม่ต้องแตะ WinOLS อีก และยังใช้ได้แม้ WinOLS จะเปลี่ยนรูปแบบในภายหลัง.</translation>
     </message>
     <message>
         <location filename="../src/io/winols/SimilarFilesDlg.cpp" line="686"/>
         <source>WinOLS catalog not copied locally — click “Sync WinOLS” to enable similarity search.</source>
-        <translation>ยังไม่ได้คัดลอกแคตตาล็อก WinOLS — คลิก “ซิงก์ WinOLS” เพื่อเปิดใช้การค้นหาความคล้าย</translation>
+        <translation>ยังไม่ได้คัดลอกแคตตาล็อก WinOLS — คลิก “ซิงก์ WinOLS” เพื่อเปิดใช้การค้นหาความคล้าย.</translation>
     </message>
     <message>
         <location filename="../src/io/winols/SimilarFilesDlg.cpp" line="696"/>
@@ -14261,7 +14355,7 @@ Copy it now? This reads your WinOLS Cache_*.db once (read-only) into a local dat
     <message>
         <location filename="../src/io/winols/SimilarFilesDlg.cpp" line="1239"/>
         <source>No scan roots configured.  Open Project Manager → WOLS Catalog → Settings to import paths from ols.cfg first.</source>
-        <translation>ยังไม่ได้ตั้งค่าไดเรกทอรีสแกน กรุณาเปิดตัวจัดการโปรเจกต์ → แคตตาล็อก WOLS → การตั้งค่า เพื่อนำเข้าเส้นทางจาก ols.cfg ก่อน</translation>
+        <translation>ยังไม่ได้ตั้งค่าไดเรกทอรีสแกน กรุณาเปิดตัวจัดการโปรเจกต์ → แคตตาล็อก WOLS → การตั้งค่า เพื่อนำเข้าเส้นทางจาก ols.cfg ก่อน.</translation>
     </message>
 </context>
 <context>
