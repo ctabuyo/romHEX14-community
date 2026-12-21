@@ -52,6 +52,9 @@ private:
     QString         m_cmpLabel;
     QMap<QString, uint32_t> m_cmpOffsets;
     QVector<MapDiff>        m_mapDiffs;
+    // Decode selected rows against the snapshot used to compute the deltas.
+    const QByteArray m_refRom = m_project->currentData;
+    const ByteOrder m_byteOrder = m_project->byteOrder;
 
     QTabWidget     *m_tabs      = nullptr;
 

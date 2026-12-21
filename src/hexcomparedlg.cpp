@@ -17,6 +17,7 @@
 #include <QSplitter>
 #include <QTimer>
 #include <QVBoxLayout>
+#include <utility>
 
 HexCompareDlg::HexCompareDlg(const QList<Project *> &projects,
                              Project *initialLeft,
@@ -24,8 +25,9 @@ HexCompareDlg::HexCompareDlg(const QList<Project *> &projects,
                              Project *initialRight)
     : QDialog(parent)
 {
-    setWindowTitle(tr("Compare hex — side by side"));
-    setMinimumSize(1100, 650);
+    setWindowTitle(tr("Compare hex — side by side (read-only)"));
+    setMinimumSize(790, 600);
+    resize(1100, 650);
 
     m_projects.reserve(projects.size());
     for (Project *p : projects) m_projects.append(p);
@@ -48,14 +50,6 @@ HexCompareDlg::HexCompareDlg(const QList<Project *> &projects,
     rebindPanes();
 }
 
-namespace {
-// A "diff cluster" is a contiguous run of differing bytes, allowing tiny
-// gaps so that a 64-byte calibration table peppered with matching bytes
-// still shows up as one region rather than dozens of singletons.
-constexpr int kClusterGap = 16;
-constexpr int kMinClusterLength = 4;   // singletons / pairs are noise
-} // namespace
-
 void HexCompareDlg::buildUi()
 {
     auto *root = new QVBoxLayout(this);
@@ -68,6 +62,10 @@ void HexCompareDlg::buildUi()
 
     m_cboLeft  = new QComboBox();
     m_cboRight = new QComboBox();
+    for (auto *picker : {m_cboLeft, m_cboRight}) {
+        picker->setSizeAdjustPolicy(QComboBox::AdjustToMinimumContentsLengthWithIcon);
+        picker->setMinimumContentsLength(12);
+    }
     int idxL = 0, idxR = 0;
     for (int i = 0; i < m_projects.size(); ++i) {
         Project *p = m_projects[i].data();
@@ -78,6 +76,9 @@ void HexCompareDlg::buildUi()
             : p->name;
         m_cboLeft ->addItem(label, QVariant(i));
         m_cboRight->addItem(label, QVariant(i));
+        const QString details = p->filePath.isEmpty() ? label : label + QLatin1Char('\n') + p->filePath;
+        for (auto *picker : {m_cboLeft, m_cboRight})
+            picker->setItemData(picker->count() - 1, details, Qt::ToolTipRole);
         if (p == m_left)  idxL = m_cboLeft ->count() - 1;
         if (p == m_right) idxR = m_cboRight->count() - 1;
     }
@@ -96,35 +97,45 @@ void HexCompareDlg::buildUi()
     // ── Cluster nav toolbar ──
     auto *nav = new QHBoxLayout();
     nav->setSpacing(4);
-    m_clusterLbl = new QLabel(tr("no clusters"));
+    m_clusterLbl = new QLabel();
+    m_clusterLbl->setWordWrap(true);
     m_clusterLbl->setStyleSheet(QStringLiteral("color:#c9d1d9; font-weight:600;"));
-    auto *btnFirst = new QPushButton(QStringLiteral("⏮"));
-    auto *btnPrev  = new QPushButton(QStringLiteral("◀"));
-    auto *btnNext  = new QPushButton(QStringLiteral("▶"));
-    auto *btnLast  = new QPushButton(QStringLiteral("⏭"));
-    for (auto *b : {btnFirst, btnPrev, btnNext, btnLast})
+    m_firstButton = new QPushButton(QStringLiteral("⏮"));
+    m_prevButton = new QPushButton(QStringLiteral("◀"));
+    m_nextButton = new QPushButton(QStringLiteral("▶"));
+    m_lastButton = new QPushButton(QStringLiteral("⏭"));
+    for (auto *b : {m_firstButton, m_prevButton, m_nextButton, m_lastButton})
         b->setMaximumWidth(36);
-    btnFirst->setToolTip(tr("Jump to first difference cluster"));
-    btnPrev ->setToolTip(tr("Previous cluster"));
-    btnNext ->setToolTip(tr("Next cluster"));
-    btnLast ->setToolTip(tr("Jump to last cluster"));
+    m_firstButton->setToolTip(tr("Jump to first difference cluster"));
+    m_prevButton->setToolTip(tr("Previous cluster"));
+    m_nextButton->setToolTip(tr("Next cluster"));
+    m_lastButton->setToolTip(tr("Jump to last cluster"));
     nav->addWidget(new QLabel(tr("Cluster:")));
-    nav->addWidget(btnFirst);
-    nav->addWidget(btnPrev);
-    nav->addWidget(m_clusterLbl, 0);
-    nav->addWidget(btnNext);
-    nav->addWidget(btnLast);
-    nav->addStretch();
+    nav->addWidget(m_firstButton);
+    nav->addWidget(m_prevButton);
+    nav->addWidget(m_clusterLbl, 1);
+    nav->addWidget(m_nextButton);
+    nav->addWidget(m_lastButton);
     root->addLayout(nav);
-    connect(btnFirst, &QPushButton::clicked, this, &HexCompareDlg::onFirst);
-    connect(btnPrev,  &QPushButton::clicked, this, &HexCompareDlg::onPrev);
-    connect(btnNext,  &QPushButton::clicked, this, &HexCompareDlg::onNext);
-    connect(btnLast,  &QPushButton::clicked, this, &HexCompareDlg::onLast);
+    connect(m_firstButton, &QPushButton::clicked, this, &HexCompareDlg::onFirst);
+    connect(m_prevButton,  &QPushButton::clicked, this, &HexCompareDlg::onPrev);
+    connect(m_nextButton,  &QPushButton::clicked, this, &HexCompareDlg::onNext);
+    connect(m_lastButton,  &QPushButton::clicked, this, &HexCompareDlg::onLast);
 
     // ── Side-by-side panes ──
     auto *split = new QSplitter(Qt::Horizontal);
     m_hexLeft  = new HexWidget();
     m_hexRight = new HexWidget();
+    split->setChildrenCollapsible(false);
+    for (auto *view : {m_hexLeft, m_hexRight}) {
+        view->setReadOnly(true);
+        view->setMinimumWidth(260);
+        connect(view, &HexWidget::viewportResized, this, &HexCompareDlg::syncColumns);
+        connect(view, &HexWidget::rowWidthRequested, this, [this](int bytes) {
+            m_requestedBytesPerRow = bytes;
+            syncColumns();
+        });
+    }
     split->addWidget(m_hexLeft);
     split->addWidget(m_hexRight);
     split->setStretchFactor(0, 1);
@@ -165,6 +176,19 @@ void HexCompareDlg::buildUi()
     });
 }
 
+void HexCompareDlg::syncColumns()
+{
+    // Different row widths would round a byte offset to different row starts.
+    const int bytes = qMin(m_hexLeft->normalizedBytesPerRow(m_requestedBytesPerRow),
+                           m_hexRight->normalizedBytesPerRow(m_requestedBytesPerRow));
+    if (m_syncGuard || (m_hexLeft->bytesPerRow() == bytes && m_hexRight->bytesPerRow() == bytes))
+        return;
+    m_syncGuard = true;
+    m_hexLeft->setBytesPerRow(bytes);
+    m_hexRight->setBytesPerRow(bytes);
+    m_syncGuard = false;
+}
+
 void HexCompareDlg::onLeftPicked(int index)
 {
     if (index < 0 || index >= m_cboLeft->count()) return;
@@ -200,8 +224,13 @@ void HexCompareDlg::rebindPanes()
     m_hexLeft ->setComparisonData(R);
     m_hexRight->setComparisonData(L);
 
-    updateDiffCount();
+    for (auto *picker : {m_cboLeft, m_cboRight})
+        picker->setToolTip(picker->currentData(Qt::ToolTipRole).toString());
+
     recomputeClusters();
+    updateClusterControls();
+    updateDiffCount();
+    if (m_initialJumpDone && !m_clusters.isEmpty()) jumpToCluster(0);
     // The initial jump is fired from showEvent — when this runs from the
     // constructor the dialog isn't laid out yet so syncScrollTo's
     // verticalScrollBar->maximum() is 0 and the scroll silently no-ops.
@@ -223,57 +252,37 @@ void HexCompareDlg::recomputeClusters()
 {
     m_clusters.clear();
     m_currentCluster = -1;
-    if (!m_left || !m_right) { if (m_clusterLbl) m_clusterLbl->setText(tr("—")); return; }
-    const QByteArray &a = m_left->currentData;
-    const QByteArray &b = m_right->currentData;
-    const int n = qMin(a.size(), b.size());
-    if (n <= 0) { if (m_clusterLbl) m_clusterLbl->setText(tr("—")); return; }
-    const auto *pa = reinterpret_cast<const uint8_t *>(a.constData());
-    const auto *pb = reinterpret_cast<const uint8_t *>(b.constData());
-
-    int runStart = -1, lastDiff = -1, runDiffs = 0;
-    auto emitRun = [&]() {
-        if (runStart < 0) return;
-        const int len = lastDiff - runStart + 1;
-        if (len >= kMinClusterLength)
-            m_clusters.append({runStart, len, runDiffs});
-    };
-    for (int i = 0; i < n; ++i) {
-        if (pa[i] != pb[i]) {
-            if (runStart < 0) { runStart = i; lastDiff = i; runDiffs = 1; }
-            else if (i - lastDiff <= kClusterGap) {
-                lastDiff = i; ++runDiffs;
-            } else {
-                emitRun();
-                runStart = i; lastDiff = i; runDiffs = 1;
-            }
-        }
+    if (!m_left || !m_right) {
+        m_clusterLbl->setText(tr("Choose two ROMs to locate differences."));
+        return;
     }
-    emitRun();
+    m_clusters = RomCompare::diffClusters(m_left->currentData, m_right->currentData);
+    m_clusterLbl->setText(m_clusters.isEmpty()
+        ? tr("No differences at shared addresses") : tr("- / %1").arg(m_clusters.size()));
+}
 
-    // Rank by score (diffBytes × density) — favours dense calibration
-    // tables over sparse encrypted blocks even when the block is bigger.
-    std::sort(m_clusters.begin(), m_clusters.end(),
-              [](const DiffCluster &x, const DiffCluster &y) {
-        return x.score() > y.score();
-    });
-    if (m_clusterLbl) {
-        m_clusterLbl->setText(m_clusters.isEmpty()
-            ? tr("0 / 0")
-            : tr("- / %1").arg(m_clusters.size()));
-    }
+void HexCompareDlg::updateClusterControls()
+{
+    const bool available = !m_clusters.isEmpty();
+    m_firstButton->setEnabled(available);
+    m_lastButton->setEnabled(available);
+    m_prevButton->setEnabled(m_currentCluster > 0);
+    m_nextButton->setEnabled(available && m_currentCluster + 1 < m_clusters.size());
 }
 
 void HexCompareDlg::jumpToCluster(int index)
 {
     if (index < 0 || index >= m_clusters.size()) return;
     m_currentCluster = index;
+    updateClusterControls();
     const auto &c = m_clusters[index];
     if (m_clusterLbl) {
-        m_clusterLbl->setText(tr("%1 / %2  ·  0x%3  (%4 B, %5% changed)")
+        const int lastAddress = c.start + (c.length - 1);
+        m_clusterLbl->setText(tr("%1 / %2 · 0x%3–0x%4 · %5 of %6 bytes differ (%7%)")
             .arg(index + 1).arg(m_clusters.size())
-            .arg(c.start, 0, 16).arg(c.length)
-            .arg(c.density() * 100.0, 0, 'f', 1));
+            .arg(c.start, 0, 16).arg(lastAddress, 0, 16)
+            .arg(c.diffBytes).arg(c.length)
+            .arg(100.0 * c.diffBytes / c.length, 0, 'f', 1));
     }
     m_syncGuard = true;
     m_hexLeft ->syncScrollTo(c.start);
@@ -301,25 +310,30 @@ void HexCompareDlg::updateDiffCount()
     }
     const QByteArray &a = m_left->currentData;
     const QByteArray &b = m_right->currentData;
+    if (m_left == m_right) {
+        m_status->setText(tr("Both selectors show the same project. Choose a different ROM to compare."));
+        return;
+    }
+    if (a.isEmpty() && b.isEmpty()) {
+        m_status->setText(tr("Both ROMs are empty."));
+        return;
+    }
     if (a.size() != b.size()) {
-        m_status->setText(tr("Size mismatch — Left=%1 B, Right=%2 B "
-                              "(byte-by-byte diff disabled).")
+        m_status->setText(tr("Different sizes · Left %1 B, Right %2 B. Only shared addresses are compared.")
                               .arg(a.size()).arg(b.size()));
         return;
     }
     int diff = 0;
+    for (const auto &cluster : std::as_const(m_clusters)) diff += cluster.diffBytes;
     const int n = a.size();
-    const auto *pa = reinterpret_cast<const uint8_t *>(a.constData());
-    const auto *pb = reinterpret_cast<const uint8_t *>(b.constData());
-    for (int i = 0; i < n; ++i) if (pa[i] != pb[i]) ++diff;
-    const double diffPct  = n > 0 ? (double(diff) * 100.0 / double(n)) : 0.0;
+    const double diffPct = double(diff) * 100.0 / n;
     const double matchPct = 100.0 - diffPct;
     QString color;
     if      (matchPct >= 95.0) color = QStringLiteral("#3fb950");   // green
     else if (matchPct >= 70.0) color = QStringLiteral("#d29922");   // amber
     else                       color = QStringLiteral("#f85149");   // red
     m_status->setTextFormat(Qt::RichText);
-    m_status->setText(QStringLiteral(
+    m_status->setText(tr(
         "<b>Byte-level match:</b> "
         "<span style='color:%1; font-size:14pt; font-weight:700;'>%2%</span>"
         "  <span style='color:#8b949e;'>· %3 differing bytes of %4 ·"

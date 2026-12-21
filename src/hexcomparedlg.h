@@ -17,6 +17,7 @@
 
 #pragma once
 
+#include "romcompare.h"
 #include <QDialog>
 #include <QList>
 #include <QPointer>
@@ -25,6 +26,7 @@ class HexWidget;
 class Project;
 class QComboBox;
 class QLabel;
+class QPushButton;
 
 class HexCompareDlg : public QDialog {
     Q_OBJECT
@@ -50,17 +52,9 @@ private:
     void buildUi();
     void rebindPanes();
     void updateDiffCount();
-    void recomputeClusters();   // contiguous-diff regions, sorted by size
-
-    struct DiffCluster {
-        int start;
-        int length;
-        int diffBytes;          // actual differing bytes inside [start..start+length)
-        double density() const  // 0..1, share of bytes that actually differ
-        { return length > 0 ? double(diffBytes) / double(length) : 0.0; }
-        double score() const    // ranking signal — small + dense wins over big + sparse
-        { return double(diffBytes) * density(); }
-    };
+    void recomputeClusters();
+    void updateClusterControls();
+    void syncColumns();
 
     QList<QPointer<Project>> m_projects;
     QPointer<Project>        m_left;
@@ -72,6 +66,11 @@ private:
     HexWidget *m_hexRight  = nullptr;
     QLabel    *m_status    = nullptr;
     QLabel    *m_clusterLbl = nullptr;
+    QPushButton *m_firstButton = nullptr;
+    QPushButton *m_prevButton = nullptr;
+    QPushButton *m_nextButton = nullptr;
+    QPushButton *m_lastButton = nullptr;
+    int        m_requestedBytesPerRow = 16;
     bool       m_syncGuard = false;
 
     QVector<DiffCluster> m_clusters;

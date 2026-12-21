@@ -590,6 +590,14 @@ if(CMAKE_BUILD_TYPE STREQUAL "Release" OR CMAKE_BUILD_TYPE STREQUAL "RelWithDebI
     endif()
 endif()
 
+add_executable(test_romcompare tests/test_romcompare.cpp
+    src/romcompare.cpp
+    src/mapvaluecodec.cpp
+)
+target_include_directories(test_romcompare PRIVATE src)
+target_link_libraries(test_romcompare PRIVATE Qt6::Core Qt6::Gui)
+add_test(NAME romcompare COMMAND test_romcompare)
+
 # ── Map auto-detect corpus harness (issue #25) ─────────────────────────────
 # Prints precision/recall over labelled ROMs in testdata/mapdetect so prior
 # tuning in MapAutoDetect.cpp can be tracked run-over-run.
