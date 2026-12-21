@@ -30,12 +30,20 @@ struct DiffRun {
     qint64 length = 0;   // number of consecutive differing bytes
 };
 
+// Nearby changes grouped for navigation, including isolated single bytes.
+struct DiffCluster {
+    int start;
+    int length;
+    int diffBytes;
+};
+
 struct MapDiff {
     MapInfo  map;
     int      changedCells = 0;
+    int      unavailableChanges = 0;
     double   maxAbsDelta  = 0.0;
     double   avgAbsDelta  = 0.0;
-    // Physical-unit delta per cell (index matches flat cell order: row-major)
+    // Physical deltas in ROM storage order. Non-finite deltas cannot be compared.
     QVector<double> cellDeltas;
     // Raw addresses in each ROM
     uint32_t refOffset = 0;   // map offset in reference ROM
@@ -55,9 +63,12 @@ public:
     // O(n) over the overlapping region, O(R) memory where R = number of runs.
     static QVector<DiffRun> diffRuns(const QByteArray &ref, const QByteArray &cmp);
 
+    // Address-ordered clusters in the overlapping part of the ROMs.
+    static QVector<DiffCluster> diffClusters(const QByteArray &ref, const QByteArray &cmp);
+
     // Per-map value differences.
     // cmpOffsets: map name → file offset in cmpRom (from RomLinkSession).
-    //   If empty, assumes the same offsets as the reference maps.
+    // Unmapped maps use their reference offsets.
     static QVector<MapDiff> diffMaps(
         const QByteArray &refRom,
         const QByteArray &cmpRom,

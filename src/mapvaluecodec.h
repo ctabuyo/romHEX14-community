@@ -8,6 +8,8 @@
 
 #include "romdata.h"
 
+#include <optional>
+
 enum class CodecStatus {
     Ok,
     Clamped,
@@ -35,6 +37,7 @@ struct CodecResult {
 // overflow detection so map views never silently wrap a user-entered value.
 class MapValueCodec {
 public:
+    static int cellWidth(const MapInfo &map);
     static CodecResult decode(const QByteArray &data, uint32_t offset,
                               const MapInfo &map, ByteOrder projectByteOrder);
     static CodecResult physicalToBytes(double physical, const MapInfo &map,
@@ -49,4 +52,7 @@ public:
     static QString formatRaw(const CodecResult &value, const MapInfo &map,
                              bool hexadecimal);
     static bool isFloatingPoint(const MapInfo &map);
+    static std::optional<double> axisValue(const QByteArray &data, const AxisInfo &axis,
+                                           int point, ByteOrder projectByteOrder);
+    static QString formatAxisValue(const AxisInfo &axis, double value);
 };

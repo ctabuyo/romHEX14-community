@@ -71,8 +71,11 @@ void ByteDiffWidget::setData(const QByteArray &ref, const QByteArray &cmp)
     m_ref = ref;
     m_cmp = cmp;
     const ByteDiffSummary s = RomCompare::diffBytesSummary(ref, cmp);
-    m_diffCount       = s.count;
+    // The painted tail of a longer ROM counts as differences too.
+    m_diffCount = s.count + qAbs(ref.size() - cmp.size());
     m_firstDiffOffset = s.firstOffset;
+    if (m_firstDiffOffset < 0 && ref.size() != cmp.size())
+        m_firstDiffOffset = qMin(ref.size(), cmp.size());
     m_firstRow = 0;
     m_lastEmittedOffset = -1;
     updateScrollbar();
@@ -134,7 +137,7 @@ void ByteDiffWidget::updateScrollbar()
 {
     const qint64 maxLen = qMax(m_ref.size(), m_cmp.size());
     const int totalRows = (int)((maxLen + m_cols - 1) / m_cols);
-    const int visRows = qMax(1, viewport()->height() / qMax(1, m_rowH));
+    const int visRows = qMax(1, viewport()->height() / qMax(1, m_rowH) - 1); // reserve the header
     verticalScrollBar()->setRange(0, qMax(0, totalRows - visRows));
     verticalScrollBar()->setPageStep(visRows);
     verticalScrollBar()->setSingleStep(3);
@@ -142,9 +145,11 @@ void ByteDiffWidget::updateScrollbar()
 
 void ByteDiffWidget::resizeEvent(QResizeEvent *event)
 {
+    const qint64 offset = qint64(verticalScrollBar()->value()) * m_cols;
     QAbstractScrollArea::resizeEvent(event);
     recomputeMetrics();
     updateScrollbar();
+    verticalScrollBar()->setValue(int(offset / m_cols));
     viewport()->update();  // cols may have changed → force repaint with new layout
 }
 

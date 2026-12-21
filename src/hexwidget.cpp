@@ -26,6 +26,14 @@
 static const int kBarW = 48;
 static constexpr int kSelectionPulseDurationMs = 180;
 
+static bool isHexEditKey(const QKeyEvent *event)
+{
+    return event->matches(QKeySequence::Paste) || event->matches(QKeySequence::Cut)
+        || event->matches(QKeySequence::Undo) || event->matches(QKeySequence::Redo)
+        || event->key() == Qt::Key_Delete || event->key() == Qt::Key_Backspace
+        || event->key() == Qt::Key_Return || event->key() == Qt::Key_Enter;
+}
+
 HexWidget::HexWidget(QWidget *parent)
     : QAbstractScrollArea(parent)
 {
@@ -129,8 +137,7 @@ void HexWidget::loadData(const QByteArray &data, const QByteArray &original,
         m_modifications.clear();
         const int n = qMin(m_data.size(), m_originalData.size());
         for (int i = 0; i < n; ++i) {
-            if (static_cast<uint8_t>(m_data[i])
-                != static_cast<uint8_t>(m_originalData[i]))
+            if (quint8(m_data.at(i)) != quint8(m_originalData.at(i)))
                 m_modifications.insert(i);
         }
         emit dataModified(m_modifications.size());
@@ -170,6 +177,13 @@ void HexWidget::setAnnotationStore(AnnotationStore *store)
 
 bool HexWidget::event(QEvent *event)
 {
+    if (m_readOnly && event->type() == QEvent::ShortcutOverride) {
+        const auto *key = static_cast<QKeyEvent *>(event);
+        if (isHexEditKey(key) || key->matches(QKeySequence::SelectAll) || key->matches(QKeySequence::Copy)) {
+            event->accept();
+            return true;
+        }
+    }
     if (event->type() == QEvent::ToolTip) {
         auto *he = static_cast<QHelpEvent *>(event);
         if (isColumnResizeHandle(he->pos())) {
@@ -225,6 +239,16 @@ bool HexWidget::event(QEvent *event)
         }
     }
     return QAbstractScrollArea::event(event);
+}
+
+void HexWidget::setReadOnly(bool readOnly)
+{
+    m_readOnly = readOnly;
+    if (m_readOnly) {
+        m_editing = false;
+        m_editNibble = 0;
+        viewport()->update();
+    }
 }
 
 void HexWidget::setBaseAddress(uint32_t baseAddress)
@@ -292,7 +316,7 @@ QByteArray HexWidget::exportBinary() const { return m_data; }
 
 void HexWidget::goToAddress(uint32_t offset)
 {
-    if (m_data.isEmpty() || (int)offset >= m_data.size()) return;
+    if (qint64(offset) >= m_data.size()) return;
     setSelectedOffset(offset);
     clearSelection();
     int row = offset / m_bytesPerRow;
@@ -405,9 +429,12 @@ void HexWidget::updateModifications(int offset, int length)
 
 void HexWidget::updateScrollBar()
 {
-    if (m_data.isEmpty()) return;
+    if (m_data.isEmpty()) {
+        verticalScrollBar()->setRange(0, 0);
+        return;
+    }
     int totalRows = (m_data.size() + m_bytesPerRow - 1) / m_bytesPerRow;
-    int visibleRows = (viewport()->height() - m_headerHeight) / m_rowHeight;
+    int visibleRows = qMax(1, (viewport()->height() - m_headerHeight) / m_rowHeight);
     verticalScrollBar()->setRange(0, qMax(0, totalRows - visibleRows));
     verticalScrollBar()->setPageStep(visibleRows);
     verticalScrollBar()->setSingleStep(1);
@@ -418,12 +445,13 @@ void HexWidget::resizeEvent(QResizeEvent *event)
     QAbstractScrollArea::resizeEvent(event);
 
     // Position the overview bar on the right side, full height
-    int barX = width() - kBarW - verticalScrollBar()->width();
+    const int barX = viewport()->geometry().right() + 1;
     m_overviewBar->setGeometry(barX, 0, kBarW, height());
     m_overviewBar->rebuild();
     m_overviewBar->show();
 
     updateScrollBar();
+    if (m_readOnly) emit viewportResized();
 }
 
 int HexWidget::mapRegionForOffset(uint32_t offset) const
@@ -476,6 +504,11 @@ bool HexWidget::isColumnResizeHandle(const QPoint &pos) const
 int HexWidget::normalizedBytesPerRow(int bytes) const
 {
     const int groupSize = qMax(1, m_groupSize);
+    if (m_readOnly) {
+        const int available = viewport()->width() - m_offsetWidth - m_separatorWidth - 14;
+        const int maxGroups = qMax(1, available / (m_byteWidth + m_asciiCharWidth * groupSize));
+        return qBound(1, bytes / groupSize, maxGroups) * groupSize;
+    }
     constexpr int kMinGroups = 4;
     // The Hex widget deliberately has no horizontal scrollbar.  Keep the
     // resized byte grid inside the viewport and leave room for its sidebar.
@@ -510,7 +543,7 @@ void HexWidget::paintEvent(QPaintEvent *)
         p.drawText(QRect(0, 0, w, h - 60), Qt::AlignCenter, "RX14");
         p.setFont(m_monoFont);
         p.setPen(QColor(107, 127, 163));
-        p.drawText(QRect(0, h/2, w, 40), Qt::AlignCenter, "ECU Calibration Suite — Open a ROM file to begin");
+        p.drawText(QRect(0, h/2, w, 40), Qt::AlignCenter, tr("Open a ROM file to begin."));
         return;
     }
 
@@ -525,7 +558,7 @@ void HexWidget::paintEvent(QPaintEvent *)
     headerFont.setPointSize(9);
     p.setFont(headerFont);
     p.drawText(QRect(0, 0, m_offsetWidth, m_headerHeight),
-               Qt::AlignRight | Qt::AlignVCenter, "Offset  ");
+               Qt::AlignRight | Qt::AlignVCenter, tr("Offset") + QStringLiteral("  "));
     const int groups = groupCount();
     for (int g = 0; g < groups; g++) {
         QRect r = byteRect(g, 0);
@@ -534,7 +567,7 @@ void HexWidget::paintEvent(QPaintEvent *)
                    QString("%1").arg(g * m_groupSize, 2, 16, QChar('0')).toUpper());
     }
     const int asciiX = hexContentRight() + 12;
-    const QString sidebarLabel = (m_sidebarMode == SidebarMode::Bars) ? "Bars" : "ASCII";
+    const QString sidebarLabel = (m_sidebarMode == SidebarMode::Bars) ? tr("Bars") : tr("ASCII");
     p.drawText(QRect(asciiX, 0, 100, m_headerHeight),
                Qt::AlignLeft | Qt::AlignVCenter, sidebarLabel);
     const QRect resizeHandle = columnResizeHandleRect();
@@ -723,7 +756,9 @@ void HexWidget::mouseMoveEvent(QMouseEvent *event)
             viewport()->unsetCursor();
         } else {
             const int groupDelta = (event->pos().x() - m_resizeStartX) / m_byteWidth;
-            setBytesPerRow(m_resizeStartBytesPerRow + groupDelta * m_groupSize);
+            const int requested = qMax(1, m_resizeStartBytesPerRow + groupDelta * m_groupSize);
+            if (m_readOnly) emit rowWidthRequested(requested);
+            else setBytesPerRow(requested);
             // setBytesPerRow() preserves the current viewport address for
             // standalone changes.  During one drag, instead retain the
             // address captured on press; otherwise row-rounding accumulates
@@ -904,8 +939,8 @@ void HexWidget::renderRow(QPainter &p, int row, int y)
         }
 
         // Check if byte differs from comparison data
-        bool isDiff = (int)baseIdx < m_comparisonData.size()
-                      && m_data[baseIdx] != m_comparisonData[baseIdx];
+        const bool isDiff = baseIdx < m_comparisonData.size()
+                         && raw[baseIdx] != quint8(m_comparisonData.at(baseIdx));
 
         // Background: range selection highlight
         if (isInSelection && !isSelected) {
@@ -949,11 +984,10 @@ void HexWidget::renderRow(QPainter &p, int row, int y)
             p.fillRect(br, bg);
             p.setPen(fg);
         } else if (isDiff) {
-            // Side-by-side compare highlight.  Muted amber so dense-diff
-            // regions don't drown out the rest of the view, but still
-            // distinguishable from the default cell colour.
-            p.fillRect(br, QColor(120,  75,  20, 160));
-            p.setPen(QColor(255, 200, 110));
+            // Keep changed bytes legible against the amber highlight in both themes.
+            const bool light = AppConfig::instance().colors.hexBg.lightness() > 128;
+            p.fillRect(br, light ? QColor(244, 207, 156) : QColor(109, 67, 30));
+            p.setPen(light ? QColor(96, 54, 5) : QColor(255, 221, 155));
         } else if (isModified) {
             p.setPen(AppConfig::instance().colors.hexModified);
         } else {
@@ -1086,7 +1120,7 @@ void HexWidget::mousePressEvent(QMouseEvent *event)
                 }
                 m_editing = false;
                 m_editNibble = 0;
-                emit offsetSelected(clickOffset, (uint8_t)m_data[clickOffset]);
+                emit offsetSelected(clickOffset, quint8(m_data.at(clickOffset)));
 
                 int mapIdx = mapRegionForOffset(clickOffset);
                 if (mapIdx >= 0 && mapIdx < m_mapRegions.size()) {
@@ -1107,12 +1141,19 @@ void HexWidget::mouseDoubleClickEvent(QMouseEvent *event)
         return;
     }
     mousePressEvent(event);
-    if (m_selectedOffset >= 0) {
+    if (!m_readOnly && event->button() == Qt::LeftButton && m_selectedOffset >= 0) {
         m_editing = true;
         m_editNibble = 0;
         m_editByteBefore = (uint8_t)m_data[m_selectedOffset];
         viewport()->update();
     }
+}
+
+void HexWidget::copySelection() const
+{
+    if (!hasSelection()) return;
+    const auto bytes = m_data.mid(selStart(), selEnd() - selStart() + 1);
+    QApplication::clipboard()->setText(QString::fromLatin1(bytes.toHex(' ').toUpper()));
 }
 
 void HexWidget::keyPressEvent(QKeyEvent *event)
@@ -1124,12 +1165,15 @@ void HexWidget::keyPressEvent(QKeyEvent *event)
         return;
     }
 
-    if (m_data.isEmpty() || m_selectedOffset < 0) {
-        QAbstractScrollArea::keyPressEvent(event);
+    if (m_readOnly && isHexEditKey(event)) {
+        event->accept();
         return;
     }
 
-    uint8_t *raw = reinterpret_cast<uint8_t*>(m_data.data());
+    if (m_data.isEmpty()) {
+        QAbstractScrollArea::keyPressEvent(event);
+        return;
+    }
 
     // ── Ctrl+A: select all ───────────────────────────────────────────────
     if (event->matches(QKeySequence::SelectAll)) {
@@ -1141,10 +1185,12 @@ void HexWidget::keyPressEvent(QKeyEvent *event)
 
     // ── Ctrl+C: copy selected bytes as hex ───────────────────────────────
     if (event->matches(QKeySequence::Copy) && hasSelection()) {
-        QString hex;
-        for (int i = selStart(); i <= selEnd(); ++i)
-            hex += QString("%1 ").arg((uint8_t)m_data[i], 2, 16, QChar('0')).toUpper();
-        QApplication::clipboard()->setText(hex.trimmed());
+        copySelection();
+        return;
+    }
+
+    if (m_selectedOffset < 0) {
+        QAbstractScrollArea::keyPressEvent(event);
         return;
     }
 
@@ -1255,9 +1301,10 @@ void HexWidget::keyPressEvent(QKeyEvent *event)
     }
 
     // ── Nibble editing ───────────────────────────────────────────────────
-    if (m_editing) {
+    if (!m_readOnly && m_editing) {
         QString key = event->text().toLower();
         if (key.size() == 1 && QString("0123456789abcdef").contains(key[0])) {
+            auto *raw = reinterpret_cast<uint8_t *>(m_data.data());
             int nibbleVal = key[0].digitValue();
             if (nibbleVal < 0) nibbleVal = key[0].unicode() - 'a' + 10;
 
@@ -1356,7 +1403,7 @@ void HexWidget::keyPressEvent(QKeyEvent *event)
         if (row < firstVisible) verticalScrollBar()->setValue(row);
         else if (row >= firstVisible + visibleRows) verticalScrollBar()->setValue(row - visibleRows + 1);
 
-        emit offsetSelected(m_selectedOffset, raw[m_selectedOffset]);
+        emit offsetSelected(m_selectedOffset, quint8(m_data.at(m_selectedOffset)));
         viewport()->update();
     }
 }
@@ -1367,21 +1414,21 @@ void HexWidget::contextMenuEvent(QContextMenuEvent *event)
 
     const bool sel = hasSelection();
 
-    // ── Selection → Map (WinOLS-style hex-dump map definition) ──
-    QAction *actSelToMap = menu.addAction(tr("Selection → Map…"));
-    actSelToMap->setEnabled(sel && (selEnd() - selStart() + 1) >= 2);
-    connect(actSelToMap, &QAction::triggered, this, [this]() {
-        const int s = selStart();
-        const int e = selEnd();
-        emit selectionToMapRequested(static_cast<uint32_t>(s), e - s + 1);
-    });
-    menu.addSeparator();
+    if (m_readOnly) {
+        auto *copy = menu.addAction(tr("Copy selected bytes"), this, &HexWidget::copySelection);
+        copy->setEnabled(sel);
+        menu.addSeparator();
+    } else {
+        QAction *actSelToMap = menu.addAction(tr("Selection → Map…"));
+        actSelToMap->setEnabled(sel && (selEnd() - selStart() + 1) >= 2);
+        connect(actSelToMap, &QAction::triggered, this, [this]() {
+            const int s = selStart();
+            const int e = selEnd();
+            emit selectionToMapRequested(static_cast<uint32_t>(s), e - s + 1);
+        });
+        menu.addSeparator();
 
-    // ── Edit selection — same ops as the global Selection menu and the
-    //    waveform's right-click.  Op codes match MainWindow::EditOp so
-    //    MainWindow can route them straight through applyEditOp() with
-    //    a single dispatcher.
-    {
+        // Operation codes match MainWindow::EditOp.
         QMenu *editMenu = menu.addMenu(tr("Edit selection"));
         editMenu->setEnabled(sel);
         struct E { const char *label; int code; };

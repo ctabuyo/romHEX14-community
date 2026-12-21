@@ -18,6 +18,7 @@ public:
     explicit ByteDiffWidget(QWidget *parent = nullptr);
 
     void setData(const QByteArray &ref, const QByteArray &cmp);
+    qint64 diffCount() const { return m_diffCount; }
     void goToFirstDiff();
     void goToOffset(qint64 offset);
 

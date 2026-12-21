@@ -5,6 +5,7 @@
  */
 
 #include "romcomparedlg.h"
+#include "mapvaluecodec.h"
 #include "patcheditordlg.h"
 #include "mappackdlg.h"
 #include "rompatch.h"
@@ -18,6 +19,7 @@
 #include <QDialog>
 #include <QSettings>
 #include <QCloseEvent>
+#include <QScrollBar>
 #include <cmath>
 
 RomCompareDlg::RomCompareDlg(Project *project,
@@ -35,6 +37,7 @@ RomCompareDlg::RomCompareDlg(Project *project,
     setWindowTitle(tr("Compare  —  %1  vs  %2")
                    .arg(project->fullTitle()).arg(cmpLabel));
     resize(1100, 680);
+    connect(project, &QObject::destroyed, this, &QWidget::close);
 
     // Compute diffs up front
     m_mapDiffs = RomCompare::diffMaps(
@@ -172,9 +175,9 @@ void RomCompareDlg::buildMapTab()
             if (cancelled) return;
 
             RomPatch p = RomPatch::fromDiffs(m_mapDiffs,
-                                             m_project->currentData,
+                                             m_refRom,
                                              m_cmpRom,
-                                             m_project->byteOrder,
+                                             m_byteOrder,
                                              includeRaw,
                                              m_project->fullTitle(),
                                              m_cmpLabel);
@@ -185,7 +188,7 @@ void RomCompareDlg::buildMapTab()
 
         connect(packBtn, &QPushButton::clicked, this, [this] {
             MapPackDlg::exportFromDiffs(m_mapDiffs, m_cmpRom,
-                                        m_project->byteOrder,
+                                        m_byteOrder,
                                         m_cmpLabel, m_project, this);
         });
     }
@@ -208,7 +211,10 @@ void RomCompareDlg::buildMapTab()
         "QTableWidget { background:#0d1117; color:#c9d1d9; gridline-color:#21262d; }"
         "QTableWidget::item:alternate { background:#161b22; }"
         "QHeaderView::section { background:#161b22; color:#8b949e; border:none; padding:4px; }");
-    connect(m_mapTable, &QTableWidget::cellClicked, this, &RomCompareDlg::onMapRowClicked);
+    connect(m_mapTable, &QTableWidget::currentCellChanged, this,
+            [this](int row, int col, int previousRow, int) {
+        if (row != previousRow) onMapRowClicked(row, col);
+    });
 
     // Cell-value split view (bottom half)
     m_mapSplit = new QSplitter(Qt::Horizontal);
@@ -257,6 +263,15 @@ void RomCompareDlg::buildMapTab()
     cmpVl->addWidget(m_cmpCells, 1);
     m_mapSplit->addWidget(cmpPane);
 
+    // Use the same cell coordinates when scrolling either side.
+    for (auto *table : {m_refCells, m_cmpCells}) {
+        auto *other = table == m_refCells ? m_cmpCells : m_refCells;
+        connect(table->verticalScrollBar(), &QScrollBar::valueChanged,
+                other->verticalScrollBar(), &QScrollBar::setValue);
+        connect(table->horizontalScrollBar(), &QScrollBar::valueChanged,
+                other->horizontalScrollBar(), &QScrollBar::setValue);
+    }
+
     auto *topBottom = new QSplitter(Qt::Vertical);
     topBottom->addWidget(m_mapTable);
     topBottom->addWidget(m_mapSplit);
@@ -264,6 +279,7 @@ void RomCompareDlg::buildMapTab()
     vl->addWidget(topBottom, 1);
 
     populateMapTable(m_mapDiffs);
+    if (!m_mapDiffs.isEmpty()) m_mapTable->setCurrentCell(0, 0);
 
     m_tabs->addTab(page, tr("Map Differences  (%1)").arg(m_mapDiffs.size()));
 }
@@ -278,6 +294,7 @@ void RomCompareDlg::populateMapTable(const QVector<MapDiff> &diffs)
         const QString &unit = md.map.hasScaling ? md.map.scaling.unit : QString();
 
         auto *nameItem = new QTableWidgetItem(md.map.name);
+        nameItem->setData(Qt::UserRole, i);
         auto *typeItem = new QTableWidgetItem(md.map.type);
         auto *chgItem  = new QTableWidgetItem();
         chgItem->setData(Qt::DisplayRole,
@@ -285,17 +302,19 @@ void RomCompareDlg::populateMapTable(const QVector<MapDiff> &diffs)
                 .arg(md.map.dimensions.x * md.map.dimensions.y));
         chgItem->setData(Qt::UserRole, md.changedCells);
 
-        auto *maxItem  = new QTableWidgetItem();
-        maxItem->setData(Qt::DisplayRole,
-            QString("%1%2").arg(md.maxAbsDelta, 0, 'f', 3)
-                .arg(unit.isEmpty() ? "" : " " + unit));
-        maxItem->setData(Qt::UserRole, md.maxAbsDelta);
-
-        auto *avgItem  = new QTableWidgetItem();
-        avgItem->setData(Qt::DisplayRole,
-            QString("%1%2").arg(md.avgAbsDelta, 0, 'f', 3)
-                .arg(unit.isEmpty() ? "" : " " + unit));
-        avgItem->setData(Qt::UserRole, md.avgAbsDelta);
+        const bool numericChange = md.changedCells > md.unavailableChanges;
+        const auto deltaItem = [&](double magnitude) {
+            const QString text = !numericChange ? QStringLiteral("—")
+                : QString::number(magnitude, 'g', 10) + (unit.isEmpty() ? QString() : QStringLiteral(" ") + unit);
+            auto *item = new QTableWidgetItem(text);
+            item->setData(Qt::UserRole, numericChange ? QVariant(magnitude) : QVariant());
+            item->setToolTip(md.unavailableChanges
+                ? tr("No numeric delta could be read for %1 changed cells.").arg(md.unavailableChanges)
+                : text);
+            return item;
+        };
+        auto *maxItem = deltaItem(md.maxAbsDelta);
+        auto *avgItem = deltaItem(md.avgAbsDelta);
 
         // Colour code by change severity
         if (md.changedCells > 0) {
@@ -330,118 +349,54 @@ void RomCompareDlg::onMapRowClicked(int row, int /*col*/)
     // Find the MapDiff corresponding to this (sorted) row
     auto *nameItem = m_mapTable->item(row, 0);
     if (!nameItem) return;
-    QString mapName = nameItem->text();
-    for (const auto &md : m_mapDiffs) {
-        if (md.map.name == mapName) {
-            showMapCells(md);
-            return;
-        }
-    }
+    const int index = nameItem->data(Qt::UserRole).toInt();
+    if (index >= 0 && index < m_mapDiffs.size())
+        showMapCells(m_mapDiffs.at(index));
 }
 
 void RomCompareDlg::showMapCells(const MapDiff &md)
 {
-    const int rows   = qMax(1, md.map.dimensions.y);
-    const int cols   = qMax(1, md.map.dimensions.x);
-    const int cells  = rows * cols;
-    const int dSize  = md.map.dataSize;
-    const ByteOrder bo     = m_project->byteOrder;
-    const bool      colMaj = md.map.columnMajor;
-    const QString   unit   = md.map.hasScaling ? md.map.scaling.unit : QString();
+    const int rows = md.map.dimensions.y;
+    const int cols = md.map.dimensions.x;
+    const int width = MapValueCodec::cellWidth(md.map);
+    const QString unit = md.map.hasScaling ? md.map.scaling.unit : QString();
+    const QString unitSuffix = unit.isEmpty() ? QString() : QStringLiteral(" ") + unit;
 
-    // Memory index for display cell (r,c) respecting storage order
-    auto memIdx = [&](int r, int c) -> int {
-        return colMaj ? c * rows + r : r * cols + c;
-    };
-
-    // Axis header labels — read from refRom using absolute ptsAddress
-    const QByteArray &refRom = m_project->currentData;
-    auto readAxisLabels = [&](const AxisInfo &ax, int count) -> QStringList {
-        // Unit suffix appended to every label, e.g. "512 rpm", "25 %"
-        const QString suffix = (ax.hasScaling && !ax.scaling.unit.isEmpty())
-                               ? (" " + ax.scaling.unit) : QString();
-        QStringList out;
-        if (!ax.fixedValues.isEmpty()) {
-            for (int i = 0; i < count && i < ax.fixedValues.size(); ++i) {
-                double v = ax.fixedValues[i];
-                out << (ax.hasScaling ? ax.scaling.formatValue(v) : QString::number(v))
-                       + suffix;
-            }
-        } else if (ax.hasPtsAddress && ax.ptsDataSize > 0) {
-            // ptsCount == 0 for COM_AXIS — use display 'count' as fallback
-            int readCount = ax.ptsCount > 0 ? ax.ptsCount : count;
-            int len = readCount * ax.ptsDataSize;
-            if ((int)(ax.ptsAddress + len) <= refRom.size()) {
-                const uint8_t *dp = (const uint8_t *)refRom.constData() + ax.ptsAddress;
-                for (int i = 0; i < readCount && out.size() < count; ++i) {
-                    uint32_t raw = readRomValue(dp, len,
-                                               (uint32_t)(i * ax.ptsDataSize),
-                                               ax.ptsDataSize, bo);
-                    double phys = ax.hasScaling ? ax.scaling.toPhysical(signExtendRaw(raw, ax.ptsDataSize, ax.ptsSigned))
-                                               : signExtendRaw(raw, ax.ptsDataSize, ax.ptsSigned);
-                    out << (ax.hasScaling ? ax.scaling.formatValue(phys)
-                                         : QString::number(raw))
-                           + suffix;
-                }
-            }
+    const auto axisLabels = [&](const AxisInfo &axis, int count) {
+        QStringList labels;
+        const QString suffix = axis.hasScaling && !axis.scaling.unit.isEmpty()
+            ? QStringLiteral(" ") + axis.scaling.unit : QString();
+        for (int i = 0; i < count; ++i) {
+            const auto value = MapValueCodec::axisValue(m_refRom, axis, i, m_byteOrder);
+            labels.append(value ? MapValueCodec::formatAxisValue(axis, *value) + suffix
+                                : QString::number(i));
         }
-        while (out.size() < count) out << QString::number(out.size());
-        return out;
+        return labels;
     };
-
-    // Axis name + unit for labels — e.g.  "nmot_w [1/min]"
-    auto axTitle = [](const AxisInfo &ax) -> QString {
-        QString s = ax.inputName;
-        if (ax.hasScaling && !ax.scaling.unit.isEmpty())
-            s += "  [" + ax.scaling.unit + "]";
-        return s;
+    const auto axisTitle = [](const AxisInfo &axis) {
+        return axis.hasScaling && !axis.scaling.unit.isEmpty()
+            ? QStringLiteral("%1 [%2]").arg(axis.inputName, axis.scaling.unit) : axis.inputName;
     };
+    const QString xTitle = axisTitle(md.map.xAxis);
+    const QString yTitle = axisTitle(md.map.yAxis);
+    const QString axes = xTitle.isEmpty() && yTitle.isEmpty() ? QString()
+        : tr(" · X: %1   Y: %2").arg(xTitle, yTitle);
+    const QString mapDesc = QStringLiteral("%1  (%2  %3×%4)%5%6").arg(md.map.name, md.map.type)
+        .arg(cols).arg(rows).arg(axes, unit.isEmpty() ? QString() : QStringLiteral(" · ") + unit);
+    m_refLabel->setText(tr("Reference: %1   —   %2").arg(m_project->fullTitle(), mapDesc));
+    m_cmpLabel2->setText(tr("Compare: %1   —   %2").arg(m_cmpLabel, mapDesc));
 
-    QStringList xLabels = readAxisLabels(md.map.xAxis, cols);
-    QStringList yLabels = readAxisLabels(md.map.yAxis, rows);
-
-    // Update panel labels to show the selected map + axis context
-    QString axInfo;
-    QString xTitle = axTitle(md.map.xAxis);
-    QString yTitle = axTitle(md.map.yAxis);
-    if (!xTitle.trimmed().isEmpty() || !yTitle.trimmed().isEmpty())
-        axInfo = QString("   ·   X: %1   Y: %2").arg(xTitle).arg(yTitle);
-    QString mapDesc = QString("%1  (%2  %3×%4)%5")
-                      .arg(md.map.name).arg(md.map.type)
-                      .arg(cols).arg(rows).arg(axInfo);
-    m_refLabel->setText(tr("Reference: %1   —   %2").arg(m_project->fullTitle()).arg(mapDesc));
-    m_cmpLabel2->setText(tr("Compare: %1   —   %2").arg(m_cmpLabel).arg(mapDesc));
-
-    // Populate a table with plain values (no coloring yet)
-    auto setupTable = [&](QTableWidget *t, const QByteArray &romData, uint32_t romOff) {
-        t->clear();
-        t->setRowCount(rows);
-        t->setColumnCount(cols);
-        t->setHorizontalHeaderLabels(xLabels);
-        t->setVerticalHeaderLabels(yLabels);
-
-        int dataOff = (int)md.map.mapDataOffset;
-        int dataLen = cells * dSize;
-        if ((int)(romOff + dataOff + dataLen) > romData.size()) return;
-        const uint8_t *dp = (const uint8_t *)romData.constData() + romOff + dataOff;
-
-        for (int r = 0; r < rows; ++r) {
-            for (int c = 0; c < cols; ++c) {
-                int      mi  = memIdx(r, c);
-                uint32_t raw = readRomValue(dp, dataLen, (uint32_t)(mi * dSize), dSize, bo);
-                double   phy = md.map.hasScaling ? md.map.scaling.toPhysical(signExtendRaw(raw, dSize, md.map.dataSigned))
-                                                 : signExtendRaw(raw, dSize, md.map.dataSigned);
-                QString  txt = md.map.hasScaling ? md.map.scaling.formatValue(phy)
-                                                 : QString::number(raw);
-                auto *item = new QTableWidgetItem(txt);
-                item->setTextAlignment(Qt::AlignCenter);
-                t->setItem(r, c, item);
-            }
-        }
-    };
-
-    setupTable(m_refCells, m_project->currentData, md.refOffset);
-    setupTable(m_cmpCells, m_cmpRom,               md.cmpOffset);
+    const QStringList xLabels = axisLabels(md.map.xAxis, cols);
+    const QStringList yLabels = axisLabels(md.map.yAxis, rows);
+    const int rowHeight = QFontMetrics(m_refCells->font()).height() * 2 + 8;
+    for (auto *table : {m_refCells, m_cmpCells}) {
+        table->clear();
+        table->setRowCount(rows);
+        table->setColumnCount(cols);
+        table->setHorizontalHeaderLabels(xLabels);
+        table->setVerticalHeaderLabels(yLabels);
+        table->verticalHeader()->setDefaultSectionSize(rowHeight);
+    }
 
     // ── Per-cell coloring + delta annotation ─────────────────────────────────
     // Fully-opaque colours blended from the dark bg toward a target colour.
@@ -454,66 +409,57 @@ void RomCompareDlg::showMapCells(const MapDiff &md)
                       bgB + (int)((b0 - bgB) * t));
     };
 
-    int dataOff = (int)md.map.mapDataOffset;
-    int dataLen = cells * dSize;
-    const uint8_t *rp = (const uint8_t *)refRom.constData()   + md.refOffset + dataOff;
-    const uint8_t *cp = (const uint8_t *)m_cmpRom.constData() + md.cmpOffset + dataOff;
+    const auto makeCell = [&](const CodecResult &value) {
+        QString displayed = QStringLiteral("—");
+        if (value.isUsable() || value.status == CodecStatus::NonFinite) {
+            // Preserve exact integer text even above double precision.
+            const bool scaled = md.map.hasScaling && md.map.scaling.type != CompuMethod::Type::Identical;
+            displayed = scaled ? MapValueCodec::formatPhysical(value, md.map)
+                               : MapValueCodec::formatRaw(value, md.map, false);
+        }
+        auto *item = new QTableWidgetItem(displayed);
+        item->setTextAlignment(Qt::AlignCenter);
+        item->setToolTip(tr("Stored bytes: %1").arg(QString::fromLatin1(value.rawBytes.toHex(' ').toUpper())));
+        return item;
+    };
 
+    const quint64 refStart = quint64(md.refOffset) + md.map.mapDataOffset;
+    const quint64 cmpStart = quint64(md.cmpOffset) + md.map.mapDataOffset;
     for (int r = 0; r < rows; ++r) {
         for (int c = 0; c < cols; ++c) {
-            int      mi = memIdx(r, c);
-            uint32_t rv = readRomValue(rp, dataLen, (uint32_t)(mi * dSize), dSize, bo);
-            uint32_t cv = readRomValue(cp, dataLen, (uint32_t)(mi * dSize), dSize, bo);
-            if (rv == cv) continue;
+            const int cell = md.map.columnMajor ? c * rows + r : r * cols + c;
+            const quint64 offset = quint64(cell) * width;
+            const auto reference = MapValueCodec::decode(m_refRom, uint32_t(refStart + offset), md.map, m_byteOrder);
+            const auto comparison = MapValueCodec::decode(m_cmpRom, uint32_t(cmpStart + offset), md.map, m_byteOrder);
+            auto *referenceItem = makeCell(reference);
+            auto *comparisonItem = makeCell(comparison);
+            m_refCells->setItem(r, c, referenceItem);
+            m_cmpCells->setItem(r, c, comparisonItem);
+            if (reference.rawBits == comparison.rawBits) continue;
 
-            double delta = md.cellDeltas.value(mi, 0.0);
-            double norm  = (md.maxAbsDelta > 0)
-                           ? std::fabs(delta) / md.maxAbsDelta : 0.0;
-
-            // Ref — blue tint: minimum (35%) = rgb(27,42,81), max = rgb(55,95,175)
-            if (auto *item = m_refCells->item(r, c))
-                item->setBackground(blend(55, 95, 175, norm));
-
-            // Cmp — green (up) or red (down)
-            if (auto *item = m_cmpCells->item(r, c)) {
-                bool up = delta > 0;
-                // green min = rgb(24,53,30) max = rgb(40,140,55)
-                // red   min = rgb(64,22,22) max = rgb(180,40,40)
-                item->setBackground(up ? blend(40, 140, 55, norm)
-                                       : blend(180, 40, 40, norm));
-                item->setForeground(QColor(220, 230, 240));
-
-                // Delta: compact percentage under the value in the cell text
-                double refPhys = md.map.hasScaling
-                                 ? md.map.scaling.toPhysical(signExtendRaw(rv, dSize, md.map.dataSigned))
-                                 : signExtendRaw(rv, dSize, md.map.dataSigned);
-                QString deltaStr;
-                if (std::fabs(refPhys) > 1e-9) {
-                    double pct = (delta / std::fabs(refPhys)) * 100.0;
-                    deltaStr = QString("%1%2%")
-                               .arg(pct >= 0 ? "+" : "")
-                               .arg(pct, 0, 'f', std::fabs(pct) < 10.0 ? 1 : 0);
-                } else {
-                    QString absStr = md.map.hasScaling
-                                  ? md.map.scaling.formatValue(std::fabs(delta))
-                                  : QString::number((long long)std::round(std::fabs(delta)));
-                    deltaStr = (delta >= 0 ? "+" : "-") + absStr;
-                }
-                item->setText(item->text() + "\n" + deltaStr);
-            }
+            const double delta = md.cellDeltas.at(cell);
+            const bool available = std::isfinite(delta);
+            const double norm = available && md.maxAbsDelta > 0 ? std::fabs(delta) / md.maxAbsDelta : 0.0;
+            referenceItem->setBackground(blend(55, 95, 175, norm));
+            comparisonItem->setBackground(!available || delta == 0 ? blend(55, 95, 175, norm)
+                : delta > 0 ? blend(40, 140, 55, norm) : blend(180, 40, 40, norm));
+            comparisonItem->setForeground(QColor(220, 230, 240));
+            const QString change = !available ? QStringLiteral("—")
+                : (delta > 0 ? QStringLiteral("+") : QString()) + QString::number(delta, 'g', 10) + unitSuffix;
+            comparisonItem->setText(comparisonItem->text() + QStringLiteral("\n") + tr("Δ %1").arg(change));
+            const QString help = available ? tr("Change from the reference value: %1").arg(change)
+                                            : tr("A numeric change is unavailable for these bytes.");
+            comparisonItem->setToolTip(comparisonItem->toolTip() + QLatin1Char('\n') + help);
         }
     }
 
-    // Uniform row height — tall enough for value + delta line
-    // Use the table's own font metrics so it scales with screen DPI / zoom
-    {
-        int lineH  = QFontMetrics(m_refCells->font()).height();
-        int rowH   = lineH * 3 + 6;   // ~2 text lines + padding
-        m_refCells->verticalHeader()->setDefaultSectionSize(rowH);
-        m_cmpCells->verticalHeader()->setDefaultSectionSize(rowH);
-    }
     m_refCells->resizeColumnsToContents();
     m_cmpCells->resizeColumnsToContents();
+    for (int c = 0; c < cols; ++c) {
+        const int width = qMax(m_refCells->columnWidth(c), m_cmpCells->columnWidth(c));
+        m_refCells->setColumnWidth(c, width);
+        m_cmpCells->setColumnWidth(c, width);
+    }
 }
 
 // ── Byte diff tab ─────────────────────────────────────────────────────────────
@@ -524,15 +470,14 @@ void RomCompareDlg::buildByteTab()
     auto *vl   = new QVBoxLayout(page);
     vl->setContentsMargins(4, 4, 4, 4);
 
-    auto *info = new QLabel(tr("Byte-level differences between the two ROMs (same-length comparison):"));
+    auto *info = new QLabel(tr("Byte differences at matching addresses and bytes present in only one ROM:"));
     info->setStyleSheet("color:#8b949e; font-size:8pt;");
     vl->addWidget(info);
 
     m_byteDiff = new ByteDiffWidget();
-    m_byteDiff->setData(m_project->currentData, m_cmpRom);
+    m_byteDiff->setData(m_refRom, m_cmpRom);
     vl->addWidget(m_byteDiff, 1);
 
-    const qint64 diffCount =
-        RomCompare::diffBytesSummary(m_project->currentData, m_cmpRom).count;
+    const qint64 diffCount = m_byteDiff->diffCount();
     m_tabs->addTab(page, tr("Byte Diff  (%1 bytes)").arg(diffCount));
 }

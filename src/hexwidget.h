@@ -72,6 +72,8 @@ public:
     void setBaseAddress(uint32_t baseAddress);
     void setDisplayParams(int cellSize, ByteOrder bo,
                           int displayFmt = 0, bool isSigned = false);
+    void setReadOnly(bool readOnly);
+    int normalizedBytesPerRow(int bytes) const;
     /// Changes the global byte-stream layout only; map dimensions remain
     /// importer-owned metadata.
     void setBytesPerRow(int bytes);
@@ -116,6 +118,10 @@ signals:
     /// keep their visible region aligned.  Mirrors WaveformWidget's
     /// scrollSynced contract.
     void scrollSynced(int byteOffset);
+
+    // Let the comparison dialog fit both panes to the same row width.
+    void viewportResized();
+    void rowWidthRequested(int bytes);
 
 public slots:
     void setComparisonData(const QByteArray &data);
@@ -174,8 +180,8 @@ private:
     int hexContentRight() const;
     QRect columnResizeHandleRect() const;
     bool isColumnResizeHandle(const QPoint &pos) const;
-    int normalizedBytesPerRow(int bytes) const;
     void clearSelection();
+    void copySelection() const;
     void pushUndo(int offset, const QByteArray &before, const QByteArray &after);
     void updateModifications(int offset, int length);
 
@@ -222,6 +228,7 @@ private:
 
     uint32_t m_baseAddress   = 0;
     int32_t m_selectedOffset = -1;
+    bool m_readOnly = false;
     bool m_editing = false;
     int m_editNibble = 0;
     uint8_t m_editByteBefore = 0;  // byte value before nibble editing started
