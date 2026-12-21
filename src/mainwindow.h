@@ -260,7 +260,10 @@ private:
     void retranslateUi();
 
     ads::CDockWidget *openProject(Project *project);
-    void loadROMIntoProject(Project *project, const QString &romPath);
+    bool loadROMIntoProject(Project *project, const QString &romPath);
+    Project *readNewRomProject(const QString &romPath);
+    void reviewRomImport(Project *project);
+    bool saveProject(Project *project, bool saveAs = false);
     void loadA2LIntoProject(Project *project, const QString &a2lPath);
     void runMapAutoDetectOnImport(Project *project);
     void cancelMapScan(Project *project);
@@ -326,7 +329,7 @@ private:
     void finalizeProjectWhenUnreferenced(Project *project);
     void broadcastAvailableProjects();   // push m_projects to all ProjectViews
     void finalizeClosedProject(Project *p); // deferred cleanup after sub close
-    void spawnLinkedRomSubwindowsFor(Project *parent);  // re-open child windows after load
+    void spawnLinkedRomSubwindowsFor(Project *parent, int firstIndex = 0);  // re-open child windows after load
     QSet<Project *> m_expandAllOnNextBuild;             // projects that should auto-expand all map groups on the next tree rebuild
 
     void editProjectInfo();

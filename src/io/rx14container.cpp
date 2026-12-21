@@ -29,11 +29,6 @@ static bool readExact(QIODevice *in, char *buf, qint64 n, QString *err, const ch
     return true;
 }
 
-static void writeRaw(QIODevice *out, const char *buf, qint64 n)
-{
-    out->write(buf, n);
-}
-
 // ─────────────────────────────────────────────────────────────────────────────
 // Reader
 // ─────────────────────────────────────────────────────────────────────────────
@@ -114,7 +109,7 @@ BlockHeader readBlockHeader(QIODevice *in, QString *err)
 // Writer
 // ─────────────────────────────────────────────────────────────────────────────
 
-void writeHeader(QIODevice *out, const FileHeader &hdr)
+bool writeHeader(QIODevice *out, const FileHeader &hdr)
 {
     char raw[FILE_HEADER_SIZE];
     std::memset(raw, 0, FILE_HEADER_SIZE);
@@ -129,10 +124,10 @@ void writeHeader(QIODevice *out, const FileHeader &hdr)
         std::memcpy(raw + 0x18, hdr.bodyChecksum.constData(), 16);
 
     // 0x28..0x3F reserved (already zeroed)
-    writeRaw(out, raw, FILE_HEADER_SIZE);
+    return out->write(raw, FILE_HEADER_SIZE) == FILE_HEADER_SIZE;
 }
 
-void writeBlockHeader(QIODevice *out, const BlockHeader &hdr)
+QByteArray encodeBlockHeader(const BlockHeader &hdr)
 {
     char raw[BLOCK_HEADER_SIZE];
     std::memset(raw, 0, BLOCK_HEADER_SIZE);
@@ -144,25 +139,25 @@ void writeBlockHeader(QIODevice *out, const BlockHeader &hdr)
     if (hdr.blockChecksum.size() >= 16)
         std::memcpy(raw + 0x10, hdr.blockChecksum.constData(), 16);
 
-    writeRaw(out, raw, BLOCK_HEADER_SIZE);
+    return QByteArray(raw, BLOCK_HEADER_SIZE);
 }
 
-void writeTocEntry(QIODevice *out, const TocEntry &entry)
+bool writeTocEntry(QIODevice *out, const TocEntry &entry)
 {
     char raw[TOC_ENTRY_SIZE];
     qToLittleEndian<uint32_t>(entry.blockMagic,  raw + 0);
     qToLittleEndian<uint64_t>(entry.blockOffset, raw + 4);
     qToLittleEndian<uint64_t>(entry.blockSize,   raw + 12);
-    writeRaw(out, raw, TOC_ENTRY_SIZE);
+    return out->write(raw, TOC_ENTRY_SIZE) == TOC_ENTRY_SIZE;
 }
 
-void writeTocMagic(QIODevice *out)
+bool writeTocMagic(QIODevice *out)
 {
     char raw[TOC_PREAMBLE_SIZE];
     std::memset(raw, 0, TOC_PREAMBLE_SIZE);
     qToLittleEndian<uint32_t>(TOC_MAGIC, raw + 0);
     // raw+4..raw+7 reserved = 0
-    writeRaw(out, raw, TOC_PREAMBLE_SIZE);
+    return out->write(raw, TOC_PREAMBLE_SIZE) == TOC_PREAMBLE_SIZE;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────

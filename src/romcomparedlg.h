@@ -28,12 +28,13 @@ class RomCompareDlg : public QDialog {
 
 public:
     // Construct and immediately compare refRom vs cmpRom using project maps.
-    // cmpOffsets: linked offsets for the compare ROM (empty = same as ref).
+    // Linked ROMs require an adopted offset even if the entire list is empty.
     explicit RomCompareDlg(Project *project,
                            const QByteArray &cmpRom,
                            const QString &cmpLabel,
                            const QMap<QString, uint32_t> &cmpOffsets,
-                           QWidget *parent = nullptr);
+                           QWidget *parent = nullptr,
+                           bool requireCompareOffset = false);
 
 protected:
     void closeEvent(QCloseEvent *event) override;
@@ -51,6 +52,7 @@ private:
     QByteArray      m_cmpRom;
     QString         m_cmpLabel;
     QMap<QString, uint32_t> m_cmpOffsets;
+    bool m_requireCompareOffset = false;
     QVector<MapDiff>        m_mapDiffs;
 
     QTabWidget     *m_tabs      = nullptr;

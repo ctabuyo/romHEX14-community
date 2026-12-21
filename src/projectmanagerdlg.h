@@ -47,6 +47,7 @@ signals:
 
 private slots:
     void onOpen();
+    void onLocateProject();
     void onRename();
     void onRemove();
     void onDeleteFile();
@@ -76,6 +77,7 @@ private:
     // Local projects tab
     QTableWidget *m_table       = nullptr;
     QLineEdit    *m_filterEdit  = nullptr;
+    QPushButton  *m_locateBtn   = nullptr;
     QPushButton  *m_openBtn     = nullptr;
     QPushButton  *m_renameBtn   = nullptr;
     QPushButton  *m_removeBtn   = nullptr;

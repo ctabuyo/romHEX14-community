@@ -24,22 +24,28 @@ RomCompareDlg::RomCompareDlg(Project *project,
                               const QByteArray &cmpRom,
                               const QString &cmpLabel,
                               const QMap<QString, uint32_t> &cmpOffsets,
-                              QWidget *parent)
+                              QWidget *parent,
+                              bool requireCompareOffset)
     : QDialog(parent, Qt::Window | Qt::WindowTitleHint | Qt::WindowCloseButtonHint
               | Qt::WindowMaximizeButtonHint)
     , m_project(project)
     , m_cmpRom(cmpRom)
     , m_cmpLabel(cmpLabel)
     , m_cmpOffsets(cmpOffsets)
+    , m_requireCompareOffset(requireCompareOffset)
 {
     setWindowTitle(tr("Compare  —  %1  vs  %2")
                    .arg(project->fullTitle()).arg(cmpLabel));
     resize(1100, 680);
 
-    // Compute diffs up front
+    // Saved versions use reference offsets. A missing link is not a match
+    // at the reference offset, even when the two files have the same size.
+    auto maps = project->maps;
+    if (requireCompareOffset)
+        maps.removeIf([&](const MapInfo &map) { return !cmpOffsets.contains(map.name); });
     m_mapDiffs = RomCompare::diffMaps(
         project->currentData, cmpRom,
-        project->maps, project->byteOrder, cmpOffsets);
+        maps, project->byteOrder, cmpOffsets);
 
     auto *root = new QVBoxLayout(this);
     root->setContentsMargins(8, 8, 8, 8);
@@ -315,6 +321,13 @@ void RomCompareDlg::populateMapTable(const QVector<MapDiff> &diffs)
     m_mapTable->setSortingEnabled(true);
     m_mapTable->sortByColumn(3, Qt::DescendingOrder);  // sort by max delta
 
+    if (m_requireCompareOffset) {
+        m_mapSummary->setText(m_cmpOffsets.isEmpty()
+            ? tr("No linked map has an adopted address. Open Byte Diff to view the raw bytes.")
+            : tr("%1 of %2 linked maps changed · Only adopted addresses are compared")
+                  .arg(m_mapDiffs.size()).arg(m_cmpOffsets.size()));
+        return;
+    }
     int totalMaps    = m_project->maps.size();
     int changedMaps  = m_mapDiffs.size();
     m_mapSummary->setText(tr(

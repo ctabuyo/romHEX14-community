@@ -624,6 +624,19 @@ add_executable(test_checksum_plugins tests/test_checksum_plugins.cpp
 target_include_directories(test_checksum_plugins PRIVATE src)
 target_link_libraries(test_checksum_plugins PRIVATE Qt6::Core Qt6::Gui)
 
+add_executable(test_project_recovery
+    tests/test_project_recovery.cpp
+    src/project.cpp
+    src/projectregistry.cpp
+    src/romparser.cpp
+    src/io/rx14container.cpp
+    src/util/Blake3.cpp
+    src/annotations/AnnotationStore.cpp
+)
+target_include_directories(test_project_recovery PRIVATE src)
+target_link_libraries(test_project_recovery PRIVATE Qt6::Core Qt6::Gui blake3)
+add_test(NAME project_recovery COMMAND test_project_recovery)
+
 add_executable(test_obdunlock
     tests/test_obdunlock.cpp
     src/obdunlock/obdunlock.cpp

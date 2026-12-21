@@ -114,6 +114,7 @@
 #include <QMimeData>
 #include <QFile>
 #include <QFileInfo>
+#include <QSaveFile>
 #include <QMessageBox>
 #include <QInputDialog>
 #include <QCloseEvent>
@@ -3964,7 +3965,8 @@ ads::CDockWidget *MainWindow::openProject(Project *project)
     // is already open in a sibling document dock.
     if (!project->isLinkedRom && !project->linkedRoms.isEmpty()) {
         // Defer until the parent's dock is fully registered before arranging.
-        QTimer::singleShot(0, this, [this, project]() {
+        QTimer::singleShot(0, this, [this, project = QPointer<Project>(project)]() {
+            if (!project || !m_projects.contains(project)) return;
             spawnLinkedRomSubwindowsFor(project);
             // After children are added, reset them to a predictable side-by-side
             // arrangement. A second singleShot lets dock insertion flush first.
@@ -3980,14 +3982,12 @@ ads::CDockWidget *MainWindow::openProject(Project *project)
     return dock;
 }
 
-void MainWindow::spawnLinkedRomSubwindowsFor(Project *parent)
+void MainWindow::spawnLinkedRomSubwindowsFor(Project *parent, int firstIndex)
 {
     if (!parent || parent->isLinkedRom) return;
 
-    // For each persisted linked-ROM entry, build a child Project (mirroring
-    // the construction in actLinkRom) and openProject() it — unless one is
-    // already open for this parent at this index.
-    for (int i = 0; i < parent->linkedRoms.size(); ++i) {
+    // Apply the same adopted offsets on first link and when reopening a project.
+    for (int i = firstIndex; i < parent->linkedRoms.size(); ++i) {
         const LinkedRom &lr = parent->linkedRoms[i];
 
         // Skip if a child for this parent + index is already open.
@@ -4004,6 +4004,7 @@ void MainWindow::spawnLinkedRomSubwindowsFor(Project *parent)
 
         auto *child = new Project(this);
         child->name              = lr.label;
+        child->romPath           = lr.filePath;
         child->brand             = parent->brand;
         child->model             = parent->model;
         child->ecuType           = parent->ecuType;
@@ -4011,7 +4012,7 @@ void MainWindow::spawnLinkedRomSubwindowsFor(Project *parent)
         child->year              = parent->year;
         child->notes             = parent->notes;
         child->byteOrder         = parent->byteOrder;
-        child->baseAddress       = parent->baseAddress;
+        child->baseAddress       = lr.targetBaseAddress.value_or(parent->baseAddress);
         child->currentData       = lr.data;
         child->originalData      = lr.data;
         child->a2lContent        = parent->a2lContent;
@@ -4023,16 +4024,27 @@ void MainWindow::spawnLinkedRomSubwindowsFor(Project *parent)
         child->parentProject     = parent;
         child->parentLinkedIndex = i;
 
-        // Build per-map info using the saved offsets if present.
+        const auto offsets = lr.adoptedOffsets(parent->maps);
         for (const MapInfo &m : parent->maps) {
+            const auto linked = offsets.constFind(m.name);
+            if (linked == offsets.cend()) continue;
             MapInfo nm = m;
             nm.linkConfidence = lr.mapConfidence.value(m.name, 0);
-            if (lr.mapOffsets.contains(m.name)) {
-                const uint32_t linkedAddr = lr.mapOffsets[m.name];
-                const int64_t  delta = (int64_t)linkedAddr - (int64_t)m.address;
-                nm.address    = linkedAddr;
-                nm.rawAddress = (uint32_t)((int64_t)m.rawAddress + delta);
-            }
+            const qint64 delta = qint64(*linked) - m.address;
+            nm.address = *linked;
+            if (lr.targetBaseAddress || m.rawAddress)
+                nm.rawAddress = child->baseAddress + *linked;
+            const auto remapAxis = [&](AxisInfo &axis) {
+                if (!axis.hasPtsAddress) return;
+                const auto independent = lr.axisOffsets.constFind(axis.ptsAddress);
+                const qint64 target = independent == lr.axisOffsets.cend()
+                    ? qint64(axis.ptsAddress) + delta : qint64(*independent);
+                const qint64 bytes = qint64(qMax(1, axis.ptsCount)) * qMax(1, axis.ptsDataSize);
+                axis.hasPtsAddress = target >= 0 && target + bytes <= lr.data.size();
+                if (axis.hasPtsAddress) axis.ptsAddress = static_cast<uint32_t>(target);
+            };
+            remapAxis(nm.xAxis);
+            remapAxis(nm.yAxis);
             child->maps.append(nm);
         }
         // child is freshly loaded from disk-snapshot — not modified.
@@ -4051,7 +4063,7 @@ void MainWindow::broadcastAvailableProjects()
         m_diffPanel->setProjects(m_projects);
 }
 
-void MainWindow::loadROMIntoProject(Project *project, const QString &romPath)
+bool MainWindow::loadROMIntoProject(Project *project, const QString &romPath)
 {
     const QString fileName = QFileInfo(romPath).fileName();
 
@@ -4102,7 +4114,7 @@ void MainWindow::loadROMIntoProject(Project *project, const QString &romPath)
     if (!parsed.ok) {
         QMessageBox::critical(this, tr("Error"),
             tr("Cannot load ROM file:\n%1\n\n%2").arg(romPath).arg(parsed.error));
-        return;
+        return false;
     }
     project->currentData = parsed.data;
     // Snapshot original only on first ROM load (never overwrite if already set)
@@ -4195,6 +4207,7 @@ void MainWindow::loadROMIntoProject(Project *project, const QString &romPath)
     runMapAutoDetectOnImport(project);
 
     emit project->dataChanged();
+    return true;
 }
 
 // Cancel any in-flight async map scan for the given project. Used when
@@ -6823,13 +6836,15 @@ void MainWindow::actProjectManager()
 {
     ProjectManagerDialog dlg(this);
     connect(&dlg, &ProjectManagerDialog::openProjectRequested,
-            this, [this](const QString &path){
-        auto *project = Project::open(path, this);
+            this, [this, &dlg](const QString &path) {
+        QString error;
+        auto *project = Project::open(path, this, &error);
         if (!project) {
-            QMessageBox::critical(this, tr("Error"), tr("Failed to open project:\n") + path);
+            QMessageBox::warning(&dlg, tr("Open RX14 Project"), error);
             return;
         }
         openProject(project);
+        dlg.accept();
     });
     connect(&dlg, &ProjectManagerDialog::newProjectRequested,
             this, &MainWindow::actNewProject);
@@ -6871,19 +6886,32 @@ void MainWindow::actProjectManager()
 
 void MainWindow::actNewProject()
 {
-    // 1. Pick ROM file
-    QString romPath = QFileDialog::getOpenFileName(this, tr("Select ROM file"), {},
-        tr("ROM files (*.bin *.hex *.rom *.ori *.bbf *.mot *.s19 *.mpc);;All files (*)"));
-    if (romPath.isEmpty()) return;
+    QString directory;
+    for (;;) {
+        const QString path = QFileDialog::getOpenFileName(this, tr("Select ROM file"), directory,
+            tr("ROM files (*.bin *.hex *.rom *.ori *.bbf *.mot *.s19 *.mpc);;All files (*)"));
+        if (path.isEmpty()) return;
+        if (auto *project = readNewRomProject(path)) {
+            reviewRomImport(project);
+            return;
+        }
+        directory = QFileInfo(path).absolutePath();
+    }
+}
 
-    // 2. Create project and load ROM data
+Project *MainWindow::readNewRomProject(const QString &romPath)
+{
     auto *project = new Project(this);
     project->createdAt = QDateTime::currentDateTime();
     project->createdBy = qEnvironmentVariable("USERNAME",
                              qEnvironmentVariable("USER", "Unknown"));
-    loadROMIntoProject(project, romPath);
+    if (loadROMIntoProject(project, romPath)) return project;
+    delete project;
+    return nullptr;
+}
 
-    // 3. Show WinOLS-style project properties dialog (auto-fills ECU fields from ROM)
+void MainWindow::reviewRomImport(Project *project)
+{
     ProjectPropertiesDialog dlg(project, this);
     dlg.setWindowTitle(tr("New Project — Import"));
     if (dlg.exec() != QDialog::Accepted) {
@@ -6894,24 +6922,44 @@ void MainWindow::actNewProject()
         return;
     }
 
-    // 4. Auto-save to AppData projects folder; show Save As if name is still blank
-    QString name = project->displayName();
-    if (name.isEmpty()) name = QFileInfo(romPath).baseName();
-
-    QString dir = ProjectRegistry::defaultProjectDir();
-    QDir().mkpath(dir);
-    QString path = dir + "/" + name + ".rx14proj";
-
-    // Avoid overwriting an existing file without asking
-    if (QFileInfo::exists(path)) {
-        path = QFileDialog::getSaveFileName(this, tr("Save Project As"), path,
+    const QDir directory(ProjectRegistry::defaultProjectDir());
+    QDir().mkpath(directory.path());
+    QString basename = suggestedProjectBasename(project);
+    if (basename.isEmpty()) basename = QStringLiteral("project");
+    QString path = directory.filePath(basename + QStringLiteral(".rx14proj"));
+    const auto choosePath = [this](const QString &suggested) {
+        return QFileDialog::getSaveFileName(this, tr("Save Project As"), suggested,
             tr("RX14 Projects (*.rx14proj);;All Files (*)"));
-        if (path.isEmpty()) { cancelMapScan(project); delete project; return; }
+    };
+    if (QFileInfo::exists(path)) {
+        path = choosePath(path);
     }
 
-    if (project->saveAs(path)) {
-        ProjectRegistry::instance().registerProject(path, project);
-        statusBar()->showMessage(tr("Project saved: ") + path);
+    for (;;) {
+        QString error;
+        if (path.isEmpty()) {
+            // A cancelled Save As must not discard the reviewed import.
+            project->modified = true;
+            m_promptedFirstSave.insert(project);
+            break;
+        }
+        if (project->saveAs(path, &error)) {
+            ProjectRegistry::instance().registerProject(path, project);
+            statusBar()->showMessage(tr("Project saved: ") + path);
+            break;
+        }
+        const QString failure = tr("Could not save %1.\n%2").arg(QDir::toNativeSeparators(path), error);
+        QMessageBox message(QMessageBox::Warning, tr("Save failed"), failure, QMessageBox::NoButton, this);
+        message.setTextFormat(Qt::PlainText);
+        message.setInformativeText(tr("The imported project is in memory. Retry, choose another location, or keep it open and save it later."));
+        auto *retry = message.addButton(tr("Retry"), QMessageBox::ActionRole);
+        auto *saveAs = message.addButton(tr("Save Project As"), QMessageBox::ActionRole);
+        auto *keep = message.addButton(tr("Keep Open Without Saving"), QMessageBox::RejectRole);
+        message.setDefaultButton(saveAs);
+        message.setEscapeButton(keep);
+        message.exec();
+        if (message.clickedButton() == retry) continue;
+        path = message.clickedButton() == saveAs ? choosePath(path) : QString();
     }
 
     openProject(project);
@@ -6934,37 +6982,38 @@ void MainWindow::actOpenProject()
 
 void MainWindow::actSaveProject()
 {
-    auto *proj = activeProject();
-    if (!proj) return;
-    if (proj->filePath.isEmpty()) { actSaveProjectAs(); return; }
-    if (proj->save()) {
-        statusBar()->showMessage(tr("Project saved: ") + proj->filePath);
-        ProjectRegistry::instance().registerProject(proj->filePath, proj);
-    } else {
-        QMessageBox::critical(this, tr("Error"), tr("Failed to save project."));
-    }
+    saveProject(activeProject());
 }
 
 void MainWindow::actSaveProjectAs()
 {
-    auto *proj = activeProject();
-    if (!proj) return;
-    // Suggest AppData projects folder as default directory
-    QString defaultDir = proj->filePath.isEmpty()
-        ? ProjectRegistry::defaultProjectDir()
-        : QFileInfo(proj->filePath).absolutePath();
-    QDir().mkpath(ProjectRegistry::defaultProjectDir());
+    saveProject(activeProject(), true);
+}
 
+bool MainWindow::saveProject(Project *proj, bool saveAs)
+{
+    if (!proj) return false;
     const QString prevPath = proj->filePath;
+    QString path = prevPath;
+    if (saveAs || path.isEmpty()) {
+        const QString defaultDir = prevPath.isEmpty()
+            ? ProjectRegistry::defaultProjectDir() : QFileInfo(prevPath).absolutePath();
+        QDir().mkpath(defaultDir);
+        path = QFileDialog::getSaveFileName(this, tr("Save Project As"),
+            defaultDir + "/" + suggestedProjectBasename(proj) + ".rx14proj",
+            tr("RX14 Projects (*.rx14proj);;All Files (*)"));
+        if (path.isEmpty()) return false;
+    }
 
-    QString path = QFileDialog::getSaveFileName(this, tr("Save Project As"),
-        defaultDir + "/" + suggestedProjectBasename(proj) + ".rx14proj",
-        tr("RX14 Projects (*.rx14proj);;All Files (*)"));
-    if (path.isEmpty()) return;
-    if (proj->saveAs(path)) {
-        statusBar()->showMessage(tr("Project saved: ") + path);
-        ProjectRegistry::instance().registerProject(path, proj);
-
+    QString error;
+    if (!proj->saveAs(path, &error)) {
+        QMessageBox::critical(this, tr("Save failed"),
+            tr("Could not save %1.\n%2").arg(QDir::toNativeSeparators(path), error));
+        return false;
+    }
+    statusBar()->showMessage(tr("Project saved: ") + path);
+    ProjectRegistry::instance().registerProject(path, proj);
+    if (saveAs || prevPath.isEmpty()) {
         // Drop any orphaned autosave from the previous filePath (or from the
         // unsaved-fallback location). Stale autosaves would otherwise show up
         // in crash recovery and confuse the user.
@@ -6980,9 +7029,8 @@ void MainWindow::actSaveProjectAs()
             if (p->isLinkedRom && p->parentProject == proj)
                 p->linkedToProjectPath = path;
         }
-    } else {
-        QMessageBox::critical(this, tr("Error"), tr("Failed to save project."));
     }
+    return true;
 }
 
 void MainWindow::actGoHome()
@@ -7005,21 +7053,7 @@ void MainWindow::actGoHome()
             mb.exec();
             const auto *clicked = mb.clickedButton();
             if (clicked != btnSave && clicked != btnDiscard) return;   // Cancel — abort
-            if (clicked == btnSave) {
-                if (proj->filePath.isEmpty()) {
-                    // Never been saved — ask for path
-                    QString path = QFileDialog::getSaveFileName(
-                        this, tr("Save Project As"),
-                        ProjectRegistry::defaultProjectDir() + "/" + suggestedProjectBasename(proj) + ".rx14proj",
-                        tr("RX14 Projects (*.rx14proj);;All Files (*)"));
-                    if (path.isEmpty()) return;   // user cancelled save-as → abort
-                    proj->saveAs(path);
-                    ProjectRegistry::instance().registerProject(path, proj);
-                } else {
-                    proj->save();
-                    ProjectRegistry::instance().registerProject(proj->filePath, proj);
-                }
-            }
+            if (clicked == btnSave && !saveProject(proj)) return;
         }
     }
 
@@ -7041,6 +7075,7 @@ void MainWindow::actGoHome()
     for (Project *proj : projects)
         proj->deleteLater();
     m_projects.clear();
+    m_promptedFirstSave.clear();
     m_forceProjectClose.clear();
     m_recentMaps.clear();
     m_translations.clear();
@@ -7070,7 +7105,7 @@ void MainWindow::actCloseProject()
         mb.exec();
 
         if (mb.clickedButton() != btnSave && mb.clickedButton() != btnDiscard) return; // Cancel
-        if (mb.clickedButton() == btnSave) actSaveProject();
+        if (mb.clickedButton() == btnSave && !saveProject(proj)) return;
     }
 
     // File → Close Project is the explicit document-close command. Unlike
@@ -7102,77 +7137,87 @@ void MainWindow::actAddVersion()
 
 void MainWindow::actExportROM()
 {
-    auto *proj = activeProject();
-    if (!proj || proj->currentData.isEmpty()) return;
+    QPointer<Project> project = activeProject();
+    if (!project || project->currentData.isEmpty()) return;
 
-    // --- Let the user choose which ROM version to export -----------------------
-    //  Index -1 = current working ROM; 0..N = project->versions[idx]
-    int selectedIdx = -1;
+    // Snapshot the working bytes and versions once. Keep this dialog open
+    // through checksum cancellation, file-picker cancellation and write errors.
+    const QByteArray working = project->currentData;
+    const auto versions = project->versions;
+    const QString sourcePath = project->romPath;
+    const QString projectPath = project->filePath;
+    const QString sourceName = sourcePath.isEmpty()
+        ? project->displayName() : QFileInfo(sourcePath).completeBaseName();
 
-    if (!proj->versions.isEmpty()) {
-        QDialog dlg(this);
-        dlg.setWindowTitle(tr("Export ROM"));
+    QDialog review(this);
+    review.setObjectName(QStringLiteral("romExportReview"));
+    review.setWindowTitle(tr("ROM export review"));
+    review.setMinimumWidth(400);
+    auto *layout = new QVBoxLayout(&review);
+    auto *label = new QLabel(tr("Select ROM version to export:"));
+    layout->addWidget(label);
+    auto *combo = new QComboBox;
+    label->setBuddy(combo);
+    combo->addItem(tr("Current ROM (working)"));
+    for (const auto &version : versions)
+        combo->addItem(version.name);
+    layout->addWidget(combo);
+    auto *summary = new QLabel;
+    layout->addWidget(summary);
+    auto *buttons = new QDialogButtonBox(QDialogButtonBox::Cancel);
+    auto *save = buttons->addButton(tr("Save ROM copy…"), QDialogButtonBox::ActionRole);
+    save->setObjectName(QStringLiteral("romExportCopy"));
+    layout->addWidget(buttons);
 
-        auto *layout = new QVBoxLayout(&dlg);
-        layout->addWidget(new QLabel(tr("Select ROM version to export:")));
+    QByteArray copy;
+    bool checked = false;
+    const auto selectVersion = [&] {
+        const int index = combo->currentIndex();
+        copy = index ? versions.at(index - 1).data : working;
+        checked = false;
+        summary->setText(copy.isEmpty() ? tr("This version contains no ROM data.")
+            : tr("%1 bytes · The source ROM and project will be kept intact.").arg(copy.size()));
+        save->setEnabled(!copy.isEmpty());
+    };
+    connect(combo, &QComboBox::currentIndexChanged, &review, selectVersion);
+    connect(buttons, &QDialogButtonBox::rejected, &review, &QDialog::reject);
+    connect(project, &QObject::destroyed, &review, &QDialog::reject);
+    connect(save, &QPushButton::clicked, &review, [&] {
+        if (!project || copy.isEmpty()) return;
+        if (!checked) {
+            QByteArray candidate = copy;
+            if (!confirmChecksumBeforeExport(project, candidate) || !project) return;
+            copy = candidate;
+            checked = true;
+        }
 
-        auto *combo = new QComboBox;
-        combo->addItem(tr("Current ROM (working)"));
-        for (const auto &ver : proj->versions)
-            combo->addItem(ver.name);
-        layout->addWidget(combo);
-
-        auto *bb = new QDialogButtonBox(QDialogButtonBox::Ok | QDialogButtonBox::Cancel);
-        connect(bb, &QDialogButtonBox::accepted, &dlg, &QDialog::accept);
-        connect(bb, &QDialogButtonBox::rejected, &dlg, &QDialog::reject);
-        layout->addWidget(bb);
-
-        if (dlg.exec() != QDialog::Accepted)
+        QString name = sourceName;
+        if (combo->currentIndex())
+            name += QStringLiteral(" [%1]").arg(combo->currentText());
+        name.replace(QLatin1Char('/'), QLatin1Char('_'));
+        name.replace(QLatin1Char('\\'), QLatin1Char('_'));
+        const QString path = QFileDialog::getSaveFileName(&review, tr("Export ROM"),
+            name + QStringLiteral(".bin"), tr("ROM Files (*.bin *.rom);;All Files (*)"));
+        if (path.isEmpty() || !project) return;
+        const QString canonical = QFileInfo(path).canonicalFilePath();
+        if (!canonical.isEmpty() && (canonical == QFileInfo(sourcePath).canonicalFilePath()
+                                     || canonical == QFileInfo(projectPath).canonicalFilePath())) {
+            QMessageBox::warning(&review, tr("Export ROM"),
+                tr("Choose a new file to keep the source ROM and project intact."));
             return;
+        }
 
-        // combo index 0 = current ROM, 1..N = versions[0..N-1]
-        selectedIdx = combo->currentIndex() - 1;
-    }
-
-    // --- Resolve the data to export -------------------------------------------
-    QByteArray data;
-    if (selectedIdx >= 0) {
-        data = proj->versions[selectedIdx].data;
-    } else {
-        auto *view = activeView();
-        data = (view && view->findChild<HexWidget *>())
-            ? view->findChild<HexWidget *>()->exportBinary()
-            : proj->currentData;
-    }
-
-    // --- Checksum guard: verify (and optionally correct) before writing -------
-    // A ROM with a stale checksum can be rejected by the ECU on flash, so we
-    // never write one silently. This may correct `data` in place.
-    if (!confirmChecksumBeforeExport(proj, data))
-        return;
-
-    // --- Build the default file name ------------------------------------------
-    QString baseName = proj->romPath.isEmpty()
-        ? proj->displayName()
-        : QFileInfo(proj->romPath).completeBaseName();
-
-    if (selectedIdx >= 0)
-        baseName += QStringLiteral(" [%1]").arg(proj->versions[selectedIdx].name);
-
-    QString defaultName = baseName + QStringLiteral(".bin");
-
-    // --- File-save dialog -----------------------------------------------------
-    QString path = QFileDialog::getSaveFileName(this, tr("Export ROM"), defaultName,
-        tr("ROM Files (*.bin *.rom);;All Files (*)"));
-    if (path.isEmpty()) return;
-
-    QFile f(path);
-    if (f.open(QIODevice::WriteOnly)) {
-        f.write(data);
+        QSaveFile output(path);
+        if (!output.open(QIODevice::WriteOnly) || output.write(copy) != copy.size() || !output.commit()) {
+            QMessageBox::critical(&review, tr("Export ROM"),
+                tr("Could not write %1.\n%2").arg(path, output.errorString()));
+            return;
+        }
         statusBar()->showMessage(tr("Exported ROM to: ") + path);
-    } else {
-        QMessageBox::critical(this, tr("Error"), tr("Could not write file."));
-    }
+        review.accept();
+    });
+    selectVersion();
+    review.exec();
 }
 
 // ── WinOLS export ─────────────────────────────────────────────────────────────
@@ -8923,25 +8968,7 @@ bool MainWindow::closeWorkspaceDock(ads::CDockWidget *dock)
         if (messageBox.clickedButton() == cancel)
             return false;
         if (messageBox.clickedButton() == save) {
-            bool saved = false;
-            if (project->filePath.isEmpty()) {
-                const QString path = QFileDialog::getSaveFileName(
-                    this, tr("Save Project As"),
-                    ProjectRegistry::defaultProjectDir() + "/"
-                        + suggestedProjectBasename(project) + ".rx14proj",
-                    tr("RX14 Projects (*.rx14proj);;All Files (*)"));
-                if (!path.isEmpty()) {
-                    saved = project->saveAs(path);
-                    if (saved)
-                        ProjectRegistry::instance().registerProject(path, project);
-                }
-            } else {
-                saved = project->save();
-                if (saved)
-                    ProjectRegistry::instance().registerProject(project->filePath, project);
-            }
-            if (!saved)
-                return false;
+            if (!saveProject(project)) return false;
         } else if (messageBox.clickedButton() != discard) {
             return false;
         }
@@ -8981,6 +9008,7 @@ void MainWindow::finalizeClosedProject(Project *p)
     if (m_savepoints && m_savepoints->project() == p)
         m_savepoints->attachTo(nullptr);
     m_projects.removeAll(p);
+    m_promptedFirstSave.remove(p);
     m_recentMaps.removeIf([p](const QPair<Project *, QString> &e) {
         return e.first == p;
     });
@@ -9113,35 +9141,8 @@ void MainWindow::dropEvent(QDropEvent *e)
                 QMessageBox::information(this, tr("Import Map List"),
                     tr("Open a project with ROM data first to import a map list."));
         } else {
-            // Everything else (.bin, .mpc, .ori, .hex, .srec, …) → ROM:
-            // create project, load ROM, show properties dialog
-            auto *project = new Project(this);
-            project->createdAt = QDateTime::currentDateTime();
-            project->createdBy = qEnvironmentVariable("USERNAME",
-                                     qEnvironmentVariable("USER", "Unknown"));
-            loadROMIntoProject(project, path);
-
-            ProjectPropertiesDialog dlg(project, this);
-            dlg.setWindowTitle(tr("New Project — Import"));
-            if (dlg.exec() != QDialog::Accepted) {
-                cancelMapScan(project);
-                delete project;
-                continue;  // use continue instead of return since we're in a for loop
-            }
-
-            QString name = project->displayName();
-            if (name.isEmpty()) name = QFileInfo(path).baseName();
-            QString dir = ProjectRegistry::defaultProjectDir();
-            QDir().mkpath(dir);
-            QString savePath = dir + "/" + name + ".rx14proj";
-            if (QFileInfo::exists(savePath)) {
-                savePath = QFileDialog::getSaveFileName(this, tr("Save Project As"), savePath,
-                    tr("RX14 Projects (*.rx14proj);;All Files (*)"));
-                if (savePath.isEmpty()) { cancelMapScan(project); delete project; continue; }
-            }
-            if (project->saveAs(savePath))
-                ProjectRegistry::instance().registerProject(savePath, project);
-            openProject(project);
+            if (auto *project = readNewRomProject(path))
+                reviewRomImport(project);
         }
     }
 }
@@ -9382,8 +9383,7 @@ void MainWindow::actLinkRom()
     RomLinkDialog dlg(proj, this);
     if (dlg.exec() != QDialog::Accepted) return;
 
-    LinkedRom              lr      = dlg.result();
-    const RomLinkSession  &session = dlg.session();
+    LinkedRom lr = dlg.result();
 
     // ── Store link result on the reference project ─────────────────────
     lr.sourceProjectPath = proj->filePath;  // Track where this linked ROM comes from
@@ -9392,65 +9392,12 @@ void MainWindow::actLinkRom()
     proj->modified = true;
     emit proj->linkedRomsChanged();
 
-    // ── Create a new project with the linked ROM data + remapped maps ───
-    auto *newProj = new Project(this);
-    newProj->name         = lr.label;
-    newProj->brand        = proj->brand;
-    newProj->model        = proj->model;
-    newProj->ecuType      = proj->ecuType;
-    newProj->displacement = proj->displacement;
-    newProj->year         = proj->year;
-    newProj->notes        = proj->notes;
-    newProj->byteOrder    = proj->byteOrder;
-    newProj->baseAddress  = proj->baseAddress;
-    newProj->currentData  = lr.data;
-    newProj->originalData = lr.data;
-    newProj->a2lContent   = proj->a2lContent;
-    newProj->groups       = proj->groups;
-    newProj->isLinkedRom  = true;
-    newProj->isLinkedReference = lr.isReference;
-    newProj->linkedToProjectPath = proj->filePath;  // Store the factory project path
-    newProj->linkedFromData = proj->currentData;  // Store factory project's data for comparison
-    newProj->parentProject     = proj;            // live-sync back to parent.linkedRoms[idx].data
-    newProj->parentLinkedIndex = linkedIndex;
-
-    // Copy every map, adjusting addresses to where the linker found them.
-    // Axis data is remapped using its own independently-found offset (Phase 5),
-    // falling back to the map delta only when the axis wasn't located directly.
-    for (const MapInfo &m : proj->maps) {
-        MapInfo nm = m;
-        // Set confidence from linker results (0 if map was not processed by linker)
-        nm.linkConfidence = lr.mapConfidence.value(m.name, 0);
-
-        if (lr.mapOffsets.contains(m.name)) {
-            uint32_t linked = lr.mapOffsets[m.name];
-            int64_t  delta  = (int64_t)linked - (int64_t)m.address;
-            nm.address    = linked;
-            nm.rawAddress = (uint32_t)((int64_t)m.rawAddress + delta);
-
-            // Per-axis remapping — each axis address is looked up from the
-            // independent Phase 5 search; fall back to map delta if not found.
-            auto remapAxis = [&](AxisInfo &ax) {
-                if (!ax.hasPtsAddress) return;
-                if (session.axisOffsets.contains(ax.ptsAddress))
-                    ax.ptsAddress = session.axisOffsets[ax.ptsAddress];
-                else
-                    ax.ptsAddress = (uint32_t)((int64_t)ax.ptsAddress + delta);
-            };
-            remapAxis(nm.xAxis);
-            remapAxis(nm.yAxis);
-        }
-        newProj->maps.append(nm);
-    }
-
-    newProj->modified = true;
-    m_projects.append(newProj);
-    openProject(newProj);
-    // openProject() wires the parent-sync connection via wireLinkedRomSync()
-    // — see MainWindow::openProject().
+    spawnLinkedRomSubwindowsFor(proj, linkedIndex);
 
     // Reset visible documents to the standard dock arrangement.
-    QTimer::singleShot(0, this, [this, proj]() {
+    QTimer::singleShot(0, this, [this, project = QPointer<Project>(proj)]() {
+        if (!project || !m_projects.contains(project)) return;
+        auto *proj = project.data();
         retileWindows();
 
         // Auto-enable sync cursors for linked ROMs
@@ -9526,7 +9473,7 @@ void MainWindow::actLinkRom()
         tip->installEventFilter(tip);
     });
 
-    statusBar()->showMessage(tr("Linked ROM '%1' opened — %2/%3 maps located.")
+    statusBar()->showMessage(tr("Linked ROM '%1' opened — %2/%3 map addresses adopted.")
         .arg(lr.label)
         .arg(lr.mapOffsets.size())
         .arg(proj->maps.size()));
@@ -9601,7 +9548,7 @@ void MainWindow::actCompareRoms()
     for (const auto &lr : proj->linkedRoms) {
         labels << tr("[Linked] %1").arg(lr.label);
         roms   << lr.data;
-        offsetMaps << lr.mapOffsets;
+        offsetMaps << lr.adoptedOffsets(proj->maps);
     }
     for (const auto &v : proj->versions) {
         labels << tr("[Version] %1  (%2)").arg(v.name)
@@ -9626,7 +9573,8 @@ void MainWindow::actCompareRoms()
     int idx = labels.indexOf(chosen);
     if (idx < 0) return;
 
-    auto *dlg = new RomCompareDlg(proj, roms[idx], chosen, offsetMaps[idx], this);
+    auto *dlg = new RomCompareDlg(proj, roms[idx], chosen, offsetMaps[idx], this,
+                                  idx < proj->linkedRoms.size());
     dlg->setAttribute(Qt::WA_DeleteOnClose);
     dlg->show();
 }
@@ -9771,29 +9719,18 @@ void MainWindow::closeEvent(QCloseEvent *e)
         box.setInformativeText(QString("<ul>%1</ul>").arg(names));
         auto *saveAll = box.addButton(tr("Save All && Exit"), QMessageBox::AcceptRole);
         auto *discard = box.addButton(tr("Exit Without Saving"), QMessageBox::DestructiveRole);
-        auto *cancel  = box.addButton(tr("Cancel"),            QMessageBox::RejectRole);
+        box.addButton(tr("Cancel"), QMessageBox::RejectRole);
         box.setDefaultButton(saveAll);
         box.exec();
 
-        if (box.clickedButton() == cancel) { e->ignore(); return; }
         if (box.clickedButton() == saveAll) {
             for (auto *proj : unsaved) {
-                if (proj->filePath.isEmpty()) {
-                    QString dir = ProjectRegistry::defaultProjectDir();
-                    QDir().mkpath(dir);
-                    QString path = QFileDialog::getSaveFileName(this, tr("Save Project As"),
-                        dir + "/" + suggestedProjectBasename(proj) + ".rx14proj",
-                        tr("RX14 Projects (*.rx14proj);;All Files (*)"));
-                    if (path.isEmpty()) { e->ignore(); return; }
-                    proj->saveAs(path);
-                    ProjectRegistry::instance().registerProject(path, proj);
-                } else {
-                    proj->save();
-                    ProjectRegistry::instance().registerProject(proj->filePath, proj);
-                }
+                if (!saveProject(proj)) { e->ignore(); return; }
             }
+        } else if (box.clickedButton() != discard) {
+            e->ignore();
+            return;
         }
-        // discard — fall through and close
     }
 
     // Clean up autosave files on normal exit
@@ -10668,8 +10605,7 @@ void MainWindow::openExtractedRom(const QByteArray &romBytes, const QString &sug
     project->createdAt = QDateTime::currentDateTime();
     project->createdBy = qEnvironmentVariable("USERNAME",
                              qEnvironmentVariable("USER", "Unknown"));
-    loadROMIntoProject(project, tmp);
-    if (project->currentData.isEmpty()) { delete project; return; }
+    if (!loadROMIntoProject(project, tmp)) { delete project; return; }
 
     project->name = suggestedName;
     project->romPath.clear();   // temp file — force an explicit Save As later
@@ -11678,9 +11614,7 @@ bool MainWindow::debugLoadRom(const QString &romPath, QString *outErr)
     project->createdAt = QDateTime::currentDateTime();
     project->createdBy = qEnvironmentVariable("USERNAME",
                              qEnvironmentVariable("USER", "Unknown"));
-    loadROMIntoProject(project, romPath);
-
-    if (project->currentData.isEmpty()) {
+    if (!loadROMIntoProject(project, romPath)) {
         if (outErr) *outErr = QStringLiteral("ROM parse produced no data");
         delete project;
         return false;

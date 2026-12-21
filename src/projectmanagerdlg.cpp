@@ -22,8 +22,8 @@
 #include <QAction>
 #include <QPainter>
 #include <QInputDialog>
-#include <QJsonDocument>
-#include <QJsonObject>
+#include <QFileDialog>
+#include <memory>
 #include <QSettings>
 #include <QCloseEvent>
 
@@ -165,8 +165,12 @@ ProjectManagerDialog::ProjectManagerDialog(QWidget *parent)
     m_openBtn->setToolTip(tr("Open selected project"));
     m_openBtn->setEnabled(false);
 
-    m_renameBtn = new QPushButton(tr("Rename…"));
-    m_renameBtn->setToolTip(tr("Rename the project"));
+    m_locateBtn = new QPushButton(tr("Locate Project File…"));
+    m_locateBtn->setToolTip(tr("Update the project list after a file has moved."));
+    m_locateBtn->setEnabled(false);
+
+    m_renameBtn = new QPushButton(tr("Rename in List…"));
+    m_renameBtn->setToolTip(tr("Change the display name without editing the project file."));
     m_renameBtn->setEnabled(false);
 
     m_removeBtn = new QPushButton(tr("Remove from list"));
@@ -183,6 +187,7 @@ ProjectManagerDialog::ProjectManagerDialog(QWidget *parent)
     btnRow->addWidget(newBtn);
     btnRow->addSpacing(8);
     btnRow->addWidget(m_openBtn);
+    btnRow->addWidget(m_locateBtn);
     btnRow->addWidget(m_renameBtn);
     btnRow->addWidget(m_removeBtn);
     btnRow->addWidget(m_deleteBtn);
@@ -198,6 +203,7 @@ ProjectManagerDialog::ProjectManagerDialog(QWidget *parent)
         accept();
     });
     connect(m_openBtn,    &QPushButton::clicked,   this, &ProjectManagerDialog::onOpen);
+    connect(m_locateBtn,  &QPushButton::clicked,   this, &ProjectManagerDialog::onLocateProject);
     connect(m_renameBtn,  &QPushButton::clicked,   this, &ProjectManagerDialog::onRename);
     connect(m_removeBtn,  &QPushButton::clicked,   this, &ProjectManagerDialog::onRemove);
     connect(m_deleteBtn,  &QPushButton::clicked,   this, &ProjectManagerDialog::onDeleteFile);
@@ -213,7 +219,8 @@ ProjectManagerDialog::ProjectManagerDialog(QWidget *parent)
             "QMenu { background:#21262d; color:#e6edf3; border:1px solid #30363d; }"
             "QMenu::item:selected { background:#1f6feb; }");
         ctx.addAction(tr("Open"),             this, &ProjectManagerDialog::onOpen);
-        ctx.addAction(tr("Rename…"),          this, &ProjectManagerDialog::onRename);
+        ctx.addAction(tr("Locate Project File…"), this, &ProjectManagerDialog::onLocateProject);
+        ctx.addAction(tr("Rename in List…"), this, &ProjectManagerDialog::onRename);
         ctx.addSeparator();
         ctx.addAction(tr("Show in Explorer"), this, &ProjectManagerDialog::onShowInExplorer);
         ctx.addSeparator();
@@ -325,7 +332,8 @@ void ProjectManagerDialog::onSelectionChanged()
     bool has = (row >= 0);
     bool exists = has && QFileInfo::exists(pathAt(row));
     m_openBtn->setEnabled(exists);
-    m_renameBtn->setEnabled(has && exists);
+    m_locateBtn->setEnabled(has);
+    m_renameBtn->setEnabled(has);
     m_removeBtn->setEnabled(has);
     m_deleteBtn->setEnabled(has && exists);
 }
@@ -334,40 +342,69 @@ void ProjectManagerDialog::onOpen()
 {
     int row = m_table->currentRow();
     QString path = pathAt(row);
-    if (path.isEmpty() || !QFileInfo::exists(path)) return;
+    if (path.isEmpty()) return;
+    if (!QFileInfo::exists(path)) {
+        onLocateProject();
+        return;
+    }
     m_selectedPath = path;
-    emit openProjectRequested(path);
-    accept();
+    emit openProjectRequested(path); // MainWindow accepts the dialog only on success.
+}
+
+void ProjectManagerDialog::onLocateProject()
+{
+    const QString oldPath = pathAt(m_table->currentRow());
+    if (oldPath.isEmpty()) return;
+    const QString folder = QFileInfo(oldPath).absolutePath();
+    const QString newPath = QFileDialog::getOpenFileName(this, tr("Locate Project File…"),
+        QFileInfo(folder).isDir() ? folder : ProjectRegistry::defaultProjectDir(),
+        tr("RX14 Projects (*.rx14proj);;All Files (*)"));
+    if (newPath.isEmpty()) return;
+
+    QString error;
+    const std::unique_ptr<Project> project(Project::open(newPath, nullptr, &error, false));
+    if (!project || !ProjectRegistry::instance().relocateProject(oldPath, newPath, project.get())) {
+        if (error.isEmpty()) error = tr("Could not update the project list. Try again after checking access.");
+        QMessageBox message(QMessageBox::Warning, tr("Locate Project File…"), error, QMessageBox::Ok, this);
+        message.setTextFormat(Qt::PlainText);
+        message.exec();
+        return;
+    }
+    auto select = [&] {
+        for (int row = 0; row < m_table->rowCount(); ++row) {
+            if (pathAt(row) == newPath) {
+                m_table->selectRow(row);
+                return true;
+            }
+        }
+        return false;
+    };
+    buildTable(m_filterEdit->text());
+    if (!select()) {
+        m_filterEdit->clear();
+        select();
+    }
 }
 
 void ProjectManagerDialog::onRename()
 {
     int row = m_table->currentRow();
     QString path = pathAt(row);
-    if (path.isEmpty() || !QFileInfo::exists(path)) return;
+    if (path.isEmpty()) return;
 
     QString current = m_table->item(row, ColName)->text();
     bool ok;
-    QString newName = QInputDialog::getText(this, tr("Rename Project"),
-        tr("New name:"), QLineEdit::Normal, current, &ok);
+    QString newName = QInputDialog::getText(this, tr("Rename in List…"),
+        tr("Display name in the project list"), QLineEdit::Normal, current, &ok);
     if (!ok || newName.trimmed().isEmpty() || newName == current) return;
     newName = newName.trimmed();
 
-    // Patch the project JSON file
-    QFile f(path);
-    if (!f.open(QIODevice::ReadOnly)) return;
-    auto root = QJsonDocument::fromJson(f.readAll()).object();
-    f.close();
-    root["name"] = newName;
-    if (!f.open(QIODevice::WriteOnly)) return;
-    f.write(QJsonDocument(root).toJson());
-    f.close();
-
-    // Update registry
-    ProjectRegistry::instance().renameProject(path, newName);
-
-    // Update table cell
-    m_table->item(row, ColName)->setText(newName);
+    if (!ProjectRegistry::instance().renameProject(path, newName)) {
+        QMessageBox::warning(this, tr("Rename in List…"),
+            tr("Could not update the project list. Try again after checking access."));
+        return;
+    }
+    buildTable(m_filterEdit->text());
 }
 
 void ProjectManagerDialog::onDoubleClick(int row, int /*col*/)
@@ -447,7 +484,6 @@ void ProjectManagerDialog::onShowInExplorer()
 #include "io/winols/OlsCfgParser.h"
 #include <QTreeWidget>
 #include <QTreeWidgetItem>
-#include <QFileDialog>
 
 QWidget *ProjectManagerDialog::buildCatalogTab()
 {

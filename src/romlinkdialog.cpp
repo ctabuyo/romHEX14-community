@@ -6,16 +6,19 @@
 
 #include "romlinkdialog.h"
 #include "appconstants.h"
+#include "romparser.h"
+#include <QHash>
 #include <QVBoxLayout>
 #include <QHBoxLayout>
 #include <QFormLayout>
 #include <QFileDialog>
 #include <QHeaderView>
 #include <QMessageBox>
-#include <QFile>
+#include <QFileInfo>
 #include <QDialogButtonBox>
 #include <QSettings>
 #include <QCloseEvent>
+#include <algorithm>
 
 RomLinkDialog::RomLinkDialog(Project *project, QWidget *parent)
     : QDialog(parent, Qt::Window | Qt::WindowTitleHint | Qt::WindowCloseButtonHint)
@@ -141,7 +144,7 @@ void RomLinkDialog::buildPage1(const RomLinkSession &session)
 
     m_table = new QTableWidget();
     m_table->setColumnCount(4);
-    m_table->setHorizontalHeaderLabels({tr("Map"), tr("Status"), tr("Confidence"), tr("Address in Target")});
+    m_table->setHorizontalHeaderLabels({tr("Map"), tr("Status"), tr("Confidence"), tr("Adopted File Offset")});
     m_table->horizontalHeader()->setSectionResizeMode(0, QHeaderView::Stretch);
     m_table->horizontalHeader()->setSectionResizeMode(1, QHeaderView::ResizeToContents);
     m_table->horizontalHeader()->setSectionResizeMode(2, QHeaderView::ResizeToContents);
@@ -158,23 +161,38 @@ void RomLinkDialog::buildPage1(const RomLinkSession &session)
     for (int i = 0; i < session.results.size(); ++i) {
         const auto &r = session.results[i];
         auto *nameItem   = new QTableWidgetItem(r.mapName);
+        nameItem->setToolTip(tr("%1 · reference file offset 0x%2").arg(r.mapName)
+            .arg(r.refAddress, 8, 16, QLatin1Char('0')));
+        const bool adopted = m_result.mapOffsets.contains(r.mapName);
         QString statusStr;
+        QString explanation;
         QColor  statusCol;
-        switch (r.status) {
-        case MapLinkResult::Exact:
-            statusStr = tr("Exact");    statusCol = QColor(0x3f, 0xb9, 0x50); break;
-        case MapLinkResult::Fuzzy:
-            statusStr = tr("Fuzzy");    statusCol = QColor(0xd2, 0x9a, 0x22); break;
-        default:
-            statusStr = tr("Not found"); statusCol = QColor(0xf8, 0x51, 0x49); break;
+        if (adopted) {
+            statusStr = r.status == MapLinkResult::Exact ? tr("Adopted · exact") : tr("Adopted · estimated");
+            statusCol = QColor("#74cf8d");
+            explanation = tr("Confidence shows the strength of the match. An estimated address still needs review before editing.");
+        } else if (r.status == MapLinkResult::NotFound) {
+            statusStr = tr("Not found");
+            statusCol = QColor("#ff918d");
+            explanation = tr("No address could be found for this map in the target file.");
+        } else {
+            statusStr = tr("Needs review");
+            statusCol = QColor("#e9bd74");
+            explanation = tr("Candidate offset 0x%1 was not adopted. Check confidence, duplicate map names, and whether all map bytes fit in the target file.")
+                .arg(r.linkedAddress, 8, 16, QLatin1Char('0'));
         }
         auto *statusItem = new QTableWidgetItem(statusStr);
+        statusItem->setToolTip(explanation);
         statusItem->setForeground(statusCol);
+        statusCol.setAlpha(28);
+        statusItem->setBackground(statusCol);
         auto *confItem   = new QTableWidgetItem(QString("%1%").arg(r.confidence));
+        confItem->setToolTip(explanation);
+        confItem->setTextAlignment(Qt::AlignRight | Qt::AlignVCenter);
         auto *addrItem   = new QTableWidgetItem(
-            r.status != MapLinkResult::NotFound
-            ? QString("0x%1").arg(r.linkedAddress, 8, 16, QChar('0')).toUpper()
-            : tr("—"));
+            adopted ? QStringLiteral("0x%1").arg(r.linkedAddress, 8, 16, QLatin1Char('0'))
+                    : QStringLiteral("—"));
+        addrItem->setToolTip(explanation);
 
         m_table->setItem(i, 0, nameItem);
         m_table->setItem(i, 1, statusItem);
@@ -211,25 +229,24 @@ void RomLinkDialog::startLink()
     }
     if (label.isEmpty()) label = QFileInfo(path).baseName();
 
-    QFile f(path);
-    if (!f.open(QIODevice::ReadOnly)) {
-        QMessageBox::critical(this, tr("Error"), tr("Cannot open file:\n%1").arg(path));
-        return;
-    }
-    QByteArray targetRom = f.readAll();
-    f.close();
-
     if (m_project->currentData.isEmpty()) {
         QMessageBox::warning(this, tr("No reference ROM"),
             tr("The project has no ROM data loaded yet.\n"
                "Please load the reference HEX file into the project first."));
         return;
     }
+    const ParsedROM parsed = parseROMFile(path);
+    if (!parsed.ok) {
+        QMessageBox::critical(this, tr("Error"), tr("Cannot load the target ROM:\n%1\n\n%2").arg(path, parsed.error));
+        return;
+    }
 
     // Prepare result struct
     m_result.label       = label;
     m_result.filePath    = path;
-    m_result.data        = targetRom;
+    m_result.data        = parsed.data;
+    m_result.targetBaseAddress = parsed.format == QStringLiteral("Binary")
+        ? m_project->baseAddress : parsed.baseAddress;
     m_result.importedAt  = QDateTime::currentDateTime();
     m_result.isReference = m_refCheck->isChecked();
 
@@ -240,7 +257,7 @@ void RomLinkDialog::startLink()
     m_log->show();
     m_btnNext->setEnabled(false);
 
-    m_linker->linkAsync(m_project->currentData, targetRom,
+    m_linker->linkAsync(m_project->currentData, m_result.data,
                         m_project->maps, label);
 }
 
@@ -257,30 +274,28 @@ void RomLinkDialog::onFinished(const RomLinkSession &session)
     buildPage1(session);
     m_stack->setCurrentIndex(1);
 
-    m_summaryL->setText(tr(
-        "<b>Linking complete.</b>  Matched <b>%1</b> of <b>%2</b> maps.  "
-        "Dominant address delta: <b>%3%4</b>  "
-        "<span style='color:#8b949e;'>(click Accept to add this ROM to the project)</span>")
-        .arg(session.matchedCount)
-        .arg(session.totalCount)
-        .arg(session.dominantDelta >= 0 ? "+" : "")
-        .arg(session.dominantDelta));
-
-    m_btnNext->setText(tr("Accept"));
+    const qsizetype adopted = m_result.mapOffsets.size();
+    const auto notFound = std::count_if(session.results.cbegin(), session.results.cend(),
+        [](const auto &map) { return map.status == MapLinkResult::NotFound; });
+    m_summaryL->setText(tr("Adopted %1 · Needs review %2 · Not found %3")
+        .arg(adopted).arg(session.results.size() - adopted - notFound).arg(notFound));
+    m_btnNext->setText(adopted ? tr("Link Reviewed ROM") : tr("Link ROM Data Only"));
     m_btnNext->setEnabled(true);
 }
 
 void RomLinkDialog::applyResult(const RomLinkSession &session)
 {
-    for (const auto &r : session.results) {
-        // Always record confidence for every map that was processed
+    QHash<QString, int> occurrences;
+    for (const auto &map : m_project->maps) ++occurrences[map.name];
+    for (qsizetype i = 0; i < qMin(session.results.size(), m_project->maps.size()); ++i) {
+        const auto &r = session.results.at(i);
+        const auto &map = m_project->maps.at(i);
+        if (occurrences.value(r.mapName) != 1 || r.mapName != map.name || r.refAddress != map.address)
+            continue;
+        m_result.mapConfidence[r.mapName] = r.confidence;
         if (r.status != MapLinkResult::NotFound)
-            m_result.mapConfidence[r.mapName] = r.confidence;
-        // Commit maps with confidence ≥ 50 (neighbour-interpolated or better).
-        // 40% maps are disagreeing-neighbour guesses — excluded to avoid wrong data.
-        if (r.status != MapLinkResult::NotFound && r.confidence >= 50)
             m_result.mapOffsets[r.mapName] = r.linkedAddress;
     }
+    m_result.mapOffsets = m_result.adoptedOffsets(m_project->maps);
+    m_result.axisOffsets = session.axisOffsets;
 }
-
-

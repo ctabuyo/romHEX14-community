@@ -7,6 +7,7 @@
 #include "romparser.h"
 #include <QFile>
 #include <QMap>
+#include <QObject>
 
 // ── Helpers ────────────────────────────────────────────────────────────────
 
@@ -79,7 +80,7 @@ static ParsedROM parseIntelHex(const QString &text)
     }
 done:
     if (memory.isEmpty()) {
-        ParsedROM r; r.error = "No data records found in Intel HEX file"; return r;
+        ParsedROM r; r.error = QObject::tr("No data records found in Intel HEX file"); return r;
     }
 
     uint32_t minAddr = memory.firstKey();
@@ -145,7 +146,7 @@ static ParsedROM parseSRecord(const QString &text)
     }
 
     if (memory.isEmpty()) {
-        ParsedROM r; r.error = "No data records found in S-record file"; return r;
+        ParsedROM r; r.error = QObject::tr("No data records found in S-record file"); return r;
     }
 
     uint32_t minAddr = memory.firstKey();
@@ -168,6 +169,11 @@ static ParsedROM parseSRecord(const QString &text)
 
 ParsedROM parseROMData(const QByteArray &raw)
 {
+    if (raw.isEmpty()) {
+        ParsedROM r;
+        r.error = QObject::tr("The ROM file is empty.");
+        return r;
+    }
     // Detect format from content, not file extension.
     // Scan the first few non-empty lines.
     bool looksLikeHex = false, looksLikeSrec = false;
@@ -207,9 +213,15 @@ ParsedROM parseROMFile(const QString &filePath)
 {
     QFile f(filePath);
     if (!f.open(QIODevice::ReadOnly)) {
-        ParsedROM r; r.error = "Cannot open file: " + filePath; return r;
+        ParsedROM r; r.error = f.errorString(); return r;
     }
-    return parseROMData(f.readAll());
+    const QByteArray data = f.readAll();
+    if (f.error() != QFileDevice::NoError) {
+        ParsedROM r;
+        r.error = f.errorString();
+        return r;
+    }
+    return parseROMData(data);
 }
 
 // ── Writers (Iter 9) ──────────────────────────────────────────────────────
