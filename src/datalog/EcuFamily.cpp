@@ -5,24 +5,20 @@
 
 namespace datalog {
 
-#define TR(ctx, str) QCoreApplication::translate(ctx, str)
-
 QString familyName(EcuFamily f)
 {
     switch (f) {
-    case EcuFamily::BoschMercME:      return TR("Datalog", "Bosch Mercedes ME");
-    case EcuFamily::BmwMedc17:        return TR("Datalog", "BMW MEDC17");
-    case EcuFamily::PorscheSdi21:     return TR("Datalog", "Porsche Continental SDI21");
-    case EcuFamily::PorscheOldSdi:    return TR("Datalog", "Porsche older SDI / ME");
-    case EcuFamily::MercedesMeBlock:  return TR("Datalog", "Mercedes ME (block-based)");
-    case EcuFamily::BmwMssS55:        return TR("Datalog", "BMW MSS S55 (M3/M4 F8x)");
-    case EcuFamily::Autotuner:        return TR("Datalog", "Autotuner (cloud)");
-    case EcuFamily::Unknown:          return TR("Datalog", "Unknown");
+    case EcuFamily::BoschMercME:      return QCoreApplication::translate("Datalog", "Bosch Mercedes ME");
+    case EcuFamily::BmwMedc17:        return QCoreApplication::translate("Datalog", "BMW MEDC17");
+    case EcuFamily::PorscheSdi21:     return QCoreApplication::translate("Datalog", "Porsche Continental SDI21");
+    case EcuFamily::PorscheOldSdi:    return QCoreApplication::translate("Datalog", "Porsche older SDI / ME");
+    case EcuFamily::MercedesMeBlock:  return QCoreApplication::translate("Datalog", "Mercedes ME (block-based)");
+    case EcuFamily::BmwMssS55:        return QCoreApplication::translate("Datalog", "BMW MSS S55 (M3/M4 F8x)");
+    case EcuFamily::Autotuner:        return QCoreApplication::translate("Datalog", "Autotuner (cloud)");
+    case EcuFamily::Unknown:          return QCoreApplication::translate("Datalog", "Unknown");
     }
-    return TR("Datalog", "Unknown");
+    return QCoreApplication::translate("Datalog", "Unknown");
 }
-
-#undef TR
 
 EcuFamily detectFamily(const LogTable &t)
 {

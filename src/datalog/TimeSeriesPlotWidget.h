@@ -3,6 +3,7 @@
 #include <QVector>
 #include <QColor>
 #include <QPair>
+#include <QStringList>
 
 namespace datalog {
 
@@ -13,6 +14,7 @@ class TimeSeriesPlotWidget : public QWidget {
 public:
     explicit TimeSeriesPlotWidget(QWidget *parent = nullptr);
     void setTable(const LogTable *t);
+    void setChannelLabels(const QStringList &labels);
     void setVisibleColumns(const QVector<int> &cols);   // column indices to plot, top-to-bottom
     void setXRangeMs(double t0, double t1);             // <0,0> => auto fit
     void resetView();
@@ -29,15 +31,21 @@ protected:
     void mousePressEvent(QMouseEvent *e) override;
     void mouseMoveEvent(QMouseEvent *e) override;
     void mouseReleaseEvent(QMouseEvent *e) override;
+    void keyPressEvent(QKeyEvent *e) override;
 
 private:
     const LogTable *m_t = nullptr;
     QVector<int>    m_visibleCols;
+    QStringList     m_columnLabels;
     double m_t0 = 0, m_t1 = 0;
     bool   m_panning = false;
     int    m_panAnchorX = 0;
     double m_panT0 = 0, m_panT1 = 0;
     double m_crosshairT = -1;
+    int    m_sampleRow = -1;
+    int    nearestSample(double time) const;
+    void   inspectSample(int row);
+    void   publishCrosshair();
     double m_pxToTime(int x, const QRect &plotArea) const;
     int    m_timeToPx(double t, const QRect &plotArea) const;
     void   drawTrack(QPainter &p, const QRect &row, int colIdx, const QColor &color);

@@ -4,6 +4,7 @@
 #include "ChannelAlias.h"
 
 #include <QVector>
+#include <limits>
 
 namespace datalog {
 
@@ -18,14 +19,15 @@ struct Pull {
 };
 
 struct PullStats {
+    static constexpr double unavailable = std::numeric_limits<double>::quiet_NaN();
     Pull   span;
-    double peakBoostBar      = 0.0;   // canonical bar (whatever family — already converted)
-    double peakTorqueNm      = 0.0;
-    double peakIntakeAirTempC = 0.0;
-    double afrAtPeakBoost    = 0.0;
-    double knockRetardSumDeg = 0.0;
-    double timeAtFullThrottleMs = 0.0;
-    double rpmAtPeakBoost    = 0.0;
+    double peakBoostBar      = unavailable;
+    double peakTorqueNm      = unavailable;
+    double peakIntakeAirTempC = unavailable;
+    double lambdaAtPeakBoost = unavailable;
+    double knockRetardSumDeg = unavailable;
+    double timeAtFullThrottleMs = unavailable;
+    double rpmAtPeakBoost    = unavailable;
 };
 
 class PullDetector {

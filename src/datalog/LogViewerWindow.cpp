@@ -16,6 +16,7 @@
 #include <QFileInfo>
 #include <QMessageBox>
 #include <QSettings>
+#include <cmath>
 
 namespace datalog {
 
@@ -35,8 +36,8 @@ void LogViewerWindow::buildUi()
 {
     m_plot = new TimeSeriesPlotWidget(this);
     setCentralWidget(m_plot);
-    connect(m_plot, &TimeSeriesPlotWidget::crosshairMoved,
-            this, &LogViewerWindow::onCrosshairMoved);
+    m_plot->setAccessibleName(tr("Datalog traces"));
+    m_plot->setToolTip(tr("Move the pointer to read channel values. Use the left and right arrow keys to inspect recorded samples."));
     connect(m_plot, &TimeSeriesPlotWidget::crosshairValues,
             this, &LogViewerWindow::onCrosshairValues);
 
@@ -53,7 +54,8 @@ void LogViewerWindow::buildUi()
     m_pullList = new QTableWidget(this);
     m_pullList->setColumnCount(5);
     m_pullList->setHorizontalHeaderLabels({tr("#"), tr("Time"), tr("RPM"), tr("Δrpm"), tr("Gear")});
-    m_pullList->horizontalHeader()->setStretchLastSection(true);
+    m_pullList->horizontalHeader()->setSectionResizeMode(QHeaderView::ResizeToContents);
+    m_pullList->horizontalHeader()->setMinimumSectionSize(20);
     m_pullList->verticalHeader()->setVisible(false);
     m_pullList->setSelectionBehavior(QAbstractItemView::SelectRows);
     m_pullList->setSelectionMode(QAbstractItemView::SingleSelection);
@@ -109,18 +111,21 @@ void LogViewerWindow::buildUi()
 
     // Status bar
     m_statusLabel = new QLabel(this);
-    statusBar()->addPermanentWidget(m_statusLabel);
+    m_statusLabel->setTextFormat(Qt::PlainText);
+    m_statusLabel->setSizePolicy(QSizePolicy::Ignored, QSizePolicy::Preferred);
+    statusBar()->addPermanentWidget(m_statusLabel, 1);
 }
 
 bool LogViewerWindow::openFile(const QString &path, QString *err)
 {
     QString readErr;
-    m_table = LogReader::read(path, &readErr);
-    if (m_table.isEmpty()) {
+    auto table = LogReader::read(path, &readErr);
+    if (table.isEmpty()) {
         if (err) *err = readErr;
         return false;
     }
 
+    m_table = std::move(table);
     m_family = detectFamily(m_table);
     m_pulls = PullDetector::detect(m_table, m_family);
     m_pullStats = PullDetector::statsForAll(m_pulls, m_table, m_family);
@@ -129,10 +134,22 @@ bool LogViewerWindow::openFile(const QString &path, QString *err)
 
     m_tree->setTable(&m_table, m_family);
     m_plot->setTable(&m_table);
+    m_channelNames.clear();
+    for (const auto &column : m_table.columns) {
+        const auto match = ChannelAlias::resolve(column.name, m_family);
+        QString name = match.signal == Signal::Unknown ? column.name : signalName(match.signal);
+        if (match.cylIndex > 0)
+            name += QStringLiteral(" · ") + tr("Cylinder %1").arg(match.cylIndex);
+        m_channelNames.append(name);
+    }
+    m_plot->setChannelLabels(m_channelNames);
 
     QFileInfo fi(path);
     setWindowTitle(tr("Datalog Viewer — %1  [%2]").arg(fi.fileName(), familyName(m_family)));
 
+    m_statusLabel->clear();
+    m_statusLabel->setToolTip({});
+    m_statusLabel->setAccessibleName({});
     populatePullList();
     populateSidecars();
     preselectDefaultChannels();
@@ -184,7 +201,6 @@ void LogViewerWindow::populatePullList()
         m_pullList->setItem(i, 4, new QTableWidgetItem(
             (p.gearGuess > 0) ? QString::number(p.gearGuess) : QStringLiteral("?")));
     }
-    m_pullList->resizeColumnsToContents();
     m_pullStatsTable->setRowCount(0);
 }
 
@@ -239,20 +255,19 @@ void LogViewerWindow::onPullClicked(int rowInList)
     };
     add(tr("Pull duration"),  QStringLiteral("%1 s").arg((p.timeEndMs - p.timeStartMs) / 1000.0, 0, 'f', 2));
     add(tr("RPM range"),      QStringLiteral("%1 → %2").arg(int(p.rpmStart)).arg(int(p.rpmPeak)));
-    add(tr("Peak boost"),     QStringLiteral("%1 bar").arg(s.peakBoostBar, 0, 'f', 2));
-    add(tr("RPM @ peak boost"), QString::number(int(s.rpmAtPeakBoost)));
-    add(tr("Peak torque"),    QStringLiteral("%1 Nm").arg(s.peakTorqueNm, 0, 'f', 1));
-    add(tr("Peak IAT"),       QStringLiteral("%1 °C").arg(s.peakIntakeAirTempC, 0, 'f', 1));
-    add(tr("AFR @ peak boost"), QString::number(s.afrAtPeakBoost, 'f', 2));
-    add(tr("Knock retard ∑"), QStringLiteral("%1 °·s").arg(s.knockRetardSumDeg, 0, 'f', 2));
-    add(tr("Time @ WOT"),     QStringLiteral("%1 s").arg(s.timeAtFullThrottleMs / 1000.0, 0, 'f', 1));
+    const auto shown = [](double value, const QString &unit, int digits) {
+        if (!std::isfinite(value)) return tr("Unavailable");
+        return QString::number(value, 'f', digits) + (unit.isEmpty() ? QString() : " " + unit);
+    };
+    add(tr("Peak boost"), shown(s.peakBoostBar, "bar", 2));
+    add(tr("RPM @ peak boost"), shown(s.rpmAtPeakBoost, "rpm", 0));
+    add(tr("Peak torque"), shown(s.peakTorqueNm, "Nm", 1));
+    add(tr("Peak IAT"), shown(s.peakIntakeAirTempC, "°C", 1));
+    add(tr("Lambda at peak pressure"), shown(s.lambdaAtPeakBoost, {}, 2));
+    add(tr("Knock retard ∑"), shown(s.knockRetardSumDeg, "°·s", 2));
+    add(tr("Time @ WOT"), shown(s.timeAtFullThrottleMs / 1000.0, "s", 1));
     if (p.gearGuess > 0) add(tr("Gear"), QString::number(p.gearGuess));
     m_pullStatsTable->resizeColumnsToContents();
-}
-
-void LogViewerWindow::onCrosshairMoved(double timeMs)
-{
-    Q_UNUSED(timeMs); // values are shown by onCrosshairValues
 }
 
 void LogViewerWindow::onCrosshairValues(double timeMs, const QVector<QPair<int,double>> &values)
@@ -262,8 +277,11 @@ void LogViewerWindow::onCrosshairValues(double timeMs, const QVector<QPair<int,d
     for (const auto &v : values) {
         if (v.first < 0 || v.first >= m_table.colCount()) continue;
         const LogColumn &c = m_table.columns[v.first];
-        QString name = c.name;
-        if (name.length() > 12) name = name.left(10) + QStringLiteral("..");
+        const auto name = m_channelNames.value(v.first, c.name);
+        if (!std::isfinite(v.second)) {
+            parts.append(tr("%1: No sample").arg(name));
+            continue;
+        }
         double abs = std::abs(v.second);
         int prec = (abs >= 100) ? 1 : (abs >= 1) ? 2 : 3;
         parts.append(QStringLiteral("%1: %2 %3")
@@ -271,7 +289,11 @@ void LogViewerWindow::onCrosshairValues(double timeMs, const QVector<QPair<int,d
                      .arg(v.second, 0, 'f', prec)
                      .arg(c.unitRaw));
     }
-    m_statusLabel->setText(parts.join(QStringLiteral("   ")));
+    const QString readout = parts.join(QStringLiteral("   "));
+    m_statusLabel->setText(m_statusLabel->fontMetrics().elidedText(readout, Qt::ElideRight,
+                                                                m_statusLabel->contentsRect().width()));
+    m_statusLabel->setToolTip(readout);
+    m_statusLabel->setAccessibleName(readout);
 }
 
 void LogViewerWindow::onResetView()
